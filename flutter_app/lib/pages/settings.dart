@@ -652,7 +652,7 @@ class _OpacitySection extends StatelessWidget {
         Row(children: [
           SizedBox(
               width: 40,
-              child: Text('شفاف', maxLines: 1, softWrap: false, maxLines: 1, softWrap: false,
+              child: Text('شفاف', maxLines: 1, softWrap: false,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                       fontFamily: 'Tajawal',
