@@ -47,3 +47,7 @@ google-chrome --headless=new --window-size=390,844 --virtual-time-budget=15000 -
 - Full port: 99 names grid (2-col), normalized Arabic + transliteration search, detail bottom sheet with meaning; wired from MoreMenu; ?page=asma demo route.
 - Data ported from ASMA_HUSNA (constants.ts) into lib/asma_data.dart.
 
+
+## سنن النبي (Sunnah)
+- Full port: 5 category tabs with per-cat gradients, subcategory lists with counts, expandable sunnah cards (hadith + source + كيف تطبّقها + reward), closing hadith line; page bg #0f0c07 dark / #FDFBF0 light per original; wired from MoreMenu; ?page=sunnah demo route; data from assets/data/sunnah.json.
+
