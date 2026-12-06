@@ -32,3 +32,13 @@ Branch: `flutter-rebuild` · app dir: `flutter_app/` · original: `artifacts/noo
 ## Screenshot loop
 flutter build web --release --no-wasm-dry-run → serve build/web →
 google-chrome --headless=new --window-size=390,844 --virtual-time-budget=15000 --screenshot=... "http://localhost:PORT/?demo=1"
+
+## Quran extras (index tabs + full reader)
+- Index: tab switcher السور/الأجزاء/الأحزاب/بحث, تحميل المصحف sheet (moshaf.json), bookmark card "متابعة القراءة".
+- Juz (30) + hizb (60) tables, open surah at exact ayah; full-text search tab (quran-search.json, normalizeArabic, 450ms debounce, 60 results).
+- Reader: Madinah-style gold rules + framed سُورَةُ banner + uthmani basmala (stripped from ayah 1 display for 2..114 except 9); continuous inline ayah flow (single RichText, per-ayah tap recognizers).
+- Header controls: jump-to-ayah #, A−/A+ font scale (persisted quran_font_size, 1.2..2.8 step 0.15, default 1.75), bookmark jump, play/stop reading, listen mode, tafsir mode.
+- Selected ayah: highlight + inline حفظ/نسخ/مشاركة; bookmark persists prefs quran_bookmark JSON; copy format "السورة — الآية N\n\n<text>"; share adds "📱 من تطبيق نور".
+- Listen mode: word-level tap plays audio.qurancdn.com/wbw clips with highlight; Reading mode: 24-reciter picker (everyayah.com), sequential playback with auto-advance + highlight + auto-scroll.
+- Tafsir mode: tap ayah → التفسير الميسر dialog (tafsir-muyassar.json).
+- New dep: audioplayers; new assets: quran-search.json, tafsir-muyassar.json, moshaf.json.
