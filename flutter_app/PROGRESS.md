@@ -55,3 +55,7 @@ google-chrome --headless=new --window-size=390,844 --virtual-time-budget=15000 -
 ## قصص الأنبياء (ProphetStories)
 - Full port: prophets-meta.json sorted tabs with per-prophet gradients, per-prophet JSON events (25 prophets), title/text search, subtitle with quranCount, event bottom sheet (82vh), footer ayah; wired; ?page=stories demo route.
 
+
+## التاريخ الإسلامي (IslamicHistory)
+- Full port: 7 eras with per-era gradients, chunked JSON loading (abbasid 4 / mamluk 2 / ottoman 3 chunks), 50-per-page load-more with remaining counts, search, event sheet with date, footer ayah; wired; ?page=history demo route.
+

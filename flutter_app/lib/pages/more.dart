@@ -11,6 +11,7 @@ import 'stub.dart';
 import 'asma.dart';
 import 'sunnah.dart';
 import 'prophet_stories.dart';
+import 'islamic_history.dart';
 
 /// المزيد — 1:1 port of MoreMenu.tsx
 class MorePage extends StatefulWidget {
@@ -69,6 +70,13 @@ class _MorePageState extends State<MorePage> {
               builder: (_) => SettingsPage(state: AppScope.of(context))));
         }
       });
+    } else if (demo == 'history') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const IslamicHistoryPage()));
+        }
+      });
     } else if (demo == 'stories') {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
@@ -102,6 +110,7 @@ class _MorePageState extends State<MorePage> {
       'أسماء الله الحسنى' => const AsmaPage(),
       'سنن النبي ﷺ' => const SunnahPage(),
       'قصص الأنبياء' => const ProphetStoriesPage(),
+      'التاريخ الإسلامي' => const IslamicHistoryPage(),
       _ => _SectionScaffold(title: title),
     };
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
