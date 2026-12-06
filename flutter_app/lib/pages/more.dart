@@ -8,6 +8,7 @@ import '../state.dart';
 import '../theme.dart';
 import 'settings.dart';
 import 'stub.dart';
+import 'asma.dart';
 
 /// المزيد — 1:1 port of MoreMenu.tsx
 class MorePage extends StatefulWidget {
@@ -66,6 +67,13 @@ class _MorePageState extends State<MorePage> {
               builder: (_) => SettingsPage(state: AppScope.of(context))));
         }
       });
+    } else if (demo == 'asma') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const AsmaPage()));
+        }
+      });
     } else if (demo == 'share') {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _showShareSheet(context);
@@ -74,8 +82,11 @@ class _MorePageState extends State<MorePage> {
   }
 
   void _openSection(String title) {
-    Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => _SectionScaffold(title: title)));
+    final Widget page = switch (title) {
+      'أسماء الله الحسنى' => const AsmaPage(),
+      _ => _SectionScaffold(title: title),
+    };
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
   }
 
   void _showShareSheet(BuildContext context) {

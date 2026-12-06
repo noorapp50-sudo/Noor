@@ -42,3 +42,8 @@ google-chrome --headless=new --window-size=390,844 --virtual-time-budget=15000 -
 - Listen mode: word-level tap plays audio.qurancdn.com/wbw clips with highlight; Reading mode: 24-reciter picker (everyayah.com), sequential playback with auto-advance + highlight + auto-scroll.
 - Tafsir mode: tap ayah → التفسير الميسر dialog (tafsir-muyassar.json).
 - New dep: audioplayers; new assets: quran-search.json, tafsir-muyassar.json, moshaf.json.
+
+## أسماء الله الحسنى (Asma)
+- Full port: 99 names grid (2-col), normalized Arabic + transliteration search, detail bottom sheet with meaning; wired from MoreMenu; ?page=asma demo route.
+- Data ported from ASMA_HUSNA (constants.ts) into lib/asma_data.dart.
+
