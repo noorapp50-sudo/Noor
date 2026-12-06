@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -52,10 +53,24 @@ class _NoorAppState extends State<NoorApp> {
           ],
           builder: (context, child) => Directionality(
             textDirection: TextDirection.rtl,
-            child: child ?? const SizedBox.shrink(),
+            child: MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: TextScaler.linear(_state.fontScale),
+              ),
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
           home: Stack(
             children: [
+              // Full-screen background image (Settings → خلفية التطبيق).
+              if (_state.hasBg)
+                Positioned.fill(
+                  child: _state.bgType == 'preset'
+                      ? Image.asset(_state.bgPresetAsset!, fit: BoxFit.cover)
+                      : Image.memory(
+                          base64Decode(_state.bgCustom.split(',').last),
+                          fit: BoxFit.cover),
+                ),
               if (!_state.loaded)
                 const _LoadingScreen()
               else if (_state.profile == null)

@@ -1,0 +1,949 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../app_scope.dart';
+import '../icons.dart';
+import '../state.dart';
+import '../theme.dart';
+import 'settings.dart';
+import 'stub.dart';
+
+/// المزيد — 1:1 port of MoreMenu.tsx
+class MorePage extends StatefulWidget {
+  const MorePage({super.key});
+  @override
+  State<MorePage> createState() => _MorePageState();
+}
+
+class _MorePageState extends State<MorePage> {
+  static const _menu = <(String, String, String, List<Color>)>[
+    // icon, label, desc, gradient
+    (NoorIcons.prayerSteps, 'تعلم الصلاة', 'خطوات الصلاة كاملة بالنص والتشكيل والشرح • 14 خطوة', [Color(0xFF2D6A4F), Color(0xFF1B4332)]),
+    (NoorIcons.wudu, 'الوضوء', 'دليل مفصل لأركان وسنن الوضوء • 10 خطوات', [Color(0xFF1E4D7B), Color(0xFF0A2D5C)]),
+    (NoorIcons.hifz, 'اختبار الحفظ', 'اختبر حفظك لكل آيات القرآن الكريم • 6236 آية', [Color(0xFF1E4D2B), Color(0xFF0D2B16)]),
+    (NoorIcons.hadith, 'الأحاديث الشريفة', 'أحاديث النبي ﷺ من كبار المصادر', [Color(0xFF2D6A4F), Color(0xFF1B4332)]),
+    (NoorIcons.scroll, 'التاريخ الإسلامي', 'من السيرة النبوية حتى الدولة العثمانية', [Color(0xFF6B3A0F), Color(0xFF3D2008)]),
+    (NoorIcons.islamicStar, 'قصص الأنبياء', 'قصص الأنبياء لابن كثير • تحقيق د. مصطفى عبد الواحد', [Color(0xFF1B4332), Color(0xFF0D2B1E)]),
+    (NoorIcons.duaHands, 'سنن النبي ﷺ', 'اقتداءً بهدي المصطفى في يومك', [Color(0xFF1B4332), Color(0xFF0D2B1E)]),
+    (NoorIcons.quranBook, 'الاختبارات الإسلامية', '5820 سؤال في 6 تخصصات شرعية', [Color(0xFF3A1A5C), Color(0xFF1E0D30)]),
+    (NoorIcons.qiblaCompass, 'تحديد القبلة', 'بوصلة ذكية لاتجاه الكعبة المشرفة', [Color(0xFF1E4D7B), Color(0xFF0F2D4D)]),
+    (NoorIcons.radio, 'الإذاعات الإسلامية', 'إذاعة القرآن الكريم وكبار القراء', [Color(0xFF5C3A7A), Color(0xFF3A1F52)]),
+    (NoorIcons.moon, 'القنوات الإسلامية', 'بث مباشر لقناة القرآن والسنة وغيرها', [Color(0xFF0F3D2E), Color(0xFF072218)]),
+    (NoorIcons.islamicStar, 'أسماء الله الحسنى', '99 اسماً مع معانيها وشرحها', [Color(0xFF8B6340), Color(0xFF5C3E1E)]),
+    (NoorIcons.headphones, 'القراء والاستماع', '50+ قارئ للقرآن الكريم', [Color(0xFF1A5C5C), Color(0xFF0D3B3B)]),
+    (NoorIcons.smartReader, 'قارئ التدبر الذكي', 'تدبر القرآن كلمةً بكلمة', [Color(0xFF7A3A1E), Color(0xFF4D2310)]),
+  ];
+
+  static const _features = <(String, String, List<Color>)>[
+    (NoorIcons.quranBook, 'القرآن الكريم كاملاً', [Color(0xFF2D6A4F), Color(0xFF1B4332)]),
+    (NoorIcons.headphones, '+٣٠ قارئاً عالمياً', [Color(0xFF1A5C5C), Color(0xFF0D3B3B)]),
+    (NoorIcons.duaHands, 'الأذكار والأدعية', [Color(0xFF5C3A7A), Color(0xFF3A1F52)]),
+    (NoorIcons.tasbih, 'السبحة الإلكترونية', [Color(0xFF8B6340), Color(0xFF5C3E1E)]),
+    (NoorIcons.hadith, 'الأحاديث — ٦ كتب', [Color(0xFF2D6A4F), Color(0xFF163828)]),
+    (NoorIcons.scroll, 'تفسير ميسر', [Color(0xFF7A5C1E), Color(0xFF4D3A10)]),
+    (NoorIcons.islamicStar, 'أسماء الله الحسنى', [Color(0xFF8B6340), Color(0xFF4D3210)]),
+    (NoorIcons.qiblaCompass, 'بوصلة القبلة', [Color(0xFF1E4D7B), Color(0xFF102840)]),
+    (NoorIcons.radio, 'الراديو والتلفزيون', [Color(0xFF5C3A7A), Color(0xFF2E1A42)]),
+    (NoorIcons.scroll, 'التاريخ الإسلامي', [Color(0xFF6B3A1E), Color(0xFF3D1E0A)]),
+    (NoorIcons.islamicStar, 'قصص الأنبياء — ٢٥ نبياً', [Color(0xFF5C4A1E), Color(0xFF3A2E0A)]),
+    (NoorIcons.smartReader, '+٥٨٢٠ سؤال إسلامي', [Color(0xFF7A3A1E), Color(0xFF4D2310)]),
+    (NoorIcons.hifz, 'اختبار الحفظ', [Color(0xFF1E4D3A), Color(0xFF0A2820)]),
+    (NoorIcons.prayerSteps, 'تعلم الصلاة والوضوء', [Color(0xFF2D5A1E), Color(0xFF1A3810)]),
+    (NoorIcons.smartReader, 'القراءة السريعة', [Color(0xFF4A1E5C), Color(0xFF2E1038)]),
+    (NoorIcons.moon, 'وضع ليلي + خلفيات', [Color(0xFF2A2A5C), Color(0xFF181832)]),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    // Screenshot/demo helper: ?page=settings opens the settings screen.
+    final demo = Uri.base.queryParameters['page'];
+    if (demo == 'settings') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => SettingsPage(state: AppScope.of(context))));
+        }
+      });
+    } else if (demo == 'share') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showShareSheet(context);
+      });
+    }
+  }
+
+  void _openSection(String title) {
+    Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => _SectionScaffold(title: title)));
+  }
+
+  void _showShareSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => const ShareChooserSheet(),
+    );
+  }
+
+  Future<void> _editName(AppState state) async {
+    final current = state.profile?.name ?? '';
+    final result = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _EditNameSheet(currentName: current),
+    );
+    if (result != null && result.trim().isNotEmpty && result != current) {
+      final p = state.profile!;
+      await state.saveProfile(UserProfile(
+          name: result.trim(), gender: p.gender, governorate: p.governorate));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final profile = state.profile;
+    final dark = context.isDark;
+    const taj = TextStyle(fontFamily: 'Tajawal');
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 110),
+      children: [
+        const Text('المزيد',
+            style: TextStyle(
+                fontFamily: 'Tajawal',
+                fontSize: 24,
+                fontWeight: FontWeight.bold)),
+        const SizedBox(height: 8),
+        if (profile != null)
+          Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: context.noorCard,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: context.noorBorder),
+              boxShadow: const [
+                BoxShadow(color: Color(0x14000000), blurRadius: 4)
+              ],
+            ),
+            child: Row(children: [
+              CircleAvatar(
+                radius: 20,
+                backgroundColor:
+                    NoorColors.primary.withValues(alpha: 0.2),
+                child: Text(
+                  profile.name.isEmpty ? '؟' : profile.name[0],
+                  style: const TextStyle(
+                      fontFamily: 'Tajawal',
+                      fontWeight: FontWeight.bold,
+                      color: NoorColors.primary),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(children: [
+                        Flexible(
+                          child: Text(profile.name,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontFamily: 'Tajawal',
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16)),
+                        ),
+                        const SizedBox(width: 6),
+                        InkWell(
+                          onTap: () => _editName(state),
+                          borderRadius: BorderRadius.circular(12),
+                          child: Container(
+                            width: 24,
+                            height: 24,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: const Color(0x1FC19A6B),
+                            ),
+                            child: const Icon(Icons.edit,
+                                size: 12, color: Color(0xB3C19A6B)),
+                          ),
+                        ),
+                      ]),
+                      Text(profile.governorate.name,
+                          overflow: TextOverflow.ellipsis,
+                          style: taj.copyWith(
+                              fontSize: 12, color: context.noorMutedFg)),
+                    ]),
+              ),
+            ]),
+          ),
+        ..._menu.map((item) => _MenuCard(
+              icon: item.$1,
+              label: item.$2,
+              desc: item.$3,
+              gradient: item.$4,
+              onTap: () => _openSection(item.$2),
+            )),
+        _MenuCard(
+          materialIcon: Icons.share,
+          label: 'الدال على الخير كفاعله',
+          desc: 'أرسل التطبيق لأحبابك لكي نتشارك الأجر',
+          gradient: const [Color(0xFF10B981), Color(0xFF047857)],
+          onTap: () => _showShareSheet(context),
+        ),
+        _MenuCard(
+          materialIcon: Icons.star,
+          label: 'قيّمنا وادعمنا',
+          desc: 'رأيك يساعدنا على تطوير "Noor App"',
+          gradient: const [Color(0xFFF59E0B), Color(0xFFB45309)],
+          onTap: () => launchUrl(
+              Uri.parse('https://noor-web-api-server.vercel.app/#reviews'),
+              mode: LaunchMode.externalApplication),
+        ),
+        _MenuCard(
+          materialIcon: Icons.settings_suggest_outlined,
+          label: 'الخصائص',
+          desc: 'الخلفية وحجم الخط وإعدادات التطبيق',
+          gradient: const [Color(0xFF5A4A8A), Color(0xFF3A2D6A)],
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => SettingsPage(state: AppScope.of(context)))),
+        ),
+        _DarkModeCard(dark: dark, onToggle: () => state.setDark(!dark)),
+        const SizedBox(height: 24),
+        _AboutCard(features: _features),
+      ],
+    );
+  }
+}
+
+/// Fullscreen scaffold wrapper for the 14 sections (stub until each is built).
+class _SectionScaffold extends StatelessWidget {
+  final String title;
+  const _SectionScaffold({required this.title});
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: context.isDark ? NoorColors.bgDark : NoorColors.bgLight,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        title: Text(title,
+            style: const TextStyle(
+                fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
+        centerTitle: true,
+      ),
+      body: StubPage(title: title),
+    );
+  }
+}
+
+class _MenuCard extends StatelessWidget {
+  final String? icon;
+  final IconData? materialIcon;
+  final String label, desc;
+  final List<Color> gradient;
+  final VoidCallback onTap;
+  const _MenuCard({
+    this.icon,
+    this.materialIcon,
+    required this.label,
+    required this.desc,
+    required this.gradient,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: context.noorCard,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                  color: context.noorBorder.withValues(alpha: 0.4)),
+            ),
+            child: Row(children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                    colors: gradient,
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: const [
+                    BoxShadow(color: Color(0x14000000), blurRadius: 4)
+                  ],
+                ),
+                child: Center(
+                  child: icon != null
+                      ? NoorIcon(icon!, size: 24, color: Colors.white)
+                      : Icon(materialIcon, size: 22, color: Colors.white),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label,
+                          style: const TextStyle(
+                              fontFamily: 'Tajawal',
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16)),
+                      Text(desc,
+                          style: TextStyle(
+                              fontFamily: 'Tajawal',
+                              fontSize: 12,
+                              color: context.noorMutedFg)),
+                    ]),
+              ),
+              Icon(Icons.chevron_left,
+                  size: 16,
+                  color: context.noorMutedFg.withValues(alpha: 0.5)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DarkModeCard extends StatelessWidget {
+  final bool dark;
+  final VoidCallback onToggle;
+  const _DarkModeCard({required this.dark, required this.onToggle});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: context.noorCard,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          onTap: onToggle,
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                  color: context.noorBorder.withValues(alpha: 0.4)),
+            ),
+            child: Row(children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                    colors: dark
+                        ? const [Color(0xFF0F172A), Color(0xFF1E1B4B)]
+                        : const [Color(0xFFF59E0B), Color(0xFFB45309)],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(
+                    dark ? Icons.nightlight_round : Icons.wb_sunny,
+                    color: Colors.white,
+                    size: 22),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(dark ? 'الوضع الليلي' : 'الوضع النهاري',
+                          style: const TextStyle(
+                              fontFamily: 'Tajawal',
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16)),
+                      Text(
+                          dark
+                              ? 'اضغط للتبديل إلى النهاري'
+                              : 'اضغط للتبديل إلى الليلي',
+                          style: TextStyle(
+                              fontFamily: 'Tajawal',
+                              fontSize: 12,
+                              color: context.noorMutedFg)),
+                    ]),
+              ),
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                width: 52,
+                height: 28,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  gradient: dark
+                      ? const LinearGradient(
+                          colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)])
+                      : null,
+                  color: dark ? null : const Color(0x1F000000),
+                  border: dark
+                      ? null
+                      : Border.all(
+                          color: const Color(0x1A000000), width: 1.5),
+                ),
+                child: AnimatedAlign(
+                  duration: const Duration(milliseconds: 300),
+                  alignment:
+                      dark ? Alignment.centerLeft : Alignment.centerRight,
+                  child: Container(
+                    width: 22,
+                    height: 22,
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white,
+                      boxShadow: [
+                        BoxShadow(
+                            color: Color(0x40000000), blurRadius: 4)
+                      ],
+                    ),
+                    child: Icon(
+                      dark ? Icons.nightlight_round : Icons.wb_sunny,
+                      size: 12,
+                      color: dark
+                          ? const Color(0xFF6366F1)
+                          : const Color(0xFFF59E0B),
+                    ),
+                  ),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Share chooser bottom sheet — 1:1 port of ShareChooserSheet.
+class ShareChooserSheet extends StatefulWidget {
+  const ShareChooserSheet({super.key});
+  @override
+  State<ShareChooserSheet> createState() => _ShareChooserSheetState();
+}
+
+class _ShareChooserSheetState extends State<ShareChooserSheet> {
+  static const appUrl = 'https://noor-web-api-server.vercel.app';
+  static const appTitle = 'تطبيق نُور - رفيقك الإسلامي الشامل';
+  static const message = 'تطبيق نـــور - رفيقك الإسلامي الشامل 🌙\n\n'
+      'النبي ﷺ قال: "الدال على الخير كفاعله". 🌸\n'
+      'حمله من اللينك ده، وشاركه مع حبايبك عشان الأجر يعم ويزيد:\n'
+      '🔗 $appUrl\n\n'
+      'نسألكم الدعاء بظهر الغيب 🤲';
+
+  bool _copied = false;
+  bool _instaCopied = false;
+
+  void _open(String url) {
+    launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final encMsg = Uri.encodeComponent(message);
+    final encUrl = Uri.encodeComponent(appUrl);
+    final encTitle = Uri.encodeComponent(appTitle);
+
+    final options = <_ShareOption>[
+      _ShareOption('واتساب', const Color(0xFF25D366), 'social_whatsapp',
+          () => _open('https://wa.me/?text=$encMsg')),
+      _ShareOption('فيسبوك', const Color(0xFF1877F2), 'social_facebook',
+          () => _open('https://www.facebook.com/sharer/sharer.php?u=$encUrl&quote=$encMsg')),
+      _ShareOption('تيليجرام', const Color(0xFF0088CC), 'social_telegram',
+          () => _open('https://t.me/share/url?url=$encUrl&text=$encMsg')),
+      _ShareOption('X (تويتر)', Colors.black, 'social_x',
+          () => _open('https://twitter.com/intent/tweet?text=$encMsg&url=$encUrl')),
+      _ShareOption('ماسنجر', const Color(0xFF0084FF), 'social_messenger',
+          () => _open('https://www.facebook.com/dialog/send?link=$encUrl&app_id=291494417864&redirect_uri=$encUrl')),
+      _ShareOption(_instaCopied ? 'تم النسخ!' : 'إنستجرام', null, 'social_instagram',
+          () async {
+        await Clipboard.setData(const ClipboardData(text: appUrl));
+        setState(() => _instaCopied = true);
+        await Future.delayed(const Duration(milliseconds: 800));
+        if (!mounted) return;
+        setState(() => _instaCopied = false);
+        _open('https://www.instagram.com/');
+      }, gradient: const [
+        Color(0xFFF09433),
+        Color(0xFFE6683C),
+        Color(0xFFDC2743),
+        Color(0xFFCC2366),
+        Color(0xFFBC1888)
+      ]),
+      _ShareOption('سناب شات', const Color(0xFFFFFC00), 'social_snapchat',
+          () => _open('https://www.snapchat.com/scan?attachmentUrl=$encUrl'),
+          darkIcon: true),
+      _ShareOption('لينكد إن', const Color(0xFF0A66C2), 'social_linkedin',
+          () => _open('https://www.linkedin.com/sharing/share-offsite/?url=$encUrl')),
+      _ShareOption('البريد', const Color(0xFFEA4335), null,
+          () => _open('mailto:?subject=$encTitle&body=$encMsg'),
+          materialIcon: Icons.mail_outline),
+      _ShareOption('رسالة SMS', const Color(0xFF34C759), null,
+          () => _open('sms:?body=$encMsg'),
+          materialIcon: Icons.message_outlined),
+      _ShareOption('مشاركة', NoorColors.primary, null, () async {
+        await Share.share(message, subject: appTitle);
+        if (mounted) Navigator.of(context).pop();
+      }, materialIcon: Icons.share, onPrimary: true),
+      _ShareOption(_copied ? 'تم النسخ!' : 'نسخ الرابط',
+          _copied ? const Color(0xFF4ADE80) : null, null, () async {
+        await Clipboard.setData(const ClipboardData(text: appUrl));
+        setState(() => _copied = true);
+        await Future.delayed(const Duration(seconds: 2));
+        if (mounted) setState(() => _copied = false);
+      }, materialIcon: _copied ? Icons.check : Icons.copy, secondary: !_copied),
+    ];
+
+    return Container(
+      decoration: BoxDecoration(
+        color: context.noorCard,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        border: Border(top: BorderSide(color: context.noorBorder)),
+      ),
+      padding: EdgeInsets.only(
+          top: 20, bottom: MediaQuery.of(context).padding.bottom + 20),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+                color: context.noorBorder,
+                borderRadius: BorderRadius.circular(2))),
+        const SizedBox(height: 16),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Row(children: [
+            const Expanded(
+              child: Text('الدال على الخير كفاعله',
+                  style: TextStyle(
+                      fontFamily: 'Tajawal',
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16)),
+            ),
+            InkWell(
+              onTap: () => Navigator.of(context).pop(),
+              borderRadius: BorderRadius.circular(14),
+              child: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.secondary,
+                    shape: BoxShape.circle),
+                child: Icon(Icons.close,
+                    size: 16, color: context.noorMutedFg),
+              ),
+            ),
+          ]),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: Text('اختر التطبيق وشاركنا الأجر والثواب',
+                style: TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 12,
+                    color: context.noorMutedFg)),
+          ),
+        ),
+        ConstrainedBox(
+          constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(context).size.height * 0.55),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: GridView.count(
+              crossAxisCount: 4,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 0.78,
+              children: options.map((o) => _shareButton(o)).toList(),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  Widget _shareButton(_ShareOption o) {
+    final iconColor =
+        o.darkIcon ? Colors.black : (o.secondary ? context.noorFg : Colors.white);
+    return InkWell(
+      onTap: o.action,
+      borderRadius: BorderRadius.circular(16),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          width: 56,
+          height: 56,
+          decoration: BoxDecoration(
+            color: o.gradient == null
+                ? (o.color ??
+                    (o.secondary
+                        ? Theme.of(context).colorScheme.secondary
+                        : NoorColors.primary))
+                : null,
+            gradient: o.gradient != null
+                ? LinearGradient(
+                    begin: Alignment.bottomRight,
+                    end: Alignment.topLeft,
+                    colors: o.gradient!)
+                : null,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: const [
+              BoxShadow(color: Color(0x14000000), blurRadius: 3)
+            ],
+          ),
+          child: Center(
+            child: o.asset != null
+                ? NoorIcon(o.asset!, size: 22, color: iconColor)
+                : Icon(o.materialIcon, size: 22, color: iconColor),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(o.label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            style: TextStyle(
+                fontFamily: 'Tajawal',
+                fontSize: 10,
+                fontWeight: FontWeight.w500,
+                height: 1.2,
+                color: context.noorFg.withValues(alpha: 0.8))),
+      ]),
+    );
+  }
+}
+
+class _ShareOption {
+  final String label;
+  final Color? color;
+  final String? asset;
+  final VoidCallback action;
+  final IconData? materialIcon;
+  final List<Color>? gradient;
+  final bool darkIcon, secondary, onPrimary;
+  const _ShareOption(this.label, this.color, this.asset, this.action,
+      {this.materialIcon,
+      this.gradient,
+      this.darkIcon = false,
+      this.secondary = false,
+      this.onPrimary = false});
+}
+
+class _EditNameSheet extends StatefulWidget {
+  final String currentName;
+  const _EditNameSheet({required this.currentName});
+  @override
+  State<_EditNameSheet> createState() => _EditNameSheetState();
+}
+
+class _EditNameSheetState extends State<_EditNameSheet> {
+  late final TextEditingController _ctrl =
+      TextEditingController(text: widget.currentName);
+
+  @override
+  Widget build(BuildContext context) {
+    final unchanged = _ctrl.text.trim().isEmpty ||
+        _ctrl.text.trim() == widget.currentName;
+    return Padding(
+      padding:
+          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: Container(
+        margin: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: context.noorCard,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: context.noorBorder),
+        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+            child: Row(children: [
+              InkWell(
+                onTap: () => Navigator.of(context).pop(),
+                borderRadius: BorderRadius.circular(16),
+                child: Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Theme.of(context)
+                          .colorScheme
+                          .secondary
+                          .withValues(alpha: 0.6)),
+                  child: Icon(Icons.close,
+                      size: 16, color: context.noorMutedFg),
+                ),
+              ),
+              const Expanded(
+                child: Text('تعديل الاسم',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontFamily: 'Tajawal',
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16)),
+              ),
+              const SizedBox(width: 32),
+            ]),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+            child: Column(children: [
+              TextField(
+                controller: _ctrl,
+                autofocus: true,
+                maxLength: 30,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold),
+                decoration: InputDecoration(
+                  hintText: 'أدخل اسمك',
+                  counterText: '',
+                  filled: true,
+                  fillColor: Theme.of(context)
+                      .colorScheme
+                      .secondary
+                      .withValues(alpha: 0.3),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: context.noorBorder),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide:
+                        const BorderSide(color: NoorColors.primary, width: 2),
+                  ),
+                ),
+                onChanged: (_) => setState(() {}),
+                onSubmitted: (_) {
+                  if (!unchanged) Navigator.of(context).pop(_ctrl.text);
+                },
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: unchanged
+                      ? null
+                      : () => Navigator.of(context).pop(_ctrl.text),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    backgroundColor: NoorColors.primary,
+                    disabledBackgroundColor:
+                        const Color(0x33C19A6B),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                  ),
+                  child: Text('حفظ الاسم',
+                      style: TextStyle(
+                          fontFamily: 'Tajawal',
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          color: unchanged
+                              ? const Color(0x808B5E3C)
+                              : Colors.white)),
+                ),
+              ),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+class _AboutCard extends StatelessWidget {
+  final List<(String, String, List<Color>)> features;
+  const _AboutCard({required this.features});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: context.noorCard,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: NoorColors.primary.withValues(alpha: 0.2)),
+      ),
+      child: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
+          child: Column(children: [
+            Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(22),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x80C19A6B), blurRadius: 30)
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(22),
+                child: Image.asset('assets/images/logo.png',
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+              ),
+            ),
+            const SizedBox(height: 12),
+            const Text('نُـور',
+                style: TextStyle(
+                    fontFamily: 'Amiri',
+                    fontSize: 42,
+                    fontWeight: FontWeight.w900,
+                    height: 1.1,
+                    color: NoorColors.primary)),
+            const SizedBox(height: 4),
+            Text('Noor App · الإصدار 3.3',
+                style: TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 12,
+                    letterSpacing: 1.5,
+                    color: context.noorMutedFg)),
+            const SizedBox(height: 12),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Container(
+                  width: 64,
+                  height: 1,
+                  color: NoorColors.primary.withValues(alpha: 0.3)),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12),
+                child: Icon(Icons.star, size: 14, color: Color(0x99C19A6B)),
+              ),
+              Container(
+                  width: 64,
+                  height: 1,
+                  color: NoorColors.primary.withValues(alpha: 0.3)),
+            ]),
+          ]),
+        ),
+        Divider(
+            height: 1, color: NoorColors.primary.withValues(alpha: 0.1)),
+        Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(children: [
+            Text(
+              'رفيقك الإسلامي الشامل، صُمِّم لمساعدة المسلمين على تعزيز صلتهم بالله وإحياء سنة النبي ﷺ في حياتهم اليومية.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontFamily: 'Tajawal',
+                  fontSize: 14,
+                  height: 2,
+                  color: context.noorFg.withValues(alpha: 0.75)),
+            ),
+            const SizedBox(height: 16),
+            Text('مميزات التطبيق',
+                style: TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.2,
+                    color: NoorColors.primary.withValues(alpha: 0.7))),
+            const SizedBox(height: 10),
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              childAspectRatio: 3.4,
+              children: features
+                  .map((f) => Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .secondary
+                              .withValues(alpha: 0.3),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(children: [
+                          Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topRight,
+                                end: Alignment.bottomLeft,
+                                colors: f.$3,
+                              ),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Center(
+                                child: NoorIcon(f.$1,
+                                    size: 14, color: Colors.white)),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(f.$2,
+                                style: TextStyle(
+                                    fontFamily: 'Tajawal',
+                                    fontSize: 11,
+                                    height: 1.2,
+                                    color: context.noorFg
+                                        .withValues(alpha: 0.8))),
+                          ),
+                        ]),
+                      ))
+                  .toList(),
+            ),
+            const SizedBox(height: 20),
+            Text('تصميم وتطوير',
+                style: TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 12,
+                    color: context.noorMutedFg)),
+            const Text('سيف كامل',
+                style: TextStyle(
+                    fontFamily: 'Amiri',
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    color: NoorColors.primary)),
+            Text('مطوّر تطبيق نُور',
+                style: TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 10,
+                    color: context.noorMutedFg.withValues(alpha: 0.6))),
+            const SizedBox(height: 12),
+            InkWell(
+              onTap: () => launchUrl(
+                  Uri.parse('https://noorapp10000-web.github.io/Noooooor/'),
+                  mode: LaunchMode.externalApplication),
+              child: const Text('سياسة الخصوصية',
+                  style: TextStyle(
+                      fontFamily: 'Tajawal',
+                      fontSize: 11,
+                      decoration: TextDecoration.underline,
+                      color: Color(0x99C19A6B))),
+            ),
+            const SizedBox(height: 4),
+            Text('جميع الحقوق محفوظة © 2026',
+                style: TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 10,
+                    color: context.noorMutedFg.withValues(alpha: 0.4))),
+          ]),
+        ),
+      ]),
+    );
+  }
+}

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'theme.dart';
 import 'icons.dart';
+import 'app_scope.dart';
 import 'pages/home.dart';
-import 'pages/stub.dart';
 import 'pages/quran.dart';
 import 'pages/azkar.dart';
 import 'pages/tasbih.dart';
 import 'pages/rankings.dart';
+import 'pages/more.dart';
 
 /// App shell with the 6-tab bottom nav — 1:1 port of BottomNav.tsx.
 class Shell extends StatefulWidget {
@@ -46,16 +47,22 @@ class _ShellState extends State<Shell> {
       const AzkarPage(),
       const TasbihPage(),
       const RankingsPage(),
-      const StubPage(title: 'المزيد'),
+      const MorePage(),
     ];
+    final hasBg = AppScope.of(context).hasBg;
     return Scaffold(
       extendBody: true,
-      body: NoorPatternBackground(
-        child: SafeArea(
-          bottom: false,
-          child: IndexedStack(index: _index, children: pages),
-        ),
-      ),
+      backgroundColor: hasBg ? Colors.transparent : null,
+      body: hasBg
+          ? SafeArea(
+              bottom: false,
+              child: IndexedStack(index: _index, children: pages))
+          : NoorPatternBackground(
+              child: SafeArea(
+                bottom: false,
+                child: IndexedStack(index: _index, children: pages),
+              ),
+            ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: context.noorCard.withValues(alpha: NoorColors.cardOpacity),

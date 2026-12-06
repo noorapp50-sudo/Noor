@@ -57,6 +57,17 @@ class AppState extends ChangeNotifier {
   bool isDark = false;
   UserProfile? profile;
 
+  // App-appearance settings (keys match the web app).
+  double fontScale = 1; // app_font_scale
+  double cardOpacity = 0.92; // app_card_opacity
+  String bgType = 'none'; // app_bg_type: none | preset | custom
+  String bgPreset = 'bg1'; // app_bg_preset
+  String bgCustom = ''; // app_bg_custom (base64 data-url)
+
+  bool get hasBg => bgType != 'none';
+  String? get bgPresetAsset =>
+      bgType == 'preset' ? 'assets/images/bg/$bgPreset.webp' : null;
+
   Future<void> load() async {
     // Screenshot/demo helper: ?demo=1 seeds a profile (web only).
     if (kIsWeb && Uri.base.queryParameters['demo'] == '1') {
@@ -69,6 +80,11 @@ class AppState extends ChangeNotifier {
     }
     final p = await SharedPreferences.getInstance();
     isDark = p.getString(_kTheme) == 'dark';
+    fontScale = p.getDouble('app_font_scale') ?? 1;
+    cardOpacity = p.getDouble('app_card_opacity') ?? 0.92;
+    bgType = p.getString('app_bg_type') ?? 'none';
+    bgPreset = p.getString('app_bg_preset') ?? 'bg1';
+    bgCustom = p.getString('app_bg_custom') ?? '';
     final name = p.getString(_kName);
     final govId = p.getString(_kGov);
     if (name != null && govId != null) {
@@ -79,6 +95,41 @@ class AppState extends ChangeNotifier {
     }
     loaded = true;
     notifyListeners();
+  }
+
+  Future<void> setFontScale(double v) async {
+    fontScale = v;
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    await p.setDouble('app_font_scale', v);
+  }
+
+  Future<void> setCardOpacity(double v) async {
+    cardOpacity = v;
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    await p.setDouble('app_card_opacity', v);
+  }
+
+  Future<void> setBgType(String v) async {
+    bgType = v;
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    await p.setString('app_bg_type', v);
+  }
+
+  Future<void> setBgPreset(String v) async {
+    bgPreset = v;
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    await p.setString('app_bg_preset', v);
+  }
+
+  Future<void> setBgCustom(String v) async {
+    bgCustom = v;
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    await p.setString('app_bg_custom', v);
   }
 
   Future<void> setDark(bool v) async {
