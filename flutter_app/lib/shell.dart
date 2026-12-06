@@ -1,0 +1,115 @@
+import 'package:flutter/material.dart';
+import 'theme.dart';
+import 'icons.dart';
+import 'pages/home.dart';
+import 'pages/stub.dart';
+
+/// App shell with the 6-tab bottom nav — 1:1 port of BottomNav.tsx.
+class Shell extends StatefulWidget {
+  const Shell({super.key});
+
+  @override
+  State<Shell> createState() => _ShellState();
+}
+
+class _ShellState extends State<Shell> {
+  int _index = 0;
+
+  static const _items = [
+    (NoorIcons.navHome, 'الرئيسية'),
+    (NoorIcons.navQuran, 'القرآن'),
+    (NoorIcons.navAzkar, 'الأذكار'),
+    (NoorIcons.navTasbih, 'التسبيح'),
+    (NoorIcons.navRanking, 'إحصائياتي'),
+    (NoorIcons.navMore, 'المزيد'),
+  ];
+
+  static const _titles = [
+    'الرئيسية',
+    'القرآن الكريم',
+    'الأذكار',
+    'التسبيح',
+    'إحصائياتي',
+    'المزيد',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = [
+      const HomePage(),
+      const StubPage(title: 'القرآن الكريم'),
+      const StubPage(title: 'الأذكار'),
+      const StubPage(title: 'التسبيح'),
+      const StubPage(title: 'إحصائياتي'),
+      const StubPage(title: 'المزيد'),
+    ];
+    return Scaffold(
+      extendBody: true,
+      body: NoorPatternBackground(
+        child: SafeArea(
+          bottom: false,
+          child: IndexedStack(index: _index, children: pages),
+        ),
+      ),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: context.noorCard.withValues(alpha: NoorColors.cardOpacity),
+          border: Border(
+            top: BorderSide(
+                color: context.noorBorder.withValues(alpha: 0.5), width: 1),
+          ),
+        ),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 64,
+            child: Row(
+              children: [
+                for (var i = 0; i < _items.length; i++)
+                  Expanded(child: _navItem(i)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _navItem(int i) {
+    final active = _index == i;
+    final color =
+        active ? NoorColors.primary : context.noorMutedFg;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => setState(() => _index = i),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            padding: const EdgeInsets.all(6),
+            transform:
+                active ? (Matrix4.identity()..scale(1.08)) : Matrix4.identity(),
+            decoration: BoxDecoration(
+              color: active
+                  ? NoorColors.primary.withValues(alpha: 0.12)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: NoorIcon(_items[i].$1, size: 22, color: color),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            _items[i].$2,
+            style: TextStyle(
+              fontFamily: 'Tajawal',
+              fontSize: 10,
+              fontWeight: active ? FontWeight.bold : FontWeight.w500,
+              color: active ? color : color.withValues(alpha: 0.6),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

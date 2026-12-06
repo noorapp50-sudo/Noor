@@ -1,0 +1,99 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class Governorate {
+  final String id, name;
+  final double lat, lng;
+  final String flag;
+  const Governorate(this.id, this.name, this.lat, this.lng)
+      : flag = 'assets/images/flags/$id.webp';
+}
+
+const kGovernorates = <Governorate>[
+  Governorate('cairo', 'القاهرة', 30.0444, 31.2357),
+  Governorate('giza', 'الجيزة', 30.0131, 31.2089),
+  Governorate('alex', 'الإسكندرية', 31.2001, 29.9187),
+  Governorate('dakahlia', 'الدقهلية', 31.0364, 31.3807),
+  Governorate('redsea', 'البحر الأحمر', 27.2579, 33.8116),
+  Governorate('beheira', 'البحيرة', 30.8473, 30.3445),
+  Governorate('fayoum', 'الفيوم', 29.3084, 30.8428),
+  Governorate('gharbia', 'الغربية', 30.8667, 31.0333),
+  Governorate('ismailia', 'الإسماعيلية', 30.5965, 32.2715),
+  Governorate('menoufia', 'المنوفية', 30.4865, 30.9876),
+  Governorate('minya', 'المنيا', 28.0871, 30.7618),
+  Governorate('qalyubia', 'القليوبية', 30.3292, 31.2168),
+  Governorate('newvalley', 'الوادي الجديد', 25.4395, 30.5501),
+  Governorate('sharqia', 'الشرقية', 30.7396, 31.7196),
+  Governorate('southsinai', 'جنوب سيناء', 29.5553, 34.3428),
+  Governorate('kafrelsheikh', 'كفر الشيخ', 31.1107, 30.9388),
+  Governorate('matruh', 'مطروح', 31.3543, 27.2373),
+  Governorate('luxor', 'الأقصر', 25.6872, 32.6396),
+  Governorate('aswan', 'أسوان', 24.0889, 32.8998),
+  Governorate('asyut', 'أسيوط', 27.1809, 31.1837),
+  Governorate('benisuef', 'بني سويف', 29.0661, 31.0994),
+  Governorate('portsaid', 'بورسعيد', 31.2653, 32.3019),
+  Governorate('damietta', 'دمياط', 31.4165, 31.8133),
+  Governorate('sohag', 'سوهاج', 26.5591, 31.6957),
+  Governorate('northsinai', 'شمال سيناء', 30.2849, 33.6245),
+  Governorate('suez', 'السويس', 29.9668, 32.5498),
+  Governorate('qena', 'قنا', 26.1551, 32.7160),
+];
+
+class UserProfile {
+  String name;
+  String gender; // male | female
+  Governorate governorate;
+  UserProfile({required this.name, required this.gender, required this.governorate});
+}
+
+class AppState extends ChangeNotifier {
+  static const _kTheme = 'noor_theme';
+  static const _kName = 'noor_name';
+  static const _kGender = 'noor_gender';
+  static const _kGov = 'noor_gov';
+
+  bool loaded = false;
+  bool isDark = false;
+  UserProfile? profile;
+
+  Future<void> load() async {
+    // Screenshot/demo helper: ?demo=1 seeds a profile (web only).
+    if (kIsWeb && Uri.base.queryParameters['demo'] == '1') {
+      isDark = Uri.base.queryParameters['theme'] == 'dark';
+      profile = UserProfile(
+          name: 'سيف', gender: 'male', governorate: kGovernorates[21]);
+      loaded = true;
+      notifyListeners();
+      return;
+    }
+    final p = await SharedPreferences.getInstance();
+    isDark = p.getString(_kTheme) == 'dark';
+    final name = p.getString(_kName);
+    final govId = p.getString(_kGov);
+    if (name != null && govId != null) {
+      final gov = kGovernorates.firstWhere((g) => g.id == govId,
+          orElse: () => kGovernorates.first);
+      profile = UserProfile(
+          name: name, gender: p.getString(_kGender) ?? 'male', governorate: gov);
+    }
+    loaded = true;
+    notifyListeners();
+  }
+
+  Future<void> setDark(bool v) async {
+    isDark = v;
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    await p.setString(_kTheme, v ? 'dark' : 'light');
+  }
+
+  Future<void> saveProfile(UserProfile pr) async {
+    profile = pr;
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    await p.setString(_kName, pr.name);
+    await p.setString(_kGender, pr.gender);
+    await p.setString(_kGov, pr.governorate.id);
+  }
+}

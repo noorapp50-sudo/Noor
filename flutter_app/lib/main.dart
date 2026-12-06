@@ -1,0 +1,136 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'theme.dart';
+import 'state.dart';
+import 'splash.dart';
+import 'login.dart';
+import 'shell.dart';
+import 'app_scope.dart';
+
+void main() {
+  initializeDateFormatting('ar');
+  runApp(const NoorApp());
+}
+
+class NoorApp extends StatefulWidget {
+  const NoorApp({super.key});
+
+  @override
+  State<NoorApp> createState() => _NoorAppState();
+}
+
+class _NoorAppState extends State<NoorApp> {
+  final AppState _state = AppState();
+  bool _splashDone = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _state.load().then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _state,
+      builder: (context, _) {
+        return MaterialApp(
+          title: 'نور — رفيقك الإسلامي الشامل',
+          debugShowCheckedModeBanner: false,
+          theme: noorLightTheme(),
+          darkTheme: noorDarkTheme(),
+          themeMode: _state.isDark ? ThemeMode.dark : ThemeMode.light,
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          builder: (context, child) => Directionality(
+            textDirection: TextDirection.rtl,
+            child: child ?? const SizedBox.shrink(),
+          ),
+          home: Stack(
+            children: [
+              if (!_state.loaded)
+                const _LoadingScreen()
+              else if (_state.profile == null)
+                AppScope(state: _state, child: LoginScreen(state: _state))
+              else
+                AppScope(state: _state, child: const Shell()),
+              if (!_splashDone)
+                SplashScreen(onDone: () => setState(() => _splashDone = true)),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _LoadingScreen extends StatelessWidget {
+  const _LoadingScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment(-0.5, -1),
+          end: Alignment(0.5, 1),
+          colors: [Color(0xFFF8EDD8), Color(0xFFEAD9B5), Color(0xFFF5ECD0)],
+        ),
+      ),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 80,
+              height: 80,
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                  colors: [Color(0xFFF5E6CC), Color(0xFFE8D4A8)],
+                ),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: const Color(0x80C19A6B), width: 1.5),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x66C19A6B), blurRadius: 32),
+                ],
+              ),
+              child: Image.asset('assets/images/logo.png'),
+            ),
+            const SizedBox(height: 16),
+            ShaderMask(
+              shaderCallback: (r) => const LinearGradient(
+                colors: [Color(0xFFE8C98A), Color(0xFFC19A6B), Color(0xFFA07840)],
+              ).createShader(r),
+              child: const Text('نُور',
+                  style: TextStyle(
+                      fontFamily: 'Amiri',
+                      fontSize: 30,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white)),
+            ),
+            const SizedBox(height: 8),
+            const SizedBox(
+              width: 32,
+              height: 32,
+              child: CircularProgressIndicator(
+                strokeWidth: 3,
+                color: Color(0xFFC19A6B),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

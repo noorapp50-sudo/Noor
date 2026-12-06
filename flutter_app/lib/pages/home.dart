@@ -1,0 +1,812 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'dart:ui' as ui;
+import 'package:adhan/adhan.dart';
+import 'package:hijri/hijri_calendar.dart';
+import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../theme.dart';
+import '../icons.dart';
+import '../state.dart';
+import '../daily_ayahs_data.dart';
+import '../app_scope.dart';
+
+/// Home screen — 1:1 port of Home.tsx.
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  static const _kHijriAdjust = 'noor_hijri_adjust';
+
+  int _dateOffset = 0;
+  int _hijriAdjust = 0;
+  Timer? _ticker;
+  String _countdown = '00:00:00';
+
+  static const _prayers = [
+    ('fajr', 'الفجر'),
+    ('sunrise', 'الشروق'),
+    ('dhuhr', 'الظهر'),
+    ('asr', 'العصر'),
+    ('maghrib', 'المغرب'),
+    ('isha', 'العشاء'),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) {
+      final v = p.getInt(_kHijriAdjust) ?? 0;
+      if (mounted && v != 0) setState(() => _hijriAdjust = v);
+    });
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    _tick();
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  PrayerTimes _timesFor(DateTime date, double lat, double lng) {
+    final coords = Coordinates(lat, lng);
+    final params = CalculationMethod.egyptian.getParameters();
+    return PrayerTimes(coords, DateComponents.from(date), params);
+  }
+
+  Map<String, DateTime> _timesMap(PrayerTimes pt) => {
+        'fajr': pt.fajr,
+        'sunrise': pt.sunrise,
+        'dhuhr': pt.dhuhr,
+        'asr': pt.asr,
+        'maghrib': pt.maghrib,
+        'isha': pt.isha,
+      };
+
+  (String, DateTime)? _nextPrayer(Map<String, DateTime> times) {
+    final now = DateTime.now();
+    for (final p in _prayers) {
+      final t = times[p.$1]!;
+      if (t.isAfter(now)) return (p.$2, t);
+    }
+    return (_prayers.first.$2, times['fajr']!);
+  }
+
+  void _tick() {
+    if (!mounted) return;
+    final profile = AppScope.of(context).profile;
+    if (profile == null || _dateOffset != 0) return;
+    final times =
+        _timesMap(_timesFor(DateTime.now(), profile.governorate.lat, profile.governorate.lng));
+    final next = _nextPrayer(times);
+    if (next == null) return;
+    var diff = next.$2.difference(DateTime.now());
+    if (diff.isNegative) diff += const Duration(days: 1);
+    final hh = diff.inHours.toString().padLeft(2, '0');
+    final mm = (diff.inMinutes % 60).toString().padLeft(2, '0');
+    final ss = (diff.inSeconds % 60).toString().padLeft(2, '0');
+    final s = '$hh:$mm:$ss';
+    if (s != _countdown && mounted) setState(() => _countdown = s);
+  }
+
+  void _changeHijriAdjust(int delta) async {
+    final next = _hijriAdjust + delta;
+    setState(() => _hijriAdjust = next);
+    final p = await SharedPreferences.getInstance();
+    await p.setInt(_kHijriAdjust, next);
+  }
+
+  String _fmt12(DateTime t) {
+    final h12 = t.hour % 12 == 0 ? 12 : t.hour % 12;
+    final period = t.hour < 12 ? 'ص' : 'م';
+    return '$h12:${t.minute.toString().padLeft(2, '0')} $period';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final profile = state.profile;
+    if (profile == null) return const SizedBox.shrink();
+
+    final displayDate = DateTime.now().add(Duration(days: _dateOffset));
+    final times = _timesMap(
+        _timesFor(displayDate, profile.governorate.lat, profile.governorate.lng));
+    final next = _dateOffset == 0 ? _nextPrayer(times) : null;
+
+    // Hijri label (with manual adjust)
+    HijriCalendar.language = 'ar';
+    final h = HijriCalendar.fromDate(
+        displayDate.add(Duration(days: _hijriAdjust)));
+    final hijriLabel = '${h.hDay} ${h.longMonthName} ${h.hYear} هـ';
+    final gregorianLabel =
+        DateFormat('EEEE، d MMMM y', 'ar').format(displayDate);
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 96),
+      children: [
+        _headerBanner(hijriLabel, gregorianLabel, next),
+        const SizedBox(height: 20),
+        _prayerGrid(times, next?.$1, profile),
+        const SizedBox(height: 20),
+        const DailyAyahCard(),
+        const SizedBox(height: 20),
+        // HomeTracker placeholder — ported in a later pass
+        const SizedBox(height: 8),
+        _dhikrFooter(),
+      ],
+    );
+  }
+
+  Widget _headerBanner(
+      String hijriLabel, String gregorianLabel, (String, DateTime)? next) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.bottomLeft,
+          end: Alignment.topRight,
+          colors: [
+            NoorColors.primary,
+            NoorColors.primary.withValues(alpha: 0.8)
+          ],
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+              color: NoorColors.primary.withValues(alpha: 0.2),
+              blurRadius: 24,
+              offset: const Offset(0, 8)),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          Positioned(
+            top: -48,
+            right: -48,
+            child: _glow(160, Colors.white.withValues(alpha: 0.10)),
+          ),
+          Positioned(
+            bottom: -32,
+            left: -32,
+            child: _glow(96, Colors.white.withValues(alpha: 0.05)),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              children: [
+                // Date row with arrows (RTL: right arrow = previous day)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _roundArrow(Icons.chevron_right,
+                        () => setState(() => _dateOffset--)),
+                    const SizedBox(width: 8),
+                    Column(
+                      children: [
+                        Text(hijriLabel,
+                            style: const TextStyle(
+                                fontFamily: 'Tajawal',
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                                color: Color(0xE6FFFFFF))),
+                        const SizedBox(height: 2),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _adjBtn('−2', () => _changeHijriAdjust(-2)),
+                            _adjBtn('−1', () => _changeHijriAdjust(-1)),
+                            if (_hijriAdjust != 0)
+                              GestureDetector(
+                                onTap: () => _changeHijriAdjust(-_hijriAdjust),
+                                child: Container(
+                                  margin: const EdgeInsets.symmetric(
+                                      horizontal: 2),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0x66C19A6B),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    '${_hijriAdjust > 0 ? '+$_hijriAdjust' : _hijriAdjust} ✕',
+                                    style: const TextStyle(
+                                        fontFamily: 'Tajawal',
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white),
+                                  ),
+                                ),
+                              ),
+                            _adjBtn('+1', () => _changeHijriAdjust(1)),
+                            _adjBtn('+2', () => _changeHijriAdjust(2)),
+                          ],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(width: 8),
+                    _roundArrow(Icons.chevron_left,
+                        () => setState(() => _dateOffset++)),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(gregorianLabel,
+                    style: const TextStyle(
+                        fontFamily: 'Tajawal',
+                        fontSize: 12,
+                        color: Color(0x8CFFFFFF))),
+                if (_dateOffset != 0)
+                  GestureDetector(
+                    onTap: () => setState(() => _dateOffset = 0),
+                    child: Text(
+                      '${_dateOffset > 0 ? '+$_dateOffset' : _dateOffset} أيام — العودة لليوم',
+                      style: const TextStyle(
+                          fontFamily: 'Tajawal',
+                          fontSize: 12,
+                          color: Color(0x99FFFFFF),
+                          decoration: TextDecoration.underline),
+                    ),
+                  ),
+                const SizedBox(height: 12),
+                const Text('تطبيق نُـور',
+                    style: TextStyle(fontFamily: 'Amiri', fontSize: 30, color: Colors.white)),
+                const SizedBox(height: 12),
+                if (_dateOffset == 0 && next != null)
+                  _countdownCard(next)
+                else if (_dateOffset != 0)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                    ),
+                    child: Center(
+                      child: Text(
+                        _dateOffset > 0
+                            ? 'مواقيت بعد $_dateOffset ${_dateOffset == 1 ? 'يوم' : 'أيام'}'
+                            : 'مواقيت قبل ${_dateOffset.abs()} ${_dateOffset.abs() == 1 ? 'يوم' : 'أيام'}',
+                        style: const TextStyle(
+                            fontFamily: 'Tajawal',
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _glow(double size, Color color) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: color,
+          backgroundBlendMode: BlendMode.screen,
+        ),
+      );
+
+  Widget _roundArrow(IconData icon, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.15),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, size: 16, color: Colors.white),
+      ),
+    );
+  }
+
+  Widget _adjBtn(String label, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.22),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Text(label,
+            style: const TextStyle(
+                fontFamily: 'Tajawal',
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+                color: Color(0xBFFFFFFF))),
+      ),
+    );
+  }
+
+  Widget _countdownCard((String, DateTime) next) {
+    final segs = _countdown.split(':');
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.30),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+      ),
+      child: Column(
+        children: [
+          const Text('الصلاة القادمة',
+              style: TextStyle(
+                  fontFamily: 'Tajawal',
+                  fontSize: 12,
+                  letterSpacing: 3,
+                  color: Color(0x99FFFFFF))),
+          const SizedBox(height: 4),
+          Text(next.$1,
+              style: const TextStyle(
+                  fontFamily: 'Amiri',
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  shadows: [Shadow(color: Color(0x4D000000), blurRadius: 8, offset: Offset(0, 1))])),
+          const SizedBox(height: 8),
+          Directionality(
+            textDirection: ui.TextDirection.ltr,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < segs.length; i++) ...[
+                  Container(
+                    constraints: const BoxConstraints(minWidth: 52),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.3),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(segs[i],
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                            fontFamily: 'Tajawal',
+                            fontSize: 30,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: -0.5,
+                            color: Colors.white)),
+                  ),
+                  if (i < segs.length - 1)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 4, left: 4, right: 4),
+                      child: Text(':',
+                          style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0x99FFFFFF))),
+                    ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(_fmt12(next.$2),
+              style: const TextStyle(
+                  fontFamily: 'Tajawal',
+                  fontSize: 12,
+                  color: Color(0x99FFFFFF))),
+        ],
+      ),
+    );
+  }
+
+  Widget _prayerGrid(
+      Map<String, DateTime> times, String? nextName, UserProfile profile) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: context.noorCard.withValues(alpha: NoorColors.cardOpacity),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: context.noorBorder),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 8),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  NoorIcon(NoorIcons.mosque, size: 22, color: NoorColors.primary),
+                  const SizedBox(width: 8),
+                  const Text('مواقيت الصلاة',
+                      style: TextStyle(
+                          fontFamily: 'Tajawal',
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold)),
+                ],
+              ),
+              GestureDetector(
+                onTap: () => _showGovPicker(context, profile),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: NoorColors.primary.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.location_on,
+                          size: 12, color: NoorColors.primary),
+                      const SizedBox(width: 4),
+                      Text(profile.governorate.name,
+                          style: const TextStyle(
+                              fontFamily: 'Tajawal',
+                              fontSize: 12,
+                              color: NoorColors.primary)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 2.6,
+            children: [
+              for (final p in _prayers)
+                _prayerTile(p.$2, _fmt12(times[p.$1]!),
+                    _dateOffset == 0 && nextName == p.$2),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _prayerTile(String name, String time, bool isNext) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: BoxDecoration(
+        color: isNext
+            ? NoorColors.primary.withValues(alpha: 0.15)
+            : Theme.of(context).colorScheme.secondary.withValues(alpha: 0.4),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isNext
+              ? NoorColors.primary.withValues(alpha: 0.5)
+              : context.noorBorder.withValues(alpha: 0.4),
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(name,
+              style: TextStyle(
+                  fontFamily: 'Tajawal',
+                  fontSize: 14,
+                  fontWeight: isNext ? FontWeight.bold : FontWeight.w500,
+                  color: isNext
+                      ? NoorColors.primary
+                      : context.noorFg.withValues(alpha: 0.7))),
+          Text(time,
+              style: TextStyle(
+                  fontFamily: 'Tajawal',
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: isNext
+                      ? NoorColors.primary
+                      : context.noorFg.withValues(alpha: 0.9))),
+        ],
+      ),
+    );
+  }
+
+  Widget _dhikrFooter() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
+      child: Column(
+        children: [
+          Container(
+            height: 1,
+            margin: const EdgeInsets.only(bottom: 16),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: [
+                Colors.transparent,
+                context.noorFg.withValues(alpha: 0.2),
+                Colors.transparent,
+              ]),
+            ),
+          ),
+          Text(
+            'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ ۝ البقرة: 201',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+                fontFamily: 'Amiri',
+                fontSize: 14,
+                height: 2,
+                color: context.noorMutedFg),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showGovPicker(BuildContext context, UserProfile profile) {
+    final state = AppScope.of(context);
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        return Container(
+          decoration: BoxDecoration(
+            color: context.isDark ? NoorColors.bgDark : NoorColors.bgLight,
+            borderRadius:
+                const BorderRadius.vertical(top: Radius.circular(24)),
+            border: Border.all(color: const Color(0x33C19A6B)),
+          ),
+          child: SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('اختر محافظتك',
+                          style: TextStyle(
+                              fontFamily: 'Tajawal',
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: NoorColors.primary)),
+                      GestureDetector(
+                        onTap: () => Navigator.pop(ctx),
+                        child: Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: NoorColors.primary.withValues(alpha: 0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(Icons.close,
+                              size: 16, color: NoorColors.primary),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                      maxHeight: MediaQuery.of(ctx).size.height * 0.55),
+                  child: GridView.builder(
+                    shrinkWrap: true,
+                    padding: const EdgeInsets.all(12),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3,
+                            mainAxisSpacing: 8,
+                            crossAxisSpacing: 8,
+                            childAspectRatio: 1.05),
+                    itemCount: kGovernorates.length,
+                    itemBuilder: (_, i) {
+                      final gov = kGovernorates[i];
+                      final active = profile.governorate.id == gov.id;
+                      return GestureDetector(
+                        onTap: () {
+                          state.saveProfile(UserProfile(
+                              name: profile.name,
+                              gender: profile.gender,
+                              governorate: gov));
+                          Navigator.pop(ctx);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: NoorColors.primary
+                                .withValues(alpha: active ? 0.18 : 0.05),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: NoorColors.primary
+                                  .withValues(alpha: active ? 0.6 : 0.15),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                width: 44,
+                                height: 28,
+                                decoration: BoxDecoration(
+                                  color: NoorColors.primary.withValues(alpha: 0.08),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: Image.asset(gov.flag,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) =>
+                                        const SizedBox.shrink()),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(gov.name,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                      fontFamily: 'Tajawal',
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      color: active
+                                          ? const Color(0xFF8B6340)
+                                          : context.noorFg)),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// آية اليوم — port of the DailyAyah card in Home.tsx.
+class DailyAyahCard extends StatelessWidget {
+  const DailyAyahCard({super.key});
+
+  DailyAyah _today() {
+    final now = DateTime.now();
+    final start = DateTime(now.year, 1, 0);
+    final dayOfYear = now.difference(start).inDays;
+    return kDailyAyahs[dayOfYear % kDailyAyahs.length];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ayah = _today();
+    final isDark = context.isDark;
+    final titleColor = isDark ? NoorColors.primary : const Color(0xFF7A4F1E);
+    final badgeColor = isDark ? const Color(0xFFE8C98A) : const Color(0xFF8B5E2A);
+    final ayahColor = isDark
+        ? const Color(0xEEFFF8E6)
+        : const Color(0xE6190F05);
+
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: isDark
+              ? const [Color(0xF21E1405), Color(0xE6322008)]
+              : const [Color(0xFAFFF8EB), Color(0xF2F4EAD2)],
+        ),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+            color: NoorColors.primary.withValues(alpha: isDark ? 0.3 : 0.25)),
+        boxShadow: [
+          BoxShadow(
+            color: isDark
+                ? Colors.black.withValues(alpha: 0.3)
+                : NoorColors.primary.withValues(alpha: 0.12),
+            blurRadius: 24,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            decoration: BoxDecoration(
+              color: NoorColors.primary.withValues(alpha: isDark ? 0.12 : 0.1),
+              border: Border(
+                bottom: BorderSide(
+                    color: NoorColors.primary
+                        .withValues(alpha: isDark ? 0.2 : 0.15)),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    const Text('📖', style: TextStyle(fontSize: 16)),
+                    const SizedBox(width: 8),
+                    Text('آية اليوم',
+                        style: TextStyle(
+                            fontFamily: 'Tajawal',
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: titleColor)),
+                  ],
+                ),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color:
+                        NoorColors.primary.withValues(alpha: isDark ? 0.18 : 0.15),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text('${ayah.surah} : ${ayah.ayah}',
+                      style: TextStyle(
+                          fontFamily: 'Tajawal',
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: badgeColor)),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+            child: Text(
+              ayah.text,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: 'Scheherazade New',
+                fontSize: 20,
+                height: 2.4 / 1.25,
+                color: ayahColor,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+            child: Row(
+              children: [
+                _actionBtn(context, 'نسخ', isDark, titleColor),
+                const SizedBox(width: 8),
+                _actionBtn(context, 'مشاركة', isDark, badgeColor),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _actionBtn(
+      BuildContext context, String label, bool isDark, Color color) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        decoration: BoxDecoration(
+          color: NoorColors.primary.withValues(alpha: isDark ? 0.18 : 0.15),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: NoorColors.primary.withValues(alpha: 0.4)),
+        ),
+        child: Center(
+          child: Text(label,
+              style: TextStyle(
+                  fontFamily: 'Tajawal',
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: color)),
+        ),
+      ),
+    );
+  }
+}
