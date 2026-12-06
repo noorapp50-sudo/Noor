@@ -57,6 +57,9 @@ class AppState extends ChangeNotifier {
   bool isDark = false;
   UserProfile? profile;
 
+  /// Cross-page tab switching: set to a tab index to make the shell jump there.
+  final ValueNotifier<int> tabSwitch = ValueNotifier(-1);
+
   // App-appearance settings (keys match the web app).
   double fontScale = 1; // app_font_scale
   double cardOpacity = 0.92; // app_card_opacity

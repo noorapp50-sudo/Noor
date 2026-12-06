@@ -1,3 +1,4 @@
+import 'home_tracker.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'dart:ui' as ui;
@@ -135,7 +136,7 @@ class _HomePageState extends State<HomePage> {
         const SizedBox(height: 20),
         const DailyAyahCard(),
         const SizedBox(height: 20),
-        // HomeTracker placeholder — ported in a later pass
+        const HomeTracker(),
         const SizedBox(height: 8),
         _dhikrFooter(),
       ],

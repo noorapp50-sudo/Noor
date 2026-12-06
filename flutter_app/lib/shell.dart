@@ -21,6 +21,22 @@ class Shell extends StatefulWidget {
 class _ShellState extends State<Shell> {
   late int _index = widget.initialIndex;
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      AppScope.of(context).tabSwitch.addListener(_onTabSwitch);
+    });
+  }
+
+  void _onTabSwitch() {
+    final v = AppScope.of(context).tabSwitch.value;
+    if (v >= 0 && v != _index && mounted) {
+      setState(() => _index = v);
+      AppScope.of(context).tabSwitch.value = -1;
+    }
+  }
+
   static const _items = [
     (NoorIcons.navHome, 'الرئيسية'),
     (NoorIcons.navQuran, 'القرآن'),

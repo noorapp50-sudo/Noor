@@ -14,6 +14,8 @@ Branch: `flutter-rebuild` · app dir: `flutter_app/` · original: `artifacts/noo
 - [x] MoreMenu: profile card + edit-name sheet, 14 section cards, share chooser sheet (12 social options), rate link, dark toggle, about card
 - [x] Settings: notifications (web shows APK-only card, Android full toggles+hour grid persisted), prayer-guard card, font scale (applied app-wide via textScaler), card opacity, background picker (none/6 presets/custom via image_picker, applied app-wide), backup export/import (share_plus/file_picker JSON of all prefs)
 
+- [x] HomeTracker: المتتبع اليومي (9 tasks: 5 prayers w/ custom scene icons on/off, morning/evening azkar progress from shared storage, quran wird toggle + bookmark read from quran_bookmark, 500-tasbih goal bar), persisted noor_tracker_<date>; cross-tab navigation via AppState.tabSwitch
+
 ## Next (in priority order)
 - [x] Quran screen v1 (surah index + uthmani reader, bookmarks stub)
 - [x] Azkar (133 categories + counters, daily progress persisted)
