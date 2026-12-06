@@ -3,17 +3,19 @@ import 'theme.dart';
 import 'icons.dart';
 import 'pages/home.dart';
 import 'pages/stub.dart';
+import 'pages/quran.dart';
 
 /// App shell with the 6-tab bottom nav — 1:1 port of BottomNav.tsx.
 class Shell extends StatefulWidget {
-  const Shell({super.key});
+  final int initialIndex;
+  const Shell({super.key, this.initialIndex = 0});
 
   @override
   State<Shell> createState() => _ShellState();
 }
 
 class _ShellState extends State<Shell> {
-  int _index = 0;
+  late int _index = widget.initialIndex;
 
   static const _items = [
     (NoorIcons.navHome, 'الرئيسية'),
@@ -37,7 +39,7 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) {
     final pages = [
       const HomePage(),
-      const StubPage(title: 'القرآن الكريم'),
+      const QuranPage(),
       const StubPage(title: 'الأذكار'),
       const StubPage(title: 'التسبيح'),
       const StubPage(title: 'إحصائياتي'),

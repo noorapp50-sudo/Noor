@@ -61,7 +61,7 @@ class _NoorAppState extends State<NoorApp> {
               else if (_state.profile == null)
                 AppScope(state: _state, child: LoginScreen(state: _state))
               else
-                AppScope(state: _state, child: const Shell()),
+                AppScope(state: _state, child: Shell(initialIndex: int.tryParse(Uri.base.queryParameters['tab'] ?? '') ?? 0)),
               if (!_splashDone)
                 SplashScreen(onDone: () => setState(() => _splashDone = true)),
             ],
