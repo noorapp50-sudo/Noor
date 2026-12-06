@@ -6,6 +6,7 @@ import 'pages/stub.dart';
 import 'pages/quran.dart';
 import 'pages/azkar.dart';
 import 'pages/tasbih.dart';
+import 'pages/rankings.dart';
 
 /// App shell with the 6-tab bottom nav — 1:1 port of BottomNav.tsx.
 class Shell extends StatefulWidget {
@@ -44,7 +45,7 @@ class _ShellState extends State<Shell> {
       const QuranPage(),
       const AzkarPage(),
       const TasbihPage(),
-      const StubPage(title: 'إحصائياتي'),
+      const RankingsPage(),
       const StubPage(title: 'المزيد'),
     ];
     return Scaffold(

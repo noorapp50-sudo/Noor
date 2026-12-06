@@ -69,11 +69,15 @@ class _TasbihPageState extends State<TasbihPage> {
 
   void _tap() {
     final id = _types[_typeIndex].id;
+    final n = DateTime.now();
+    final dayKey = 'noor_tasbih_daily/${n.year}-${n.month.toString().padLeft(2, '0')}-${n.day.toString().padLeft(2, '0')}';
     setState(() {
       _counts[id] = (_counts[id] ?? 0) + 1;
       _totals[id] = (_totals[id] ?? 0) + 1;
     });
     _save();
+    SharedPreferences.getInstance().then((p) =>
+        p.setInt(dayKey, (p.getInt(dayKey) ?? 0) + 1));
   }
 
   void _reset() {
