@@ -12,10 +12,13 @@ Branch: `flutter-rebuild` · app dir: `flutter_app/` · original: `artifacts/noo
 - [x] Web build + headless-chrome screenshot pipeline (?demo=1 seeds a demo profile)
 
 ## Next (in priority order)
+- [x] Quran screen v1 (surah index + uthmani reader, bookmarks stub)
+- [x] Azkar (133 categories + counters, daily progress persisted)
+- [x] Tasbih (beads circle, 12 types, stats, persisted)
 - [ ] HomeTracker widget on Home (prayer tracker checkboxes) — currently missing placeholder
 - [ ] Daily ayah copy/share actions
-- [ ] Quran screen (mushaf, 1482-line original, moshaf.json data)
-- [ ] Azkar, Tasbih, Rankings screens
+- [ ] Quran reader extras: listen mode (everyayah audio), tafsir sheet, juz/hizb views, full-text search, mushaf PDF downloads
+- [ ] Rankings screen
 - [ ] MoreMenu + Settings (810-line original)
 - [ ] Fullscreen screens: Asma, Reciters, SpeedReader, EgyptianRadio, Qibla, Hadith, IslamicHistory, ProphetStories, IslamicQuizzes, Sunnah, IslamicTV, HifzTest, WuduGuide, LearnPrayer
 - [ ] Data assets: public/data/*.json (55MB hadith/history/prophets/moshaf) — copy when the owning screen is built
