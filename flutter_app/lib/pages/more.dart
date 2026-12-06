@@ -10,6 +10,7 @@ import 'settings.dart';
 import 'stub.dart';
 import 'asma.dart';
 import 'sunnah.dart';
+import 'prophet_stories.dart';
 
 /// المزيد — 1:1 port of MoreMenu.tsx
 class MorePage extends StatefulWidget {
@@ -68,6 +69,13 @@ class _MorePageState extends State<MorePage> {
               builder: (_) => SettingsPage(state: AppScope.of(context))));
         }
       });
+    } else if (demo == 'stories') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const ProphetStoriesPage()));
+        }
+      });
     } else if (demo == 'sunnah') {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
@@ -93,6 +101,7 @@ class _MorePageState extends State<MorePage> {
     final Widget page = switch (title) {
       'أسماء الله الحسنى' => const AsmaPage(),
       'سنن النبي ﷺ' => const SunnahPage(),
+      'قصص الأنبياء' => const ProphetStoriesPage(),
       _ => _SectionScaffold(title: title),
     };
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));

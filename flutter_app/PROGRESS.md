@@ -51,3 +51,7 @@ google-chrome --headless=new --window-size=390,844 --virtual-time-budget=15000 -
 ## سنن النبي (Sunnah)
 - Full port: 5 category tabs with per-cat gradients, subcategory lists with counts, expandable sunnah cards (hadith + source + كيف تطبّقها + reward), closing hadith line; page bg #0f0c07 dark / #FDFBF0 light per original; wired from MoreMenu; ?page=sunnah demo route; data from assets/data/sunnah.json.
 
+
+## قصص الأنبياء (ProphetStories)
+- Full port: prophets-meta.json sorted tabs with per-prophet gradients, per-prophet JSON events (25 prophets), title/text search, subtitle with quranCount, event bottom sheet (82vh), footer ayah; wired; ?page=stories demo route.
+
