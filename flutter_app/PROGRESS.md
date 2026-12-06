@@ -59,3 +59,7 @@ google-chrome --headless=new --window-size=390,844 --virtual-time-budget=15000 -
 ## التاريخ الإسلامي (IslamicHistory)
 - Full port: 7 eras with per-era gradients, chunked JSON loading (abbasid 4 / mamluk 2 / ottoman 3 chunks), 50-per-page load-more with remaining counts, search, event sheet with date, footer ayah; wired; ?page=history demo route.
 
+
+## الوضوء (WuduGuide)
+- Full port: 10 steps with 3D character images (assets/images/wudu/), فرض/سنة/مستحب type badges, progress bar + step dots, numbered points, arabic/transliteration/meaning boxes, prev/next + التالي/تم/إنهاء controls, completion banner, blue accent theme per original; wired; ?page=wudu demo route.
+

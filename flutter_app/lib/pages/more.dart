@@ -12,6 +12,7 @@ import 'asma.dart';
 import 'sunnah.dart';
 import 'prophet_stories.dart';
 import 'islamic_history.dart';
+import 'wudu.dart';
 
 /// المزيد — 1:1 port of MoreMenu.tsx
 class MorePage extends StatefulWidget {
@@ -70,6 +71,13 @@ class _MorePageState extends State<MorePage> {
               builder: (_) => SettingsPage(state: AppScope.of(context))));
         }
       });
+    } else if (demo == 'wudu') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const WuduPage()));
+        }
+      });
     } else if (demo == 'history') {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
@@ -111,6 +119,7 @@ class _MorePageState extends State<MorePage> {
       'سنن النبي ﷺ' => const SunnahPage(),
       'قصص الأنبياء' => const ProphetStoriesPage(),
       'التاريخ الإسلامي' => const IslamicHistoryPage(),
+      'الوضوء' => const WuduPage(),
       _ => _SectionScaffold(title: title),
     };
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
