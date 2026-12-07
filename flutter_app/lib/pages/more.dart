@@ -300,7 +300,7 @@ class _MorePageState extends State<MorePage> {
           physics: const NeverScrollableScrollPhysics(),
           mainAxisSpacing: 10,
           crossAxisSpacing: 10,
-          childAspectRatio: 1.1,
+          childAspectRatio: 1.22,
           padding: EdgeInsets.zero,
           children: [for (final i in idx) _Tile(icon: _menu[i].$1, label: _menu[i].$2, desc: _menu[i].$3, onTap: () => _openSection(_menu[i].$2))],
         ),

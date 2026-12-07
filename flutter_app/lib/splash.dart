@@ -115,29 +115,11 @@ class _SplashScreenState extends State<SplashScreen>
                       child: Transform.rotate(
                         angle: (1 - logoT) * -0.5,
                         child: Image.asset('assets/images/logo-transparent.png',
-                            width: 200, height: 200),
+                            width: 250, height: 250),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 18),
-                  Opacity(
-                    opacity: textT,
-                    child: Transform.translate(
-                      offset: Offset(0, 14 * (1 - textT)),
-                      child: ShaderMask(
-                        shaderCallback: (r) => const LinearGradient(
-                          colors: [Color(0xFFF4DDA8), Color(0xFFC19A6B), Color(0xFFE8C98A)],
-                        ).createShader(r),
-                        child: const Text('نُــور',
-                            style: TextStyle(
-                                fontFamily: 'NoorTitle',
-                                fontWeight: FontWeight.bold,
-                                fontSize: 72,
-                                height: 1.2,
-                                color: Colors.white)),
-                      ),
-                    ),
-                  ),
+                  const SizedBox(height: 22),
                   Opacity(
                     opacity: textT,
                     child: Column(children: [

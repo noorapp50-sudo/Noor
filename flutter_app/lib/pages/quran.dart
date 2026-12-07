@@ -178,7 +178,7 @@ class _QuranPageState extends State<QuranPage> {
       if (s != null && s >= 1 && s <= 114) {
         final a = int.tryParse(Uri.base.queryParameters['ayah'] ?? '') ?? 1;
         WidgetsBinding.instance
-            .addPostFrameCallback((_) => _openSurah(s, a));
+            .addPostFrameCallback((_) => Uri.base.queryParameters['ayahmode'] == '1' ? _openAyahMode(s, a) : _openSurah(s, a));
       }
     }
   }
