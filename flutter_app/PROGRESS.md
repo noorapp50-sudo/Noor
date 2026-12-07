@@ -85,3 +85,4 @@ google-chrome --headless=new --window-size=390,844 --virtual-time-budget=15000 -
 
 ## القراء والاستماع (Reciters) — Dec 7 ~3:52 AM
 - lib/pages/reciters.dart: 3 phases — reciters list (live mp3quran API, 244 reciters, search, favorite reciters + favorite surahs sections persisted in SharedPreferences favorite_reciters/favorite_surahs), 114-surah list with playing bars, full player with spinning Islamic geometric disc (CustomPainter port incl. stars/petals/ticks), RTL progress bar with seek, prev/next surah, autoplay toggle (تلاوة متتالية), heart-favorite, MP3 download with progress (path_provider, saves to Documents/نور; web falls back to opening the URL). Audio page-scoped via audioplayers (original had app-global AudioContext — noted difference).
+- Oath: pad prayer-name TextView so glow isn't clipped
