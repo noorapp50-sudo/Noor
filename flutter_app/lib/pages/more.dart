@@ -20,6 +20,7 @@ import 'quizzes.dart';
 import 'radio.dart';
 import 'tv.dart';
 import 'reciters.dart';
+import 'speed_reader.dart';
 
 /// المزيد — 1:1 port of MoreMenu.tsx
 class MorePage extends StatefulWidget {
@@ -165,6 +166,14 @@ class _MorePageState extends State<MorePage> {
               MaterialPageRoute(builder: (_) => const RecitersPage()));
         }
       });
+    } else if (demo == 'speedreader') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          final s = int.tryParse(Uri.base.queryParameters['srsurah'] ?? '');
+          Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => SpeedReaderPage(initialSurah: s)));
+        }
+      });
     } else if (demo == 'share') {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _showShareSheet(context);
@@ -187,6 +196,7 @@ class _MorePageState extends State<MorePage> {
       'الإذاعات الإسلامية' => const RadioPage(),
       'القنوات الإسلامية' => const TvPage(),
       'القراء والاستماع' => const RecitersPage(),
+      'قارئ التدبر الذكي' => const SpeedReaderPage(),
       _ => _SectionScaffold(title: title),
     };
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
