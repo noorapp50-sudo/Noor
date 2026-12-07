@@ -70,6 +70,11 @@ class MainActivity : FlutterActivity() {
         o.show("العصر", "Asr", "preview")
     }
 
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+    }
+
     override fun onResume() {
         super.onResume()
         if (intent?.getBooleanExtra("preview_guard", false) == true) {
