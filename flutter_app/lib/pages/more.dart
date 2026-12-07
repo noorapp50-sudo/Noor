@@ -31,6 +31,7 @@ class MorePage extends StatefulWidget {
 }
 
 class _MorePageState extends State<MorePage> {
+  String _q = '';
   static const _menu = <(String, String, String, List<Color>)>[
     // icon, label, desc, gradient
     (NoorIcons.prayerSteps, 'تعلم الصلاة', 'خطوات الصلاة كاملة بالنص والتشكيل والشرح • 14 خطوة', [Color(0xFF2D6A4F), Color(0xFF1B4332)]),
@@ -247,15 +248,38 @@ class _MorePageState extends State<MorePage> {
     final dark = context.isDark;
     const taj = TextStyle(fontFamily: 'Tajawal');
 
+    final q = _q.trim();
+    bool hit(int i) => q.isEmpty || _menu[i].$2.contains(q) || _menu[i].$3.contains(q);
+    Widget section(String title, List<String> labels) {
+      final idx = [for (var i = 0; i < _menu.length; i++) if (labels.contains(_menu[i].$2) && hit(i)) i];
+      if (idx.isEmpty) return const SizedBox.shrink();
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 18, 4, 10),
+          child: Row(children: [
+            Container(width: 4, height: 16, decoration: BoxDecoration(color: NoorColors.primary, borderRadius: BorderRadius.circular(2))),
+            const SizedBox(width: 8),
+            Text(title, style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, fontSize: 16, color: NoorColors.accentSoft)),
+          ]),
+        ),
+        GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 10,
+          crossAxisSpacing: 10,
+          childAspectRatio: 1.45,
+          padding: EdgeInsets.zero,
+          children: [for (final i in idx) _Tile(icon: _menu[i].$1, label: _menu[i].$2, desc: _menu[i].$3, onTap: () => _openSection(_menu[i].$2))],
+        ),
+      ]);
+    }
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 24, 16, 110),
       children: [
-        const Text('المزيد',
-            style: TextStyle(
-                fontFamily: 'Tajawal',
-                fontSize: 24,
-                fontWeight: FontWeight.bold)),
-        const SizedBox(height: 8),
+        Text('المزيد', style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 30, color: NoorColors.accentSoft)),
+        const SizedBox(height: 12),
         if (profile != null)
           Container(
             margin: const EdgeInsets.only(bottom: 12),
@@ -319,13 +343,34 @@ class _MorePageState extends State<MorePage> {
               ),
             ]),
           ),
-        ..._menu.map((item) => _MenuCard(
-              icon: item.$1,
-              label: item.$2,
-              desc: item.$3,
-              gradient: item.$4,
-              onTap: () => _openSection(item.$2),
-            )),
+        Container(
+          margin: const EdgeInsets.only(bottom: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(color: context.noorCard, borderRadius: BorderRadius.circular(16), border: Border.all(color: context.noorBorder)),
+          child: Row(children: [
+            Icon(Icons.search, size: 20, color: context.noorMutedFg),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TextField(
+                onChanged: (v) => setState(() => _q = v),
+                style: const TextStyle(fontFamily: 'Tajawal', fontSize: 14),
+                decoration: InputDecoration(border: InputBorder.none, hintText: 'ابحث في كل الأقسام', hintStyle: TextStyle(fontFamily: 'Tajawal', fontSize: 14, color: context.noorMutedFg)),
+              ),
+            ),
+          ]),
+        ),
+        section('العبادة', ['تعلم الصلاة', 'الوضوء', 'تحديد القبلة', 'أسماء الله الحسنى']),
+        section('القرآن', ['القراء والاستماع', 'قارئ التدبر الذكي', 'اختبار الحفظ']),
+        section('العلم والمعرفة', ['الأحاديث الشريفة', 'سنن النبي ﷺ', 'قصص الأنبياء', 'التاريخ الإسلامي', 'الاختبارات الإسلامية']),
+        section('الإذاعة والبث', ['الإذاعات الإسلامية', 'القنوات الإسلامية']),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 22, 4, 10),
+          child: Row(children: [
+            Container(width: 4, height: 16, decoration: BoxDecoration(color: NoorColors.primary, borderRadius: BorderRadius.circular(2))),
+            const SizedBox(width: 8),
+            Text('التطبيق', style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, fontSize: 16, color: NoorColors.accentSoft)),
+          ]),
+        ),
         _MenuCard(
           materialIcon: Icons.share,
           label: 'الدال على الخير كفاعله',
@@ -351,6 +396,7 @@ class _MorePageState extends State<MorePage> {
               builder: (_) => SettingsPage(state: AppScope.of(context)))),
         ),
         _DarkModeCard(dark: dark, onToggle: () => state.setDark(!dark)),
+        _DarkModeCard(dark: dark, onToggle: () => state.setDark(!dark)),
         const SizedBox(height: 24),
         _AboutCard(features: _features),
       ],
@@ -374,6 +420,44 @@ class _SectionScaffold extends StatelessWidget {
         centerTitle: true,
       ),
       body: StubPage(title: title),
+    );
+  }
+}
+
+class _Tile extends StatelessWidget {
+  final String icon, label, desc;
+  final VoidCallback onTap;
+  const _Tile({required this.icon, required this.label, required this.desc, required this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    final c = NoorColors.primary;
+    return Material(
+      color: context.noorCard,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: context.noorBorder),
+            gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [c.withValues(alpha: 0.10), Colors.transparent]),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: c.withValues(alpha: 0.16), border: Border.all(color: c.withValues(alpha: 0.4))),
+              child: Center(child: NoorIcon(icon, size: 22, color: NoorColors.accentSoft)),
+            ),
+            const Spacer(),
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, fontSize: 15)),
+            const SizedBox(height: 2),
+            Text(desc.split(' • ').first, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, height: 1.3, color: context.noorMutedFg)),
+          ]),
+        ),
+      ),
     );
   }
 }
@@ -418,7 +502,7 @@ class _MenuCard extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topRight,
                     end: Alignment.bottomLeft,
-                    colors: gradient,
+                    colors: [NoorColors.primary.withValues(alpha: 0.28), NoorColors.primary.withValues(alpha: 0.10)],
                   ),
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: const [
@@ -427,8 +511,8 @@ class _MenuCard extends StatelessWidget {
                 ),
                 child: Center(
                   child: icon != null
-                      ? NoorIcon(icon!, size: 24, color: Colors.white)
-                      : Icon(materialIcon, size: 22, color: Colors.white),
+                      ? NoorIcon(icon!, size: 24, color: NoorColors.accentSoft)
+                      : Icon(materialIcon, size: 22, color: NoorColors.accentSoft),
                 ),
               ),
               const SizedBox(width: 14),
@@ -489,15 +573,13 @@ class _DarkModeCard extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topRight,
                     end: Alignment.bottomLeft,
-                    colors: dark
-                        ? const [Color(0xFF0F172A), Color(0xFF1E1B4B)]
-                        : const [Color(0xFFF59E0B), Color(0xFFB45309)],
+                    colors: [NoorColors.primary.withValues(alpha: 0.28), NoorColors.primary.withValues(alpha: 0.10)],
                   ),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Icon(
                     dark ? Icons.nightlight_round : Icons.wb_sunny,
-                    color: Colors.white,
+                    color: NoorColors.accentSoft,
                     size: 22),
               ),
               const SizedBox(width: 14),

@@ -237,9 +237,62 @@ class _TasbihPageState extends State<TasbihPage> {
           ]),
         ),
         const SizedBox(height: 26),
-        // the finger-ring electronic tally counter
-        Center(child: Directionality(textDirection: TextDirection.ltr, child: _device(cur, t.limit, rounds, dark))),
-        const SizedBox(height: 22),
+        // the big counter
+        Center(
+          child: GestureDetector(
+            onTapDown: (_) => setState(() => _pressing = true),
+            onTapCancel: () => setState(() => _pressing = false),
+            onTapUp: (_) => setState(() => _pressing = false),
+            onTap: _press,
+            child: AnimatedScale(
+              scale: _pressing ? 0.95 : 1.0,
+              duration: const Duration(milliseconds: 110),
+              curve: Curves.easeOut,
+              child: SizedBox(
+                width: 290,
+                height: 290,
+                child: Stack(alignment: Alignment.center, children: [
+                  Container(
+                    width: 290,
+                    height: 290,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      boxShadow: [BoxShadow(color: _gold.withValues(alpha: _pressing ? 0.45 : 0.22), blurRadius: _pressing ? 50 : 36)],
+                    ),
+                  ),
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: frac),
+                    duration: const Duration(milliseconds: 260),
+                    curve: Curves.easeOut,
+                    builder: (_, v, __) => CustomPaint(size: const Size(290, 290), painter: _TasbihRing(v, t.limit, _gold, dark)),
+                  ),
+                  Container(
+                    width: 236,
+                    height: 236,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: dark
+                            ? const [Color(0xFF3A2D1E), Color(0xFF1E1610)]
+                            : const [Color(0xFFFFF8E6), Color(0xFFF0DDB0)],
+                      ),
+                      border: Border.all(color: _gold.withValues(alpha: 0.5), width: 1.5),
+                    ),
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Text('$cur',
+                          style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 92, height: 1.05, color: context.noorFg)),
+                      Text('من ${t.limit}',
+                          style: TextStyle(fontFamily: 'Tajawal', fontSize: 15, color: context.noorMutedFg)),
+                      const SizedBox(height: 4),
+                      Icon(Icons.touch_app_rounded, size: 22, color: _gold.withValues(alpha: 0.7)),
+                    ]),
+                  ),
+                ]),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 26),
         Row(children: [
           _statTile('اليوم', '$_daily'),
           const SizedBox(width: 10),
@@ -549,62 +602,24 @@ class _TasbihRing extends CustomPainter {
     final ctr = s.center(Offset.zero);
     final r = s.width / 2 - 8;
     final rect = Rect.fromCircle(center: ctr, radius: r);
-    c.drawCircle(ctr, r, Paint()..style = PaintingStyle.stroke..strokeWidth = 2..color = gold.withValues(alpha: 0.10));
-    // elegant misbaha: fine gold thread, refined satin-gold beads, minimal tassel
-    final n = limit <= 33 ? limit : 33;
-    final rr = r - 6;
-    final br = (2 * math.pi * rr / n / 2 * 0.62).clamp(3.0, 8.0);
-    c.drawCircle(ctr, rr, Paint()..style = PaintingStyle.stroke..strokeWidth = 0.9..color = gold.withValues(alpha: 0.45));
-    for (var i = 0; i < n; i++) {
-      final a = -math.pi / 2 + 2 * math.pi * i / n;
-      final p = ctr + Offset(math.cos(a), math.sin(a)) * rr;
-      final done = (i / n) < v;
-      if (done) {
-        c.drawCircle(p, br + 3, Paint()..color = gold.withValues(alpha: 0.22)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
-        final sh = RadialGradient(
-          center: const Alignment(-0.35, -0.4),
-          radius: 0.9,
-          colors: [Color.lerp(gold, Colors.white, 0.55)!, gold, Color.lerp(gold, const Color(0xFF3A2808), 0.5)!],
-          stops: const [0.0, 0.5, 1.0],
-        ).createShader(Rect.fromCircle(center: p, radius: br));
-        c.drawCircle(p, br, Paint()..shader = sh);
-      } else {
-        c.drawCircle(p, br, Paint()..color = dark ? tg(0xFF0E2219) : const Color(0xFFEBDDC3));
-        c.drawCircle(p, br, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = gold.withValues(alpha: 0.55));
-        c.drawCircle(p + Offset(-br * 0.3, -br * 0.3), br * 0.18, Paint()..color = gold.withValues(alpha: 0.35));
-      }
-    }
-    // minimal tassel: gold cap, diamond and fine threads
-    final bot = ctr + Offset(0, rr);
-    final gp = Paint()..color = gold;
-    final dia = Path()
-      ..moveTo(bot.dx, bot.dy - 7)
-      ..lineTo(bot.dx + 6, bot.dy)
-      ..lineTo(bot.dx, bot.dy + 7)
-      ..lineTo(bot.dx - 6, bot.dy)
-      ..close();
-    c.drawPath(dia, gp);
-    c.drawPath(dia, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = Color.lerp(gold, Colors.black, 0.4)!);
-    c.drawCircle(bot + const Offset(0, 11), 2.6, gp);
-    final cap = Path()
-      ..moveTo(bot.dx - 3.5, bot.dy + 14)
-      ..lineTo(bot.dx + 3.5, bot.dy + 14)
-      ..lineTo(bot.dx + 5, bot.dy + 24)
-      ..lineTo(bot.dx - 5, bot.dy + 24)
-      ..close();
-    c.drawPath(cap, Paint()..color = gold.withValues(alpha: 0.9));
-    for (var k = -4; k <= 4; k++) {
-      c.drawLine(Offset(bot.dx + k * 1.2, bot.dy + 24), Offset(bot.dx + k * 2.3, bot.dy + 46 - k.abs() * 1.2),
-          Paint()..strokeWidth = 1..strokeCap = StrokeCap.round..color = gold.withValues(alpha: 0.75));
+    c.drawCircle(ctr, r, Paint()..style = PaintingStyle.stroke..strokeWidth = 8..color = gold.withValues(alpha: 0.14));
+    // tick marks
+    final ticks = limit <= 40 ? limit : 40;
+    for (var i = 0; i < ticks; i++) {
+      final a = -math.pi / 2 + 2 * math.pi * i / ticks;
+      final done = (i / ticks) < v;
+      final p1 = ctr + Offset(math.cos(a), math.sin(a)) * (r - 14);
+      final p2 = ctr + Offset(math.cos(a), math.sin(a)) * (r - 20);
+      c.drawLine(p1, p2, Paint()..strokeWidth = 1.5..color = gold.withValues(alpha: done ? 0.9 : 0.25));
     }
     if (v > 0) {
       c.drawArc(rect, -math.pi / 2, 2 * math.pi * v, false,
-          Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..strokeCap = StrokeCap.round..color = gold.withValues(alpha: 0.9));
+          Paint()..style = PaintingStyle.stroke..strokeWidth = 8..strokeCap = StrokeCap.round..color = gold);
     }
   }
 
   @override
-  bool shouldRepaint(_TasbihRing o) => o.v != v || _BeadImgs.wood != null;
+  bool shouldRepaint(_TasbihRing o) => o.v != v;
 }
 
 
