@@ -63,3 +63,7 @@ google-chrome --headless=new --window-size=390,844 --virtual-time-budget=15000 -
 ## الوضوء (WuduGuide)
 - Full port: 10 steps with 3D character images (assets/images/wudu/), فرض/سنة/مستحب type badges, progress bar + step dots, numbered points, arabic/transliteration/meaning boxes, prev/next + التالي/تم/إنهاء controls, completion banner, blue accent theme per original; wired; ?page=wudu demo route.
 
+
+## تعلم الصلاة (LearnPrayer)
+- Full port: prayer selector (5 prayers with custom SVG glyph icons ported as CustomPainters + mosque icon), 14 steps with images, ركن/سنة badges, repetitions ×3, arabic/transliteration/meaning box, tashahhud hand-position guide (hands drawn as CustomPainters), notes, progress bar + dots, prev/next + التالي/انتهت الصلاة controls; wired; ?page=learnprayer&step=N demo route.
+
