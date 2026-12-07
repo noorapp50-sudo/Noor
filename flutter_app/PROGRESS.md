@@ -67,3 +67,6 @@ google-chrome --headless=new --window-size=390,844 --virtual-time-budget=15000 -
 ## تعلم الصلاة (LearnPrayer)
 - Full port: prayer selector (5 prayers with custom SVG glyph icons ported as CustomPainters + mosque icon), 14 steps with images, ركن/سنة badges, repetitions ×3, arabic/transliteration/meaning box, tashahhud hand-position guide (hands drawn as CustomPainters), notes, progress bar + dots, prev/next + التالي/انتهت الصلاة controls; wired; ?page=learnprayer&step=N demo route.
 
+
+## تحديد القبلة (Qibla compass) — Dec 7 ~3:22 AM
+- lib/pages/qibla.dart: gold compass face CustomPainter (Arabic cardinal labels ش/ق/ج/غ, degree ticks), spinning needle with green glow toward qibla, Kaaba image, calculateQibla from original use-geolocation.ts (Makkah 21.422487/39.826206), geolocator with governorate-coords fallback, flutter_compass on device, demo param qiblaheading on web.

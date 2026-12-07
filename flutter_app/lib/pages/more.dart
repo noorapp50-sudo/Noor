@@ -14,6 +14,7 @@ import 'prophet_stories.dart';
 import 'islamic_history.dart';
 import 'wudu.dart';
 import 'learn_prayer.dart';
+import 'qibla.dart';
 
 /// المزيد — 1:1 port of MoreMenu.tsx
 class MorePage extends StatefulWidget {
@@ -70,6 +71,14 @@ class _MorePageState extends State<MorePage> {
         if (mounted) {
           Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => SettingsPage(state: AppScope.of(context))));
+        }
+      });
+    } else if (demo == 'qibla') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          Navigator.of(context)
+              .push(MaterialPageRoute(
+                  builder: (_) => QiblaPage(state: AppScope.of(context))));
         }
       });
     } else if (demo == 'learnprayer') {
@@ -129,6 +138,7 @@ class _MorePageState extends State<MorePage> {
       'التاريخ الإسلامي' => const IslamicHistoryPage(),
       'الوضوء' => const WuduPage(),
       'تعلم الصلاة' => const LearnPrayerPage(),
+      'تحديد القبلة' => QiblaPage(state: AppScope.of(context)),
       _ => _SectionScaffold(title: title),
     };
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
