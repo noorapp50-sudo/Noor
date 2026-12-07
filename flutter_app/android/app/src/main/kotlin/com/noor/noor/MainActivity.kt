@@ -12,6 +12,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        mediaChannel(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/widget")
             .setMethodCallHandler { call, result ->
                 val prefs = getSharedPreferences(
@@ -38,6 +39,25 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    private fun mediaChannel(flutterEngine: FlutterEngine) {
+        val ch = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/media")
+        MediaNotifService.listener = { a -> runOnUiThread { ch.invokeMethod("action", a) } }
+        ch.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "show" -> {
+                    val i = android.content.Intent(this, MediaNotifService::class.java)
+                        .putExtra("title", call.argument<String>("title"))
+                        .putExtra("sub", call.argument<String>("sub"))
+                        .putExtra("playing", call.argument<Boolean>("playing") ?: true)
+                    androidx.core.content.ContextCompat.startForegroundService(this, i)
+                    result.success(null)
+                }
+                "hide" -> { stopService(android.content.Intent(this, MediaNotifService::class.java)); result.success(null) }
+                else -> result.notImplemented()
+            }
+        }
     }
 
     private fun kick() {

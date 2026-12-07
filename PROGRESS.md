@@ -24,3 +24,4 @@
 
 ## Android widget port
 - Ported PrayerWidget, PrayerWidgetService (adhan, Egyptian), BootReceiver, layouts/drawables, manifest entries; MethodChannel noor/widget fed by lib/widget_bridge.dart on startup, theme and governorate change. Added missing ic_location_pin drawable (absent in original). Release APK builds (82.6MB, arm64, debug-signed).
+- Background playback: native foreground media notification (noor/media channel, play/pause + close) driven by NoorAudio.

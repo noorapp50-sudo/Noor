@@ -1,5 +1,6 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'quran_meta.dart';
 
@@ -25,12 +26,45 @@ class NoorAudio extends ChangeNotifier {
   Duration duration = Duration.zero;
   bool autoPlay = true;
 
+  static const _media = MethodChannel('noor/media');
+  bool _notifShown = false;
+
+  void _syncNotif() {
+    if (kIsWeb) return;
+    try {
+      if (surahNum == null) {
+        if (_notifShown) _media.invokeMethod('hide');
+        _notifShown = false;
+        return;
+      }
+      _notifShown = true;
+      final name = surahName.isNotEmpty ? surahName : 'سورة $surahNum';
+      _media.invokeMethod('show', {
+        'title': name,
+        'sub': reciterName,
+        'playing': isPlaying,
+      });
+    } catch (_) {}
+  }
+
   Future<void> _init() async {
+    if (!kIsWeb) {
+      _media.setMethodCallHandler((c) async {
+        if (c.method == 'action') {
+          if (c.arguments == 'stop') {
+            await stop();
+          } else {
+            await togglePlay();
+          }
+        }
+      });
+    }
     final prefs = await SharedPreferences.getInstance();
     autoPlay = prefs.getString('noor_autoplay') != 'false';
     _player.onPlayerStateChanged.listen((s) {
       isPlaying = s == PlayerState.playing;
       if (isPlaying) isLoading = false;
+      _syncNotif();
       notifyListeners();
     });
     _player.onPositionChanged.listen((p) {
@@ -134,6 +168,7 @@ class NoorAudio extends ChangeNotifier {
     isLoading = false;
     position = Duration.zero;
     duration = Duration.zero;
+    _syncNotif();
     notifyListeners();
   }
 
