@@ -40,6 +40,24 @@ adb shell settings put secure enabled_accessibility_services $PKG/com.noor.noor.
 adb shell settings put secure accessibility_enabled 1
 sleep 5
 adb shell dumpsys accessibility | grep -i -E "PrayerGuard|Bound services" | head -5 | tee -a out/report.txt
+echo "=== mushaf ui ===" | tee -a out/report.txt
+SZ=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${SZ%x*}; H=${SZ#*x}
+echo "screen $W x $H" | tee -a out/report.txt
+tap() { adb shell input tap $(( W * $1 / 100 )) $(( H * $2 / 100 )); sleep 3; }
+adb shell am start -n $PKG/com.noor.noor.MainActivity; sleep 6
+# bottom nav is RTL: quran tab is second from the right
+tap 70 94
+adb exec-out screencap -p > out/10_quran_tab.png
+tap 50 30
+adb exec-out screencap -p > out/11_surah_open.png
+adb shell input swipe $(( W * 20 / 100 )) $(( H / 2 )) $(( W * 80 / 100 )) $(( H / 2 )) 300; sleep 3
+adb exec-out screencap -p > out/12_swipe_prev_or_next.png
+adb shell input swipe $(( W * 80 / 100 )) $(( H / 2 )) $(( W * 20 / 100 )) $(( H / 2 )) 300; sleep 3
+adb exec-out screencap -p > out/13_swipe_back.png
+adb shell input tap $(( W / 2 )) $(( H * 40 / 100 )); sleep 3
+adb exec-out screencap -p > out/14_verse_tap.png
+adb logcat -d -s AndroidRuntime:E > out/logcat2.txt
+grep -c "FATAL EXCEPTION" out/logcat2.txt | tee -a out/report.txt
 adb logcat -d -s AndroidRuntime:E flutter:I > out/logcat.txt
 grep -c "FATAL EXCEPTION" out/logcat.txt | tee -a out/report.txt
 if grep -q "FATAL EXCEPTION" out/logcat.txt; then echo "CRASH"; fi
