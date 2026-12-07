@@ -463,15 +463,15 @@ class _Tile extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Container(
-                    width: 46,
-                    height: 46,
+                    width: 50,
+                    height: 50,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: RadialGradient(colors: [c.withValues(alpha: 0.35), c.withValues(alpha: 0.08)]),
                       border: Border.all(color: NoorColors.accentSoft.withValues(alpha: 0.55), width: 1.2),
                       boxShadow: [BoxShadow(color: c.withValues(alpha: 0.35), blurRadius: 14)],
                     ),
-                    child: Center(child: NoorIcon(icon, size: 26, color: NoorColors.accentSoft)),
+                    child: Center(child: NoorIcon(icon, size: 30, color: NoorColors.accentSoft)),
                   ),
                   const Spacer(),
                   Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, fontSize: 15.5)),
@@ -493,20 +493,24 @@ class _TileOrnament extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
     // big faint 8-point star at the top-left corner (RTL: far side from the icon)
-    final ctr = Offset(s.width * 0.12, s.height * 0.12);
-    final p = Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = c.withValues(alpha: 0.13);
+    final ctr = Offset(s.width * 0.14, s.height * 0.16);
+    final p = Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = c.withValues(alpha: 0.24);
     for (var k = 0; k < 2; k++) {
       final path = Path();
       for (var i = 0; i < 4; i++) {
-        final a = math.pi / 4 * (i * 2 + k) * 1.0 + k * math.pi / 4 * 0;
-        final pt = ctr + Offset(math.cos(a + k * math.pi / 4), math.sin(a + k * math.pi / 4)) * 46;
+        final a = math.pi / 2 * i + k * math.pi / 4 + math.pi / 4;
+        final pt = ctr + Offset(math.cos(a), math.sin(a)) * 46;
         i == 0 ? path.moveTo(pt.dx, pt.dy) : path.lineTo(pt.dx, pt.dy);
       }
       path.close();
       canvas.drawPath(path, p);
     }
-    canvas.drawCircle(ctr, 32, p);
-    canvas.drawCircle(ctr, 20, p..color = c.withValues(alpha: 0.08));
+    canvas.drawCircle(ctr, 38, p);
+    canvas.drawCircle(ctr, 24, p..color = c.withValues(alpha: 0.16));
+    // inner hairline frame
+    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(5, 5, s.width - 10, s.height - 10), const Radius.circular(18)), Paint()..style = PaintingStyle.stroke..strokeWidth = 0.8..color = c.withValues(alpha: 0.12));
+    // top sheen
+    canvas.drawRect(Rect.fromLTWH(0, 0, s.width, s.height * 0.5), Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white.withValues(alpha: 0.05), Colors.transparent]).createShader(Rect.fromLTWH(0, 0, s.width, s.height * 0.5)));
     // gold hairline along the bottom
     final line = Paint()..shader = LinearGradient(colors: [Colors.transparent, c.withValues(alpha: 0.55), Colors.transparent]).createShader(Rect.fromLTWH(0, s.height - 2, s.width, 2));
     canvas.drawRect(Rect.fromLTWH(14, s.height - 1.5, s.width - 28, 1.5), line);
