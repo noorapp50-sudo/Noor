@@ -10,6 +10,20 @@ import '../quran_meta.dart';
 import '../theme.dart';
 import 'quran.dart' show kQuranReciters, ayahAudioUrl;
 
+/// Lazily loads the King Fahd Complex per-page glyph fonts (QCF v1).
+class QcfFonts {
+  static final Map<String, Future<void>> _f = {};
+  static Future<void> _load(String fam, String asset) => _f.putIfAbsent(fam, () async {
+        final l = FontLoader(fam)..addFont(rootBundle.load(asset));
+        await l.load();
+      });
+  static Future<void> ensure(int page) => Future.wait([
+        _load('QCF$page', 'assets/fonts/qcf/p$page.ttf'),
+        _load('QCF1', 'assets/fonts/qcf/p1.ttf'),
+        _load('QCFSura', 'assets/fonts/qcf/sura_names.ttf'),
+      ]);
+}
+
 /// Data of the Madinah mushaf (604 pages, 15 lines per page).
 class MushafData {
   static List<List<dynamic>>? _pages;
@@ -17,7 +31,7 @@ class MushafData {
 
   static Future<List<List<dynamic>>> load() async {
     if (_pages != null) return _pages!;
-    final raw = await rootBundle.loadString('assets/data/mushaf.json');
+    final raw = await rootBundle.loadString('assets/data/mushaf_qcf.json');
     final j = jsonDecode(raw) as List;
     _pages = [for (final p in j) (p as List)];
     for (var i = 0; i < _pages!.length; i++) {
@@ -437,7 +451,11 @@ class _MushafReaderState extends State<MushafReader> {
             itemBuilder: (_, i) => GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => setState(() => _chrome = !_chrome),
-              child: _MushafPage(
+              child: FutureBuilder<void>(
+                future: QcfFonts.ensure(i + 1),
+                builder: (ctx, snap) => snap.connectionState != ConnectionState.done
+                    ? const SizedBox.expand()
+                    : _MushafPage(
                 page: i + 1,
                 lines: _pages![i],
                 paper: _paperColor,
@@ -450,6 +468,7 @@ class _MushafReaderState extends State<MushafReader> {
                 marks: _marks,
                 lastRead: _lastRead,
                 onAyah: _ayahSheet,
+              ),
               ),
             ),
           ),
@@ -700,35 +719,33 @@ class _MushafPage extends StatelessWidget {
   }
 
   TextStyle _style(double size) => TextStyle(
-        fontFamily: 'AmiriQuran',
+        fontFamily: 'QCF$page',
         fontSize: size,
         color: ink,
         height: 1.0,
       );
 
-  Widget _basmala(double w, double h) => Center(
-        child: Text('بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ', style: _style(h * 0.62 * fontAdj)),
-      );
+  Widget _basmala(double w, double h) {
+    final fs = h * 0.74 * fontAdj;
+    final ws = (MushafData._pages![0][1][1] as List).take(4).map((x) => x[0] as String).toList();
+    return Center(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(ws.join(' '), style: TextStyle(fontFamily: 'QCF1', fontSize: fs, color: ink, height: 1.0)),
+      ),
+    );
+  }
 
   Widget _banner(int surah, double w, double h) {
-    return Center(
-      child: Container(
-        width: w,
-        height: h * 0.86,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: frame, width: 1.6),
-          gradient: LinearGradient(colors: [frame.withValues(alpha: 0.18), frame.withValues(alpha: 0.06), frame.withValues(alpha: 0.18)]),
-        ),
-        child: Container(
-          margin: const EdgeInsets.all(3),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(5), border: Border.all(color: frame.withValues(alpha: 0.6), width: 0.8)),
-          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Icon(Icons.auto_awesome, size: h * 0.35, color: frame)),
-            Text('سُورَةُ ${kSurahs[surah - 1].name}', style: TextStyle(fontFamily: 'NoorTitle', fontWeight: FontWeight.bold, fontSize: h * 0.52, color: ink)),
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Icon(Icons.auto_awesome, size: h * 0.35, color: frame)),
-          ]),
-        ),
+    return SizedBox(
+      width: w,
+      height: h,
+      child: FittedBox(
+        fit: BoxFit.fill,
+        child: Stack(alignment: Alignment.center, children: [
+          Text('surah', style: TextStyle(fontFamily: 'QCFSura', fontSize: 100, color: frame, height: 1.0)),
+          Text(surah.toString().padLeft(3, '0'), style: TextStyle(fontFamily: 'QCFSura', fontSize: 58, color: ink, height: 1.0)),
+        ]),
       ),
     );
   }
@@ -743,9 +760,9 @@ class _MushafPage extends StatelessWidget {
     final base = h * 0.64 * fontAdj;
     var natural = 0.0;
     for (final x in words) {
-      natural += x[3] == 1 ? base * 0.95 : _measure(x[0] as String, base);
+      natural += _measure(x[0] as String, base);
     }
-    final minGaps = base * 0.22 * (words.length - 1);
+    final minGaps = base * 0.05 * (words.length - 1);
     var size = base;
     if (natural + minGaps > w) size = base * (w - minGaps) / natural;
     return (size, (natural + minGaps) < w * 0.72);
@@ -758,18 +775,18 @@ class _MushafPage extends StatelessWidget {
     final items = <_W>[];
     for (final x in words) {
       final end = x[3] == 1;
-      items.add(_W(end ? '' : x[0] as String, x[1] as int, x[2] as int, end, end ? _ar(x[2] as int) : ''));
+      items.add(_W(x[0] as String, x[1] as int, x[2] as int, end, ''));
     }
     // natural width
     var natural = 0.0;
     final markerW = base * 0.95;
     final widths = <double>[];
     for (final it in items) {
-      final ww = it.end ? markerW : measure(it.text, base);
+      final ww = measure(it.text, base);
       widths.add(ww);
       natural += ww;
     }
-    final spaceW = base * 0.22;
+    final spaceW = base * 0.05;
     final minGaps = spaceW * (items.length - 1);
     final fit = _fit(words, w, h);
     final short = fit.$2;
@@ -784,13 +801,10 @@ class _MushafPage extends StatelessWidget {
       final isLast = lastRead == key;
       final mark = marks.contains('${it.s}:${it.a}');
       Widget cell;
-      if (it.end) {
-        cell = SizedBox(
-          width: markerW * scale,
-          child: Stack(alignment: Alignment.center, children: [
-            CustomPaint(size: Size(markerW * scale, markerW * scale), painter: _MarkerPainter(frame, mark || isLast)),
-            Text(it.num, style: TextStyle(fontFamily: 'AmiriQuran', fontSize: size * 0.5, color: ink)),
-          ]),
+      if (it.end && (mark || isLast)) {
+        cell = DecoratedBox(
+          decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFFE8C98A).withValues(alpha: 0.35)),
+          child: Text(it.text, style: _style(size)),
         );
       } else {
         cell = Text(it.text, style: _style(size));
@@ -810,7 +824,7 @@ class _MushafPage extends StatelessWidget {
     if (short) {
       return Center(
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          for (var i = 0; i < row.length; i++) ...[if (i > 0) SizedBox(width: spaceW * scale * 1.6), row[i]]
+          for (var i = 0; i < row.length; i++) ...[if (i > 0) SizedBox(width: spaceW * scale * 4), row[i]]
         ]),
       );
     }
