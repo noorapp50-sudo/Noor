@@ -87,22 +87,44 @@ class NoorNotifications {
     };
   }
 
-  static const adhanDetails = NotificationDetails(
-    android: AndroidNotificationDetails(
-      'adhan_v1',
-      'الأذان',
-      channelDescription: 'صوت الأذان عند دخول وقت الصلاة',
-      importance: Importance.max,
-      priority: Priority.max,
-      icon: 'ic_stat_noor',
-      color: Color(0xFFC19A6B),
-      playSound: true,
-      sound: RawResourceAndroidNotificationSound('adhan'),
-      enableVibration: true,
-      category: AndroidNotificationCategory.alarm,
-      audioAttributesUsage: AudioAttributesUsage.alarm,
-    ),
-  );
+  /// Adhan voices: id -> (Arabic label, short credit). Files live in
+  /// assets/audio/adhan/<id>.ogg and android res/raw/adhan_<id>.ogg.
+  static const adhanVoices = <String, (String, String)>{
+    'makkah': ('أذان مكة المكرمة', 'المسجد الحرام، تسجيل Seyfula Islam (CC BY 3.0)'),
+    'madinah': ('أذان المدينة المنورة', 'المسجد النبوي، تسجيل ejaz215 (CC BY 3.0)'),
+    'classic': ('أذان كلاسيكي', 'تسجيل Adam-synagda (CC0)'),
+    'fajr': ('أذان الفجر', 'Islamic Center Malmö (CC BY 3.0)'),
+  };
+
+  /// Voice to use for [prayer] given the user's choices.
+  static Future<String> adhanVoiceFor(String prayer) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prayer == 'Fajr' &&
+        (prefs.getString('adhan_fajr_special') ?? 'on') == 'on') {
+      return 'fajr';
+    }
+    final v = prefs.getString('adhan_voice') ?? 'makkah';
+    return (adhanVoices.containsKey(v) && v != 'fajr') ? v : 'makkah';
+  }
+
+  static NotificationDetails adhanDetailsFor(String voice) {
+    return NotificationDetails(
+      android: AndroidNotificationDetails(
+        'adhan_${voice}_v2',
+        'الأذان - ${adhanVoices[voice]?.$1 ?? voice}',
+        channelDescription: 'صوت الأذان عند دخول وقت الصلاة',
+        importance: Importance.max,
+        priority: Priority.max,
+        icon: 'ic_stat_noor',
+        color: const Color(0xFFC19A6B),
+        playSound: true,
+        sound: RawResourceAndroidNotificationSound('adhan_$voice'),
+        enableVibration: true,
+        category: AndroidNotificationCategory.alarm,
+        audioAttributesUsage: AudioAttributesUsage.alarm,
+      ),
+    );
+  }
 
   /// Diagnostic: why might the adhan not fire? Each entry: (label, ok, hint).
   Future<List<(String, bool, String)>> diagnose() async {
@@ -132,8 +154,8 @@ class NoorNotifications {
         adhanPending > 0 ? '$adhanPending أذان مجدول للأيام القادمة' : 'لا يوجد أذان مجدول، افتح التطبيق مرة لإعادة الجدولة'));
     try {
       final ch = await android.getNotificationChannels();
-      final c = ch?.where((x) => x.id == 'adhan_v1').toList() ?? [];
-      final ok = c.isNotEmpty && c.first.importance == Importance.max;
+      final c = ch?.where((x) => x.id.startsWith('adhan_')).toList() ?? [];
+      final ok = c.isNotEmpty && c.every((x) => x.importance == Importance.max);
       out.add(('قناة الأذان', ok,
           ok ? 'صوت عالي مفعّل' : 'قناة الأذان مكتومة أو غير موجودة، افتح إعدادات الإشعارات وارفع الأهمية'));
     } catch (_) {}
@@ -204,10 +226,11 @@ class NoorNotifications {
             'صلاة ${p.$2} بعد 10 دقائق ♥️',
             t.subtract(const Duration(minutes: 10)), '/', details);
         final adhanOn = (prefs.getString('adhan_sound') ?? 'on') == 'on';
+        final voice = await adhanVoiceFor(p.$1);
         await _zoned(_prayerNotifId(day, p.$3, 2),
             'حان الآن موعد صلاة ${p.$2} — قم للصلاة ♥️', t,
             adhanOn ? '/adhan/${p.$1}' : '/',
-            adhanOn ? adhanDetails : details);
+            adhanOn ? adhanDetailsFor(voice) : details);
       }
     }
   }

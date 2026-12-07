@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../notifications_service.dart';
 import '../theme.dart';
 
@@ -45,7 +46,8 @@ class _AdhanPageState extends State<AdhanPage>
       await _p.stop();
       setState(() => _playing = false);
     } else {
-      await _p.play(AssetSource('audio/adhan.ogg'));
+      final v = await NoorNotifications.adhanVoiceFor(widget.prayer);
+      await _p.play(AssetSource('audio/adhan/$v.ogg'));
       setState(() => _playing = true);
     }
   }
@@ -249,6 +251,149 @@ class _AdhanDiagnosticPageState extends State<AdhanDiagnosticPage> {
                     style: TextStyle(
                         fontFamily: 'Tajawal', fontSize: 12, height: 1.7, color: Color(0x99C19A6B))),
               ]),
+      ),
+    );
+  }
+}
+
+
+/// Choose the adhan voice (Makkah, Madinah, classic) and the Fajr variant.
+class AdhanVoicePage extends StatefulWidget {
+  final VoidCallback? onChanged;
+  const AdhanVoicePage({super.key, this.onChanged});
+  @override
+  State<AdhanVoicePage> createState() => _AdhanVoicePageState();
+}
+
+class _AdhanVoicePageState extends State<AdhanVoicePage> {
+  final AudioPlayer _p = AudioPlayer();
+  String _voice = 'makkah';
+  bool _fajrSpecial = true;
+  String? _playing;
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((pr) {
+      if (!mounted) return;
+      setState(() {
+        _voice = pr.getString('adhan_voice') ?? 'makkah';
+        if (_voice == 'fajr') _voice = 'makkah';
+        _fajrSpecial = (pr.getString('adhan_fajr_special') ?? 'on') == 'on';
+      });
+    });
+    _p.onPlayerComplete.listen((_) {
+      if (mounted) setState(() => _playing = null);
+    });
+  }
+
+  @override
+  void dispose() {
+    _p.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save(String k, String v) async {
+    final pr = await SharedPreferences.getInstance();
+    await pr.setString(k, v);
+    widget.onChanged?.call();
+  }
+
+  Future<void> _preview(String id) async {
+    if (_playing == id) {
+      await _p.stop();
+      setState(() => _playing = null);
+      return;
+    }
+    await _p.stop();
+    setState(() => _playing = id);
+    await _p.play(AssetSource('audio/adhan/$id.ogg'));
+  }
+
+  Widget _row(String id) {
+    final info = NoorNotifications.adhanVoices[id]!;
+    final selected = id == _voice;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: context.noorCard.withValues(alpha: NoorColors.cardOpacity),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+            color: selected
+                ? NoorColors.primary
+                : context.noorBorder.withValues(alpha: 0.5),
+            width: selected ? 1.6 : 1),
+      ),
+      child: ListTile(
+        onTap: id == 'fajr'
+            ? null
+            : () {
+                setState(() => _voice = id);
+                _save('adhan_voice', id);
+              },
+        leading: id == 'fajr'
+            ? Icon(Icons.nightlight_round, color: NoorColors.primary)
+            : Icon(
+                selected ? Icons.radio_button_checked : Icons.radio_button_off,
+                color: NoorColors.primary),
+        title: Text(info.$1,
+            style: TextStyle(
+                fontFamily: 'Tajawal',
+                fontWeight: FontWeight.bold,
+                color: context.noorFg)),
+        subtitle: Text(info.$2,
+            style: TextStyle(
+                fontFamily: 'Tajawal',
+                fontSize: 11,
+                color: context.noorMutedFg)),
+        trailing: IconButton(
+          icon: Icon(_playing == id ? Icons.stop_circle : Icons.play_circle,
+              size: 32, color: NoorColors.primary),
+          onPressed: () => _preview(id),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('صوت الأذان',
+              style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            _row('makkah'),
+            _row('madinah'),
+            _row('classic'),
+            const SizedBox(height: 8),
+            SwitchListTile(
+              value: _fajrSpecial,
+              activeColor: NoorColors.primary,
+              onChanged: (v) {
+                setState(() => _fajrSpecial = v);
+                _save('adhan_fajr_special', v ? 'on' : 'off');
+              },
+              title: Text('أذان خاص بالفجر (الصلاة خير من النوم)',
+                  style: TextStyle(
+                      fontFamily: 'Tajawal',
+                      fontWeight: FontWeight.bold,
+                      color: context.noorFg)),
+            ),
+            _row('fajr'),
+            const SizedBox(height: 12),
+            Text(
+                'التسجيلات مفتوحة الترخيص ومصدر كل واحد مكتوب تحته. يتغير الصوت من تنبيه الصلاة القادم.',
+                style: TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 12,
+                    color: context.noorMutedFg)),
+          ],
+        ),
       ),
     );
   }

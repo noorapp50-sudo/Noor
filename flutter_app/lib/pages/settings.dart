@@ -390,6 +390,35 @@ class _NotificationsSectionState extends State<_NotificationsSection> {
             )),
         const SizedBox(height: 8),
         InkWell(
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => AdhanVoicePage(onChanged: () {
+                    final g = activeSettingsState.profile?.governorate;
+                    if (g != null) {
+                      NoorNotifications.instance
+                          .reschedulePrayers(g.lat, g.lng);
+                    }
+                  }))),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0x0FC19A6B),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: widget.borderColor),
+            ),
+            child: Row(children: [
+              Expanded(
+                  child: Text('صوت الأذان (مكة، المدينة، كلاسيكي، الفجر)',
+                      style: TextStyle(
+                          fontFamily: 'Tajawal',
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          color: widget.textColor))),
+              const Icon(Icons.chevron_left, color: Color(0xFFC19A6B)),
+            ]),
+          ),
+        ),
+        const SizedBox(height: 8),
+        InkWell(
           onTap: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const AdhanDiagnosticPage())),
           child: Container(
