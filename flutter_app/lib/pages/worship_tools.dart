@@ -456,7 +456,7 @@ class _ReadingPlanPageState extends State<ReadingPlanPage> {
                     child: CircularProgressIndicator(
                         value: pct, strokeWidth: 9, backgroundColor: const Color(0x22C19A6B), color: _gold)),
                 Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text(_arDigits('${(pct * 100).round()}٪'.replaceAll('٪', '%')),
+                  Text('${_arDigits('${(pct * 100).round()}')}٪',
                       style: const TextStyle(fontFamily: 'Amiri', fontSize: 30, fontWeight: FontWeight.bold, color: _gold)),
                   Text('${_arDigits('$_read')} من ${_arDigits('$_total')} صفحة',
                       style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: context.noorMutedFg)),
@@ -505,7 +505,7 @@ class _ReadingPlanPageState extends State<ReadingPlanPage> {
                     child: FilledButton(
                       style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor: const Color(0xFF1A140C)),
                       onPressed: left == 0 ? null : () => _add(n),
-                      child: Text('+${_arDigits('$n')}', style: const TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
+                      child: Text('${_arDigits('$n')} صفحة', style: const TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ),
