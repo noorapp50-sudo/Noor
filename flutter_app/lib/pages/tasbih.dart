@@ -237,62 +237,17 @@ class _TasbihPageState extends State<TasbihPage> {
           ]),
         ),
         const SizedBox(height: 26),
-        // the big counter
+        // the electronic tasbih device
         Center(
           child: GestureDetector(
             onTapDown: (_) => setState(() => _pressing = true),
             onTapCancel: () => setState(() => _pressing = false),
             onTapUp: (_) => setState(() => _pressing = false),
             onTap: _press,
-            child: AnimatedScale(
-              scale: _pressing ? 0.95 : 1.0,
-              duration: const Duration(milliseconds: 110),
-              curve: Curves.easeOut,
-              child: SizedBox(
-                width: 290,
-                height: 290,
-                child: Stack(alignment: Alignment.center, children: [
-                  Container(
-                    width: 290,
-                    height: 290,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      boxShadow: [BoxShadow(color: _gold.withValues(alpha: _pressing ? 0.45 : 0.22), blurRadius: _pressing ? 50 : 36)],
-                    ),
-                  ),
-                  TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0, end: frac),
-                    duration: const Duration(milliseconds: 260),
-                    curve: Curves.easeOut,
-                    builder: (_, v, __) => CustomPaint(size: const Size(290, 290), painter: _TasbihRing(v, t.limit, _gold, dark)),
-                  ),
-                  Container(
-                    width: 236,
-                    height: 236,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: dark
-                            ? const [Color(0xFF3A2D1E), Color(0xFF1E1610)]
-                            : const [Color(0xFFFFF8E6), Color(0xFFF0DDB0)],
-                      ),
-                      border: Border.all(color: _gold.withValues(alpha: 0.5), width: 1.5),
-                    ),
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Text('$cur',
-                          style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 92, height: 1.05, color: context.noorFg)),
-                      Text('من ${t.limit}',
-                          style: TextStyle(fontFamily: 'Tajawal', fontSize: 15, color: context.noorMutedFg)),
-                      const SizedBox(height: 4),
-                      Icon(Icons.touch_app_rounded, size: 22, color: _gold.withValues(alpha: 0.7)),
-                    ]),
-                  ),
-                ]),
-              ),
-            ),
+            child: _device(cur, t.limit, rounds, dark),
           ),
         ),
-        const SizedBox(height: 72),
+        const SizedBox(height: 22),
         Row(children: [
           _statTile('اليوم', '$_daily'),
           const SizedBox(width: 10),
@@ -301,6 +256,109 @@ class _TasbihPageState extends State<TasbihPage> {
           _statTile('الإجمالي', '$total'),
         ]),
       ],
+    );
+  }
+
+  Widget _device(int cur, int limit, int rounds, bool dark) {
+    const lcdOn = Color(0xFF1B2417);
+    const lcdBg1 = Color(0xFFB9C8A4), lcdBg2 = Color(0xFF9DB085);
+    return AnimatedScale(
+      scale: _pressing ? 0.985 : 1.0,
+      duration: const Duration(milliseconds: 90),
+      child: Container(
+        width: 270,
+        height: 380,
+        padding: const EdgeInsets.fromLTRB(22, 26, 22, 24),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(135),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF4A3A22), Color(0xFF241B10), Color(0xFF15100A)],
+          ),
+          border: Border.all(color: _gold.withValues(alpha: 0.55), width: 1.4),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.6), blurRadius: 30, offset: const Offset(0, 16)),
+            BoxShadow(color: _gold.withValues(alpha: _pressing ? 0.28 : 0.12), blurRadius: 40),
+          ],
+        ),
+        child: Column(children: [
+          Text('NOOR', style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 11, letterSpacing: 6, color: _gold.withValues(alpha: 0.7))),
+          const SizedBox(height: 14),
+          // LCD window
+          Container(
+            width: double.infinity,
+            height: 118,
+            padding: const EdgeInsets.all(5),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              color: const Color(0xFF0C0905),
+              border: Border.all(color: _gold.withValues(alpha: 0.4)),
+            ),
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(13),
+                gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [lcdBg1, lcdBg2]),
+              ),
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+              child: Column(children: [
+                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                  Text('x$rounds', style: const TextStyle(fontFamily: 'NoorDisplay', fontSize: 11, color: lcdOn)),
+                  Text('/ $limit', style: const TextStyle(fontFamily: 'NoorDisplay', fontSize: 11, color: lcdOn)),
+                ]),
+                Expanded(
+                  child: CustomPaint(
+                    size: Size.infinite,
+                    painter: _SevenSeg(cur, 4, lcdOn),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+          const SizedBox(height: 18),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            for (var i = 0; i < 3; i++)
+              Container(
+                width: 5,
+                height: 5,
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                decoration: BoxDecoration(shape: BoxShape.circle, color: _gold.withValues(alpha: 0.4)),
+              ),
+          ]),
+          const Spacer(),
+          // the click button
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 90),
+            width: 150,
+            height: 150,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                center: Alignment(-0.3, _pressing ? -0.1 : -0.4),
+                radius: 0.95,
+                colors: _pressing
+                    ? const [Color(0xFFC9A55F), Color(0xFF8E6E34), Color(0xFF5E4720)]
+                    : const [Color(0xFFF3DDA6), Color(0xFFD4AE66), Color(0xFF8E6E34)],
+              ),
+              border: Border.all(color: const Color(0xFF3A2A12), width: 2),
+              boxShadow: _pressing
+                  ? []
+                  : [BoxShadow(color: Colors.black.withValues(alpha: 0.6), blurRadius: 12, offset: const Offset(0, 8))],
+            ),
+            child: Center(
+              child: Container(
+                width: 112,
+                height: 112,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFF3A2A12).withValues(alpha: 0.35), width: 1.2),
+                ),
+                child: Icon(Icons.touch_app_rounded, size: 30, color: const Color(0xFF3A2A12).withValues(alpha: 0.55)),
+              ),
+            ),
+          ),
+        ]),
+      ),
     );
   }
 
@@ -545,51 +603,125 @@ class _TasbihRing extends CustomPainter {
     final r = s.width / 2 - 8;
     final rect = Rect.fromCircle(center: ctr, radius: r);
     c.drawCircle(ctr, r, Paint()..style = PaintingStyle.stroke..strokeWidth = 2..color = gold.withValues(alpha: 0.10));
-    // realistic misbaha: photo-textured beads on a silk string, with soft shadows
+    // elegant misbaha: fine gold thread, refined satin-gold beads, minimal tassel
     final n = limit <= 33 ? limit : 33;
     final rr = r - 6;
-    final br = (2 * math.pi * rr / n / 2 * 0.86).clamp(4.0, 10.5);
-    c.drawCircle(ctr, rr, Paint()..style = PaintingStyle.stroke..strokeWidth = 2.2..color = const Color(0xFF3A2A18));
-    final wood = _BeadImgs.wood, goldI = _BeadImgs.gold;
+    final br = (2 * math.pi * rr / n / 2 * 0.62).clamp(3.0, 8.0);
+    c.drawCircle(ctr, rr, Paint()..style = PaintingStyle.stroke..strokeWidth = 0.9..color = gold.withValues(alpha: 0.45));
     for (var i = 0; i < n; i++) {
       final a = -math.pi / 2 + 2 * math.pi * i / n;
       final p = ctr + Offset(math.cos(a), math.sin(a)) * rr;
       final done = (i / n) < v;
-      final img = done ? goldI : wood;
-      // contact shadow
-      c.drawCircle(p + const Offset(1.5, 3), br, Paint()..color = Colors.black.withValues(alpha: 0.55)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.5));
-      if (img != null) {
-        c.save();
-        c.translate(p.dx, p.dy);
-        c.rotate(a + math.pi / 2);
-        c.drawImageRect(img, Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
-            Rect.fromCircle(center: Offset.zero, radius: br), Paint()..filterQuality = FilterQuality.medium);
-        c.restore();
+      if (done) {
+        c.drawCircle(p, br + 3, Paint()..color = gold.withValues(alpha: 0.22)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
+        final sh = RadialGradient(
+          center: const Alignment(-0.35, -0.4),
+          radius: 0.9,
+          colors: [Color.lerp(gold, Colors.white, 0.55)!, gold, Color.lerp(gold, const Color(0xFF3A2808), 0.5)!],
+          stops: const [0.0, 0.5, 1.0],
+        ).createShader(Rect.fromCircle(center: p, radius: br));
+        c.drawCircle(p, br, Paint()..shader = sh);
       } else {
-        c.drawCircle(p, br, Paint()..color = done ? gold : const Color(0xFF5A4630));
+        c.drawCircle(p, br, Paint()..color = dark ? const Color(0xFF17110A) : const Color(0xFFEBDDC3));
+        c.drawCircle(p, br, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = gold.withValues(alpha: 0.55));
+        c.drawCircle(p + Offset(-br * 0.3, -br * 0.3), br * 0.18, Paint()..color = gold.withValues(alpha: 0.35));
       }
-      if (done) c.drawCircle(p, br + 2.5, Paint()..color = gold.withValues(alpha: 0.22)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
     }
-    // imam bead (larger) at the bottom + photo tassel
+    // minimal tassel: gold cap, diamond and fine threads
     final bot = ctr + Offset(0, rr);
-    final ib = br * 1.35;
-    c.drawCircle(bot + const Offset(1.5, 3), ib, Paint()..color = Colors.black.withValues(alpha: 0.6)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
-    if (goldI != null) {
-      c.drawImageRect(goldI, Rect.fromLTWH(0, 0, goldI.width.toDouble(), goldI.height.toDouble()), Rect.fromCircle(center: bot, radius: ib), Paint()..filterQuality = FilterQuality.medium);
-    }
-    final ts = _BeadImgs.tassel;
-    if (ts != null) {
-      const th = 62.0;
-      final tw = th * ts.width / ts.height;
-      c.drawImageRect(ts, Rect.fromLTWH(0, 0, ts.width.toDouble(), ts.height.toDouble()),
-          Rect.fromLTWH(bot.dx - tw / 2, bot.dy + ib - 4, tw, th), Paint()..filterQuality = FilterQuality.medium);
+    final gp = Paint()..color = gold;
+    final dia = Path()
+      ..moveTo(bot.dx, bot.dy - 7)
+      ..lineTo(bot.dx + 6, bot.dy)
+      ..lineTo(bot.dx, bot.dy + 7)
+      ..lineTo(bot.dx - 6, bot.dy)
+      ..close();
+    c.drawPath(dia, gp);
+    c.drawPath(dia, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = Color.lerp(gold, Colors.black, 0.4)!);
+    c.drawCircle(bot + const Offset(0, 11), 2.6, gp);
+    final cap = Path()
+      ..moveTo(bot.dx - 3.5, bot.dy + 14)
+      ..lineTo(bot.dx + 3.5, bot.dy + 14)
+      ..lineTo(bot.dx + 5, bot.dy + 24)
+      ..lineTo(bot.dx - 5, bot.dy + 24)
+      ..close();
+    c.drawPath(cap, Paint()..color = gold.withValues(alpha: 0.9));
+    for (var k = -4; k <= 4; k++) {
+      c.drawLine(Offset(bot.dx + k * 1.2, bot.dy + 24), Offset(bot.dx + k * 2.3, bot.dy + 46 - k.abs() * 1.2),
+          Paint()..strokeWidth = 1..strokeCap = StrokeCap.round..color = gold.withValues(alpha: 0.75));
     }
     if (v > 0) {
       c.drawArc(rect, -math.pi / 2, 2 * math.pi * v, false,
-          Paint()..style = PaintingStyle.stroke..strokeWidth = 2..strokeCap = StrokeCap.round..color = gold.withValues(alpha: 0.9));
+          Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..strokeCap = StrokeCap.round..color = gold.withValues(alpha: 0.9));
     }
   }
 
   @override
   bool shouldRepaint(_TasbihRing o) => o.v != v || _BeadImgs.wood != null;
+}
+
+
+class _SevenSeg extends CustomPainter {
+  final int value, digits;
+  final Color on;
+  _SevenSeg(this.value, this.digits, this.on);
+  // segments: a b c d e f g
+  static const _m = {
+    0: [1, 1, 1, 1, 1, 1, 0], 1: [0, 1, 1, 0, 0, 0, 0], 2: [1, 1, 0, 1, 1, 0, 1], 3: [1, 1, 1, 1, 0, 0, 1],
+    4: [0, 1, 1, 0, 0, 1, 1], 5: [1, 0, 1, 1, 0, 1, 1], 6: [1, 0, 1, 1, 1, 1, 1], 7: [1, 1, 1, 0, 0, 0, 0],
+    8: [1, 1, 1, 1, 1, 1, 1], 9: [1, 1, 1, 1, 0, 1, 1],
+  };
+  @override
+  void paint(Canvas c, Size s) {
+    final str = value.toString().padLeft(digits, '0');
+    final gap = 8.0;
+    final dw = (s.width - gap * (digits - 1)) / digits;
+    final dh = s.height - 6;
+    final th = dw * 0.21;
+    for (var i = 0; i < digits; i++) {
+      final x = i * (dw + gap);
+      final lead = i < digits - value.toString().length;
+      final seg = _m[int.parse(str[i])]!;
+      _digit(c, Offset(x, 3), dw, dh, th, seg, lead);
+    }
+  }
+
+  void _digit(Canvas c, Offset o, double w, double h, double t, List<int> seg, bool lead) {
+    Path hor(double y) => Path()
+      ..moveTo(o.dx + t * 0.9, y)
+      ..lineTo(o.dx + t * 1.5, y - t / 2)
+      ..lineTo(o.dx + w - t * 1.5, y - t / 2)
+      ..lineTo(o.dx + w - t * 0.9, y)
+      ..lineTo(o.dx + w - t * 1.5, y + t / 2)
+      ..lineTo(o.dx + t * 1.5, y + t / 2)
+      ..close();
+    Path ver(double x, double y0, double y1) => Path()
+      ..moveTo(x, y0 + t * 0.9)
+      ..lineTo(x + t / 2, y0 + t * 1.5)
+      ..lineTo(x + t / 2, y1 - t * 1.5)
+      ..lineTo(x, y1 - t * 0.9)
+      ..lineTo(x - t / 2, y1 - t * 1.5)
+      ..lineTo(x - t / 2, y0 + t * 1.5)
+      ..close();
+    final mid = o.dy + h / 2;
+    final paths = [
+      hor(o.dy + t / 2),
+      ver(o.dx + w - t / 2, o.dy, mid),
+      ver(o.dx + w - t / 2, mid, o.dy + h),
+      hor(o.dy + h - t / 2),
+      ver(o.dx + t / 2, mid, o.dy + h),
+      ver(o.dx + t / 2, o.dy, mid),
+      hor(mid),
+    ];
+    for (var i = 0; i < 7; i++) {
+      c.drawPath(paths[i], Paint()..color = on.withValues(alpha: 0.07));
+      if (seg[i] == 1 && !lead) {
+        c.drawPath(paths[i].shift(const Offset(1.2, 1.2)), Paint()..color = Colors.black.withValues(alpha: 0.12));
+        c.drawPath(paths[i], Paint()..color = on);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SevenSeg o) => o.value != value;
 }
