@@ -62,9 +62,10 @@ grep -c "FATAL EXCEPTION" out/logcat2.txt | tee -a out/report.txt
 echo "=== oath overlay preview ===" | tee -a out/report.txt
 adb shell am start -n $PKG/com.noor.noor.MainActivity --ez preview_guard true; sleep 12
 adb exec-out screencap -p > out/20_oath_overlay.png
-tap 79 27
-sleep 6
+tap 79 27; sleep 3; tap 79 27; sleep 3; tap 79 27; sleep 8
 adb exec-out screencap -p > out/21_oath_overlay_b.png
+sleep 4
+adb exec-out screencap -p > out/22_oath_overlay_c.png
 adb shell input keyevent KEYCODE_BACK; sleep 1
 adb shell settings put secure enabled_accessibility_services $PKG/com.noor.noor.guard.PrayerGuardService
 adb shell settings put secure accessibility_enabled 1
