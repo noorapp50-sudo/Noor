@@ -12,6 +12,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../icons.dart';
 import '../quran_meta.dart';
 import '../theme.dart';
+import 'mushaf.dart';
 
 /// Quran screen — full port of Quran.tsx:
 /// index (surahs/juz/hizb/search tabs) + uthmani reader with listen,
@@ -112,7 +113,7 @@ const _hizbData = <_Hizb>[
   _Hizb(58, 29, 72, 1), _Hizb(59, 30, 78, 1), _Hizb(60, 30, 89, 1),
 ];
 
-const _reciters = <(String, String)>[
+const kQuranReciters = <(String, String)>[
   ('Alafasy_128kbps', 'مشاري راشد العفاسي'),
   ('MaherAlMuaiqly128kbps', 'ماهر المعيقلي'),
   ('Abdurrahmaan_As-Sudais_192kbps', 'عبد الرحمن السديس'),
@@ -157,6 +158,8 @@ class QuranPage extends StatefulWidget {
 class _QuranPageState extends State<QuranPage> {
   _QuranTab _tab = _QuranTab.surahs;
   int? _selectedSurah;
+  int? _mushafPage;
+  int? _hlS, _hlA;
   int _initialAyah = 1;
   String _search = '';
   final _searchCtrl = TextEditingController();
@@ -249,9 +252,34 @@ class _QuranPageState extends State<QuranPage> {
     }
   }
 
-  void _openSurah(int surah, [int ayah = 1]) {
+  Future<void> _openSurah(int surah, [int ayah = 1]) async {
     _trackSurah(surah);
+    await MushafData.load();
+    if (!mounted) return;
+    final pg = MushafData.pageOf(surah, ayah);
+    await Navigator.of(context, rootNavigator: true).push(PageRouteBuilder(
+      opaque: true,
+      transitionDuration: const Duration(milliseconds: 350),
+      pageBuilder: (ctx, a, b) => FadeTransition(
+        opacity: a,
+        child: MushafReader(
+          initialPage: pg,
+          highlightSurah: ayah > 1 ? surah : null,
+          highlightAyah: ayah > 1 ? ayah : null,
+          onAyahMode: (s, ay) {
+            Navigator.of(ctx).pop();
+            _openAyahMode(s, ay);
+          },
+          onBack: () => Navigator.of(ctx).pop(),
+        ),
+      ),
+    ));
+    if (mounted) _loadBookmark();
+  }
+
+  void _openAyahMode(int surah, int ayah) {
     setState(() {
+      _mushafPage = null;
       _selectedSurah = surah;
       _initialAyah = ayah;
     });
@@ -848,7 +876,7 @@ class _SurahReaderState extends State<SurahReader> {
   final AudioPlayer _readPlayer = AudioPlayer();
   (int, int)? _playingWord; // (ayah, wordIdx)
   int? _readingAyah;
-  String _reciter = _reciters.first.$1;
+  String _reciter = kQuranReciters.first.$1;
   StreamSubscription? _readComplete;
   Map<String, dynamic>? _tafsir;
 
@@ -1261,8 +1289,8 @@ class _SurahReaderState extends State<SurahReader> {
 
   Widget _readingBar() {
     final name =
-        _reciters.firstWhere((r) => r.$1 == _reciter,
-            orElse: () => _reciters.first).$2;
+        kQuranReciters.firstWhere((r) => r.$1 == _reciter,
+            orElse: () => kQuranReciters.first).$2;
     return GestureDetector(
       onTap: _showReciterPicker,
       child: Container(
@@ -1327,9 +1355,9 @@ class _SurahReaderState extends State<SurahReader> {
             Flexible(
               child: ListView.builder(
                 shrinkWrap: true,
-                itemCount: _reciters.length,
+                itemCount: kQuranReciters.length,
                 itemBuilder: (_, i) {
-                  final r = _reciters[i];
+                  final r = kQuranReciters[i];
                   final active = r.$1 == _reciter;
                   return ListTile(
                     dense: true,

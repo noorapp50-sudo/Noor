@@ -58,6 +58,9 @@ flutter:
           weight: 400
         - asset: assets/fonts/ArefRuqaa-Bold.ttf
           weight: 700
+    - family: AmiriQuran
+      fonts:
+        - asset: assets/fonts/AmiriQuran.ttf
     - family: Amiri
       fonts:
         - asset: assets/fonts/Amiri-Regular.ttf

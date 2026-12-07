@@ -1,0 +1,872 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math' as math;
+import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../quran_meta.dart';
+import '../theme.dart';
+import 'quran.dart' show kQuranReciters, ayahAudioUrl;
+
+/// Data of the Madinah mushaf (604 pages, 15 lines per page).
+class MushafData {
+  static List<List<dynamic>>? _pages;
+  static final Map<int, int> _firstPage = {};
+
+  static Future<List<List<dynamic>>> load() async {
+    if (_pages != null) return _pages!;
+    final raw = await rootBundle.loadString('assets/data/mushaf.json');
+    final j = jsonDecode(raw) as List;
+    _pages = [for (final p in j) (p as List)];
+    for (var i = 0; i < _pages!.length; i++) {
+      for (final ln in _pages![i]) {
+        for (final w in (ln[1] as List)) {
+          final key = (w[1] as int) * 1000 + (w[2] as int);
+          _firstPage.putIfAbsent(key, () => i + 1);
+        }
+      }
+    }
+    return _pages!;
+  }
+
+  static int pageOf(int surah, int ayah) => _firstPage[surah * 1000 + ayah] ?? 1;
+}
+
+const _juzStart = <int>[1, 22, 42, 62, 82, 102, 122, 142, 162, 182, 202, 222, 242, 262, 282, 302, 322, 342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582];
+int juzOfPage(int p) {
+  var j = 1;
+  for (var i = 0; i < _juzStart.length; i++) {
+    if (p >= _juzStart[i]) j = i + 1;
+  }
+  return j;
+}
+
+String _ar(int n) => '$n'.split('').map((c) => String.fromCharCode(0x0660 + int.parse(c))).join();
+
+enum _Paper { cream, white, night }
+
+class MushafReader extends StatefulWidget {
+  final int initialPage;
+  final int? highlightSurah, highlightAyah;
+  final VoidCallback onBack;
+  final void Function(int surah, int ayah)? onAyahMode;
+  const MushafReader({
+    super.key,
+    required this.initialPage,
+    required this.onBack,
+    this.highlightSurah,
+    this.highlightAyah,
+    this.onAyahMode,
+  });
+
+  @override
+  State<MushafReader> createState() => _MushafReaderState();
+}
+
+class _MushafReaderState extends State<MushafReader> {
+  List<List<dynamic>>? _pages;
+  late PageController _pc;
+  int _page = 1;
+  bool _chrome = true;
+  _Paper _paper = _Paper.cream;
+  double _fontAdj = 1.0;
+  (int, int)? _sel; // selected ayah
+  (int, int)? _hl; // initial highlight
+  Set<String> _marks = {};
+  (int, int)? _lastRead;
+  // audio
+  final AudioPlayer _player = AudioPlayer();
+  List<(int, int)> _queue = [];
+  int _qi = -1;
+  bool _playing = false;
+  String _reciter = kQuranReciters.first.$1;
+  StreamSubscription? _sub;
+
+  @override
+  void initState() {
+    super.initState();
+    _page = widget.initialPage.clamp(1, 604);
+    _pc = PageController(initialPage: _page - 1);
+    if (widget.highlightSurah != null) _hl = (widget.highlightSurah!, widget.highlightAyah ?? 1);
+    MushafData.load().then((p) {
+      if (mounted) setState(() => _pages = p);
+    });
+    _loadPrefs();
+    _sub = _player.onPlayerComplete.listen((_) => _next());
+    Future.delayed(const Duration(milliseconds: 2600), () {
+      if (mounted) setState(() => _chrome = false);
+    });
+  }
+
+  Future<void> _loadPrefs() async {
+    final p = await SharedPreferences.getInstance();
+    setState(() {
+      _paper = _Paper.values[(p.getInt('mushaf_paper') ?? 0).clamp(0, 2)];
+      _fontAdj = p.getDouble('mushaf_font') ?? 1.0;
+      _marks = (p.getStringList('mushaf_marks') ?? []).toSet();
+      _reciter = p.getString('mushaf_reciter') ?? _reciter;
+      final b = p.getString('quran_bookmark');
+      if (b != null) {
+        try {
+          final m = jsonDecode(b) as Map<String, dynamic>;
+          _lastRead = ((m['surah'] as num).toInt(), (m['ayah'] as num).toInt());
+        } catch (_) {}
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    _player.dispose();
+    _pc.dispose();
+    super.dispose();
+  }
+
+  Future<void> _savePage(int page) async {
+    final p = await SharedPreferences.getInstance();
+    await p.setInt('mushaf_last_page', page);
+    // keep quran_bookmark-compatible "last read" in sync: first ayah of the page
+    final ln = _pages![page - 1].first;
+    final w = (ln[1] as List).first;
+    await p.setInt('last_surah', w[1] as int);
+  }
+
+  // ----- paper theme
+  Color get _paperColor => switch (_paper) {
+        _Paper.cream => const Color(0xFFFBF3DF),
+        _Paper.white => const Color(0xFFFFFFFF),
+        _Paper.night => const Color(0xFF16110E),
+      };
+  Color get _ink => _paper == _Paper.night ? const Color(0xFFEADFC8) : const Color(0xFF1B1209);
+  Color get _frame => _paper == _Paper.night ? const Color(0xFF8C6D3F) : const Color(0xFFB08A4C);
+
+  // ----- audio
+  List<(int, int)> _ayahsOfPage(int page) {
+    final out = <(int, int)>[];
+    for (final ln in _pages![page - 1]) {
+      for (final w in (ln[1] as List)) {
+        final k = (w[1] as int, w[2] as int);
+        if (out.isEmpty || out.last != k) out.add(k);
+      }
+    }
+    return out;
+  }
+
+  Future<void> _playFrom((int, int) start) async {
+    final list = _ayahsOfPage(_page);
+    var i = list.indexOf(start);
+    if (i < 0) i = 0;
+    // queue continues past this page: fill with following pages lazily
+    _queue = [...list.sublist(i)];
+    _qi = -1;
+    await _next();
+  }
+
+  Future<void> _next() async {
+    if (!mounted) return;
+    if (_qi + 1 >= _queue.length) {
+      // continue into next page
+      final lastP = MushafData.pageOf(_queue.last.$1, _queue.last.$2);
+      final np = lastP + 1;
+      if (np > 604 || !_playing && _qi >= 0 && false) {
+        setState(() => _playing = false);
+        return;
+      }
+      final more = _ayahsOfPage(np).where((a) => a != _queue.last).toList();
+      if (more.isEmpty) {
+        setState(() => _playing = false);
+        return;
+      }
+      _queue = [..._queue, ...more];
+    }
+    _qi++;
+    final a = _queue[_qi];
+    setState(() {
+      _playing = true;
+      _sel = a;
+    });
+    final pg = MushafData.pageOf(a.$1, a.$2);
+    // follow the recitation across pages
+    final onPageNow = _ayahsOfPage(_page).contains(a);
+    if (!onPageNow && pg != _page) {
+      _pc.animateToPage(pg - 1, duration: const Duration(milliseconds: 450), curve: Curves.easeOut);
+    }
+    try {
+      await _player.play(UrlSource(ayahAudioUrl(_reciter, a.$1, a.$2)));
+    } catch (_) {
+      setState(() => _playing = false);
+    }
+  }
+
+  Future<void> _stopAudio() async {
+    await _player.stop();
+    setState(() => _playing = false);
+  }
+
+  Future<void> _togglePlay() async {
+    if (_playing) {
+      await _player.pause();
+      setState(() => _playing = false);
+    } else if (_queue.isNotEmpty && _qi >= 0) {
+      await _player.resume();
+      setState(() => _playing = true);
+    } else {
+      await _playFrom(_sel ?? _ayahsOfPage(_page).first);
+    }
+  }
+
+  // ----- actions
+  Future<void> _setLastRead(int s, int a) async {
+    final p = await SharedPreferences.getInstance();
+    await p.setString('quran_bookmark', jsonEncode({'surah': s, 'ayah': a}));
+    setState(() => _lastRead = (s, a));
+    HapticFeedback.mediumImpact();
+    _toast('تم حفظ علامة آخر قراءة: ${kSurahs[s - 1].name} آية ${_ar(a)}');
+  }
+
+  Future<void> _toggleMark(int s, int a) async {
+    final k = '$s:$a';
+    setState(() => _marks.contains(k) ? _marks.remove(k) : _marks.add(k));
+    final p = await SharedPreferences.getInstance();
+    await p.setStringList('mushaf_marks', _marks.toList());
+    HapticFeedback.lightImpact();
+  }
+
+  void _toast(String m) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(m, textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Tajawal')),
+      behavior: SnackBarBehavior.floating,
+      duration: const Duration(seconds: 2),
+    ));
+  }
+
+  String _ayahText(int s, int a) {
+    final b = StringBuffer();
+    for (final pg in _pages!) {
+      for (final ln in pg) {
+        for (final w in (ln[1] as List)) {
+          if (w[1] == s && w[2] == a && w[3] == 0) b.write('${w[0]} ');
+        }
+      }
+    }
+    return b.toString().trim();
+  }
+
+  void _ayahSheet(int s, int a) {
+    setState(() => _sel = (s, a));
+    final marked = _marks.contains('$s:$a');
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        margin: const EdgeInsets.all(12),
+        padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+        decoration: BoxDecoration(
+          color: context.noorCard,
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: const Color(0x33E8C98A)),
+        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(width: 40, height: 4, decoration: BoxDecoration(color: context.noorBorder, borderRadius: BorderRadius.circular(9))),
+          const SizedBox(height: 14),
+          Text('${kSurahs[s - 1].name} • الآية ${_ar(a)}',
+              style: const TextStyle(fontFamily: 'NoorTitle', fontSize: 22, color: Color(0xFFE8C98A), fontWeight: FontWeight.bold)),
+          const SizedBox(height: 14),
+          GridView.count(
+            crossAxisCount: 3,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 1.25,
+            children: [
+              _act(Icons.play_arrow_rounded, 'استمع من هنا', () {
+                Navigator.pop(ctx);
+                _playFrom((s, a));
+              }),
+              _act(Icons.bookmark_added_outlined, 'آخر قراءة', () {
+                Navigator.pop(ctx);
+                _setLastRead(s, a);
+              }),
+              _act(marked ? Icons.star_rounded : Icons.star_border_rounded, marked ? 'إزالة العلامة' : 'علامة', () {
+                Navigator.pop(ctx);
+                _toggleMark(s, a);
+              }),
+              _act(Icons.copy_rounded, 'نسخ', () {
+                Navigator.pop(ctx);
+                Clipboard.setData(ClipboardData(text: '${_ayahText(s, a)} ﴿${_ar(a)}﴾ [${kSurahs[s - 1].name}]'));
+                _toast('تم النسخ');
+              }),
+              _act(Icons.ios_share_rounded, 'مشاركة', () {
+                Navigator.pop(ctx);
+                Share.share('${_ayahText(s, a)} ﴿${_ar(a)}﴾\n[سورة ${kSurahs[s - 1].name}]');
+              }),
+              _act(Icons.menu_book_outlined, 'وضع الآيات', () {
+                Navigator.pop(ctx);
+                widget.onAyahMode?.call(s, a);
+              }),
+            ],
+          ),
+        ]),
+      ),
+    ).whenComplete(() {
+      if (mounted && !_playing) setState(() => _sel = null);
+    });
+  }
+
+  Widget _act(IconData i, String t, VoidCallback f) => InkWell(
+        onTap: f,
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          decoration: BoxDecoration(
+            color: const Color(0xFFE8C98A).withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0x26E8C98A)),
+          ),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(i, color: const Color(0xFFE8C98A), size: 26),
+            const SizedBox(height: 6),
+            Text(t, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12.5)),
+          ]),
+        ),
+      );
+
+  void _settings() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => StatefulBuilder(builder: (ctx, set) {
+        return Container(
+          margin: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: context.noorCard,
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: const Color(0x33E8C98A)),
+          ),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('إعدادات المصحف', style: TextStyle(fontFamily: 'NoorTitle', fontSize: 22, color: Color(0xFFE8C98A), fontWeight: FontWeight.bold)),
+            const SizedBox(height: 16),
+            const Text('لون الورق', style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            Row(children: [
+              for (final e in [(_Paper.cream, 'كريمي', const Color(0xFFFBF3DF)), (_Paper.white, 'أبيض', Colors.white), (_Paper.night, 'ليلي', const Color(0xFF16110E))])
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () async {
+                      setState(() => _paper = e.$1);
+                      set(() {});
+                      (await SharedPreferences.getInstance()).setInt('mushaf_paper', e.$1.index);
+                    },
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      decoration: BoxDecoration(
+                        color: e.$3,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: _paper == e.$1 ? const Color(0xFFE8C98A) : Colors.grey.withValues(alpha: 0.4), width: _paper == e.$1 ? 2.5 : 1),
+                      ),
+                      child: Center(child: Text(e.$2, style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, color: e.$1 == _Paper.night ? Colors.white : Colors.black87))),
+                    ),
+                  ),
+                ),
+            ]),
+            const SizedBox(height: 18),
+            const Text('حجم الخط', style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
+            Slider(
+              value: _fontAdj,
+              min: 0.85,
+              max: 1.15,
+              activeColor: const Color(0xFFE8C98A),
+              onChanged: (v) {
+                setState(() => _fontAdj = v);
+                set(() {});
+              },
+              onChangeEnd: (v) async => (await SharedPreferences.getInstance()).setDouble('mushaf_font', v),
+            ),
+            const SizedBox(height: 6),
+            const Text('القارئ', style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 46,
+              child: ListView(scrollDirection: Axis.horizontal, children: [
+                for (final r in kQuranReciters.take(10))
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: ChoiceChip(
+                      label: Text(r.$2, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12.5)),
+                      selected: _reciter == r.$1,
+                      onSelected: (_) async {
+                        setState(() => _reciter = r.$1);
+                        set(() {});
+                        (await SharedPreferences.getInstance()).setString('mushaf_reciter', r.$1);
+                      },
+                    ),
+                  ),
+              ]),
+            ),
+          ]),
+        );
+      }),
+    );
+  }
+
+  // ---------------- build
+  @override
+  Widget build(BuildContext context) {
+    if (_pages == null) {
+      return const Center(child: CircularProgressIndicator(color: Color(0xFFE8C98A)));
+    }
+    final bg = _paper == _Paper.night ? const Color(0xFF0B0806) : const Color(0xFF1B1511);
+    return Material(
+      color: bg,
+      child: Stack(children: [
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: PageView.builder(
+            controller: _pc,
+            itemCount: 604,
+            onPageChanged: (i) {
+              setState(() => _page = i + 1);
+              _savePage(i + 1);
+            },
+            itemBuilder: (_, i) => GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => setState(() => _chrome = !_chrome),
+              child: _MushafPage(
+                page: i + 1,
+                lines: _pages![i],
+                paper: _paperColor,
+                ink: _ink,
+                frame: _frame,
+                dark: _paper == _Paper.night,
+                fontAdj: _fontAdj,
+                selected: _sel,
+                highlight: _hl,
+                marks: _marks,
+                lastRead: _lastRead,
+                onAyah: _ayahSheet,
+              ),
+            ),
+          ),
+        ),
+        // top bar
+        AnimatedPositioned(
+          duration: const Duration(milliseconds: 250),
+          top: _chrome ? 0 : -110,
+          left: 0,
+          right: 0,
+          child: _topBar(),
+        ),
+        AnimatedPositioned(
+          duration: const Duration(milliseconds: 250),
+          bottom: _chrome ? 0 : -190,
+          left: 0,
+          right: 0,
+          child: _bottomBar(),
+        ),
+      ]),
+    );
+  }
+
+  Widget _circle(IconData i, VoidCallback f, {bool gold = false}) => GestureDetector(
+        onTap: f,
+        child: Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: gold ? const Color(0xFFE8C98A) : Colors.white.withValues(alpha: 0.1),
+          ),
+          child: Icon(i, size: 22, color: gold ? const Color(0xFF2A1D0C) : Colors.white),
+        ),
+      );
+
+  Widget _topBar() {
+    final first = (_pages![_page - 1].first[1] as List).first;
+    final sn = kSurahs[(first[1] as int) - 1].name;
+    return Container(
+      padding: EdgeInsets.fromLTRB(14, MediaQuery.of(context).padding.top + 8, 14, 12),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xF0000000), Color(0x00000000)]),
+      ),
+      child: Row(children: [
+        _circle(Icons.arrow_forward_rounded, () {
+          SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+          widget.onBack();
+        }),
+        Expanded(
+          child: Column(children: [
+            Text('سورة $sn', style: const TextStyle(fontFamily: 'NoorTitle', fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFFE8C98A))),
+            Text('الجزء ${_ar(juzOfPage(_page))}  •  صفحة ${_ar(_page)}',
+                style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: Colors.white70)),
+          ]),
+        ),
+        _circle(Icons.tune_rounded, _settings),
+      ]),
+    );
+  }
+
+  Widget _bottomBar() {
+    return Container(
+      padding: EdgeInsets.fromLTRB(16, 14, 16, MediaQuery.of(context).padding.bottom + 12),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Color(0xF5000000), Color(0x00000000)]),
+      ),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: Row(children: [
+            Text(_ar(1), style: const TextStyle(color: Colors.white54, fontSize: 11)),
+            Expanded(
+              child: SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  trackHeight: 3,
+                  activeTrackColor: const Color(0xFFE8C98A),
+                  inactiveTrackColor: Colors.white24,
+                  thumbColor: const Color(0xFFE8C98A),
+                  overlayShape: SliderComponentShape.noOverlay,
+                ),
+                child: Slider(
+                  min: 1,
+                  max: 604,
+                  value: _page.toDouble(),
+                  onChanged: (v) => _pc.jumpToPage(v.round() - 1),
+                ),
+              ),
+            ),
+            Text(_ar(604), style: const TextStyle(color: Colors.white54, fontSize: 11)),
+          ]),
+        ),
+        const SizedBox(height: 8),
+        Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+          _barBtn(Icons.bookmark_rounded, 'آخر قراءة', () {
+            if (_lastRead != null) _pc.jumpToPage(MushafData.pageOf(_lastRead!.$1, _lastRead!.$2) - 1);
+          }),
+          _circleBig(),
+          _barBtn(Icons.format_list_bulleted_rounded, 'الفهرس', () {
+            SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+            widget.onBack();
+          }),
+        ]),
+      ]),
+    );
+  }
+
+  Widget _circleBig() => GestureDetector(
+        onTap: _togglePlay,
+        child: Container(
+          width: 62,
+          height: 62,
+          decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [Color(0xFFF4DDA8), Color(0xFFC19A6B)])),
+          child: Icon(_playing ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 34, color: const Color(0xFF2A1D0C)),
+        ),
+      );
+
+  Widget _barBtn(IconData i, String t, VoidCallback f) => GestureDetector(
+        onTap: f,
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          width: 74,
+          child: Column(children: [
+            Icon(i, color: Colors.white, size: 24),
+            const SizedBox(height: 3),
+            Text(t, style: const TextStyle(fontFamily: 'Tajawal', color: Colors.white70, fontSize: 11.5)),
+          ]),
+        ),
+      );
+}
+
+/// One printed page: ornate frame, 15 justified lines, surah banners.
+class _MushafPage extends StatelessWidget {
+  final int page;
+  final List<dynamic> lines;
+  final Color paper, ink, frame;
+  final bool dark;
+  final double fontAdj;
+  final (int, int)? selected, highlight, lastRead;
+  final Set<String> marks;
+  final void Function(int, int) onAyah;
+  const _MushafPage({
+    required this.page,
+    required this.lines,
+    required this.paper,
+    required this.ink,
+    required this.frame,
+    required this.dark,
+    required this.fontAdj,
+    required this.selected,
+    required this.highlight,
+    required this.marks,
+    required this.lastRead,
+    required this.onAyah,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    final nLines = (page <= 2) ? 8 : 15;
+    // slots: list of items by line number
+    final byLine = <int, List<dynamic>>{for (final l in lines) l[0] as int: l[1] as List};
+    final slots = <Widget Function(double w, double h)>[];
+    final isFirstPages = page <= 2;
+    final total = isFirstPages ? 8 : 15;
+    final firstLn = byLine.keys.reduce(math.min);
+    // reconstruct leading/gap slots
+    var ln = 1;
+    final plan = <dynamic>[]; // either int line number, or 'h:<surah>' / 'b'
+    while (ln <= total) {
+      if (byLine.containsKey(ln)) {
+        plan.add(ln);
+        ln++;
+      } else {
+        var g = 0;
+        var k = ln;
+        while (k <= total && !byLine.containsKey(k)) {
+          g++;
+          k++;
+        }
+        final nextWords = byLine[k];
+        int? surah;
+        if (nextWords != null) {
+          final fw = nextWords.first;
+          if (fw[2] == 1 && fw[3] == 0) surah = fw[1] as int;
+        }
+        if (surah != null && g >= 1) {
+          plan.add('h:$surah');
+          if (g >= 2 && surah != 9) plan.add('b');
+          for (var x = (surah != 9 && g >= 2 ? 2 : 1); x < g; x++) {
+            plan.add('e');
+          }
+        } else {
+          for (var x = 0; x < g; x++) {
+            plan.add('e');
+          }
+        }
+        ln = k;
+      }
+    }
+    final padTop = mq.padding.top + 8;
+    final padBot = mq.padding.bottom + 8;
+    return Container(
+      margin: EdgeInsets.fromLTRB(8, padTop, 8, padBot),
+      decoration: BoxDecoration(
+        color: paper,
+        borderRadius: BorderRadius.circular(10),
+        boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 18)],
+      ),
+      child: CustomPaint(
+        painter: _FramePainter(frame),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 26, 18, 30),
+          child: LayoutBuilder(builder: (ctx, c) {
+            final lineH = c.maxHeight / (isFirstPages ? 11 : 15.4);
+            final w = c.maxWidth;
+            final children = <Widget>[];
+            var pageSize = lineH * 0.64 * fontAdj;
+            for (final item in plan) {
+              if (item is int) {
+                final f = _fit(byLine[item]!, w, lineH);
+                if (!f.$2 && f.$1 < pageSize) pageSize = f.$1;
+              }
+            }
+            for (final item in plan) {
+              if (item is int) {
+                children.add(SizedBox(height: lineH, child: _line(byLine[item]!, w, lineH, pageSize)));
+              } else if (item is String && item.startsWith('h:')) {
+                children.add(SizedBox(height: lineH, child: _banner(int.parse(item.substring(2)), w, lineH)));
+              } else if (item == 'b') {
+                children.add(SizedBox(height: lineH, child: _basmala(w, lineH)));
+              } else {
+                children.add(SizedBox(height: lineH));
+              }
+            }
+            return Column(
+              mainAxisAlignment: isFirstPages ? MainAxisAlignment.center : MainAxisAlignment.start,
+              children: [
+                ...children,
+                const Spacer(),
+                Text(_ar(page), style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 16, color: ink.withValues(alpha: 0.7))),
+              ],
+            );
+          }),
+        ),
+      ),
+    );
+  }
+
+  TextStyle _style(double size) => TextStyle(
+        fontFamily: 'AmiriQuran',
+        fontSize: size,
+        color: ink,
+        height: 1.0,
+      );
+
+  Widget _basmala(double w, double h) => Center(
+        child: Text('بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ', style: _style(h * 0.62 * fontAdj)),
+      );
+
+  Widget _banner(int surah, double w, double h) {
+    return Center(
+      child: Container(
+        width: w,
+        height: h * 0.86,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: frame, width: 1.6),
+          gradient: LinearGradient(colors: [frame.withValues(alpha: 0.18), frame.withValues(alpha: 0.06), frame.withValues(alpha: 0.18)]),
+        ),
+        child: Container(
+          margin: const EdgeInsets.all(3),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(5), border: Border.all(color: frame.withValues(alpha: 0.6), width: 0.8)),
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Icon(Icons.auto_awesome, size: h * 0.35, color: frame)),
+            Text('سُورَةُ ${kSurahs[surah - 1].name}', style: TextStyle(fontFamily: 'NoorTitle', fontWeight: FontWeight.bold, fontSize: h * 0.52, color: ink)),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Icon(Icons.auto_awesome, size: h * 0.35, color: frame)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  double _measure(String t, double s) {
+    final tp = TextPainter(text: TextSpan(text: t, style: _style(s)), textDirection: TextDirection.rtl)..layout();
+    return tp.width;
+  }
+
+  /// (size that fits the line, isShort)
+  (double, bool) _fit(List<dynamic> words, double w, double h) {
+    final base = h * 0.64 * fontAdj;
+    var natural = 0.0;
+    for (final x in words) {
+      natural += x[3] == 1 ? base * 0.95 : _measure(x[0] as String, base);
+    }
+    final minGaps = base * 0.22 * (words.length - 1);
+    var size = base;
+    if (natural + minGaps > w) size = base * (w - minGaps) / natural;
+    return (size, (natural + minGaps) < w * 0.72);
+  }
+
+  Widget _line(List<dynamic> words, double w, double h, double pageSize) {
+    final base = h * 0.64 * fontAdj;
+    double measure(String t, double s) => _measure(t, s);
+
+    final items = <_W>[];
+    for (final x in words) {
+      final end = x[3] == 1;
+      items.add(_W(end ? '' : x[0] as String, x[1] as int, x[2] as int, end, end ? _ar(x[2] as int) : ''));
+    }
+    // natural width
+    var natural = 0.0;
+    final markerW = base * 0.95;
+    final widths = <double>[];
+    for (final it in items) {
+      final ww = it.end ? markerW : measure(it.text, base);
+      widths.add(ww);
+      natural += ww;
+    }
+    final spaceW = base * 0.22;
+    final minGaps = spaceW * (items.length - 1);
+    final fit = _fit(words, w, h);
+    final short = fit.$2;
+    final size = short ? math.min(base, pageSize) : pageSize;
+    final scale = size / base;
+    final row = <Widget>[];
+    for (var i = 0; i < items.length; i++) {
+      final it = items[i];
+      final key = (it.s, it.a);
+      final isSel = selected == key;
+      final isHl = highlight == key && !isSel;
+      final isLast = lastRead == key;
+      final mark = marks.contains('${it.s}:${it.a}');
+      Widget cell;
+      if (it.end) {
+        cell = SizedBox(
+          width: markerW * scale,
+          child: Stack(alignment: Alignment.center, children: [
+            CustomPaint(size: Size(markerW * scale, markerW * scale), painter: _MarkerPainter(frame, mark || isLast)),
+            Text(it.num, style: TextStyle(fontFamily: 'AmiriQuran', fontSize: size * 0.5, color: ink)),
+          ]),
+        );
+      } else {
+        cell = Text(it.text, style: _style(size));
+      }
+      row.add(GestureDetector(
+        onTap: () => onAyah(it.s, it.a),
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          decoration: BoxDecoration(
+            color: isSel ? const Color(0xFFE8C98A).withValues(alpha: dark ? 0.22 : 0.38) : (isHl ? const Color(0xFF4ADE80).withValues(alpha: 0.2) : null),
+            borderRadius: BorderRadius.circular(5),
+          ),
+          child: cell,
+        ),
+      ));
+    }
+    if (short) {
+      return Center(
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          for (var i = 0; i < row.length; i++) ...[if (i > 0) SizedBox(width: spaceW * scale * 1.6), row[i]]
+        ]),
+      );
+    }
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.center, children: row);
+  }
+}
+
+class _W {
+  final String text;
+  final int s, a;
+  final bool end;
+  final String num;
+  _W(this.text, this.s, this.a, this.end, this.num);
+}
+
+class _MarkerPainter extends CustomPainter {
+  final Color c;
+  final bool filled;
+  _MarkerPainter(this.c, this.filled);
+  @override
+  void paint(Canvas canvas, Size s) {
+    final ctr = s.center(Offset.zero);
+    final r = s.width / 2;
+    final path = Path();
+    const n = 12;
+    for (var i = 0; i < n * 2; i++) {
+      final rad = i.isEven ? r : r * 0.82;
+      final a = math.pi * i / n;
+      final p = ctr + Offset(math.cos(a), math.sin(a)) * rad;
+      i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
+    }
+    path.close();
+    canvas.drawPath(path, Paint()..color = filled ? c.withValues(alpha: 0.55) : c.withValues(alpha: 0.12));
+    canvas.drawPath(path, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = c);
+  }
+
+  @override
+  bool shouldRepaint(_MarkerPainter o) => o.filled != filled || o.c != c;
+}
+
+class _FramePainter extends CustomPainter {
+  final Color c;
+  _FramePainter(this.c);
+  @override
+  void paint(Canvas canvas, Size s) {
+    final outer = RRect.fromRectAndRadius(Rect.fromLTWH(7, 7, s.width - 14, s.height - 14), const Radius.circular(6));
+    final inner = RRect.fromRectAndRadius(Rect.fromLTWH(13, 13, s.width - 26, s.height - 26), const Radius.circular(3));
+    canvas.drawRRect(outer, Paint()..style = PaintingStyle.stroke..strokeWidth = 2.4..color = c);
+    canvas.drawRRect(inner, Paint()..style = PaintingStyle.stroke..strokeWidth = 0.9..color = c.withValues(alpha: 0.75));
+    // corner diamonds
+    for (final o in [const Offset(10, 10), Offset(s.width - 10, 10), Offset(10, s.height - 10), Offset(s.width - 10, s.height - 10)]) {
+      final p = Path()..moveTo(o.dx, o.dy - 6)..lineTo(o.dx + 6, o.dy)..lineTo(o.dx, o.dy + 6)..lineTo(o.dx - 6, o.dy)..close();
+      canvas.drawPath(p, Paint()..color = c);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FramePainter o) => o.c != c;
+}
