@@ -683,10 +683,10 @@ class _MushafPage extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(18, 26, 18, 30),
           child: LayoutBuilder(builder: (ctx, c) {
-            final lineH = c.maxHeight / (isFirstPages ? 11 : 15.4);
-            final w = c.maxWidth;
+            final lineH = c.maxHeight / 15.4;
+            final w = isFirstPages ? c.maxWidth * 0.8 : c.maxWidth;
             final children = <Widget>[];
-            var pageSize = lineH * 0.64 * fontAdj;
+            var pageSize = lineH * (isFirstPages ? 1.0 : 0.64) * fontAdj;
             for (final item in plan) {
               if (item is int) {
                 final f = _fit(byLine[item]!, w, lineH);
@@ -705,9 +705,9 @@ class _MushafPage extends StatelessWidget {
               }
             }
             return Column(
-              mainAxisAlignment: isFirstPages ? MainAxisAlignment.center : MainAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                ...children,
+                ...children.map((e) => SizedBox(width: w, child: e)),
                 const Spacer(),
                 Text(_ar(page), style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 16, color: ink.withValues(alpha: 0.7))),
               ],
@@ -727,7 +727,7 @@ class _MushafPage extends StatelessWidget {
 
   Widget _basmala(double w, double h) {
     final fs = h * 0.74 * fontAdj;
-    final ws = (MushafData._pages![0][1][1] as List).take(4).map((x) => x[0] as String).toList();
+    final ws = (MushafData._pages![0].firstWhere((l) => l[0] == 2)[1] as List).take(4).map((x) => x[0] as String).toList();
     return Center(
       child: FittedBox(
         fit: BoxFit.scaleDown,
@@ -737,14 +737,20 @@ class _MushafPage extends StatelessWidget {
   }
 
   Widget _banner(int surah, double w, double h) {
-    return SizedBox(
-      width: w,
-      height: h,
-      child: FittedBox(
-        fit: BoxFit.fill,
-        child: Stack(alignment: Alignment.center, children: [
-          Text('surah', style: TextStyle(fontFamily: 'QCFSura', fontSize: 100, color: frame, height: 1.0)),
-          Text(surah.toString().padLeft(3, '0'), style: TextStyle(fontFamily: 'QCFSura', fontSize: 58, color: ink, height: 1.0)),
+    final fh = math.min(h * 0.98, w / 8.74);
+    return Center(
+      child: SizedBox(
+        width: fh * 8.74,
+        height: fh,
+        child: Stack(alignment: Alignment.center, fit: StackFit.expand, children: [
+          Image.asset('assets/images/v2/sura_frame.png', fit: BoxFit.fill, color: ink, colorBlendMode: BlendMode.srcIn),
+          Center(
+            child: Row(mainAxisSize: MainAxisSize.min, textDirection: TextDirection.rtl, children: [
+              Text('surah', style: TextStyle(fontFamily: 'QCFSura', fontSize: fh * 0.46, color: ink, height: 1.0)),
+              SizedBox(width: fh * 0.12),
+              Text(surah.toString().padLeft(3, '0'), style: TextStyle(fontFamily: 'QCFSura', fontSize: fh * 0.46, color: ink, height: 1.0)),
+            ]),
+          ),
         ]),
       ),
     );
@@ -757,7 +763,7 @@ class _MushafPage extends StatelessWidget {
 
   /// (size that fits the line, isShort)
   (double, bool) _fit(List<dynamic> words, double w, double h) {
-    final base = h * 0.64 * fontAdj;
+    final base = h * (page <= 2 ? 1.0 : 0.64) * fontAdj;
     var natural = 0.0;
     for (final x in words) {
       natural += _measure(x[0] as String, base);
@@ -769,7 +775,7 @@ class _MushafPage extends StatelessWidget {
   }
 
   Widget _line(List<dynamic> words, double w, double h, double pageSize) {
-    final base = h * 0.64 * fontAdj;
+    final base = h * (page <= 2 ? 1.0 : 0.64) * fontAdj;
     double measure(String t, double s) => _measure(t, s);
 
     final items = <_W>[];
