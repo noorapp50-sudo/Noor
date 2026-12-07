@@ -11,6 +11,7 @@ import 'settings.dart';
 import 'stub.dart';
 import 'asma.dart';
 import 'hijri_calendar.dart';
+import 'worship_tools.dart';
 import 'sunnah.dart';
 import 'prophet_stories.dart';
 import 'islamic_history.dart';
@@ -48,6 +49,8 @@ class _MorePageState extends State<MorePage> {
     (NoorIcons.radio, 'الإذاعات الإسلامية', 'إذاعة القرآن الكريم وكبار القراء', [Color(0xFF5C3A7A), Color(0xFF3A1F52)]),
     (NoorIcons.tv, 'القنوات الإسلامية', 'بث مباشر لقناة القرآن والسنة وغيرها', [Color(0xFF0F3D2E), Color(0xFF072218)]),
     (NoorIcons.moon, 'التقويم الهجري', 'الشهور والمناسبات والأيام البيض', [Color(0xFF2A2A5C), Color(0xFF181832)]),
+    (NoorIcons.scroll, 'حاسبة الزكاة', 'احسب زكاة مالك بالنصاب • بلا إنترنت', [Color(0xFF6B3A0F), Color(0xFF3D2008)]),
+    (NoorIcons.prayerSteps, 'قضاء الفوائت', 'تتبّع صلواتك وصيامك الفائت وسدّده', [Color(0xFF1E4D7B), Color(0xFF0A2D5C)]),
     (NoorIcons.islamicStar, 'أسماء الله الحسنى', '99 اسماً مع معانيها وشرحها', [Color(0xFF8B6340), Color(0xFF5C3E1E)]),
     (NoorIcons.headphones, 'القراء والاستماع', '50+ قارئ للقرآن الكريم', [Color(0xFF1A5C5C), Color(0xFF0D3B3B)]),
     (NoorIcons.smartReader, 'قارئ التدبر الذكي', 'تدبر القرآن كلمةً بكلمة', [Color(0xFF7A3A1E), Color(0xFF4D2310)]),
@@ -118,6 +121,13 @@ class _MorePageState extends State<MorePage> {
         if (mounted) {
           Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const ProphetStoriesPage()));
+        }
+      });
+    } else if (demo == 'zakat' || demo == 'qada') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => demo == 'zakat' ? const ZakatPage() : const QadaPage()));
         }
       });
     } else if (demo == 'hijri') {
@@ -208,6 +218,8 @@ class _MorePageState extends State<MorePage> {
     final Widget page = switch (title) {
       'أسماء الله الحسنى' => const AsmaPage(),
       'التقويم الهجري' => const HijriCalendarPage(),
+      'حاسبة الزكاة' => const ZakatPage(),
+      'قضاء الفوائت' => const QadaPage(),
       'سنن النبي ﷺ' => const SunnahPage(),
       'قصص الأنبياء' => const ProphetStoriesPage(),
       'التاريخ الإسلامي' => const IslamicHistoryPage(),
@@ -369,7 +381,7 @@ class _MorePageState extends State<MorePage> {
             ),
           ]),
         ),
-        section('العبادة', ['تعلم الصلاة', 'الوضوء', 'تحديد القبلة', 'التقويم الهجري', 'أسماء الله الحسنى']),
+        section('العبادة', ['تعلم الصلاة', 'الوضوء', 'تحديد القبلة', 'التقويم الهجري', 'حاسبة الزكاة', 'قضاء الفوائت', 'أسماء الله الحسنى']),
         section('القرآن', ['القراء والاستماع', 'قارئ التدبر الذكي', 'اختبار الحفظ']),
         section('العلم والمعرفة', ['الأحاديث الشريفة', 'سنن النبي ﷺ', 'قصص الأنبياء', 'التاريخ الإسلامي', 'الاختبارات الإسلامية']),
         section('الإذاعة والبث', ['الإذاعات الإسلامية', 'القنوات الإسلامية']),
