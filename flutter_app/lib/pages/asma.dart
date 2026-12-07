@@ -1,4 +1,6 @@
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../asma_data.dart';
 import '../theme.dart';
 import 'quran.dart' show normalizeArabic;
@@ -250,6 +252,7 @@ class _AsmaPageState extends State<AsmaPage> {
                       height: 1.9,
                       color: context.noorFg)),
             ),
+            _NameAudioButton(index: item.$1),
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
@@ -271,6 +274,74 @@ class _AsmaPageState extends State<AsmaPage> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Plays the bundled pronunciation + meaning clip for a name.
+/// Hidden when the clip is not bundled (silent fallback).
+class _NameAudioButton extends StatefulWidget {
+  final int index;
+  const _NameAudioButton({required this.index});
+  @override
+  State<_NameAudioButton> createState() => _NameAudioButtonState();
+}
+
+class _NameAudioButtonState extends State<_NameAudioButton> {
+  final _player = AudioPlayer();
+  bool _has = false;
+  bool _playing = false;
+
+  String get _key =>
+      'assets/audio/names/${widget.index.toString().padLeft(2, '0')}.m4a';
+
+  @override
+  void initState() {
+    super.initState();
+    rootBundle.load(_key).then((_) {
+      if (mounted) setState(() => _has = true);
+    }).catchError((_) {});
+    _player.onPlayerComplete.listen((_) {
+      if (mounted) setState(() => _playing = false);
+    });
+  }
+
+  @override
+  void dispose() {
+    _player.dispose();
+    super.dispose();
+  }
+
+  Future<void> _toggle() async {
+    if (_playing) {
+      await _player.stop();
+      setState(() => _playing = false);
+    } else {
+      setState(() => _playing = true);
+      await _player.play(AssetSource(_key.replaceFirst('assets/', '')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_has) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: OutlinedButton.icon(
+        onPressed: _toggle,
+        icon: Icon(_playing ? Icons.stop_rounded : Icons.volume_up_rounded,
+            color: NoorColors.primary),
+        label: Text(_playing ? 'إيقاف' : 'استمع للنطق والمعنى',
+            style: TextStyle(
+                fontFamily: 'Tajawal',
+                fontWeight: FontWeight.bold,
+                color: NoorColors.primary)),
+        style: OutlinedButton.styleFrom(
+            side: BorderSide(color: NoorColors.primary.withValues(alpha: 0.5)),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16))),
       ),
     );
   }
