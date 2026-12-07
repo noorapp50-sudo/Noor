@@ -92,3 +92,4 @@ google-chrome --headless=new --window-size=390,844 --virtual-time-budget=15000 -
 - Adhan: added aaqib voice (CC BY-SA 4.0)
 - azkar: category source line
 - Adhan: archive.org set (qatami, imadi, hamathani, slimane, afasy fajr) added; fajr malmo removed
+- 99 names audio bundled (m4a mono 48k)
