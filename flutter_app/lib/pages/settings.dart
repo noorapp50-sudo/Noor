@@ -77,7 +77,7 @@ class _SettingsPageState extends State<SettingsPage> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: dark
-                  ? const Color(0xF20A1F16)
+                  ? const Color(0xF20F0C07)
                   : const Color(0xF2FDFBF5),
               border: Border(bottom: BorderSide(color: borderColor)),
             ),

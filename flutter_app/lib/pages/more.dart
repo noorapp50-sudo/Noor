@@ -1084,174 +1084,208 @@ class _AboutCard extends StatelessWidget {
   final List<(String, String, List<Color>)> features;
   const _AboutCard({required this.features});
 
+  static const _gold = Color(0xFFE8C98F);
+  static const _goldDeep = Color(0xFFC19A6B);
+
+  Widget _goldText(String t, TextStyle st) => ShaderMask(
+        shaderCallback: (r) => const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFF6E3B4), Color(0xFFC19A6B)],
+        ).createShader(r),
+        blendMode: BlendMode.srcIn,
+        child: Text(t, style: st.copyWith(color: Colors.white)),
+      );
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: context.noorCard,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: NoorColors.primary.withValues(alpha: 0.2)),
-      ),
-      child: Column(children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
-          child: Column(children: [
-            Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(22),
-                boxShadow: const [
-                  BoxShadow(color: Color(0x80C19A6B), blurRadius: 30)
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(30),
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF2E2012), Color(0xFF1C140A), Color(0xFF140E07)],
+          ),
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(color: const Color(0x55C19A6B)),
+        ),
+        child: Column(children: [
+          // ── hero ──
+          Stack(alignment: Alignment.topCenter, children: [
+            Positioned.fill(child: CustomPaint(painter: _AboutPattern())),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 34, 24, 26),
+              child: Column(children: [
+                Container(
+                  padding: const EdgeInsets.all(5),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const LinearGradient(colors: [Color(0xFFF1D79B), Color(0xFF8B5E3C)]),
+                    boxShadow: const [BoxShadow(color: Color(0x66C19A6B), blurRadius: 44, spreadRadius: 2)],
+                  ),
+                  child: ClipOval(
+                    child: Image.asset('assets/images/logo-full.png', width: 112, height: 112, fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => const SizedBox(width: 112, height: 112)),
+                  ),
+                ),
+                const SizedBox(height: 30),
+                _goldText('نُـور',
+                    const TextStyle(fontFamily: 'Amiri', fontSize: 56, fontWeight: FontWeight.w900, height: 1.05)),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: const Color(0x1FC19A6B),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: const Color(0x44C19A6B)),
+                  ),
+                  child: const Text('Noor App  ·  الإصدار 3.3',
+                      style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, letterSpacing: 1.2, color: _gold)),
+                ),
+                const SizedBox(height: 18),
+                const Text(
+                  'رفيقك الإسلامي الشامل، صُمِّم لمساعدة المسلمين على تعزيز صلتهم بالله وإحياء سنة النبي ﷺ في حياتهم اليومية.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 14, height: 1.95, color: Color(0xCCE8D9B8)),
+                ),
+              ]),
+            ),
+          ]),
+          // ── features ──
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: Column(children: [
+              Row(children: [
+                Expanded(child: Container(height: 1, color: const Color(0x33C19A6B))),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12),
+                  child: Text('مميزات التطبيق',
+                      style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, fontWeight: FontWeight.w800, color: _gold)),
+                ),
+                Expanded(child: Container(height: 1, color: const Color(0x33C19A6B))),
+              ]),
+              const SizedBox(height: 14),
+              GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+                childAspectRatio: 2.75,
+                children: [
+                  for (final f in features)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(colors: [Color(0x1FC19A6B), Color(0x0AC19A6B)]),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: const Color(0x2EC19A6B)),
+                      ),
+                      child: Row(children: [
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: const Color(0x26C19A6B),
+                            border: Border.all(color: const Color(0x55C19A6B)),
+                          ),
+                          child: Center(child: NoorIcon(f.$1, size: 16, color: _gold)),
+                        ),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Text(f.$2,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, height: 1.3, fontWeight: FontWeight.w600, color: Color(0xE6E8D9B8))),
+                        ),
+                      ]),
+                    ),
                 ],
               ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(22),
-                child: Image.asset('assets/images/logo.png',
-                    errorBuilder: (_, __, ___) => const SizedBox.shrink()),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text('نُـور',
-                style: TextStyle(
-                    fontFamily: 'Amiri',
-                    fontSize: 42,
-                    fontWeight: FontWeight.w900,
-                    height: 1.1,
-                    color: NoorColors.primary)),
-            const SizedBox(height: 4),
-            Text('Noor App · الإصدار 3.3',
-                style: TextStyle(
-                    fontFamily: 'Tajawal',
-                    fontSize: 12,
-                    letterSpacing: 1.5,
-                    color: context.noorMutedFg)),
-            const SizedBox(height: 12),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Container(
-                  width: 64,
-                  height: 1,
-                  color: NoorColors.primary.withValues(alpha: 0.3)),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12),
-                child: Icon(Icons.star, size: 14, color: Color(0x99C19A6B)),
-              ),
-              Container(
-                  width: 64,
-                  height: 1,
-                  color: NoorColors.primary.withValues(alpha: 0.3)),
             ]),
-          ]),
-        ),
-        Divider(
-            height: 1, color: NoorColors.primary.withValues(alpha: 0.1)),
-        Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(children: [
-            Text(
-              'رفيقك الإسلامي الشامل، صُمِّم لمساعدة المسلمين على تعزيز صلتهم بالله وإحياء سنة النبي ﷺ في حياتهم اليومية.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  fontFamily: 'Tajawal',
-                  fontSize: 14,
-                  height: 2,
-                  color: context.noorFg.withValues(alpha: 0.75)),
+          ),
+          // ── signature ──
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.fromLTRB(16, 14, 16, 18),
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+            decoration: BoxDecoration(
+              color: const Color(0x14000000),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: const Color(0x2EC19A6B)),
             ),
-            const SizedBox(height: 16),
-            Text('مميزات التطبيق',
-                style: TextStyle(
-                    fontFamily: 'Tajawal',
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.2,
-                    color: NoorColors.primary.withValues(alpha: 0.7))),
-            const SizedBox(height: 10),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-              childAspectRatio: 3.4,
-              children: features
-                  .map((f) => Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .secondary
-                              .withValues(alpha: 0.3),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(children: [
-                          Container(
-                            width: 28,
-                            height: 28,
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topRight,
-                                end: Alignment.bottomLeft,
-                                colors: f.$3,
-                              ),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Center(
-                                child: NoorIcon(f.$1,
-                                    size: 14, color: Colors.white)),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(f.$2,
-                                style: TextStyle(
-                                    fontFamily: 'Tajawal',
-                                    fontSize: 11,
-                                    height: 1.2,
-                                    color: context.noorFg
-                                        .withValues(alpha: 0.8))),
-                          ),
-                        ]),
-                      ))
-                  .toList(),
-            ),
-            const SizedBox(height: 20),
-            Text('تصميم وتطوير',
-                style: TextStyle(
-                    fontFamily: 'Tajawal',
-                    fontSize: 12,
-                    color: context.noorMutedFg)),
-            Text('سيف كامل',
-                style: TextStyle(
-                    fontFamily: 'Amiri',
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                    color: NoorColors.primary)),
-            Text('مطوّر تطبيق نُور',
-                style: TextStyle(
-                    fontFamily: 'Tajawal',
-                    fontSize: 10,
-                    color: context.noorMutedFg.withValues(alpha: 0.6))),
-            const SizedBox(height: 12),
-            InkWell(
-              onTap: () => launchUrl(
-                  Uri.parse('https://orbiul.github.io/Noooooor/'),
-                  mode: LaunchMode.externalApplication),
-              child: const Text('سياسة الخصوصية',
-                  style: TextStyle(
-                      fontFamily: 'Tajawal',
-                      fontSize: 11,
-                      decoration: TextDecoration.underline,
-                      color: Color(0x99C19A6B))),
-            ),
-            const SizedBox(height: 4),
-            Text('جميع الحقوق محفوظة © 2026',
-                style: TextStyle(
-                    fontFamily: 'Tajawal',
-                    fontSize: 10,
-                    color: context.noorMutedFg.withValues(alpha: 0.4))),
-          ]),
-        ),
-      ]),
+            child: Column(children: [
+              const Text('تصميم وتطوير',
+                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: Color(0x99E8D9B8))),
+              const SizedBox(height: 2),
+              _goldText('سيف كامل',
+                  const TextStyle(fontFamily: 'Amiri', fontSize: 30, fontWeight: FontWeight.w900, height: 1.25)),
+              const Text('مطوّر تطبيق نُور',
+                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: Color(0x80E8D9B8))),
+              const SizedBox(height: 14),
+              InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () => launchUrl(Uri.parse('https://orbiul.github.io/Noooooor/'),
+                    mode: LaunchMode.externalApplication),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: const Color(0x66C19A6B)),
+                  ),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: const [
+                    Icon(Icons.shield_outlined, size: 15, color: _goldDeep),
+                    SizedBox(width: 6),
+                    Text('سياسة الخصوصية',
+                        style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, fontWeight: FontWeight.w700, color: _gold)),
+                  ]),
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text('جميع الحقوق محفوظة © 2026',
+                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 10.5, color: Color(0x66E8D9B8))),
+            ]),
+          ),
+        ]),
+      ),
     );
   }
+}
+
+class _AboutPattern extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final glow = Paint()
+      ..shader = const RadialGradient(colors: [Color(0x33C19A6B), Color(0x00C19A6B)])
+          .createShader(Rect.fromCircle(center: Offset(size.width / 2, 110), radius: 190));
+    canvas.drawRect(Offset.zero & size, glow);
+    final p = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.8
+      ..color = const Color(0x14E8C98F);
+    const step = 46.0;
+    for (double y = 0; y < size.height; y += step) {
+      for (double x = ((y / step).round().isEven ? 0 : step / 2); x < size.width + step; x += step) {
+        final c = Offset(x, y);
+        final path = Path();
+        for (var i = 0; i < 8; i++) {
+          final r = i.isEven ? 11.0 : 5.0;
+          final a = i * 3.14159265 / 4 - 3.14159265 / 2;
+          final pt = c + Offset(r * (i.isEven ? 1 : 1) * _c(a), r * _s(a));
+          i == 0 ? path.moveTo(pt.dx, pt.dy) : path.lineTo(pt.dx, pt.dy);
+        }
+        path.close();
+        canvas.drawPath(path, p);
+      }
+    }
+  }
+
+  static double _c(double a) => math.cos(a);
+  static double _s(double a) => math.sin(a);
+  @override
+  bool shouldRepaint(covariant CustomPainter old) => false;
 }
