@@ -70,3 +70,6 @@ google-chrome --headless=new --window-size=390,844 --virtual-time-budget=15000 -
 
 ## تحديد القبلة (Qibla compass) — Dec 7 ~3:22 AM
 - lib/pages/qibla.dart: gold compass face CustomPainter (Arabic cardinal labels ش/ق/ج/غ, degree ticks), spinning needle with green glow toward qibla, Kaaba image, calculateQibla from original use-geolocation.ts (Makkah 21.422487/39.826206), geolocator with governorate-coords fallback, flutter_compass on device, demo param qiblaheading on web.
+
+## الأحاديث الشريفة (Hadith) — Dec 7 ~3:26 AM
+- lib/pages/hadith.dart: 6 books with original colors/icons/counts, books tab + global search tab, per-book reader (10/page, prev/next, highlight jump), debounced search with position-aware Arabic highlight (normalizeArabic port), copy/share per hadith, hadith-*.json assets (6 books). Numbers can be decimals (402.2) — n parsed as num.

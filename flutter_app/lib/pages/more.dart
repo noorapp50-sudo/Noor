@@ -15,6 +15,7 @@ import 'islamic_history.dart';
 import 'wudu.dart';
 import 'learn_prayer.dart';
 import 'qibla.dart';
+import 'hadith.dart';
 
 /// المزيد — 1:1 port of MoreMenu.tsx
 class MorePage extends StatefulWidget {
@@ -123,6 +124,14 @@ class _MorePageState extends State<MorePage> {
               .push(MaterialPageRoute(builder: (_) => const AsmaPage()));
         }
       });
+    } else if (demo == 'hadith') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          final book = Uri.base.queryParameters['book'];
+          Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => HadithPage(initialBookSlug: book)));
+        }
+      });
     } else if (demo == 'share') {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _showShareSheet(context);
@@ -139,6 +148,8 @@ class _MorePageState extends State<MorePage> {
       'الوضوء' => const WuduPage(),
       'تعلم الصلاة' => const LearnPrayerPage(),
       'تحديد القبلة' => QiblaPage(state: AppScope.of(context)),
+      'الأحاديث الشريفة' => const HadithPage(),
+      'الأحاديث — ٦ كتب' => const HadithPage(),
       _ => _SectionScaffold(title: title),
     };
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
