@@ -92,6 +92,7 @@ class NoorNotifications {
   static const adhanVoices = <String, (String, String)>{
     'makkah': ('أذان مكة المكرمة', 'المسجد الحرام، تسجيل Seyfula Islam (CC BY 3.0)'),
     'madinah': ('أذان المدينة المنورة', 'المسجد النبوي، تسجيل ejaz215 (CC BY 3.0)'),
+    'aaqib': ('أذان عاقب عزيز', 'Atcovi, تسجيل منشور بترخيص CC BY-SA 4.0'),
     'classic': ('أذان كلاسيكي', 'تسجيل Adam-synagda (CC0)'),
     'fajr': ('أذان الفجر', 'Islamic Center Malmö (CC BY 3.0)'),
   };

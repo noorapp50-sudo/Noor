@@ -367,9 +367,8 @@ class _AdhanVoicePageState extends State<AdhanVoicePage> {
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _row('makkah'),
-            _row('madinah'),
-            _row('classic'),
+            for (final id in NoorNotifications.adhanVoices.keys)
+              if (id != 'fajr') _row(id),
             const SizedBox(height: 8),
             SwitchListTile(
               value: _fajrSpecial,
