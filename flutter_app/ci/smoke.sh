@@ -45,6 +45,7 @@ adb shell am start -n $PKG/com.noor.noor.MainActivity; sleep 6
 tap 50 80
 adb shell input keyevent KEYCODE_BACK; sleep 2
 adb shell input keyevent KEYCODE_BACK; sleep 2
+adb shell am start -n $PKG/com.noor.noor.MainActivity; sleep 8
 adb exec-out screencap -p > out/09_after_disclosure.png
 tap 73 91
 adb exec-out screencap -p > out/10_quran_tab.png
