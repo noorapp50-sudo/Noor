@@ -375,3 +375,166 @@ class _QadaPageState extends State<QadaPage> {
     ]));
   }
 }
+
+// ───────────────────────── Reading plan (khatma) ─────────────────────────
+
+class ReadingPlanPage extends StatefulWidget {
+  const ReadingPlanPage({super.key});
+  @override
+  State<ReadingPlanPage> createState() => _ReadingPlanPageState();
+}
+
+class _ReadingPlanPageState extends State<ReadingPlanPage> {
+  static const _total = 604;
+  static const _options = [7, 15, 30, 60, 90, 180, 365];
+  int _days = 30;
+  int _read = 0; // pages read so far
+  String _start = '';
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) {
+      if (!mounted) return;
+      setState(() {
+        _days = p.getInt('noor_plan_days') ?? 30;
+        _read = p.getInt('noor_plan_read') ?? 0;
+        _start = p.getString('noor_plan_start') ?? '';
+      });
+    });
+  }
+
+  Future<void> _save() async {
+    final p = await SharedPreferences.getInstance();
+    await p.setInt('noor_plan_days', _days);
+    await p.setInt('noor_plan_read', _read);
+    await p.setString('noor_plan_start', _start);
+  }
+
+  String _today() => DateTime.now().toIso8601String().substring(0, 10);
+
+  int get _perDay => (_total / _days).ceil();
+
+  int get _dayNo {
+    if (_start.isEmpty) return 1;
+    final s = DateTime.parse(_start);
+    final n = DateTime.now();
+    return DateTime(n.year, n.month, n.day).difference(DateTime(s.year, s.month, s.day)).inDays + 1;
+  }
+
+  void _add(int n) {
+    setState(() {
+      if (_start.isEmpty) _start = _today();
+      _read = (_read + n).clamp(0, _total);
+    });
+    _save();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final started = _start.isNotEmpty;
+    final expected = started ? (_perDay * _dayNo).clamp(0, _total) : 0;
+    final diff = _read - expected;
+    final left = _total - _read;
+    final daysLeft = started ? (_days - _dayNo + 1).clamp(1, 9999) : _days;
+    final todayTarget = left == 0 ? 0 : (left / daysLeft).ceil();
+    final pct = _read / _total;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: NoorColors.bgA,
+        appBar: _bar('خطة القراءة والختمة'),
+        body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 30), children: [
+          _panel(Column(children: [
+            SizedBox(
+              width: 130,
+              height: 130,
+              child: Stack(alignment: Alignment.center, children: [
+                SizedBox(
+                    width: 130,
+                    height: 130,
+                    child: CircularProgressIndicator(
+                        value: pct, strokeWidth: 9, backgroundColor: const Color(0x22C19A6B), color: _gold)),
+                Column(mainAxisSize: MainAxisSize.min, children: [
+                  Text(_arDigits('${(pct * 100).round()}٪'.replaceAll('٪', '%')),
+                      style: const TextStyle(fontFamily: 'Amiri', fontSize: 30, fontWeight: FontWeight.bold, color: _gold)),
+                  Text('${_arDigits('$_read')} من ${_arDigits('$_total')} صفحة',
+                      style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: context.noorMutedFg)),
+                ]),
+              ]),
+            ),
+            const SizedBox(height: 12),
+            Text(
+                left == 0
+                    ? 'ما شاء الله، ختمت القرآن. تقبّل الله منك'
+                    : 'ورد اليوم: ${_arDigits('$todayTarget')} صفحة تقريباً',
+                style: const TextStyle(fontFamily: 'Tajawal', fontSize: 17, fontWeight: FontWeight.bold, color: _cream)),
+            if (started && left > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                    diff >= 0 ? 'أنت متقدم بـ ${_arDigits('$diff')} صفحة عن الخطة' : 'متأخر ${_arDigits('${-diff}')} صفحة، ورد اليوم يعوّضها تدريجياً',
+                    style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: context.noorMutedFg)),
+              ),
+          ])),
+          _panel(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('أنهي الختمة في', style: TextStyle(fontFamily: 'Tajawal', color: _cream, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final d in _options)
+                ChoiceChip(
+                  label: Text('${_arDigits('$d')} يوم', style: const TextStyle(fontFamily: 'Tajawal')),
+                  selected: _days == d,
+                  selectedColor: _gold,
+                  onSelected: (_) {
+                    setState(() => _days = d);
+                    _save();
+                  },
+                ),
+            ]),
+            const SizedBox(height: 8),
+            Text('${_arDigits('$_perDay')} صفحة في اليوم لتختم في ${_arDigits('$_days')} يوماً',
+                style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: context.noorMutedFg)),
+          ])),
+          _panel(Column(children: [
+            Row(children: [
+              for (final n in [1, 5, 10])
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor: const Color(0xFF1A140C)),
+                      onPressed: left == 0 ? null : () => _add(n),
+                      child: Text('+${_arDigits('$n')}', style: const TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                ),
+            ]),
+            const SizedBox(height: 8),
+            Row(children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: _read == 0 ? null : () => _add(-1),
+                  child: const Text('تراجع صفحة', style: TextStyle(fontFamily: 'Tajawal', color: _gold)),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () {
+                    setState(() {
+                      _read = 0;
+                      _start = '';
+                    });
+                    _save();
+                  },
+                  child: const Text('ابدأ ختمة جديدة', style: TextStyle(fontFamily: 'Tajawal', color: _gold)),
+                ),
+              ),
+            ]),
+          ])),
+        ]),
+      ),
+    );
+  }
+}

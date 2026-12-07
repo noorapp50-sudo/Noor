@@ -407,7 +407,36 @@ class _NotificationsSectionState extends State<_NotificationsSection> {
             ),
             child: Row(children: [
               Expanded(
-                  child: Text('صوت الأذان (مكة، المدينة، كلاسيكي، الفجر)',
+                  child: Text('صوت الأذان (القطامي، العفاسي، مشايخ مصر)',
+                      style: TextStyle(
+                          fontFamily: 'Tajawal',
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          color: widget.textColor))),
+              const Icon(Icons.chevron_left, color: Color(0xFFC19A6B)),
+            ]),
+          ),
+        ),
+        const SizedBox(height: 8),
+        InkWell(
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => AdhanVoicePage(fajr: true, onChanged: () {
+                    final g = activeSettingsState.profile?.governorate;
+                    if (g != null) {
+                      NoorNotifications.instance
+                          .reschedulePrayers(g.lat, g.lng);
+                    }
+                  }))),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0x0FC19A6B),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: widget.borderColor),
+            ),
+            child: Row(children: [
+              Expanded(
+                  child: Text('صوت أذان الفجر (فيه الصلاة خير من النوم)',
                       style: TextStyle(
                           fontFamily: 'Tajawal',
                           fontWeight: FontWeight.bold,

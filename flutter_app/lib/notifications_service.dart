@@ -89,27 +89,32 @@ class NoorNotifications {
 
   /// Adhan voices: id -> (Arabic label, short credit). Files live in
   /// assets/audio/adhan/<id>.ogg and android res/raw/adhan_<id>.ogg.
+  static const _kiwi = 'مكتبة Kiwifu/adhan-mp3 (بلا ترخيص موثق، للاستخدام الشخصي)';
   static const adhanVoices = <String, (String, String)>{
-    'qatami': ('الشيخ ناصر القطامي', 'archive.org، Adhan Notifications (Public Domain Mark، ترخيص غير موثق)'),
-    'imadi': ('الشيخ أحمد العمادي', 'archive.org، Adhan Notifications (Public Domain Mark، ترخيص غير موثق)'),
-    'hamathani': ('الشيخ ماجد الحمداني', 'archive.org، Adhan Notifications (Public Domain Mark، ترخيص غير موثق)'),
-    'slimane': ('الشيخ مختار حاج سليمان', 'archive.org، Adhan Notifications (Public Domain Mark، ترخيص غير موثق)'),
-    'makkah': ('أذان مكة المكرمة', 'المسجد الحرام، تسجيل Seyfula Islam (CC BY 3.0)'),
-    'madinah': ('أذان المدينة المنورة', 'المسجد النبوي، تسجيل ejaz215 (CC BY 3.0)'),
-    'aaqib': ('أذان عاقب عزيز', 'Atcovi، تسجيل منشور بترخيص CC BY-SA 4.0'),
-    'classic': ('أذان كلاسيكي', 'تسجيل Adam-synagda (CC0)'),
-    'afasy_fajr': ('أذان الفجر: مشاري العفاسي', 'archive.org، Adhan Notifications (Public Domain Mark، ترخيص غير موثق)'),
+    'qatami': ('الشيخ ناصر القطامي', _kiwi),
+    'alafasy': ('الشيخ مشاري العفاسي', _kiwi),
+    'abdulbasit': ('الشيخ عبد الباسط عبد الصمد (مصر)', _kiwi),
+    'mustafa': ('الشيخ مصطفى إسماعيل (مصر)', _kiwi),
+    'refaat': ('الشيخ محمد رفعت (القاهرة)', _kiwi),
+    'hussary': ('الشيخ محمود خليل الحصري (القاهرة)', _kiwi),
+    'banna': ('الشيخ محمود علي البنا (القاهرة)', _kiwi),
+    'shuaisha': ('الشيخ أبو العينين شعيشع (القاهرة)', _kiwi),
+    'fajr_cairo': ('أذان الفجر، القاهرة', _kiwi),
+    'fajr_alafasy': ('أذان الفجر، مشاري العفاسي', _kiwi),
+    'fajr_abdulbasit': ('أذان الفجر، عبد الباسط عبد الصمد', _kiwi),
+    'fajr_makki': ('أذان الفجر، الحرم المكي', _kiwi),
   };
+  static const fajrVoiceIds = ['fajr_cairo', 'fajr_alafasy', 'fajr_abdulbasit', 'fajr_makki'];
 
   /// Voice to use for [prayer] given the user's choices.
   static Future<String> adhanVoiceFor(String prayer) async {
     final prefs = await SharedPreferences.getInstance();
-    if (prayer == 'Fajr' &&
-        (prefs.getString('adhan_fajr_special') ?? 'on') == 'on') {
-      return 'afasy_fajr';
+    if (prayer == 'Fajr') {
+      final f = prefs.getString('adhan_fajr_voice') ?? 'fajr_cairo';
+      return fajrVoiceIds.contains(f) ? f : 'fajr_cairo';
     }
     final v = prefs.getString('adhan_voice') ?? 'qatami';
-    return (adhanVoices.containsKey(v) && v != 'afasy_fajr') ? v : 'qatami';
+    return (adhanVoices.containsKey(v) && !fajrVoiceIds.contains(v)) ? v : 'qatami';
   }
 
   static NotificationDetails adhanDetailsFor(String voice) {

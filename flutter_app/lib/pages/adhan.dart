@@ -260,7 +260,8 @@ class _AdhanDiagnosticPageState extends State<AdhanDiagnosticPage> {
 /// Choose the adhan voice (Makkah, Madinah, classic) and the Fajr variant.
 class AdhanVoicePage extends StatefulWidget {
   final VoidCallback? onChanged;
-  const AdhanVoicePage({super.key, this.onChanged});
+  final bool fajr;
+  const AdhanVoicePage({super.key, this.onChanged, this.fajr = false});
   @override
   State<AdhanVoicePage> createState() => _AdhanVoicePageState();
 }
@@ -268,7 +269,6 @@ class AdhanVoicePage extends StatefulWidget {
 class _AdhanVoicePageState extends State<AdhanVoicePage> {
   final AudioPlayer _p = AudioPlayer();
   String _voice = 'qatami';
-  bool _fajrSpecial = true;
   String? _playing;
 
   @override
@@ -277,9 +277,9 @@ class _AdhanVoicePageState extends State<AdhanVoicePage> {
     SharedPreferences.getInstance().then((pr) {
       if (!mounted) return;
       setState(() {
-        _voice = pr.getString('adhan_voice') ?? 'qatami';
-        if (_voice == 'afasy_fajr') _voice = 'qatami';
-        _fajrSpecial = (pr.getString('adhan_fajr_special') ?? 'on') == 'on';
+        _voice = widget.fajr
+            ? (pr.getString('adhan_fajr_voice') ?? 'fajr_cairo')
+            : (pr.getString('adhan_voice') ?? 'qatami');
       });
     });
     _p.onPlayerComplete.listen((_) {
@@ -325,17 +325,13 @@ class _AdhanVoicePageState extends State<AdhanVoicePage> {
             width: selected ? 1.6 : 1),
       ),
       child: ListTile(
-        onTap: id == 'afasy_fajr'
-            ? null
-            : () {
-                setState(() => _voice = id);
-                _save('adhan_voice', id);
-              },
-        leading: id == 'afasy_fajr'
-            ? Icon(Icons.nightlight_round, color: NoorColors.primary)
-            : Icon(
-                selected ? Icons.radio_button_checked : Icons.radio_button_off,
-                color: NoorColors.primary),
+        onTap: () {
+          setState(() => _voice = id);
+          _save(widget.fajr ? 'adhan_fajr_voice' : 'adhan_voice', id);
+        },
+        leading: Icon(
+            selected ? Icons.radio_button_checked : Icons.radio_button_off,
+            color: NoorColors.primary),
         title: Text(info.$1,
             style: TextStyle(
                 fontFamily: 'Tajawal',
@@ -361,32 +357,17 @@ class _AdhanVoicePageState extends State<AdhanVoicePage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('صوت الأذان',
+          title: Text(widget.fajr ? 'صوت أذان الفجر' : 'صوت الأذان',
               style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
         ),
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
             for (final id in NoorNotifications.adhanVoices.keys)
-              if (id != 'afasy_fajr') _row(id),
-            const SizedBox(height: 8),
-            SwitchListTile(
-              value: _fajrSpecial,
-              activeColor: NoorColors.primary,
-              onChanged: (v) {
-                setState(() => _fajrSpecial = v);
-                _save('adhan_fajr_special', v ? 'on' : 'off');
-              },
-              title: Text('أذان خاص بالفجر (الصلاة خير من النوم)',
-                  style: TextStyle(
-                      fontFamily: 'Tajawal',
-                      fontWeight: FontWeight.bold,
-                      color: context.noorFg)),
-            ),
-            _row('afasy_fajr'),
+              if (NoorNotifications.fajrVoiceIds.contains(id) == widget.fajr) _row(id),
             const SizedBox(height: 12),
             Text(
-                'التسجيلات مفتوحة الترخيص ومصدر كل واحد مكتوب تحته. يتغير الصوت من تنبيه الصلاة القادم.',
+                'المصدر مكتوب تحت كل صوت. التسجيلات من مكتبة منشورة بلا ترخيص موثق. يتغير الصوت من تنبيه الصلاة القادم.',
                 style: TextStyle(
                     fontFamily: 'Tajawal',
                     fontSize: 12,
