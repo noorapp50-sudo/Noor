@@ -126,7 +126,7 @@ class _NoorAppState extends State<NoorApp> {
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0x73000000), Color(0x99000000)],
+                          colors: [Color(0x8C000000), Color(0xB3000000)],
                         ),
                       ),
                     ),
