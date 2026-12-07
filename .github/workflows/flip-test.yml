@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          ref: ${{ matrix.which == 'before' && '914c7f0' || github.sha }}
+          ref: ${{ matrix.which == 'before' && '914c7f0a72e52f802112392b209d739934a86472' || github.sha }}
       - name: Use current test scripts on both builds
         run: |
           git fetch origin flutter-rebuild --depth=1

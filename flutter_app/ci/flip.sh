@@ -25,6 +25,10 @@ except Exception: pass
 PY
   XY=$(cat /tmp/xy.txt); [ -n "$XY" ] && adb shell input tap $XY && echo "tapped $1 at $XY" || echo "no node $1"; sleep 3
 }
+# coordinate fallbacks (uiautomator may not see Flutter text)
+tap 30 56      # ANR "Wait"
+tap 48 80      # accessibility disclosure: agree -> opens settings
+adb shell input keyevent KEYCODE_BACK; sleep 2
 # dismiss launcher ANR / accessibility disclosure, whichever shows
 tap_text "Wait"
 tap_text "لا أوافق"
