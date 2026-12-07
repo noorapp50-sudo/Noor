@@ -44,7 +44,7 @@ class MainActivity : FlutterActivity() {
 
     private fun mediaChannel(flutterEngine: FlutterEngine) {
         val ch = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/media")
-        MediaNotifService.listener = { a -> runOnUiThread { ch.invokeMethod("action", a) } }
+        MediaNotifService.listener = { a, v -> runOnUiThread { ch.invokeMethod("action", mapOf("a" to a, "v" to v)) } }
         ch.setMethodCallHandler { call, result ->
             when (call.method) {
                 "show" -> {
@@ -52,6 +52,8 @@ class MainActivity : FlutterActivity() {
                         .putExtra("title", call.argument<String>("title"))
                         .putExtra("sub", call.argument<String>("sub"))
                         .putExtra("playing", call.argument<Boolean>("playing") ?: true)
+                        .putExtra("pos", (call.argument<Number>("pos") ?: 0).toLong())
+                        .putExtra("dur", (call.argument<Number>("dur") ?: 0).toLong())
                     androidx.core.content.ContextCompat.startForegroundService(this, i)
                     result.success(null)
                 }

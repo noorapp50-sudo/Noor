@@ -43,6 +43,8 @@ class NoorAudio extends ChangeNotifier {
         'title': name,
         'sub': reciterName,
         'playing': isPlaying,
+        'pos': position.inMilliseconds,
+        'dur': duration.inMilliseconds,
       });
     } catch (_) {}
   }
@@ -51,10 +53,25 @@ class NoorAudio extends ChangeNotifier {
     if (!kIsWeb) {
       _media.setMethodCallHandler((c) async {
         if (c.method == 'action') {
-          if (c.arguments == 'stop') {
-            await stop();
-          } else {
-            await togglePlay();
+          final m = Map<String, dynamic>.from(c.arguments as Map);
+          switch (m['a']) {
+            case 'stop':
+              await stop();
+            case 'next':
+              await seekNext();
+            case 'prev':
+              await seekPrev();
+            case 'play':
+              if (!isPlaying) await togglePlay();
+            case 'pause':
+              if (isPlaying) await pause();
+            case 'seek':
+              final ms = (m['v'] as num).toInt();
+              if (duration.inMilliseconds > 0) {
+                seekFraction(ms / duration.inMilliseconds);
+              }
+            default:
+              await togglePlay();
           }
         }
       });
@@ -73,6 +90,7 @@ class NoorAudio extends ChangeNotifier {
     });
     _player.onDurationChanged.listen((d) {
       duration = d;
+      _syncNotif();
       notifyListeners();
     });
     _player.onPlayerComplete.listen((_) {

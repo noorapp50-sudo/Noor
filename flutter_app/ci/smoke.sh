@@ -1,0 +1,46 @@
+#!/bin/bash
+# On-emulator checks: install, launch, media session, notification, guard service, widget receiver.
+set -u
+PKG=com.noor.noor.flutter
+mkdir -p out
+adb wait-for-device
+adb install -r noor-smoke.apk || { echo "INSTALL FAILED"; exit 1; }
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
+adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow
+adb shell am start -n $PKG/com.noor.noor.MainActivity
+sleep 30
+adb exec-out screencap -p > out/01_launch.png
+adb shell input keyevent KEYCODE_HOME
+sleep 8
+echo "=== media_session ===" | tee out/report.txt
+adb shell dumpsys media_session > out/media_session.txt
+grep -n -A25 "NoorQuran" out/media_session.txt | head -60 | tee -a out/report.txt
+echo "=== notification ===" | tee -a out/report.txt
+adb shell dumpsys notification --noredact | grep -n -B2 -A12 "$PKG" | grep -i -E "channel|title|text|actions|MediaStyle|media" | head -30 | tee -a out/report.txt
+adb exec-out screencap -p > out/02_home_playing.png
+adb shell cmd statusbar expand-notifications
+sleep 3
+adb exec-out screencap -p > out/03_shade.png
+adb shell cmd statusbar collapse
+echo "=== pause via media key ===" | tee -a out/report.txt
+adb shell cmd media_session dispatch pause
+sleep 3
+adb shell dumpsys media_session | grep -n -A12 "NoorQuran" | grep -i "state=" | head -3 | tee -a out/report.txt
+echo "=== resume via media key ===" | tee -a out/report.txt
+adb shell cmd media_session dispatch play
+sleep 3
+adb shell dumpsys media_session | grep -n -A12 "NoorQuran" | grep -i "state=" | head -3 | tee -a out/report.txt
+echo "=== next via media key ===" | tee -a out/report.txt
+adb shell cmd media_session dispatch next
+sleep 5
+adb shell dumpsys media_session | grep -n -A25 "NoorQuran" | grep -i -E "description|title|state=" | head -5 | tee -a out/report.txt
+echo "=== widget + guard components ===" | tee -a out/report.txt
+adb shell dumpsys package $PKG | grep -E "PrayerWidget|PrayerGuardService|MediaNotifService|BootReceiver" | sort -u | tee -a out/report.txt
+adb shell settings put secure enabled_accessibility_services $PKG/com.noor.noor.guard.PrayerGuardService
+adb shell settings put secure accessibility_enabled 1
+sleep 5
+adb shell dumpsys accessibility | grep -i -E "PrayerGuard|Bound services" | head -5 | tee -a out/report.txt
+adb logcat -d -s AndroidRuntime:E flutter:I > out/logcat.txt
+grep -c "FATAL EXCEPTION" out/logcat.txt | tee -a out/report.txt
+if grep -q "FATAL EXCEPTION" out/logcat.txt; then echo "CRASH"; fi
+exit 0

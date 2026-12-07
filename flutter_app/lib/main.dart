@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'audio_service.dart';
 import 'notifications_service.dart';
 import 'widget_bridge.dart';
 import 'widget_bridge.dart';
@@ -33,6 +34,20 @@ class _NoorAppState extends State<NoorApp> {
     super.initState();
     _state.load().then((_) async {
       if (mounted) setState(() {});
+      if (const bool.fromEnvironment('SMOKE')) {
+        // CI smoke test only: seed a profile and start recitation so the
+        // media session can be checked on the emulator.
+        if (_state.profile == null) {
+          await _state.saveProfile(UserProfile(
+              name: 'سيف', gender: 'male', governorate: kGovernorates.first));
+        }
+        NoorAudio.instance.play(
+            reciterId: 'smoke',
+            reciterName: 'مشاري العفاسي',
+            serverUrl: 'https://server8.mp3quran.net/afs/',
+            surahNum: 2,
+            surahName: '');
+      }
       // Prayer + daily notifications (Android): schedule on startup.
       final g = _state.profile?.governorate;
       if (g != null) {
