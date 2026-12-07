@@ -12,10 +12,28 @@ adb shell am start -n $PKG/com.noor.noor.MainActivity
 sleep 25
 SZ=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${SZ%x*}; H=${SZ#*x}
 tap() { adb shell input tap $(( W * $1 / 100 )) $(( H * $2 / 100 )); sleep 3; }
-adb shell input keyevent KEYCODE_BACK; sleep 2
-adb shell am start -n $PKG/com.noor.noor.MainActivity; sleep 8
-tap 73 91      # quran tab
-tap 50 30      # open a surah -> mushaf
+tap_text() { # tap node whose text/desc contains $1 (uiautomator dump)
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+  python3 - "$1" <<'PY' > /tmp/xy.txt
+import re,sys,xml.etree.ElementTree as ET
+t=sys.argv[1]
+try:
+  for n in ET.parse('/tmp/ui.xml').iter('node'):
+    if t in (n.get('text','')+n.get('content-desc','')):
+      m=re.findall(r'\d+',n.get('bounds'));x1,y1,x2,y2=map(int,m);print((x1+x2)//2,(y1+y2)//2);break
+except Exception: pass
+PY
+  XY=$(cat /tmp/xy.txt); [ -n "$XY" ] && adb shell input tap $XY && echo "tapped $1 at $XY" || echo "no node $1"; sleep 3
+}
+# dismiss launcher ANR / accessibility disclosure, whichever shows
+tap_text "Wait"
+tap_text "لا أوافق"
+adb shell am start -n $PKG/com.noor.noor.MainActivity; sleep 6
+tap_text "Wait"
+adb exec-out screencap -p > out/${LABEL}_00a.png
+tap_text "القرآن"
+tap_text "الفاتحة"
+adb exec-out screencap -p > out/${LABEL}_00b.png
 adb exec-out screencap -p > out/${LABEL}_00_open.png
 adb shell screenrecord --time-limit 20 --bit-rate 6000000 /sdcard/flip.mp4 &
 sleep 2

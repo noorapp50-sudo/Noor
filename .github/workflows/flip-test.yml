@@ -16,6 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           ref: ${{ matrix.which == 'before' && '914c7f0' || github.sha }}
       - name: Use current test scripts on both builds
         run: |
