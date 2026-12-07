@@ -448,7 +448,25 @@ class _MushafReaderState extends State<MushafReader> {
               setState(() => _page = i + 1);
               _savePage(i + 1);
             },
-            itemBuilder: (_, i) => GestureDetector(
+            itemBuilder: (_, i) => AnimatedBuilder(
+              animation: _pc,
+              builder: (ctx, child) {
+                double v = 0;
+                if (_pc.hasClients && _pc.position.haveDimensions) v = ((_pc.page ?? i.toDouble()) - i).clamp(-1.0, 1.0);
+                if (v == 0) return child!;
+                final m = Matrix4.identity()
+                  ..setEntry(3, 2, 0.0014)
+                  ..rotateY(v * 0.9);
+                return Transform(
+                  alignment: v > 0 ? Alignment.centerLeft : Alignment.centerRight,
+                  transform: m,
+                  child: Stack(children: [
+                    child!,
+                    Positioned.fill(child: IgnorePointer(child: ColoredBox(color: Colors.black.withValues(alpha: (v.abs() * 0.45).clamp(0.0, 0.45))))),
+                  ]),
+                );
+              },
+              child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => setState(() => _chrome = !_chrome),
               child: FutureBuilder<void>(
@@ -470,6 +488,7 @@ class _MushafReaderState extends State<MushafReader> {
                 onAyah: _ayahSheet,
               ),
               ),
+            ),
             ),
           ),
         ),
@@ -686,7 +705,7 @@ class _MushafPage extends StatelessWidget {
             final lineH = c.maxHeight / 15.4;
             final w = isFirstPages ? c.maxWidth * 0.8 : c.maxWidth;
             final children = <Widget>[];
-            var pageSize = lineH * (isFirstPages ? 1.0 : 0.64) * fontAdj;
+            var pageSize = lineH * (isFirstPages ? 1.5 : 0.64) * fontAdj;
             for (final item in plan) {
               if (item is int) {
                 final f = _fit(byLine[item]!, w, lineH);
@@ -763,7 +782,7 @@ class _MushafPage extends StatelessWidget {
 
   /// (size that fits the line, isShort)
   (double, bool) _fit(List<dynamic> words, double w, double h) {
-    final base = h * (page <= 2 ? 1.0 : 0.64) * fontAdj;
+    final base = h * (page <= 2 ? 1.5 : 0.64) * fontAdj;
     var natural = 0.0;
     for (final x in words) {
       natural += _measure(x[0] as String, base);
@@ -775,7 +794,7 @@ class _MushafPage extends StatelessWidget {
   }
 
   Widget _line(List<dynamic> words, double w, double h, double pageSize) {
-    final base = h * (page <= 2 ? 1.0 : 0.64) * fontAdj;
+    final base = h * (page <= 2 ? 1.5 : 0.64) * fontAdj;
     double measure(String t, double s) => _measure(t, s);
 
     final items = <_W>[];

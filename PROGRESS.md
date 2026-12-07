@@ -32,3 +32,4 @@
 - 14:13 Quran: real 604-page mushaf reader (Madinah 15-line layout from quran.com data, AmiriQuran font), ayah sheet, page audio, paper themes
 - 14:17 Tasbih redesigned (big counter, ring ticks, chips, stat tiles)
 - Mushaf QCF: real KFGQPC per-page glyph fonts, printed header ornament; page 2 and 604 verified vs android.quran.com refs (structure matches). Pending: page flip, more page checks.
+- Mushaf: page flip (3D), p282 verified line-for-line vs print.
