@@ -58,3 +58,4 @@ Note: fonts.quran.ws QPC-v1 fonts differ byte-wise from quran.com's; data and fo
 - Dua clips (30, Algieba) bundled as assets/audio/duas, listen button on azkar cards (5.7MB).
 - Adhan: Kiwifu set (8 regular + 4 Fajr voices, own Fajr picker), archive.org set dropped; reading plan page.
 - Prophet story clips (Opus 24k) bundled with ClipButton; seerah wiring ready.
+- All 144 prophet clips bundled (Opus 24k).
