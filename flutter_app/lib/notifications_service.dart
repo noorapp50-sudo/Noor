@@ -14,6 +14,7 @@ class NoorNotifications {
 
   final _plugin = FlutterLocalNotificationsPlugin();
   bool _initialized = false;
+  String? pendingLaunchRoute;
 
   static const _prayers = [
     ('Fajr', 'الفجر', 0, 'notif_fajr'),
@@ -36,6 +37,11 @@ class NoorNotifications {
     } catch (_) {}
     const settings = InitializationSettings(
         android: AndroidInitializationSettings('ic_stat_noor'));
+    final launch = await _plugin.getNotificationAppLaunchDetails();
+    final lp = launch?.notificationResponse?.payload;
+    if (launch?.didNotificationLaunchApp == true && lp != null && lp.startsWith('/adhan/')) {
+      pendingLaunchRoute = lp;
+    }
     await _plugin.initialize(settings: settings,
         onDidReceiveNotificationResponse: (resp) {
       final route = resp.payload;
@@ -79,6 +85,59 @@ class NoorNotifications {
       'Maghrib': pt.maghrib,
       'Isha': pt.isha,
     };
+  }
+
+  static const adhanDetails = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'adhan_v1',
+      'الأذان',
+      channelDescription: 'صوت الأذان عند دخول وقت الصلاة',
+      importance: Importance.max,
+      priority: Priority.max,
+      icon: 'ic_stat_noor',
+      color: Color(0xFFC19A6B),
+      playSound: true,
+      sound: RawResourceAndroidNotificationSound('adhan'),
+      enableVibration: true,
+      category: AndroidNotificationCategory.alarm,
+      audioAttributesUsage: AudioAttributesUsage.alarm,
+    ),
+  );
+
+  /// Diagnostic: why might the adhan not fire? Each entry: (label, ok, hint).
+  Future<List<(String, bool, String)>> diagnose() async {
+    final out = <(String, bool, String)>[];
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    if (android == null) {
+      out.add(('النظام', false, 'التشخيص متاح على أندرويد فقط'));
+      return out;
+    }
+    final notif = await android.areNotificationsEnabled() ?? false;
+    out.add(('إذن الإشعارات', notif,
+        notif ? 'مفعّل' : 'فعّله من إعدادات التطبيق ثم الإشعارات'));
+    bool exact = false;
+    try {
+      exact = await android.canScheduleExactNotifications() ?? false;
+    } catch (_) {}
+    out.add(('التنبيه في الوقت بالظبط', exact,
+        exact ? 'مسموح' : 'اسمح بـ "المنبهات والتذكيرات" من إعدادات التطبيق'));
+    final prefs = await SharedPreferences.getInstance();
+    final soundOn = (prefs.getString('adhan_sound') ?? 'on') == 'on';
+    out.add(('صوت الأذان داخل التنبيه', soundOn,
+        soundOn ? 'مفعّل' : 'فعّله من الإعدادات'));
+    final pending = await _plugin.pendingNotificationRequests();
+    final adhanPending = pending.where((n) => (n.payload ?? '').startsWith('/adhan/')).length;
+    out.add(('أذانات مجدولة', adhanPending > 0,
+        adhanPending > 0 ? '$adhanPending أذان مجدول للأيام القادمة' : 'لا يوجد أذان مجدول، افتح التطبيق مرة لإعادة الجدولة'));
+    try {
+      final ch = await android.getNotificationChannels();
+      final c = ch?.where((x) => x.id == 'adhan_v1').toList() ?? [];
+      final ok = c.isNotEmpty && c.first.importance == Importance.max;
+      out.add(('قناة الأذان', ok,
+          ok ? 'صوت عالي مفعّل' : 'قناة الأذان مكتومة أو غير موجودة، افتح إعدادات الإشعارات وارفع الأهمية'));
+    } catch (_) {}
+    return out;
   }
 
   NotificationDetails _details(String channelId, String channelName,
@@ -144,8 +203,11 @@ class NoorNotifications {
         await _zoned(_prayerNotifId(day, p.$3, 1),
             'صلاة ${p.$2} بعد 10 دقائق ♥️',
             t.subtract(const Duration(minutes: 10)), '/', details);
+        final adhanOn = (prefs.getString('adhan_sound') ?? 'on') == 'on';
         await _zoned(_prayerNotifId(day, p.$3, 2),
-            'حان الآن موعد صلاة ${p.$2} — قم للصلاة ♥️', t, '/', details);
+            'حان الآن موعد صلاة ${p.$2} — قم للصلاة ♥️', t,
+            adhanOn ? '/adhan/${p.$1}' : '/',
+            adhanOn ? adhanDetails : details);
       }
     }
   }

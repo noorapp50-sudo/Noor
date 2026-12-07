@@ -11,6 +11,7 @@ import 'pages/tasbih.dart';
 import 'pages/rankings.dart';
 import 'audio_service.dart';
 import 'now_playing.dart';
+import 'pages/adhan.dart';
 import 'mini_player.dart';
 import 'pages/more.dart';
 
@@ -36,6 +37,9 @@ class _ShellState extends State<Shell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       AppScope.of(context).tabSwitch.addListener(_onTabSwitch);
       maybeShowGlobalDisclosure(context);
+      if (kIsWeb && Uri.base.queryParameters['adhan'] == '1') {
+        Navigator.of(context, rootNavigator: true).push(MaterialPageRoute(builder: (_) => const AdhanPage(prayer: 'Maghrib')));
+      }
       if (kIsWeb && Uri.base.queryParameters['fullplayer'] == '1') {
         NoorAudio.instance.seedDemo();
         Navigator.of(context, rootNavigator: true).push(MaterialPageRoute(builder: (_) => const NowPlayingPage()));

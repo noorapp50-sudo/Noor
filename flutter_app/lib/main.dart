@@ -1,10 +1,10 @@
 import 'dart:convert';
+import 'pages/adhan.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'audio_service.dart';
 import 'notifications_service.dart';
-import 'widget_bridge.dart';
 import 'widget_bridge.dart';
 import 'theme.dart';
 import 'state.dart';
@@ -55,11 +55,21 @@ class _NoorAppState extends State<NoorApp> {
         WidgetBridge.push(_state.profile, dark: _state.isDark);
         // Fire and forget — must not block startup.
         NoorNotifications.instance.scheduleAll(g.lat, g.lng);
+        final lr = NoorNotifications.instance.pendingLaunchRoute;
+        if (lr != null) {
+          NoorNotifications.instance.pendingLaunchRoute = null;
+          Future.delayed(const Duration(seconds: 2), () => _onNotificationRoute(lr));
+        }
       }
     });
   }
 
   void _onNotificationRoute(String route) {
+    if (route.startsWith('/adhan/')) {
+      appNavKey.currentState?.push(MaterialPageRoute(
+          builder: (_) => AdhanPage(prayer: route.substring(7))));
+      return;
+    }
     // Map original web routes to shell tabs.
     const tabs = {
       '/': 0,
@@ -79,6 +89,7 @@ class _NoorAppState extends State<NoorApp> {
       animation: _state,
       builder: (context, _) {
         return MaterialApp(
+          navigatorKey: appNavKey,
           title: 'نور — رفيقك الإسلامي الشامل',
           debugShowCheckedModeBanner: false,
           theme: noorThemeData(),
