@@ -169,7 +169,7 @@ class _HomePageState extends State<HomePage> {
       (String, DateTime)? next, Map<String, DateTime> times) {
     final img = _heroImage(times);
     return Container(
-      height: 470,
+      height: 400,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(32),
         boxShadow: [
@@ -223,6 +223,19 @@ class _HomePageState extends State<HomePage> {
               ]),
               _roundArrow(Icons.chevron_left, () => setState(() => _dateOffset++)),
             ]),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                _adjBtn('−', () => _changeHijriAdjust(-1)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Text(
+                      _hijriAdjust == 0 ? 'تعديل الهجري' : 'تعديل الهجري ${_hijriAdjust > 0 ? '+' : ''}$_hijriAdjust',
+                      style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: Color(0xCCFFFFFF))),
+                ),
+                _adjBtn('+', () => _changeHijriAdjust(1)),
+              ]),
+            ),
             if (_dateOffset != 0)
               GestureDetector(
                 onTap: () => setState(() => _dateOffset = 0),
@@ -252,8 +265,8 @@ class _HomePageState extends State<HomePage> {
                     style: const TextStyle(
                         fontFamily: 'NoorTitle',
                         fontWeight: FontWeight.bold,
-                        fontSize: 64,
-                        height: 1.25,
+                        fontSize: 54,
+                        height: 1.2,
                         color: Colors.white)),
               ),
               Directionality(
@@ -261,7 +274,7 @@ class _HomePageState extends State<HomePage> {
                 child: Text(_countdown,
                     style: const TextStyle(
                         fontFamily: 'NoorDisplay',
-                        fontSize: 52,
+                        fontSize: 44,
                         height: 1.1,
                         letterSpacing: 2,
                         fontFeatures: [FontFeature.tabularFigures()],
@@ -296,6 +309,17 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  Widget _adjBtn(String t, VoidCallback onTap) => GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 24,
+          height: 24,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x33FFFFFF), border: Border.all(color: const Color(0x55E8C98A))),
+          child: Text(t, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 15, height: 1.1, color: Color(0xFFE8C98A))),
+        ),
+      );
+
   Widget _glow(double size, Color color) => Container(
         width: size,
         height: size,
@@ -320,25 +344,6 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _adjBtn(String label, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 2),
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.22),
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Text(label,
-            style: const TextStyle(
-                fontFamily: 'Tajawal',
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                color: Color(0xBFFFFFFF))),
-      ),
-    );
-  }
 
   Widget _countdownCard((String, DateTime) next) {
     final segs = _countdown.split(':');
