@@ -73,3 +73,6 @@ google-chrome --headless=new --window-size=390,844 --virtual-time-budget=15000 -
 
 ## الأحاديث الشريفة (Hadith) — Dec 7 ~3:26 AM
 - lib/pages/hadith.dart: 6 books with original colors/icons/counts, books tab + global search tab, per-book reader (10/page, prev/next, highlight jump), debounced search with position-aware Arabic highlight (normalizeArabic port), copy/share per hadith, hadith-*.json assets (6 books). Numbers can be decimals (402.2) — n parsed as num.
+
+## الاختبارات الإسلامية (Quizzes) — Dec 7 ~3:29 AM
+- lib/pages/quizzes.dart: 6 categories with original gradients, topics (97), 3 levels each, 20-question shuffled quizzes, answer reveal (green/red), source link to dorar.net, results screen with score bubbles + verdict + restart. quizzes.json (4.6MB, 5820 questions) bundled; one null answer tolerated like React.
