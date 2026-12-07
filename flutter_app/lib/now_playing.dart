@@ -99,12 +99,24 @@ class _NowPlayingPageState extends State<NowPlayingPage>
                             fontSize: 16,
                             color: Color(0xCCC19A6B))),
                     const SizedBox(height: 24),
-                    SizedBox(
-                      height: 64,
-                      width: double.infinity,
-                      child: CustomPaint(
-                          painter: _WavePainter(_c.value, a.isPlaying, prog)),
-                    ),
+                    LayoutBuilder(builder: (ctx, box) {
+                      void seek(double dx) {
+                        final w = box.maxWidth - 56;
+                        final f = 1 - ((dx - 28) / w).clamp(0.0, 1.0);
+                        a.seekFraction(f);
+                      }
+                      return GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTapDown: (d) => seek(d.localPosition.dx),
+                        onHorizontalDragUpdate: (d) => seek(d.localPosition.dx),
+                        child: SizedBox(
+                          height: 64,
+                          width: double.infinity,
+                          child: CustomPaint(
+                              painter: _WavePainter(_c.value, a.isPlaying, prog)),
+                        ),
+                      );
+                    }),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 28),
                       child: Row(children: [
