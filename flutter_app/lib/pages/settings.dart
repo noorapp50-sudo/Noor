@@ -724,6 +724,31 @@ class _PrayerGuardSectionState extends State<_PrayerGuardSection>
             () async {
           await showAccessibilityDisclosure(context);
         }),
+        if (all)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: InkWell(
+              onTap: () => NoorGuard.previewOverlay(),
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0x0FC19A6B),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: widget.borderColor),
+                ),
+                child: Row(children: [
+                  Expanded(
+                      child: Text('معاينة شاشة القسم',
+                          style: TextStyle(
+                              fontFamily: 'Tajawal',
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              color: widget.textColor))),
+                  const Icon(Icons.chevron_left, color: Color(0xFFC19A6B)),
+                ]),
+              ),
+            ),
+          ),
         if (all && _enabled)
           Padding(
             padding: const EdgeInsets.only(top: 12),

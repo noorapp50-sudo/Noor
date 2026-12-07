@@ -52,3 +52,4 @@ Note: fonts.quran.ws QPC-v1 fonts differ byte-wise from quran.com's; data and fo
 - Smoke job: added mushaf UI taps/swipes with screenshots (10-14) for visual review; still needs eyes on artifacts.
 - Full-screen player (lib/now_playing.dart): medallion, animated wave, RTL controls; mini player opens it. Web screenshot only, not emulator-tested.
 - Adhan: scheduled prayer-time notification now uses channel adhan_v1 with raw sound adhan.ogg (setting adhan_sound, default on), tap opens cinematic AdhanPage; AdhanDiagnosticPage (permissions, exact alarms, channel, pending count) and Settings entries. PLACEHOLDER audio: Wikimedia Commons "Azan.ogg" by Andrewler, CC BY-SA 3.0/4.0 (share-alike, attribution needed). NOT approved for the final build; needs the user's choice of adhan recording. Untested on emulator.
+- Oath overlay (native) redesigned dark brown/gold with Amiri/Tajawal, preview via Settings + CI smoke (out/20_oath_overlay.png). Needs CI screenshot review.

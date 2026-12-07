@@ -46,6 +46,12 @@ class NoorGuard {
     }
   }
 
+  static Future<void> previewOverlay() async {
+    try {
+      await _ch.invokeMethod('previewOverlay');
+    } catch (_) {}
+  }
+
   static Future<void> requestOverlayPermission() async {
     if (!isAndroid) return;
     try {

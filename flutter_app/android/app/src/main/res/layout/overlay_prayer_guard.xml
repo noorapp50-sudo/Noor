@@ -41,11 +41,10 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="تطبيق نُور"
-                android:textSize="13sp"
-                android:letterSpacing="0.12"
-                android:textColor="#8B6030"
-                android:fontFamily="sans-serif"
+                android:text="نُور"
+                android:textSize="22sp"
+                android:textColor="#C19A6B"
+                android:fontFamily="@font/amiri_bold"
                 android:layout_marginBottom="6dp" />
 
             <!-- Mosque realistic image -->
@@ -73,10 +72,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="حانَ وقتُ صلاة"
-                    android:textSize="15sp"
-                    android:textColor="#8B6030"
+                    android:textSize="16sp"
+                    android:textColor="#B79B73"
                     android:gravity="center"
-                    android:fontFamily="sans-serif"
+                    android:fontFamily="@font/tajawal_regular"
                     android:layout_marginBottom="8dp" />
 
                 <!-- Prayer name — large and golden -->
@@ -85,11 +84,12 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="الفجر"
-                    android:textSize="42sp"
-                    android:textStyle="bold"
-                    android:textColor="#C19A6B"
+                    android:textSize="54sp"
+                    android:textColor="#F1D9A6"
+                    android:shadowColor="#88E0A64A"
+                    android:shadowRadius="24"
                     android:gravity="center"
-                    android:fontFamily="sans-serif"
+                    android:fontFamily="@font/amiri_bold"
                     android:layout_marginBottom="6dp" />
 
                 <!-- Decorative golden divider -->
@@ -105,9 +105,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="اذهب إلى الصلاة الآن"
-                    android:textSize="17sp"
-                    android:textStyle="bold"
-                    android:textColor="#4A2E0A"
+                    android:textSize="18sp"
+                    android:textColor="#E8D9B8"
+                    android:fontFamily="@font/tajawal_bold"
                     android:gravity="center"
                     android:layout_marginBottom="6dp" />
 
@@ -116,7 +116,8 @@
                     android:layout_height="wrap_content"
                     android:text="لن يُفتح أي تطبيق إلا بعد أداء الصلاة"
                     android:textSize="12sp"
-                    android:textColor="#9A7040"
+                    android:textColor="#A38A62"
+                    android:fontFamily="@font/tajawal_regular"
                     android:gravity="center"
                     android:layout_marginBottom="32dp" />
 
@@ -126,10 +127,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="58dp"
                     android:text="أقسمُ بالله أني صلَّيت"
-                    android:textSize="17sp"
-                    android:textStyle="bold"
-                    android:textColor="#FFFFFF"
-                    android:fontFamily="sans-serif"
+                    android:textSize="18sp"
+                    android:textColor="#1A1208"
+                    android:fontFamily="@font/tajawal_bold"
                     android:background="@drawable/guard_button_bg"
                     android:stateListAnimator="@null"
                     android:elevation="0dp" />
@@ -141,10 +141,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="﴿ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا ﴾"
-                android:textSize="13sp"
-                android:textColor="#8B6030"
+                android:textSize="16sp"
+                android:textColor="#B79B73"
                 android:gravity="center"
-                android:fontFamily="sans-serif"
+                android:fontFamily="@font/amiri_bold"
                 android:paddingTop="24dp"
                 android:paddingStart="8dp"
                 android:paddingEnd="8dp" />

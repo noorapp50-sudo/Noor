@@ -63,12 +63,28 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    private var previewOverlayObj: com.noor.noor.guard.PrayerGuardOverlay? = null
+    private fun previewGuard() {
+        val o = com.noor.noor.guard.PrayerGuardOverlay(applicationContext) { _, _ -> }
+        previewOverlayObj = o
+        o.show("العصر", "Asr", "preview")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (intent?.getBooleanExtra("preview_guard", false) == true) {
+            intent.removeExtra("preview_guard")
+            window.decorView.postDelayed({ previewGuard() }, 2500)
+        }
+    }
+
     private fun guardChannel(flutterEngine: FlutterEngine) {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/guard")
             .setMethodCallHandler { call, result ->
                 val ctx = applicationContext
                 when (call.method) {
                     "setEnabled" -> { com.noor.noor.guard.PrayerGuardPrefs.setEnabled(ctx, call.argument<Boolean>("enabled") == true); result.success(null) }
+                    "previewOverlay" -> { previewGuard(); result.success(null) }
                     "isEnabled" -> result.success(com.noor.noor.guard.PrayerGuardPrefs.isEnabled(ctx))
                     "setPrayedStatus" -> {
                         val d = call.argument<String>("date"); val p = call.argument<String>("prayer")
