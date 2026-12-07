@@ -74,36 +74,44 @@ class _SettingsPageState extends State<SettingsPage> {
       body: SafeArea(
         child: Column(children: [
           Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: dark
-                  ? const Color(0xF20F0C07)
-                  : const Color(0xF2FDFBF5),
-              border: Border(bottom: BorderSide(color: borderColor)),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF2B2113), Color(0xF20F0C07)]),
+              border: Border(bottom: BorderSide(color: Color(0x55E8C98F))),
             ),
             child: Row(children: [
               InkWell(
                 onTap: () => Navigator.of(context).pop(),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(20),
                 child: Container(
-                  width: 36,
-                  height: 36,
+                  width: 40,
+                  height: 40,
                   decoration: BoxDecoration(
                     color: const Color(0x1FC19A6B),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: borderColor),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: const Color(0x66E8C98F)),
                   ),
                   child: const Icon(Icons.chevron_left,
-                      size: 20, color: Color(0xFFC19A6B)),
+                      size: 22, color: Color(0xFFE8C98F)),
                 ),
               ),
-              const SizedBox(width: 12),
-              const Text('الخصائص',
-                  style: TextStyle(
-                      fontFamily: 'Tajawal',
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFFC19A6B))),
+              const Spacer(),
+              Column(crossAxisAlignment: CrossAxisAlignment.end, children: const [
+                Text('الخصائص',
+                    style: TextStyle(
+                        fontFamily: 'Amiri',
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFFE8C98F))),
+                Text('خصّص التطبيق على ذوقك',
+                    style: TextStyle(
+                        fontFamily: 'Tajawal',
+                        fontSize: 12,
+                        color: Color(0x99E8D9B8))),
+              ]),
             ]),
           ),
           Expanded(
@@ -186,25 +194,28 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(children: [
       Container(
-        width: 36,
-        height: 36,
+        width: 46,
+        height: 46,
         decoration: BoxDecoration(
           gradient: LinearGradient(
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
               colors: gradient),
-          borderRadius: BorderRadius.circular(12),
+          shape: BoxShape.circle,
+          border: Border.all(color: const Color(0xFFE8C98F), width: 1.4),
+          boxShadow: [BoxShadow(color: gradient.first.withOpacity(0.45), blurRadius: 14)],
         ),
-        child: Icon(icon, size: 16, color: Colors.white),
+        child: Icon(icon, size: 20, color: Colors.white),
       ),
-      const SizedBox(width: 10),
+      const SizedBox(width: 12),
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(title,
             style: TextStyle(
                 fontFamily: 'Tajawal',
                 fontWeight: FontWeight.bold,
-                fontSize: 16,
-                color: textColor)),
+                fontSize: 17,
+                color: const Color(0xFFF3E6C8))),
+        const SizedBox(height: 2),
         Text(subtitle,
             style: TextStyle(
                 fontFamily: 'Tajawal', fontSize: 12, color: subText)),
@@ -215,12 +226,23 @@ class _SectionHeader extends StatelessWidget {
 
 Widget _section(
     {required Color bg, required Color border, required Widget child}) {
+  final dark = bg.alpha < 0xF0 && bg != const Color(0x0FC19A6B) ? true : bg.computeLuminance() < 0.5;
   return Container(
-    padding: const EdgeInsets.all(16),
+    padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
-      color: bg,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: border),
+      gradient: dark
+          ? const LinearGradient(
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: [Color(0xFF2A2218), Color(0xFF1A140C)])
+          : null,
+      color: dark ? null : bg,
+      borderRadius: BorderRadius.circular(24),
+      border: Border.all(color: const Color(0x40E8C98F)),
+      boxShadow: const [
+        BoxShadow(color: Color(0x55000000), blurRadius: 18, offset: Offset(0, 8)),
+        BoxShadow(color: Color(0x10E8C98F), blurRadius: 0, spreadRadius: 0),
+      ],
     ),
     child: child,
   );
