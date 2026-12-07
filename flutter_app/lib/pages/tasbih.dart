@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme.dart';
 
@@ -86,215 +87,194 @@ class _TasbihPageState extends State<TasbihPage> {
     _save();
   }
 
+  int _daily = 0;
+
+  String _dayKey() {
+    final n = DateTime.now();
+    return 'noor_tasbih_daily/${n.year}-${n.month.toString().padLeft(2, '0')}-${n.day.toString().padLeft(2, '0')}';
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    SharedPreferences.getInstance().then((p) {
+      if (mounted) setState(() => _daily = p.getInt(_dayKey()) ?? 0);
+    });
+  }
+
+  void _press() {
+    final t = _types[_typeIndex];
+    final before = (_counts[t.id] ?? 0);
+    HapticFeedback.lightImpact();
+    _tap();
+    _daily++;
+    if ((before + 1) % t.limit == 0) {
+      HapticFeedback.heavyImpact();
+    }
+  }
+
+  static const _gold = Color(0xFFE8C98A);
+
   @override
   Widget build(BuildContext context) {
     final t = _types[_typeIndex];
     final count = _counts[t.id] ?? 0;
     final total = _totals[t.id] ?? 0;
+    final cur = count % t.limit;
+    final rounds = count ~/ t.limit;
+    final frac = cur / t.limit;
     final dark = context.isDark;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      child: Column(
-        children: [
-          // Header
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text('السبحة الإلكترونية',
-                  style: TextStyle(
-                      fontFamily: 'Tajawal',
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold)),
-              Row(
-                children: [
-                  _roundBtn(
-                      Icon(Icons.bar_chart,
-                          size: 20, color: NoorColors.primary),
-                      Theme.of(context).colorScheme.secondary,
-                      () => setState(() => _showStats = !_showStats)),
-                  const SizedBox(width: 8),
-                  _roundBtn(
-                      Icon(Icons.rotate_left,
-                          size: 20, color: NoorColors.primary),
-                      const Color(0x1FC19A6B),
-                      _confirmReset),
-                ],
-              ),
-            ],
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
+      children: [
+        Row(children: [
+          const Expanded(
+            child: Text('السبحة',
+                style: TextStyle(fontFamily: 'NoorTitle', fontSize: 32, fontWeight: FontWeight.bold, color: _gold)),
           ),
-          const SizedBox(height: 12),
-          if (_showStats) _statsPanel(),
-          // Type selector
-          SizedBox(
-            height: 36,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: _types.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (_, i) {
-                final active = i == _typeIndex;
-                return GestureDetector(
-                  onTap: () => setState(() => _typeIndex = i),
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                    decoration: BoxDecoration(
-                      gradient: active
-                          ? const LinearGradient(
-                              begin: Alignment.topRight,
-                              end: Alignment.bottomLeft,
-                              colors: [Color(0xFFC19A6B), Color(0xFFA07A4A)])
-                          : null,
-                      color: active ? null : const Color(0x21C19A6B),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: active
-                            ? NoorColors.primary
-                            : const Color(0x59C19A6B),
-                        width: 1.5,
-                      ),
-                      boxShadow: active
-                          ? const [
-                              BoxShadow(
-                                  color: Color(0x40C19A6B),
-                                  blurRadius: 8,
-                                  offset: Offset(0, 2))
-                            ]
-                          : null,
-                    ),
-                    child: Center(
-                      child: Text(_types[i].label,
-                          style: TextStyle(
-                            fontFamily: 'Tajawal',
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: active
-                                ? Colors.white
-                                : dark
-                                    ? NoorColors.primary
-                                    : const Color(0xFF7A4F1E),
-                          )),
-                    ),
+          _roundBtn(Icon(Icons.bar_chart_rounded, size: 22, color: _showStats ? const Color(0xFF2A1D0C) : _gold),
+              _showStats ? _gold : _gold.withValues(alpha: 0.12), () => setState(() => _showStats = !_showStats)),
+          const SizedBox(width: 10),
+          _roundBtn(const Icon(Icons.refresh_rounded, size: 22, color: _gold), _gold.withValues(alpha: 0.12), _confirmReset),
+        ]),
+        const SizedBox(height: 14),
+        SizedBox(
+          height: 44,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: _types.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            itemBuilder: (_, i) {
+              final on = i == _typeIndex;
+              return GestureDetector(
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  setState(() => _typeIndex = i);
+                  _save();
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: on ? _gold : _gold.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(99),
+                    border: Border.all(color: on ? _gold : _gold.withValues(alpha: 0.2)),
                   ),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 8),
-          // Current dhikr
-          Text(t.text,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                  fontFamily: 'Amiri',
-                  fontSize: 20,
-                  height: 2,
-                  color: NoorColors.primary)),
-          Text.rich(TextSpan(children: [
-            const TextSpan(text: 'المجموع الكلي: '),
-            TextSpan(
-                text: '$total',
-                style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: NoorColors.primary)),
-          ]),
-              style: TextStyle(
-                  fontFamily: 'Tajawal',
-                  fontSize: 12,
-                  color: context.noorMutedFg)),
-          // Beads + counter
-          Expanded(
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                CustomPaint(
-                  size: const Size(256, 256),
-                  painter: _BeadsPainter(
-                    count: count,
-                    limit: t.limit,
-                    border: context.noorBorder,
-                    card: context.noorCard,
-                    primary: NoorColors.primary,
-                    mutedFg: context.noorMutedFg,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 48),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '${count % t.limit == 0 ? (count > 0 ? t.limit : 0) : count % t.limit}',
-                        style: TextStyle(
-                            fontFamily: 'Tajawal',
-                            fontSize: 60,
-                            fontWeight: FontWeight.bold,
-                            color: context.noorFg),
-                      ),
-                      Text('${t.limit} في الجولة',
-                          style: TextStyle(
-                              fontFamily: 'Tajawal',
-                              fontSize: 12,
-                              color: context.noorMutedFg)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          // Tap button
-          Padding(
-            padding: const EdgeInsets.only(bottom: 96),
-            child: GestureDetector(
-              onTapDown: (_) => setState(() => _pressing = true),
-              onTapUp: (_) {
-                setState(() => _pressing = false);
-                _tap();
-              },
-              onTapCancel: () => setState(() => _pressing = false),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 120),
-                width: 112,
-                height: 112,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
-                    colors: [
-                      NoorColors.primary,
-                      NoorColors.primary.withValues(alpha: 0.7)
-                    ],
-                  ),
-                  boxShadow: _pressing
-                      ? const [
-                          BoxShadow(
-                              color: Color(0x33000000),
-                              blurRadius: 12,
-                              offset: Offset(2, 2))
-                        ]
-                      : [
-                          BoxShadow(
-                              color:
-                                  NoorColors.primary.withValues(alpha: 0.3),
-                              blurRadius: 16,
-                              offset: const Offset(6, 6)),
-                        ],
-                ),
-                child: const Center(
-                  child: Text('سبّح',
+                  child: Text(_types[i].label,
                       style: TextStyle(
                           fontFamily: 'Tajawal',
-                          fontSize: 18,
+                          fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white)),
+                          color: on ? const Color(0xFF2A1D0C) : context.noorFg.withValues(alpha: 0.8))),
                 ),
+              );
+            },
+          ),
+        ),
+        if (_showStats) ...[const SizedBox(height: 14), _statsPanel()],
+        const SizedBox(height: 18),
+        // dhikr text card
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(26),
+            gradient: LinearGradient(colors: [_gold.withValues(alpha: 0.16), _gold.withValues(alpha: 0.05)]),
+            border: Border.all(color: _gold.withValues(alpha: 0.28)),
+          ),
+          child: Column(children: [
+            Text(t.text,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontFamily: 'AmiriQuran', fontSize: t.text.length > 24 ? 24 : 32, height: 1.7, color: context.noorFg)),
+            const SizedBox(height: 6),
+            Text('الهدف: ${t.limit} في كل دورة',
+                style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: context.noorMutedFg)),
+          ]),
+        ),
+        const SizedBox(height: 26),
+        // the big counter
+        Center(
+          child: GestureDetector(
+            onTapDown: (_) => setState(() => _pressing = true),
+            onTapCancel: () => setState(() => _pressing = false),
+            onTapUp: (_) => setState(() => _pressing = false),
+            onTap: _press,
+            child: AnimatedScale(
+              scale: _pressing ? 0.95 : 1.0,
+              duration: const Duration(milliseconds: 110),
+              curve: Curves.easeOut,
+              child: SizedBox(
+                width: 290,
+                height: 290,
+                child: Stack(alignment: Alignment.center, children: [
+                  Container(
+                    width: 290,
+                    height: 290,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      boxShadow: [BoxShadow(color: _gold.withValues(alpha: _pressing ? 0.45 : 0.22), blurRadius: _pressing ? 50 : 36)],
+                    ),
+                  ),
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: frac),
+                    duration: const Duration(milliseconds: 260),
+                    curve: Curves.easeOut,
+                    builder: (_, v, __) => CustomPaint(size: const Size(290, 290), painter: _TasbihRing(v, t.limit, _gold, dark)),
+                  ),
+                  Container(
+                    width: 236,
+                    height: 236,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: dark
+                            ? const [Color(0xFF3A2D1E), Color(0xFF1E1610)]
+                            : const [Color(0xFFFFF8E6), Color(0xFFF0DDB0)],
+                      ),
+                      border: Border.all(color: _gold.withValues(alpha: 0.5), width: 1.5),
+                    ),
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Text('$cur',
+                          style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 92, height: 1.05, color: context.noorFg)),
+                      Text('من ${t.limit}',
+                          style: TextStyle(fontFamily: 'Tajawal', fontSize: 15, color: context.noorMutedFg)),
+                      const SizedBox(height: 4),
+                      Icon(Icons.touch_app_rounded, size: 22, color: _gold.withValues(alpha: 0.7)),
+                    ]),
+                  ),
+                ]),
               ),
             ),
           ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 26),
+        Row(children: [
+          _statTile('اليوم', '$_daily'),
+          const SizedBox(width: 10),
+          _statTile('الدورات', '$rounds'),
+          const SizedBox(width: 10),
+          _statTile('الإجمالي', '$total'),
+        ]),
+      ],
     );
   }
+
+  Widget _statTile(String label, String v) => Expanded(
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: BoxDecoration(
+            color: context.noorCard,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: _gold.withValues(alpha: 0.16)),
+          ),
+          child: Column(children: [
+            Text(v, style: const TextStyle(fontFamily: 'NoorDisplay', fontSize: 24, color: _gold)),
+            const SizedBox(height: 2),
+            Text(label, style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: context.noorMutedFg)),
+          ]),
+        ),
+      );
 
   Widget _roundBtn(Widget icon, Color bg, VoidCallback onTap) {
     return GestureDetector(
@@ -507,4 +487,35 @@ class _BeadsPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _BeadsPainter old) =>
       old.count != count || old.limit != limit;
+}
+
+class _TasbihRing extends CustomPainter {
+  final double v;
+  final int limit;
+  final Color gold;
+  final bool dark;
+  _TasbihRing(this.v, this.limit, this.gold, this.dark);
+  @override
+  void paint(Canvas c, Size s) {
+    final ctr = s.center(Offset.zero);
+    final r = s.width / 2 - 8;
+    final rect = Rect.fromCircle(center: ctr, radius: r);
+    c.drawCircle(ctr, r, Paint()..style = PaintingStyle.stroke..strokeWidth = 8..color = gold.withValues(alpha: 0.14));
+    // tick marks
+    final ticks = limit <= 40 ? limit : 40;
+    for (var i = 0; i < ticks; i++) {
+      final a = -math.pi / 2 + 2 * math.pi * i / ticks;
+      final done = (i / ticks) < v;
+      final p1 = ctr + Offset(math.cos(a), math.sin(a)) * (r - 14);
+      final p2 = ctr + Offset(math.cos(a), math.sin(a)) * (r - 20);
+      c.drawLine(p1, p2, Paint()..strokeWidth = 1.5..color = gold.withValues(alpha: done ? 0.9 : 0.25));
+    }
+    if (v > 0) {
+      c.drawArc(rect, -math.pi / 2, 2 * math.pi * v, false,
+          Paint()..style = PaintingStyle.stroke..strokeWidth = 8..strokeCap = StrokeCap.round..color = gold);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TasbihRing o) => o.v != v;
 }

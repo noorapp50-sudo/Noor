@@ -30,3 +30,4 @@
 - 13:05 design system v2: fonts (Plex Arabic, Reem Kufi, Aref Ruqaa), new splash (original logo), new Home hero with time-of-day AI bg
 - 14:00 new daily tracker (16 tasks, 4 groups, ring header)
 - 14:13 Quran: real 604-page mushaf reader (Madinah 15-line layout from quran.com data, AmiriQuran font), ayah sheet, page audio, paper themes
+- 14:17 Tasbih redesigned (big counter, ring ticks, chips, stat tiles)
