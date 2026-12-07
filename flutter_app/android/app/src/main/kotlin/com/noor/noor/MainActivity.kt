@@ -1,5 +1,48 @@
 package com.noor.noor
 
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import com.noor.noor.widget.PrayerWidget
+import com.noor.noor.widget.PrayerWidgetService
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity()
+class MainActivity : FlutterActivity() {
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/widget")
+            .setMethodCallHandler { call, result ->
+                val prefs = getSharedPreferences(
+                    PrayerWidgetService.PREFS_NAME, Context.MODE_PRIVATE)
+                when (call.method) {
+                    "setPrayerTimes" -> {
+                        val e = prefs.edit()
+                        (call.argument<Double>("lat"))?.let { e.putFloat(PrayerWidgetService.KEY_LAT, it.toFloat()) }
+                        (call.argument<Double>("lng"))?.let { e.putFloat(PrayerWidgetService.KEY_LNG, it.toFloat()) }
+                        call.argument<String>("city")?.let { e.putString(PrayerWidgetService.KEY_CITY, it) }
+                        call.argument<String>("username")?.let { e.putString(PrayerWidgetService.KEY_USERNAME, it) }
+                        call.argument<String>("hijriDate")?.let { e.putString(PrayerWidgetService.KEY_HIJRI_DATE, it) }
+                        e.apply()
+                        kick()
+                        result.success(null)
+                    }
+                    "setTheme" -> {
+                        val t = call.argument<String>("theme") ?: "dark"
+                        prefs.edit().putString(PrayerWidgetService.KEY_THEME, t)
+                            .putString(PrayerWidgetService.KEY_WIDGET_THEME, t).apply()
+                        kick()
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    private fun kick() {
+        val awm = AppWidgetManager.getInstance(this)
+        val ids = awm.getAppWidgetIds(ComponentName(this, PrayerWidget::class.java))
+        if (ids.isNotEmpty()) PrayerWidgetService.start(this)
+    }
+}

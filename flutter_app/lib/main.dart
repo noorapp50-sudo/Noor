@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'notifications_service.dart';
+import 'widget_bridge.dart';
+import 'widget_bridge.dart';
 import 'theme.dart';
 import 'state.dart';
 import 'splash.dart';
@@ -35,6 +37,7 @@ class _NoorAppState extends State<NoorApp> {
       final g = _state.profile?.governorate;
       if (g != null) {
         await NoorNotifications.instance.init(_onNotificationRoute);
+        WidgetBridge.push(_state.profile, dark: _state.isDark);
         // Fire and forget — must not block startup.
         NoorNotifications.instance.scheduleAll(g.lat, g.lng);
       }

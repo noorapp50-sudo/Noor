@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'widget_bridge.dart';
 
 class Governorate {
   final String id, name;
@@ -140,6 +141,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     final p = await SharedPreferences.getInstance();
     await p.setString(_kTheme, v ? 'dark' : 'light');
+    WidgetBridge.push(profile, dark: v);
   }
 
   Future<void> saveProfile(UserProfile pr) async {
@@ -149,5 +151,6 @@ class AppState extends ChangeNotifier {
     await p.setString(_kName, pr.name);
     await p.setString(_kGender, pr.gender);
     await p.setString(_kGov, pr.governorate.id);
+    WidgetBridge.push(pr, dark: isDark);
   }
 }

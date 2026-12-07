@@ -21,3 +21,6 @@
 ## First APK built — Dec 7 ~05:03 EET
 - build/app/outputs/flutter-apk/app-release.apk (~82MB, debug-signed, no minify). Build fixes: gradle heap/no-daemon (box has 2GB RAM), compileSdk 37, core desugaring, AAR-metadata check + lintVital disabled, CMake 3.22.1 installed (ninja). Build via android/gradlew assembleRelease --no-daemon with ANDROID_HOME=~/android-sdk JAVA_HOME=~/jdk17 and cmake bin on PATH.
 - Widget port still pending.
+
+## Android widget port
+- Ported PrayerWidget, PrayerWidgetService (adhan, Egyptian), BootReceiver, layouts/drawables, manifest entries; MethodChannel noor/widget fed by lib/widget_bridge.dart on startup, theme and governorate change. Added missing ic_location_pin drawable (absent in original). Release APK builds (82.6MB, arm64, debug-signed).
