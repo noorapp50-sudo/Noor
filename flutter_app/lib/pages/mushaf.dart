@@ -674,7 +674,20 @@ class _MushafPage extends StatelessWidget {
           final fw = nextWords.first;
           if (fw[2] == 1 && fw[3] == 0) surah = fw[1] as int;
         }
-        if (surah != null && g >= 1) {
+        final pages = MushafData._pages!;
+        final prevTrailing = page > 1 && (() {
+          final pl = pages[page - 2];
+          final mx = pl.map<int>((l) => l[0] as int).reduce(math.max);
+          return mx < (page - 1 <= 2 ? 8 : 15);
+        })();
+        if (nextWords == null && page < 604) {
+          // header of the next surah printed at the bottom of this page
+          final nf = (pages[page][0][1] as List).first;
+          plan.addAll([for (var x = 0; x < g - 1; x++) 'e']);
+          plan.add('h:${nf[1]}');
+        } else if (surah != null && g == 1 && prevTrailing && k == 2) {
+          plan.add('b');
+        } else if (surah != null && g >= 1) {
           plan.add('h:$surah');
           if (g >= 2 && surah != 9) plan.add('b');
           for (var x = (surah != 9 && g >= 2 ? 2 : 1); x < g; x++) {
