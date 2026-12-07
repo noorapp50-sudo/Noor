@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../clip_button.dart';
 import '../theme.dart';
 
 /// قصص الأنبياء — port of ProphetStories.tsx.
@@ -461,6 +462,7 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    ClipButton(keys: ['audio/prophets/${item['prophet']}_${(item['id'] as num).toInt().toString().padLeft(2, '0')}.ogg'], label: 'استمع للقصة'),
                     Text(item['title'] as String,
                         style: TextStyle(
                             fontFamily: 'Tajawal',

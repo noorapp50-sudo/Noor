@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../clip_button.dart';
 import '../theme.dart';
 
 /// التاريخ الإسلامي — port of IslamicHistory.tsx.
@@ -554,6 +555,8 @@ class _IslamicHistoryPageState extends State<IslamicHistoryPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (_era.id == 'seerah')
+                      ClipButton(keys: [for (var n = 1; n <= 16; n++) 'audio/seerah/s${(item['id'] as num).toInt()}_${n.toString().padLeft(2, '0')}.ogg'], label: 'استمع للحدث'),
                     Text(item['title'] as String,
                         style: TextStyle(
                             fontFamily: 'Tajawal',
