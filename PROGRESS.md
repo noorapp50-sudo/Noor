@@ -36,3 +36,10 @@
 - Azkar v2 + mushaf p1-2 centered layout.
 - Tasbih v3: 30 dhikr phrases, glossy misbaha beads + tassel.
 - Tasbih v4: AI-generated photoreal wood/amber beads + tassel textures.
+
+## Mushaf provenance (release notes)
+Edition: KFGQPC Madani mushaf 1405H, QCF v1 per-page fonts (unmodified) from quran.com + api.quran.com v4 code_v1 data.
+Structural check (scripted, all 604 pages): every glyph of every page exists in that page's font; every surah has ayah-end markers 1..N (114/114); surah first/last pages match chapters API; 83,665 words = 77,429 + 6,236 markers; 21 bottom-header pages handled.
+sha256 of fonts p1..p604 concatenated: 417f5bec609c71cf3abc679e42da6d10c57c8a94ab60b56c10988ca223862a51
+sha256 mushaf_qcf.json: c50777476f4caf5b911c8988d5dc7ec9460356f9b764ed15b77708ad6fc8266f
+Note: fonts.quran.ws QPC-v1 fonts differ byte-wise from quran.com's; data and fonts must stay a matched pair (we use quran.com's pair).

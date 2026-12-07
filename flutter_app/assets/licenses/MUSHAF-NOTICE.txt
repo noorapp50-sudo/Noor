@@ -1,0 +1,4 @@
+Mushaf rendering: King Fahd Glorious Quran Printing Complex (KFGQPC) Madani mushaf (1405H print, 15 lines, 604 pages).
+Per-page glyph fonts p1.ttf..p604.ttf: QCF v1, bundled UNMODIFIED, copied from https://quran.com/fonts/quran/hafs/v1/ttf/p{N}.ttf. License: see KFGQPC-LICENSE.txt (use, copy, distribute free; not sold, not modified).
+Glyph/line data (mushaf_qcf.json): built from api.quran.com v4 verses/by_page (code_v1, line_number).
+Surah-name font: sura_names.ttf from static.qurancdn.com (quran.com).
