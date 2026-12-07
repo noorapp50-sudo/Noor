@@ -55,3 +55,4 @@ Note: fonts.quran.ws QPC-v1 fonts differ byte-wise from quran.com's; data and fo
 - Oath overlay (native) redesigned dark brown/gold with Amiri/Tajawal, preview via Settings + CI smoke (out/20_oath_overlay.png). Needs CI screenshot review.
 - Hijri calendar page (lib/pages/hijri_calendar.dart): month grid with Gregorian small numbers, fasting days, white days, 12 fixed occasions with countdown, in More > Worship. Offline, uses hijri package + the home adjust key. Occasion dates are the commonly cited ones (sighting can shift by a day).
 - Zakat calculator + qada tracker pages (offline), registered in More.
+- Dua clips (30, Algieba) bundled as assets/audio/duas, listen button on azkar cards (5.7MB).

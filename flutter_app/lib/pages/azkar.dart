@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:audioplayers/audioplayers.dart';
 import '../theme.dart';
 import '../hisn_data.dart';
 
@@ -386,6 +387,7 @@ class _ItemsView extends StatelessWidget {
         ]),
         const SizedBox(height: 12),
         Text(item.text, textAlign: TextAlign.center, style: TextStyle(fontFamily: 'AmiriQuran', fontSize: 20, height: 2.0, color: context.noorFg.withValues(alpha: done ? 0.55 : 1))),
+        _DuaAudio(clip: '${category.id}_${(idx + 1).toString().padLeft(2, '0')}'),
         const SizedBox(height: 14),
         GestureDetector(
           onTap: done ? null : () => onTap(idx, item.count),
@@ -421,6 +423,64 @@ class _ItemsView extends StatelessWidget {
         Text(done ? 'مكتمل' : (single ? 'اضغط عند القراءة' : 'المتبقي ${item.count - cur} من ${item.count}'),
             style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: done ? _green : context.noorMutedFg)),
       ]),
+    );
+  }
+}
+
+
+/// Plays a recorded reading of one dua when a clip exists (assets/audio/duas/CAT_NN.m4a).
+class _DuaAudio extends StatefulWidget {
+  final String clip;
+  const _DuaAudio({required this.clip});
+  @override
+  State<_DuaAudio> createState() => _DuaAudioState();
+}
+
+class _DuaAudioState extends State<_DuaAudio> {
+  AudioPlayer? _player;
+  bool _has = false;
+  bool _playing = false;
+
+  String get _key => 'assets/audio/duas/${widget.clip}.m4a';
+
+  @override
+  void initState() {
+    super.initState();
+    rootBundle.load(_key).then((_) {
+      if (mounted) setState(() => _has = true);
+    }).catchError((_) {});
+  }
+
+  @override
+  void dispose() {
+    _player?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _toggle() async {
+    final p = _player ??= AudioPlayer()
+      ..onPlayerComplete.listen((_) {
+        if (mounted) setState(() => _playing = false);
+      });
+    if (_playing) {
+      await p.stop();
+      setState(() => _playing = false);
+    } else {
+      setState(() => _playing = true);
+      await p.play(AssetSource(_key.replaceFirst('assets/', '')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_has) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: TextButton.icon(
+        onPressed: _toggle,
+        icon: Icon(_playing ? Icons.stop_rounded : Icons.volume_up_rounded, color: _gold, size: 20),
+        label: Text(_playing ? 'إيقاف' : 'استمع', style: const TextStyle(fontFamily: 'Tajawal', color: _gold, fontWeight: FontWeight.bold)),
+      ),
     );
   }
 }
