@@ -15,12 +15,12 @@ class NoorColors {
   static const destructiveLight = Color(0xFFEF4343);
 
   // Dark
-  static const bgDark = Color(0xFF181311); // 20 18% 8%
+  static const bgDark = Color(0xFF0B1F17); // 20 18% 8%
   static const fgDark = Color(0xFFFDFBF2);
-  static const cardDark = Color(0xFF241D19); // 20 18% 12%
-  static const secondaryDark = Color(0xFF2C2421); // 20 15% 15%
-  static const mutedFgDark = Color(0xFFA39C8F); // 40 10% 60%
-  static const borderDark = Color(0xFF3B302B); // 20 15% 20%
+  static const cardDark = Color(0xFF12291F); // 20 18% 12%
+  static const secondaryDark = Color(0xFF163326); // 20 15% 15%
+  static const mutedFgDark = Color(0xFF9FB3A5); // 40 10% 60%
+  static const borderDark = Color(0xFF264A38); // 20 15% 20%
   static const destructiveDark = Color(0xFF7C1D1D);
 
   static const double cardOpacity = 0.92;

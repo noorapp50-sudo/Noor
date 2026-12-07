@@ -170,7 +170,7 @@ class _RankingsPageState extends State<RankingsPage> {
           center: Alignment.center,
           radius: 1.2,
           colors: isDark
-              ? const [Color(0xFF1A1208), Color(0xFF0D0A05), Color(0xFF080603)]
+              ? const [Color(0xFF0F2A1F), Color(0xFF081A12), Color(0xFF06150E)]
               : const [Color(0xFFFAF4EA), Color(0xFFF0E4CF), Color(0xFFE6D5B5)],
           stops: const [0.0, 0.6, 1.0],
         ),

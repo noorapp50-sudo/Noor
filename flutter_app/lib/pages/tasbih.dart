@@ -177,7 +177,7 @@ class _TasbihPageState extends State<TasbihPage> {
             child: Text('السبحة',
                 style: TextStyle(fontFamily: 'NoorTitle', fontSize: 32, fontWeight: FontWeight.bold, color: _gold)),
           ),
-          _roundBtn(Icon(Icons.bar_chart_rounded, size: 22, color: _showStats ? const Color(0xFF2A1D0C) : _gold),
+          _roundBtn(Icon(Icons.bar_chart_rounded, size: 22, color: _showStats ? const Color(0xFF163A2A) : _gold),
               _showStats ? _gold : _gold.withValues(alpha: 0.12), () => setState(() => _showStats = !_showStats)),
           const SizedBox(width: 10),
           _roundBtn(const Icon(Icons.refresh_rounded, size: 22, color: _gold), _gold.withValues(alpha: 0.12), _confirmReset),
@@ -211,7 +211,7 @@ class _TasbihPageState extends State<TasbihPage> {
                           fontFamily: 'Tajawal',
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: on ? const Color(0xFF2A1D0C) : context.noorFg.withValues(alpha: 0.8))),
+                          color: on ? const Color(0xFF163A2A) : context.noorFg.withValues(alpha: 0.8))),
                 ),
               );
             },
@@ -237,16 +237,8 @@ class _TasbihPageState extends State<TasbihPage> {
           ]),
         ),
         const SizedBox(height: 26),
-        // the electronic tasbih device
-        Center(
-          child: GestureDetector(
-            onTapDown: (_) => setState(() => _pressing = true),
-            onTapCancel: () => setState(() => _pressing = false),
-            onTapUp: (_) => setState(() => _pressing = false),
-            onTap: _press,
-            child: _device(cur, t.limit, rounds, dark),
-          ),
-        ),
+        // the finger-ring electronic tally counter
+        Center(child: Directionality(textDirection: TextDirection.ltr, child: _device(cur, t.limit, rounds, dark))),
         const SizedBox(height: 22),
         Row(children: [
           _statTile('اليوم', '$_daily'),
@@ -261,104 +253,144 @@ class _TasbihPageState extends State<TasbihPage> {
 
   Widget _device(int cur, int limit, int rounds, bool dark) {
     const lcdOn = Color(0xFF1B2417);
-    const lcdBg1 = Color(0xFFB9C8A4), lcdBg2 = Color(0xFF9DB085);
-    return AnimatedScale(
-      scale: _pressing ? 0.985 : 1.0,
-      duration: const Duration(milliseconds: 90),
-      child: Container(
-        width: 270,
-        height: 380,
-        padding: const EdgeInsets.fromLTRB(22, 26, 22, 24),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(135),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF4A3A22), Color(0xFF241B10), Color(0xFF15100A)],
-          ),
-          border: Border.all(color: _gold.withValues(alpha: 0.55), width: 1.4),
-          boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: 0.6), blurRadius: 30, offset: const Offset(0, 16)),
-            BoxShadow(color: _gold.withValues(alpha: _pressing ? 0.28 : 0.12), blurRadius: 40),
-          ],
-        ),
-        child: Column(children: [
-          Text('NOOR', style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 11, letterSpacing: 6, color: _gold.withValues(alpha: 0.7))),
-          const SizedBox(height: 14),
-          // LCD window
-          Container(
-            width: double.infinity,
-            height: 118,
-            padding: const EdgeInsets.all(5),
+    const ivory = Color(0xFFF1E6C8);
+    final body = [const Color(0xFF1F5A41), const Color(0xFF123A2B), const Color(0xFF0B2A1E)];
+    return SizedBox(
+      width: 300,
+      height: 330,
+      child: Stack(children: [
+        // finger ring (behind the body)
+        Positioned(
+          right: 0,
+          bottom: 14,
+          child: Container(
+            width: 120,
+            height: 190,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              color: const Color(0xFF0C0905),
-              border: Border.all(color: _gold.withValues(alpha: 0.4)),
-            ),
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(13),
-                gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [lcdBg1, lcdBg2]),
-              ),
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-              child: Column(children: [
-                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  Text('x$rounds', style: const TextStyle(fontFamily: 'NoorDisplay', fontSize: 11, color: lcdOn)),
-                  Text('/ $limit', style: const TextStyle(fontFamily: 'NoorDisplay', fontSize: 11, color: lcdOn)),
-                ]),
-                Expanded(
-                  child: CustomPaint(
-                    size: Size.infinite,
-                    painter: _SevenSeg(cur, 4, lcdOn),
-                  ),
-                ),
-              ]),
-            ),
-          ),
-          const SizedBox(height: 18),
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            for (var i = 0; i < 3; i++)
-              Container(
-                width: 5,
-                height: 5,
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                decoration: BoxDecoration(shape: BoxShape.circle, color: _gold.withValues(alpha: 0.4)),
-              ),
-          ]),
-          const Spacer(),
-          // the click button
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 90),
-            width: 150,
-            height: 150,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                center: Alignment(-0.3, _pressing ? -0.1 : -0.4),
-                radius: 0.95,
-                colors: _pressing
-                    ? const [Color(0xFFC9A55F), Color(0xFF8E6E34), Color(0xFF5E4720)]
-                    : const [Color(0xFFF3DDA6), Color(0xFFD4AE66), Color(0xFF8E6E34)],
-              ),
-              border: Border.all(color: const Color(0xFF3A2A12), width: 2),
-              boxShadow: _pressing
-                  ? []
-                  : [BoxShadow(color: Colors.black.withValues(alpha: 0.6), blurRadius: 12, offset: const Offset(0, 8))],
+              borderRadius: BorderRadius.circular(60),
+              gradient: LinearGradient(colors: [ivory.withValues(alpha: 0.95), const Color(0xFFCFC0A0)]),
+              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.45), blurRadius: 18, offset: const Offset(0, 8))],
             ),
             child: Center(
               child: Container(
-                width: 112,
-                height: 112,
+                width: 58,
+                height: 118,
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFF3A2A12).withValues(alpha: 0.35), width: 1.2),
+                  borderRadius: BorderRadius.circular(40),
+                  color: const Color(0xFF0B2A1E),
+                  boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 6, offset: Offset(2, 3))],
                 ),
-                child: Icon(Icons.touch_app_rounded, size: 30, color: const Color(0xFF3A2A12).withValues(alpha: 0.55)),
               ),
             ),
           ),
-        ]),
-      ),
+        ),
+        // body
+        Positioned(
+          left: 0,
+          top: 0,
+          child: Container(
+            width: 252,
+            height: 300,
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(46),
+              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: body),
+              border: Border.all(color: _gold.withValues(alpha: 0.6), width: 1.4),
+              boxShadow: [
+                BoxShadow(color: Colors.black.withValues(alpha: 0.6), blurRadius: 28, offset: const Offset(0, 14)),
+                BoxShadow(color: _gold.withValues(alpha: _pressing ? 0.22 : 0.08), blurRadius: 36),
+              ],
+            ),
+            child: Column(children: [
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Container(width: 22, height: 1, color: _gold.withValues(alpha: 0.5)),
+                const SizedBox(width: 8),
+                Text('TALLY COUNTER', style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 10, letterSpacing: 1.8, color: _gold.withValues(alpha: 0.85))),
+                const SizedBox(width: 8),
+                Container(width: 22, height: 1, color: _gold.withValues(alpha: 0.5)),
+              ]),
+              const SizedBox(height: 10),
+              // LCD
+              Container(
+                width: double.infinity,
+                height: 104,
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  color: const Color(0xFF050F0A),
+                  border: Border.all(color: _gold.withValues(alpha: 0.35)),
+                ),
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(11),
+                    gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFC3D0B0), Color(0xFFA3B58C)]),
+                  ),
+                  padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+                  child: Column(children: [
+                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                      Text('x$rounds', style: const TextStyle(fontFamily: 'NoorDisplay', fontSize: 10, color: lcdOn)),
+                      Text('/ $limit', style: const TextStyle(fontFamily: 'NoorDisplay', fontSize: 10, color: lcdOn)),
+                    ]),
+                    Expanded(child: CustomPaint(size: Size.infinite, painter: _SevenSeg(cur, 4, lcdOn))),
+                  ]),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(children: [
+                const SizedBox(width: 22),
+                Text('COUNT', style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 11, letterSpacing: 1.2, color: _gold.withValues(alpha: 0.85))),
+                const Spacer(),
+                Text('RESET', style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 11, letterSpacing: 1.2, color: _gold.withValues(alpha: 0.85))),
+                const SizedBox(width: 8),
+              ]),
+              const Spacer(),
+              Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                // big count button
+                GestureDetector(
+                  onTapDown: (_) => setState(() => _pressing = true),
+                  onTapCancel: () => setState(() => _pressing = false),
+                  onTapUp: (_) => setState(() => _pressing = false),
+                  onTap: _press,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 80),
+                    width: 108,
+                    height: 108,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        center: Alignment(-0.3, _pressing ? -0.05 : -0.4),
+                        radius: 0.95,
+                        colors: _pressing
+                            ? const [Color(0xFFC9A55F), Color(0xFF8E6E34), Color(0xFF5E4720)]
+                            : const [Color(0xFFF6E4B0), Color(0xFFD4AE66), Color(0xFF8E6E34)],
+                      ),
+                      border: Border.all(color: const Color(0xFF3A2A12), width: 2),
+                      boxShadow: _pressing ? [] : [BoxShadow(color: Colors.black.withValues(alpha: 0.6), blurRadius: 10, offset: const Offset(0, 6))],
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                // small reset button
+                GestureDetector(
+                  onTap: _confirmReset,
+                  child: Container(
+                    width: 38,
+                    height: 38,
+                    margin: const EdgeInsets.only(bottom: 34),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: const RadialGradient(center: Alignment(-0.3, -0.4), colors: [Color(0xFFF6E4B0), Color(0xFFB8924F)]),
+                      border: Border.all(color: const Color(0xFF3A2A12), width: 1.5),
+                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 6, offset: const Offset(0, 3))],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+              ]),
+            ]),
+          ),
+        ),
+      ]),
     );
   }
 
@@ -622,7 +654,7 @@ class _TasbihRing extends CustomPainter {
         ).createShader(Rect.fromCircle(center: p, radius: br));
         c.drawCircle(p, br, Paint()..shader = sh);
       } else {
-        c.drawCircle(p, br, Paint()..color = dark ? const Color(0xFF17110A) : const Color(0xFFEBDDC3));
+        c.drawCircle(p, br, Paint()..color = dark ? const Color(0xFF0E2219) : const Color(0xFFEBDDC3));
         c.drawCircle(p, br, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = gold.withValues(alpha: 0.55));
         c.drawCircle(p + Offset(-br * 0.3, -br * 0.3), br * 0.18, Paint()..color = gold.withValues(alpha: 0.35));
       }

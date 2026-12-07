@@ -43,3 +43,4 @@ Structural check (scripted, all 604 pages): every glyph of every page exists in 
 sha256 of fonts p1..p604 concatenated: 417f5bec609c71cf3abc679e42da6d10c57c8a94ab60b56c10988ca223862a51
 sha256 mushaf_qcf.json: c50777476f4caf5b911c8988d5dc7ec9460356f9b764ed15b77708ad6fc8266f
 Note: fonts.quran.ws QPC-v1 fonts differ byte-wise from quran.com's; data and fonts must stay a matched pair (we use quran.com's pair).
+- Tasbih: finger-ring tally counter device; palette recolored to dark green + gold (remap of dark browns).

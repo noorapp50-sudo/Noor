@@ -31,8 +31,8 @@ class TvPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = context.isDark;
-    final bg = dark ? const Color(0xFF0F0C07) : const Color(0xFFFDFBF0);
-    final cardBg = dark ? const Color(0xFF1A1208) : Colors.white;
+    final bg = dark ? const Color(0xFF0A1F16) : const Color(0xFFFDFBF0);
+    final cardBg = dark ? const Color(0xFF0F2A1F) : Colors.white;
     final border =
         const Color(0xFFC19A6B).withValues(alpha: dark ? 0.15 : 0.2);
     final textPrimary =
@@ -329,7 +329,7 @@ class _VideoPlayerPageState extends State<_VideoPlayerPage> {
   @override
   Widget build(BuildContext context) {
     final dark = context.isDark;
-    final bg = dark ? const Color(0xFF0F0C07) : const Color(0xFF0A0A0A);
+    final bg = dark ? const Color(0xFF0A1F16) : const Color(0xFF0A0A0A);
     return Scaffold(
       backgroundColor: bg,
       body: SafeArea(

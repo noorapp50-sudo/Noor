@@ -203,7 +203,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
   @override
   Widget build(BuildContext context) {
     final dark = context.isDark;
-    final bg = dark ? const Color(0xFF0F0C07) : const Color(0xFFFDFBF0);
+    final bg = dark ? const Color(0xFF0A1F16) : const Color(0xFFFDFBF0);
     final border = const Color(0xFFC19A6B).withValues(alpha: dark ? 0.15 : 0.2);
     final textPrimary =
         dark ? const Color(0xFFD4B483) : const Color(0xFF5D4037);
@@ -439,7 +439,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
                 child: Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: dark ? const Color(0xFF1A1208) : Colors.white,
+                    color: dark ? const Color(0xFF0F2A1F) : Colors.white,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: border),
                   ),
@@ -530,7 +530,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
         );
       case _Screen.quiz:
         final q = _questions[_qIndex];
-        final cardBg = dark ? const Color(0xFF1A1208) : Colors.white;
+        final cardBg = dark ? const Color(0xFF0F2A1F) : Colors.white;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

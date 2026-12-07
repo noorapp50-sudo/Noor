@@ -842,7 +842,7 @@ Widget _searchBar({
                 fontFamily: NoorFonts.sans,
                 color: dark
                     ? const Color(0xFFE8D9B8)
-                    : const Color(0xFF2C1E16)),
+                    : const Color(0xFF143025)),
             decoration: InputDecoration(
               hintText: hint,
               border: InputBorder.none,
@@ -851,7 +851,7 @@ Widget _searchBar({
                   fontFamily: NoorFonts.sans,
                   color: dark
                       ? const Color(0xFFE8D9B8).withValues(alpha: 0.4)
-                      : const Color(0xFF2C1E16).withValues(alpha: 0.4)),
+                      : const Color(0xFF143025).withValues(alpha: 0.4)),
             ),
           ),
         ),
@@ -1161,7 +1161,7 @@ class _HadithPageState extends State<HadithPage> {
                 if (_selected == null)
                   Container(
                     color: dark
-                        ? const Color(0xFF0F0C07).withValues(alpha: 0.95)
+                        ? const Color(0xFF0A1F16).withValues(alpha: 0.95)
                         : const Color(0xFFFDFBF5).withValues(alpha: 0.95),
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                     child: Row(

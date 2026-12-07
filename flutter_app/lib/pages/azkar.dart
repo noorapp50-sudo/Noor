@@ -408,7 +408,7 @@ class _ItemsView extends StatelessWidget {
                     child: Center(
                       child: done
                           ? const Icon(Icons.check_rounded, color: Color(0xFF0A2012), size: 30)
-                          : Text('${item.count - cur}', style: const TextStyle(fontFamily: 'NoorDisplay', fontSize: 24, color: Color(0xFF2A1D0C))),
+                          : Text('${item.count - cur}', style: const TextStyle(fontFamily: 'NoorDisplay', fontSize: 24, color: Color(0xFF163A2A))),
                     ),
                   ),
                 ),

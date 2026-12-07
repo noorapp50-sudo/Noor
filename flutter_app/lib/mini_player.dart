@@ -38,7 +38,7 @@ class MiniPlayerBar extends StatelessWidget {
                 gradient: const LinearGradient(
                   begin: Alignment.topRight,
                   end: Alignment.bottomLeft,
-                  colors: [Color(0xFF1A1208), Color(0xFF130E06)],
+                  colors: [Color(0xFF0F2A1F), Color(0xFF130E06)],
                 ),
                 borderRadius: BorderRadius.circular(16),
                 border:
@@ -199,7 +199,7 @@ class _DiscPainter extends CustomPainter {
     canvas.scale(scale);
     const stroke = Color(0xFFC19A6B);
     canvas.drawCircle(
-        const Offset(20, 20), 20, Paint()..color = const Color(0xFF1A1208));
+        const Offset(20, 20), 20, Paint()..color = const Color(0xFF0F2A1F));
     canvas.drawCircle(
         const Offset(20, 20),
         18,
