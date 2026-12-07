@@ -42,6 +42,10 @@ echo "screen $W x $H" | tee -a out/report.txt
 tap() { adb shell input tap $(( W * $1 / 100 )) $(( H * $2 / 100 )); sleep 3; }
 adb shell am start -n $PKG/com.noor.noor.MainActivity; sleep 6
 # bottom nav is RTL: quran tab is second from the right
+tap 50 80
+adb shell input keyevent KEYCODE_BACK; sleep 2
+adb shell input keyevent KEYCODE_BACK; sleep 2
+adb exec-out screencap -p > out/09_after_disclosure.png
 tap 73 91
 adb exec-out screencap -p > out/10_quran_tab.png
 tap 50 30
