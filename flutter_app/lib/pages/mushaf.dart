@@ -707,7 +707,7 @@ class _MushafPage extends StatelessWidget {
             return Column(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                ...children.map((e) => SizedBox(width: w, child: e)),
+                ...children.map((e) => SizedBox(width: c.maxWidth, child: Center(child: SizedBox(width: (e is SizedBox && e.child is Center) ? c.maxWidth : w, child: e)))),
                 const Spacer(),
                 Text(_ar(page), style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 16, color: ink.withValues(alpha: 0.7))),
               ],
@@ -746,9 +746,9 @@ class _MushafPage extends StatelessWidget {
           Image.asset('assets/images/v2/sura_frame.png', fit: BoxFit.fill, color: ink, colorBlendMode: BlendMode.srcIn),
           Center(
             child: Row(mainAxisSize: MainAxisSize.min, textDirection: TextDirection.rtl, children: [
-              Text('surah', style: TextStyle(fontFamily: 'QCFSura', fontSize: fh * 0.46, color: ink, height: 1.0)),
+              Text('surah', style: TextStyle(fontFamily: 'QCFSura', fontSize: fh * 0.62, color: ink, height: 1.0)),
               SizedBox(width: fh * 0.12),
-              Text(surah.toString().padLeft(3, '0'), style: TextStyle(fontFamily: 'QCFSura', fontSize: fh * 0.46, color: ink, height: 1.0)),
+              Text(surah.toString().padLeft(3, '0'), style: TextStyle(fontFamily: 'QCFSura', fontSize: fh * 0.62, color: ink, height: 1.0)),
             ]),
           ),
         ]),
@@ -771,7 +771,7 @@ class _MushafPage extends StatelessWidget {
     final minGaps = base * 0.05 * (words.length - 1);
     var size = base;
     if (natural + minGaps > w) size = base * (w - minGaps) / natural;
-    return (size, (natural + minGaps) < w * 0.72);
+    return (size, (natural + minGaps) < w * 0.8);
   }
 
   Widget _line(List<dynamic> words, double w, double h, double pageSize) {
