@@ -257,6 +257,7 @@ class _HomePageState extends State<HomePage> {
                       fontSize: 14,
                       letterSpacing: 0.5,
                       color: Color(0xCCE8C98A))),
+              const SizedBox(height: 22),
               ShaderMask(
                 shaderCallback: (r) => const LinearGradient(
                         colors: [Color(0xFFFFF1CC), Color(0xFFE8C98A), Color(0xFFC19A6B)])
@@ -266,7 +267,7 @@ class _HomePageState extends State<HomePage> {
                         fontFamily: 'NoorTitle',
                         fontWeight: FontWeight.bold,
                         fontSize: 54,
-                        height: 1.2,
+                        height: 1.45,
                         color: Colors.white)),
               ),
               Directionality(

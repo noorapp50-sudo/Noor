@@ -1009,50 +1009,87 @@ class _SurahReaderState extends State<SurahReader> {
     } catch (_) {}
   }
 
+  static const _tafsirBooks = <(String, String, String)>[
+    ('muyassar', 'الميسر', 'التفسير الميسر'),
+    ('saadi', 'السعدي', 'تفسير السعدي'),
+    ('jalalayn', 'الجلالين', 'تفسير الجلالين'),
+  ];
+  final Map<String, Map<String, dynamic>> _tafsirCache = {};
+
+  Future<String?> _tafsirText(String book, int ayah) async {
+    var m = _tafsirCache[book];
+    m ??= _tafsirCache[book] = jsonDecode(
+        await rootBundle.loadString('assets/data/tafsir-$book.json')) as Map<String, dynamic>;
+    final sn = widget.surah.number;
+    var t = m['$sn:$ayah'] as String?;
+    if (t != null && t.startsWith('@')) t = m['$sn:${t.substring(1)}'] as String?;
+    return t;
+  }
+
   Future<void> _showTafsir(int ayah) async {
-    _tafsir ??= jsonDecode(
-            await rootBundle.loadString('assets/data/tafsir-muyassar.json'))
-        as Map<String, dynamic>;
-    final text = _tafsir!['${widget.surah.number}:$ayah'] as String?;
+    final prefs = await SharedPreferences.getInstance();
+    var book = prefs.getString('tafsir_book') ?? 'muyassar';
+    var text = await _tafsirText(book, ayah);
     if (!mounted) return;
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: context.isDark ? NoorColors.bgDark : NoorColors.bgLight,
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(color: context.noorBorder)),
-        title: Text('التفسير الميسر — الآية $ayah',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-                fontFamily: 'Tajawal',
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: NoorColors.primary)),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: SingleChildScrollView(
-            child: Text(text ?? 'لا يوجد تفسير متاح',
-                textDirection: TextDirection.rtl,
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setD) {
+        final title = _tafsirBooks.firstWhere((e) => e.$1 == book).$3;
+        return AlertDialog(
+          backgroundColor: context.isDark ? NoorColors.bgDark : NoorColors.bgLight,
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(color: context.noorBorder)),
+          title: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text('$title — الآية $ayah',
+                textAlign: TextAlign.center,
                 style: TextStyle(
                     fontFamily: 'Tajawal',
-                    fontSize: 14,
-                    height: 1.8,
-                    color: context.noorFg)),
-          ),
-        ),
-        actionsAlignment: MainAxisAlignment.center,
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text('إغلاق',
-                style: TextStyle(
-                    fontFamily: 'Tajawal',
+                    fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: NoorColors.primary)),
+            const SizedBox(height: 10),
+            Wrap(spacing: 8, alignment: WrapAlignment.center, children: [
+              for (final b in _tafsirBooks)
+                ChoiceChip(
+                  label: Text(b.$2, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 13)),
+                  selected: book == b.$1,
+                  onSelected: (_) async {
+                    final t = await _tafsirText(b.$1, ayah);
+                    prefs.setString('tafsir_book', b.$1);
+                    setD(() {
+                      book = b.$1;
+                      text = t;
+                    });
+                  },
+                ),
+            ]),
+          ]),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: SingleChildScrollView(
+              child: Text(text ?? 'لا يوجد تفسير متاح لهذه الآية في هذا الكتاب',
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
+                      fontFamily: 'Tajawal',
+                      fontSize: 14,
+                      height: 1.8,
+                      color: context.noorFg)),
+            ),
           ),
-        ],
-      ),
+          actionsAlignment: MainAxisAlignment.center,
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text('إغلاق',
+                  style: TextStyle(
+                      fontFamily: 'Tajawal',
+                      fontWeight: FontWeight.bold,
+                      color: NoorColors.primary)),
+            ),
+          ],
+        );
+      }),
     );
   }
 
@@ -1165,6 +1202,7 @@ class _SurahReaderState extends State<SurahReader> {
         if (_mode == _ReaderMode.tafsir)
           _hint('وضع التفسير: اضغط على أي آية لعرض التفسير الميسر'),
         if (_readingAyah != null) _readingBar(),
+        if (_selected != null && _mode == _ReaderMode.normal) _selectionBar(_selected!),
         const SizedBox(height: 8),
         Expanded(
           child: _error != null
@@ -1500,14 +1538,10 @@ class _SurahReaderState extends State<SurahReader> {
           _bookmark!['ayah'] == n;
       final isReading = _readingAyah == n;
 
-      Paint? bg;
-      if (isSelected) {
-        bg = Paint()..color = NoorColors.primary.withValues(alpha: 0.22);
-      } else if (isReading) {
-        bg = Paint()..color = NoorColors.primary.withValues(alpha: 0.12);
-      } else if (isBookmarked) {
-        bg = Paint()..color = NoorColors.primary.withValues(alpha: 0.07);
-      }
+      // Highlight by colour only (no background boxes): a selected / playing
+      // ayah turns gold so the text keeps reading as one clean flow.
+      final Color? hiColor =
+          (isSelected || isReading) ? NoorColors.accentSoft : null;
 
       final text = _displayText(n);
       final words =
@@ -1523,16 +1557,15 @@ class _SurahReaderState extends State<SurahReader> {
             recognizer: TapGestureRecognizer()
               ..onTap = () => _playWord(n, idx),
             style: base.copyWith(
-              background: _playingWord == (n, idx)
-                  ? (Paint()..color = NoorColors.primary.withValues(alpha: 0.35))
-                  : bg,
+              color: _playingWord == (n, idx) ? NoorColors.accentSoft : hiColor,
+              fontWeight: _playingWord == (n, idx) ? FontWeight.bold : null,
             ),
           ));
         } else {
           spans.add(TextSpan(
             text: '${words[w]} ',
             recognizer: recognizer,
-            style: base.copyWith(background: bg),
+            style: base.copyWith(color: hiColor),
           ));
         }
       }
@@ -1548,33 +1581,48 @@ class _SurahReaderState extends State<SurahReader> {
         ),
       ));
       spans.add(TextSpan(text: ' ', recognizer: recognizer, style: base));
-      if (isSelected && _mode == _ReaderMode.normal) {
-        spans.add(WidgetSpan(
-          alignment: PlaceholderAlignment.middle,
-          child: _inlineBtn(Icons.bookmark_add_outlined, 'حفظ', () {
-            _saveBookmark(n);
-            setState(() => _selected = null);
-          }),
-        ));
-        spans.add(WidgetSpan(
-          alignment: PlaceholderAlignment.middle,
-          child: _inlineBtn(Icons.copy, 'نسخ', () async {
-            await Clipboard.setData(ClipboardData(
-                text: '${widget.surah.name} — الآية $n\n\n${ayahs[n - 1]}'));
-            if (mounted) setState(() => _selected = null);
-          }),
-        ));
-        spans.add(WidgetSpan(
-          alignment: PlaceholderAlignment.middle,
-          child: _inlineBtn(Icons.share, 'مشاركة', () {
-            Share.share(
-                '${widget.surah.name} — الآية $n\n\n${ayahs[n - 1]}\n\n📱 من تطبيق نور');
-            setState(() => _selected = null);
-          }),
-        ));
-      }
     }
     return spans;
+  }
+
+  Widget _selectionBar(int n) {
+    final ayahs = _ayahs!;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: NoorColors.primary.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: NoorColors.primary.withValues(alpha: 0.35)),
+      ),
+      child: Row(children: [
+        Text('الآية $n',
+            style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, fontSize: 13, color: NoorColors.primary)),
+        const Spacer(),
+        _inlineBtn(Icons.bookmark_add_outlined, 'حفظ', () {
+          _saveBookmark(n);
+          setState(() => _selected = null);
+        }),
+        _inlineBtn(Icons.menu_book_outlined, 'تفسير', () => _showTafsir(n)),
+        _inlineBtn(Icons.copy, 'نسخ', () async {
+          await Clipboard.setData(ClipboardData(
+              text: '${widget.surah.name} — الآية $n\n\n${ayahs[n - 1]}'));
+          if (mounted) setState(() => _selected = null);
+        }),
+        _inlineBtn(Icons.share, 'مشاركة', () {
+          Share.share(
+              '${widget.surah.name} — الآية $n\n\n${ayahs[n - 1]}\n\n📱 من تطبيق نور');
+          setState(() => _selected = null);
+        }),
+        GestureDetector(
+          onTap: () => setState(() => _selected = null),
+          child: Padding(
+            padding: const EdgeInsets.only(right: 4, left: 2),
+            child: Icon(Icons.close, size: 18, color: context.noorMutedFg),
+          ),
+        ),
+      ]),
+    );
   }
 
   Widget _inlineBtn(IconData icon, String label, VoidCallback onTap) {

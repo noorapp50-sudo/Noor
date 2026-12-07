@@ -300,7 +300,7 @@ class _MorePageState extends State<MorePage> {
           physics: const NeverScrollableScrollPhysics(),
           mainAxisSpacing: 10,
           crossAxisSpacing: 10,
-          childAspectRatio: 1.45,
+          childAspectRatio: 1.1,
           padding: EdgeInsets.zero,
           children: [for (final i in idx) _Tile(icon: _menu[i].$1, label: _menu[i].$2, desc: _menu[i].$3, onTap: () => _openSection(_menu[i].$2))],
         ),
@@ -427,7 +427,6 @@ class _MorePageState extends State<MorePage> {
           onTap: () => Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => SettingsPage(state: AppScope.of(context)))),
         ),
-        _DarkModeCard(dark: dark, onToggle: () => state.setDark(!dark)),
         _DarkModeCard(dark: dark, onToggle: () => state.setDark(!dark)),
         const SizedBox(height: 24),
         _AboutCard(features: _features),

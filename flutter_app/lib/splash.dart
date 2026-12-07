@@ -61,18 +61,22 @@ class _SplashScreenState extends State<SplashScreen>
         final logoT = Curves.easeOutBack.transform(_logo.value.clamp(0.0, 1.0));
         final textT = Curves.easeOut.transform(_text.value);
         final p = _pulse.value;
-        return Opacity(
+        return Material(
+          type: MaterialType.transparency,
+          child: Opacity(
           opacity: 1 - _out.value,
           child: Container(
-            color: const Color(0xFF0A0704),
+            decoration: const BoxDecoration(
+              gradient: RadialGradient(
+                center: Alignment(0, -0.1),
+                radius: 1.1,
+                colors: [Color(0xFF2A1D10), Color(0xFF0A0704)],
+              ),
+            ),
             child: Stack(fit: StackFit.expand, children: [
-              Transform.scale(
-                scale: 1.18 - 0.12 * bgT,
-                child: Transform.rotate(
-                  angle: 0.02 * math.sin(bgT * math.pi),
-                  child: Image.asset('assets/images/v2/intro_bg.jpg',
-                      fit: BoxFit.cover),
-                ),
+              Opacity(
+                opacity: 0.55 * bgT,
+                child: CustomPaint(painter: _StarPattern(bgT), size: Size.infinite),
               ),
               // vignette
               const DecoratedBox(
@@ -158,8 +162,44 @@ class _SplashScreenState extends State<SplashScreen>
               ),
             ]),
           ),
-        );
+        ));
       },
     );
   }
 }
+
+/// Soft gold 8-point star lattice, drawn in code (no baked-in logo).
+class _StarPattern extends CustomPainter {
+  final double t;
+  _StarPattern(this.t);
+  @override
+  void paint(Canvas c, Size sz) {
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = const Color(0x33C19A6B);
+    const cell = 92.0;
+    final cx = sz.width / 2, cy = sz.height / 2;
+    final maxR = math.sqrt(cx * cx + cy * cy);
+    for (var y = -cell; y < sz.height + cell; y += cell) {
+      for (var x = -cell; x < sz.width + cell; x += cell) {
+        final px = x + (cy.isNaN ? 0 : 0), py = y;
+        final d = math.sqrt(math.pow(px - cx, 2) + math.pow(py - cy, 2)) / maxR;
+        if (d > t * 1.2 + 0.1) continue;
+        final path = Path();
+        for (var i = 0; i < 16; i++) {
+          final r = i.isEven ? cell * 0.42 : cell * 0.2;
+          final a = math.pi * i / 8 - math.pi / 2;
+          final pt = Offset(px + cell / 2 + r * math.cos(a), py + cell / 2 + r * math.sin(a));
+          i == 0 ? path.moveTo(pt.dx, pt.dy) : path.lineTo(pt.dx, pt.dy);
+        }
+        path.close();
+        c.drawPath(path, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StarPattern o) => o.t != t;
+}
+

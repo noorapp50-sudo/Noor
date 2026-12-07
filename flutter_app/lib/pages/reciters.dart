@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import '../now_playing.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -304,7 +305,6 @@ class _RecitersPageState extends State<RecitersPage>
       _selReciterId = int.tryParse(_audio.reciterId);
       _selName = _audio.reciterName;
       _selServer = _audio.serverUrl;
-      _phase = _Phase.player;
     }
     if (_audio.isPlaying && !_spinCtrl.isAnimating) _spinCtrl.repeat();
     _audio.addListener(_onAudioChanged);
@@ -406,7 +406,7 @@ class _RecitersPageState extends State<RecitersPage>
     final name = surahNum >= 1 && surahNum <= 114
         ? kSurahs[surahNum - 1].name
         : 'سورة $surahNum';
-    setState(() => _phase = _Phase.player);
+    Navigator.of(context, rootNavigator: true).push(MaterialPageRoute(builder: (_) => const NowPlayingPage()));
     await _audio.play(
       reciterId: '${_selReciterId ?? ''}',
       reciterName: _selName,
@@ -481,7 +481,7 @@ class _RecitersPageState extends State<RecitersPage>
     return switch (_phase) {
       _Phase.reciters => _buildReciters(context),
       _Phase.surahs => _buildSurahs(context),
-      _Phase.player => _buildPlayer(context),
+      _Phase.player => _buildSurahs(context),
     };
   }
 

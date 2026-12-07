@@ -17,11 +17,24 @@ class QcfFonts {
         final l = FontLoader(fam)..addFont(rootBundle.load(asset));
         await l.load();
       });
-  static Future<void> ensure(int page) => Future.wait([
-        _load('QCF$page', 'assets/fonts/qcf/p$page.ttf'),
-        _load('QCF1', 'assets/fonts/qcf/p1.ttf'),
-        _load('QCFSura', 'assets/fonts/qcf/sura_names.ttf'),
-      ]);
+  static final Map<int, Future<void>> _pf = {};
+  static final Set<int> ready = {};
+  static bool isReady(int page) => ready.contains(page);
+  static Future<void> ensure(int page) => _pf.putIfAbsent(page, () async {
+        await Future.wait([
+          _load('QCF$page', 'assets/fonts/qcf/p$page.ttf'),
+          _load('QCF1', 'assets/fonts/qcf/p1.ttf'),
+          _load('QCFSura', 'assets/fonts/qcf/sura_names.ttf'),
+        ]);
+        ready.add(page);
+      });
+
+  /// Warm the fonts of the pages around [page] so a swipe never shows a blank page.
+  static void preload(int page, {int ahead = 3, int behind = 2}) {
+    for (var p = page - behind; p <= page + ahead; p++) {
+      if (p >= 1 && p <= 604) ensure(p);
+    }
+  }
 }
 
 /// Data of the Madinah mushaf (604 pages, 15 lines per page).
@@ -103,6 +116,7 @@ class _MushafReaderState extends State<MushafReader> {
     super.initState();
     _page = widget.initialPage.clamp(1, 604);
     _pc = PageController(initialPage: _page - 1);
+    QcfFonts.preload(_page, ahead: 4, behind: 3);
     if (widget.highlightSurah != null) _hl = (widget.highlightSurah!, widget.highlightAyah ?? 1);
     MushafData.load().then((p) {
       if (mounted) setState(() => _pages = p);
@@ -445,6 +459,7 @@ class _MushafReaderState extends State<MushafReader> {
             controller: _pc,
             itemCount: 604,
             onPageChanged: (i) {
+              QcfFonts.preload(i + 1);
               setState(() => _page = i + 1);
               _savePage(i + 1);
             },
@@ -471,9 +486,9 @@ class _MushafReaderState extends State<MushafReader> {
               onTap: () => setState(() => _chrome = !_chrome),
               child: FutureBuilder<void>(
                 future: QcfFonts.ensure(i + 1),
-                builder: (ctx, snap) => snap.connectionState != ConnectionState.done
+                builder: (ctx, snap) => (!QcfFonts.isReady(i + 1) && snap.connectionState != ConnectionState.done)
                     ? const SizedBox.expand()
-                    : _MushafPage(
+                    : RepaintBoundary(child: _MushafPage(
                 page: i + 1,
                 lines: _pages![i],
                 paper: _paperColor,
@@ -486,7 +501,7 @@ class _MushafReaderState extends State<MushafReader> {
                 marks: _marks,
                 lastRead: _lastRead,
                 onAyah: _ayahSheet,
-              ),
+              )),
               ),
             ),
             ),
