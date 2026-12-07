@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../guard_bridge.dart';
 import '../app_scope.dart';
 import '../hisn_data.dart';
 import '../icons.dart';
@@ -123,6 +124,7 @@ class _HomeTrackerState extends State<HomeTracker> {
   void _togglePrayer(String key) {
     HapticFeedback.lightImpact();
     setState(() => _prayerDone[key] = !(_prayerDone[key] ?? false));
+    NoorGuard.setPrayedStatus(_dateKey, key, _prayerDone[key] ?? false);
     _save();
   }
 

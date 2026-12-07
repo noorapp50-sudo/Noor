@@ -228,7 +228,29 @@ class _QuranPageState extends State<QuranPage> {
     });
   }
 
+  /// Port of Quran.tsx trackSurahSelection (last surah, completions, tadabbur streak).
+  Future<void> _trackSurah(int surahNum) async {
+    final p = await SharedPreferences.getInstance();
+    final prev = p.getInt('last_surah') ?? 1;
+    await p.setInt('last_surah', surahNum);
+    if (surahNum == 1 && prev >= 110) {
+      await p.setInt('quran_completions', (p.getInt('quran_completions') ?? 0) + 1);
+    }
+    String fmt(DateTime d) =>
+        '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    final now = DateTime.now();
+    final today = fmt(now);
+    final last = p.getString('tadabbur_last_date') ?? '';
+    if (last != today) {
+      final y = fmt(now.subtract(const Duration(days: 1)));
+      final streak = p.getInt('tadabbur_streak') ?? 0;
+      await p.setInt('tadabbur_streak', last == y ? streak + 1 : 1);
+      await p.setString('tadabbur_last_date', today);
+    }
+  }
+
   void _openSurah(int surah, [int ayah = 1]) {
+    _trackSurah(surah);
     setState(() {
       _selectedSurah = surah;
       _initialAyah = ayah;

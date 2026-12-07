@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../guard_bridge.dart';
 import '../notifications_service.dart';
 import '../state.dart';
 import '../theme.dart';
@@ -491,7 +492,7 @@ class _NotificationsSectionState extends State<_NotificationsSection> {
 }
 
 /// حارس أوقات الصلاة — Android-only in the original; native service lands with APK.
-class _PrayerGuardSection extends StatelessWidget {
+class _PrayerGuardSection extends StatefulWidget {
   final Color sectionBg, borderColor, textColor, subText;
   const _PrayerGuardSection(
       {required this.sectionBg,
@@ -499,17 +500,201 @@ class _PrayerGuardSection extends StatelessWidget {
       required this.textColor,
       required this.subText});
   @override
+  State<_PrayerGuardSection> createState() => _PrayerGuardSectionState();
+}
+
+class _PrayerGuardSectionState extends State<_PrayerGuardSection>
+    with WidgetsBindingObserver {
+  bool _enabled = false, _loading = true, _overlay = false, _acc = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _refresh().whenComplete(() {
+      if (mounted) setState(() => _loading = false);
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    if (s == AppLifecycleState.resumed) _refresh();
+  }
+
+  Future<void> _refresh() async {
+    if (!NoorGuard.isAndroid) return;
+    final en = await NoorGuard.isEnabled();
+    final p = await NoorGuard.checkPermissions();
+    if (mounted) {
+      setState(() {
+        _enabled = en;
+        _overlay = p.overlay;
+        _acc = p.accessibility;
+      });
+    }
+  }
+
+  Widget _perm(bool ok, String label, String hint, String btn, VoidCallback onTap) {
+    final c = ok ? const Color(0xFF22C55E) : const Color(0xFFEF4444);
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: c.withOpacity(ok ? 0.07 : 0.07),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: c.withOpacity(ok ? 0.25 : 0.2)),
+      ),
+      child: Row(children: [
+        Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(ok ? '$label ✓' : label,
+                style: TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: c)),
+            if (!ok)
+              Text(hint,
+                  style: TextStyle(
+                      fontFamily: 'Tajawal', fontSize: 12, color: widget.subText)),
+          ]),
+        ),
+        if (!ok)
+          GestureDetector(
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                  color: const Color(0xFFC19A6B),
+                  borderRadius: BorderRadius.circular(8)),
+              child: Text(btn,
+                  style: const TextStyle(
+                      fontFamily: 'Tajawal',
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white)),
+            ),
+          ),
+      ]),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    const grad = [Color(0xFFC19A6B), Color(0xFF8B5E3C)];
+    if (!NoorGuard.isAndroid) {
+      return _section(
+        bg: widget.sectionBg,
+        border: widget.borderColor,
+        child: _SectionHeader(
+            icon: Icons.verified_user_outlined,
+            gradient: grad,
+            title: 'حارس أوقات الصلاة',
+            subtitle: 'متاح على تطبيق الاندرويد فقط',
+            textColor: widget.textColor,
+            subText: widget.subText),
+      );
+    }
+    final all = _overlay && _acc;
     return _section(
-      bg: sectionBg,
-      border: borderColor,
-      child: _SectionHeader(
-          icon: Icons.verified_user_outlined,
-          gradient: const [Color(0xFFC19A6B), Color(0xFF8B5E3C)],
-          title: 'حارس أوقات الصلاة',
-          subtitle: 'متاح على تطبيق الاندرويد فقط',
-          textColor: textColor,
-          subText: subText),
+      bg: widget.sectionBg,
+      border: widget.borderColor,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                  colors: grad),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(Icons.verified_user_outlined,
+                size: 16, color: Colors.white),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('حارس أوقات الصلاة',
+                  style: TextStyle(
+                      fontFamily: 'Tajawal',
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                      color: widget.textColor)),
+              Text('يوقف التطبيقات أثناء وقت الصلاة حتى تؤدّيها',
+                  style: TextStyle(
+                      fontFamily: 'Tajawal', fontSize: 12, color: widget.subText)),
+            ]),
+          ),
+          if (!_loading)
+            _Toggle(
+                on: _enabled && all,
+                onToggle: () async {
+                  final next = !_enabled;
+                  setState(() => _enabled = next);
+                  await NoorGuard.setEnabled(next);
+                }),
+        ]),
+        const SizedBox(height: 12),
+        Text.rich(
+          TextSpan(
+              style: TextStyle(
+                  fontFamily: 'Tajawal',
+                  fontSize: 12,
+                  height: 1.7,
+                  color: widget.subText),
+              children: const [
+                TextSpan(
+                    text:
+                        'عند دخول وقت الصلاة، تظهر شاشة فوق أي تطبيق تفتحه تذكّرك بأداء الصلاة. لا تختفي إلا بعد أن تضغط '),
+                TextSpan(
+                    text: '"أقسم بالله أني صليت"',
+                    style: TextStyle(
+                        color: Color(0xFFC19A6B), fontWeight: FontWeight.bold)),
+                TextSpan(text: '.'),
+              ]),
+        ),
+        _perm(_overlay, 'إذن العرض فوق التطبيقات', 'مطلوب لعرض شاشة التذكير', 'منح',
+            () async {
+          await NoorGuard.requestOverlayPermission();
+          await Future.delayed(const Duration(milliseconds: 1500));
+          _refresh();
+        }),
+        _perm(_acc, 'خدمة إمكانية الوصول', 'لاكتشاف التطبيق المفتوح فوراً', 'تفعيل',
+            () async {
+          await showAccessibilityDisclosure(context);
+        }),
+        if (all && _enabled)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Row(children: [
+              Container(
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(
+                      color: Color(0xFF22C55E), shape: BoxShape.circle)),
+              const SizedBox(width: 8),
+              const Text('الحارس مفعّل — يبدأ العمل عند دخول وقت الصلاة',
+                  style: TextStyle(
+                      fontFamily: 'Tajawal',
+                      fontSize: 12,
+                      color: Color(0xFF22C55E))),
+            ]),
+          ),
+      ]),
     );
   }
 }

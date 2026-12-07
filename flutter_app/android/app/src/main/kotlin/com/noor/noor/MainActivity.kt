@@ -13,6 +13,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         mediaChannel(flutterEngine)
+        guardChannel(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/widget")
             .setMethodCallHandler { call, result ->
                 val prefs = getSharedPreferences(
@@ -58,6 +59,46 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+    }
+
+    private fun guardChannel(flutterEngine: FlutterEngine) {
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/guard")
+            .setMethodCallHandler { call, result ->
+                val ctx = applicationContext
+                when (call.method) {
+                    "setEnabled" -> { com.noor.noor.guard.PrayerGuardPrefs.setEnabled(ctx, call.argument<Boolean>("enabled") == true); result.success(null) }
+                    "isEnabled" -> result.success(com.noor.noor.guard.PrayerGuardPrefs.isEnabled(ctx))
+                    "setPrayedStatus" -> {
+                        val d = call.argument<String>("date"); val p = call.argument<String>("prayer")
+                        if (d != null && p != null) com.noor.noor.guard.PrayerGuardPrefs.setPrayed(ctx, d, p, call.argument<Boolean>("prayed") == true)
+                        result.success(null)
+                    }
+                    "checkPermissions" -> result.success(mapOf(
+                        "overlay" to android.provider.Settings.canDrawOverlays(ctx),
+                        "accessibility" to hasAccessibility()))
+                    "requestOverlayPermission" -> {
+                        try {
+                            startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                android.net.Uri.parse("package:" + packageName)))
+                        } catch (_: Exception) {}
+                        result.success(null)
+                    }
+                    "requestAccessibilityPermission" -> {
+                        try { startActivity(android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) } catch (_: Exception) {}
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    private fun hasAccessibility(): Boolean {
+        return try {
+            val en = android.provider.Settings.Secure.getString(contentResolver,
+                android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
+            val flat = ComponentName(packageName, com.noor.noor.guard.PrayerGuardService::class.java.name).flattenToString()
+            en.split(":").any { it.trim().equals(flat, ignoreCase = true) }
+        } catch (_: Exception) { false }
     }
 
     private fun kick() {

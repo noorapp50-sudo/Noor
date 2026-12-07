@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_description">عداد الصلاة القادمة من تطبيق نُور</string>
+    <string name="accessibility_service_label">نور — حارس أوقات الصلاة</string>
+    <string name="accessibility_service_description">تصل ميزة حارس أوقات الصلاة إلى اسم وهوية التطبيق الظاهر على الشاشة لمعرفة أنك فتحت تطبيقاً آخر أثناء وقت الصلاة، ثم تعرض شاشة التذكير. تتم معالجة هذه المعلومة لحظياً ومحلياً فقط؛ ولا تُحفظ أسماء التطبيقات أو تُرسل أو تُشارك مع أي جهة. لا تقرأ الخدمة محتوى التطبيقات أو النصوص أو كلمات المرور.</string>
 </resources>

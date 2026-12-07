@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../theme.dart';
 import '../icons.dart';
 import '../app_scope.dart';
+import '../hisn_data.dart';
 
 const _tasbihLabels = {
   'subhan': 'التسبيح',
@@ -31,9 +32,12 @@ class RankingsPage extends StatefulWidget {
 class _RankingsPageState extends State<RankingsPage> {
   Map<String, int> _totals = {};
   Map<String, int> _daily = {}; // 'yyyy-mm-dd' -> tasbih count
-  Set<String> _trackerDays = {};
-  Set<String> _azkarDays = {};
+  final Map<String, int> _scores = {}; // 'yyyy-mm-dd' -> 0..8
   bool _loaded = false;
+  bool _showAll = false;
+  int _quranCompletions = 0, _lastSurah = 1, _tadabburStreak = 0, _azkarStreak = 0;
+
+  static const _morningCat = 27, _eveningCat = 9001;
 
   @override
   void initState() {
@@ -41,42 +45,96 @@ class _RankingsPageState extends State<RankingsPage> {
     _load();
   }
 
+  bool _catDone(Map<String, int> prog, int catId) {
+    final items = kHisnItems[catId] ?? kHisnItems[_morningCat] ?? [];
+    if (items.isEmpty) return false;
+    // Progress keys are '<catId>/<index>' (Azkar screen); evening falls back
+    // to the morning list like the original.
+    for (var i = 0; i < items.length; i++) {
+      if ((prog['$catId/$i'] ?? 0) < items[i].count) return false;
+    }
+    return true;
+  }
+
   Future<void> _load() async {
     final p = await SharedPreferences.getInstance();
     final totals = p.getString('noor_tasbih_totals');
     final daily = <String, int>{};
-    final trackerDays = <String>{};
-    final azkarDays = <String>{};
+    final days = <String>{};
+    final azkarOk = <String>{};
+    final scores = <String, int>{};
+    final trackerRe = RegExp(r'^\d{4}-\d{2}-\d{2}$');
     for (final k in p.getKeys()) {
       if (k.startsWith('noor_tasbih_daily/')) {
-        daily[k.substring('noor_tasbih_daily/'.length)] = p.getInt(k) ?? 0;
+        final d = k.substring('noor_tasbih_daily/'.length);
+        daily[d] = p.getInt(k) ?? 0;
+        days.add(d);
       } else if (k.startsWith('noor_tracker_')) {
-        trackerDays.add(k.substring('noor_tracker_'.length));
+        days.add(k.substring('noor_tracker_'.length));
       } else if (k.startsWith('noor_azkar_')) {
-        azkarDays.add(k.substring('noor_azkar_'.length));
+        days.add(k.substring('noor_azkar_'.length));
       }
+    }
+    for (final d in days) {
+      if (!trackerRe.hasMatch(d)) continue;
+      var score = 0;
+      final tr = p.getString('noor_tracker_$d');
+      if (tr != null) {
+        try {
+          final m = jsonDecode(tr) as Map<String, dynamic>;
+          final pr = (m['prayers'] as Map?) ?? {};
+          score += pr.values.where((v) => v == true).length;
+          if (m['quranWird'] == true) score += 1;
+        } catch (_) {}
+      }
+      final az = p.getString('noor_azkar_$d');
+      if (az != null) {
+        try {
+          final prog = (jsonDecode(az) as Map<String, dynamic>)
+              .map((k, v) => MapEntry(k, (v as num).toInt()));
+          final mo = _catDone(prog, _morningCat);
+          final ev = _catDone(prog, _eveningCat);
+          if (mo) score += 1;
+          if (ev) score += 1;
+          if (mo || ev) azkarOk.add(d);
+        } catch (_) {}
+      }
+      if ((daily[d] ?? 0) >= 500) score += 1;
+      scores[d] = score;
+    }
+    // Consecutive days (ending today, or yesterday) with an azkar set done.
+    var streak = 0;
+    var cur = DateTime.now();
+    cur = DateTime(cur.year, cur.month, cur.day);
+    if (!azkarOk.contains(_key(cur))) cur = cur.subtract(const Duration(days: 1));
+    while (azkarOk.contains(_key(cur))) {
+      streak++;
+      cur = cur.subtract(const Duration(days: 1));
+    }
+    Map<String, int> decoded = {};
+    if (totals != null) {
+      try {
+        decoded = (jsonDecode(totals) as Map<String, dynamic>)
+            .map((k, v) => MapEntry(k, (v as num).toInt()));
+      } catch (_) {}
     }
     if (mounted) {
       setState(() {
-        _totals = totals == null
-            ? {}
-            : (jsonDecode(totals) as Map<String, dynamic>)
-                .map((k, v) => MapEntry(k, v as int));
+        _totals = decoded;
         _daily = daily;
-        _trackerDays = trackerDays;
-        _azkarDays = azkarDays;
+        _scores
+          ..clear()
+          ..addAll(scores);
+        _quranCompletions = p.getInt('quran_completions') ?? 0;
+        _lastSurah = p.getInt('last_surah') ?? 1;
+        _tadabburStreak = p.getInt('tadabbur_streak') ?? 0;
+        _azkarStreak = streak;
         _loaded = true;
       });
     }
   }
 
-  int _dayScore(String dateKey) {
-    var score = 0;
-    if (_trackerDays.contains(dateKey)) score += 1;
-    if (_azkarDays.contains(dateKey)) score += 2; // morning+evening approx
-    if ((_daily[dateKey] ?? 0) >= 500) score += 1;
-    return score;
-  }
+  int _dayScore(String dateKey) => _scores[dateKey] ?? 0;
 
   Color _cellColor(int score, bool isToday) {
     if (isToday && score == 0) return const Color(0x24C5A059);
@@ -84,6 +142,7 @@ class _RankingsPageState extends State<RankingsPage> {
     if (score <= 2) return const Color(0xFF6B4A20);
     if (score <= 4) return const Color(0xFFA0702E);
     if (score <= 6) return const Color(0xFFC5922A);
+    if (score <= 7) return const Color(0xFFC5B060);
     return const Color(0xFFC5A059);
   }
 
@@ -142,14 +201,7 @@ class _RankingsPageState extends State<RankingsPage> {
                 _ornament(isDark),
                 const SizedBox(height: 20),
                 // Stat grid
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 1.25,
-                  children: [
+                _statGrid(<Widget>[
                     _statCard(
                         icon: NoorIcon(NoorIcons.tasbih,
                             size: 20, color: NoorColors.primary),
@@ -164,8 +216,8 @@ class _RankingsPageState extends State<RankingsPage> {
                         icon: const Icon(Icons.menu_book,
                             size: 18, color: NoorColors.primary),
                         label: 'ختمات القرآن',
-                        value: '0',
-                        sub: 'في الطريق',
+                        value: '$_quranCompletions',
+                        sub: _quranCompletions == 0 ? 'في الطريق' : 'ماشاء الله',
                         gold: gold,
                         subText: subText,
                         cardBg: cardBg,
@@ -174,8 +226,8 @@ class _RankingsPageState extends State<RankingsPage> {
                         icon: const Icon(Icons.local_fire_department,
                             size: 18, color: NoorColors.primary),
                         label: 'أيام الأذكار',
-                        value: '${_azkarDays.length}',
-                        sub: 'يوم مسجّل',
+                        value: '$_azkarStreak',
+                        sub: 'يوم متواصل',
                         gold: gold,
                         subText: subText,
                         cardBg: cardBg,
@@ -184,14 +236,13 @@ class _RankingsPageState extends State<RankingsPage> {
                         icon: const Icon(Icons.star,
                             size: 18, color: NoorColors.primary),
                         label: 'تدبّر القرآن',
-                        value: '0',
-                        sub: 'آخر سورة: 1',
+                        value: '$_tadabburStreak',
+                        sub: 'آخر سورة: $_lastSurah',
                         gold: gold,
                         subText: subText,
                         cardBg: cardBg,
                         cardBorder: cardBorder),
-                  ],
-                ),
+                  ]),
                 const SizedBox(height: 16),
                 if (top != null && top.value > 0)
                   Container(
@@ -238,75 +289,274 @@ class _RankingsPageState extends State<RankingsPage> {
                       ],
                     ),
                   ),
-                // Heatmap (last 13 weeks)
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: cardBg,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: cardBorder),
+                if (_totals.values.any((v) => v > 0))
+                  _breakdown(gold, subText, cardBg, cardBorder),
+                _heatmapCard(gold, subText, cardBg, cardBorder),
+                if (totalTasbeeh == 0 && _quranCompletions == 0 && _azkarStreak == 0)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 32),
+                    child: Text('ابدأ بالذكر والتسبيح لتظهر إحصائياتك هنا',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontFamily: 'Tajawal', fontSize: 14, color: subText)),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('نشاطك اليومي',
-                          style: TextStyle(
-                              fontFamily: 'Tajawal',
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: gold)),
-                      const SizedBox(height: 12),
-                      _heatmap(),
-                    ],
-                  ),
-                ),
               ],
             ),
     );
   }
 
+  Widget _statGrid(List<Widget> c) {
+    return Column(children: [
+      IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Expanded(child: c[0]),
+        const SizedBox(width: 12),
+        Expanded(child: c[1]),
+      ])),
+      const SizedBox(height: 12),
+      IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Expanded(child: c[2]),
+        const SizedBox(width: 12),
+        Expanded(child: c[3]),
+      ])),
+    ]);
+  }
+
   static String _key(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-  Widget _heatmap() {
-    final today = DateTime.now();
-    final today0 = DateTime(today.year, today.month, today.day);
-    final totalCells = 91 + (6 - (today0.weekday % 7));
-    final gridStart = today0.subtract(Duration(days: totalCells - 1));
-    final weeks = totalCells ~/ 7;
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        reverse: true,
-        child: Row(
-          children: [
-            for (var w = 0; w < weeks; w++)
-              Column(
-                children: [
-                  for (var d = 0; d < 7; d++)
-                    _cell(gridStart.add(Duration(days: w * 7 + d)), today0),
-                ],
-              ),
-          ],
-        ),
+  Widget _breakdown(Color gold, Color subText, Color cardBg, Color cardBorder) {
+    final items = _tasbihLabels.entries
+        .where((e) => (_totals[e.key] ?? 0) > 0)
+        .toList()
+      ..sort((a, b) => (_totals[b.key] ?? 0).compareTo(_totals[a.key] ?? 0));
+    final maxCnt = _totals.values.fold(0, (a, b) => a > b ? a : b);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(
+        color: cardBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: cardBorder),
       ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('تفاصيل التسبيح',
+            style: TextStyle(
+                fontFamily: 'Tajawal',
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: gold)),
+        const SizedBox(height: 12),
+        for (final e in items)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Column(children: [
+              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                Text(e.value,
+                    style: TextStyle(
+                        fontFamily: 'Tajawal', fontSize: 12, color: subText)),
+                Text('${_totals[e.key]}',
+                    style: TextStyle(
+                        fontFamily: 'Tajawal',
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: gold)),
+              ]),
+              const SizedBox(height: 4),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(99),
+                child: Container(
+                  height: 6,
+                  alignment: Alignment.centerLeft,
+                  color: const Color(0x1FC19A6B),
+                  child: FractionallySizedBox(
+                    widthFactor:
+                        maxCnt > 0 ? (_totals[e.key]! / maxCnt).clamp(0.0, 1.0) : 0,
+                    child: Container(
+                        decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                                colors: [Color(0xFFC19A6B), Color(0xFFA07840)]))),
+                  ),
+                ),
+              ),
+            ]),
+          ),
+      ]),
     );
   }
 
-  Widget _cell(DateTime date, DateTime today0) {
-    final isFuture = date.isAfter(today0);
-    final isToday = date == today0;
-    final score = isFuture ? -1 : _dayScore(_key(date));
+  static const _legend = [
+    (0, 'لا شيء'),
+    (2, '١-٢'),
+    (4, '٣-٥'),
+    (6, '٦-٧'),
+    (8, 'مثالي'),
+  ];
+
+  Widget _heatmapCard(Color gold, Color subText, Color cardBg, Color cardBorder) {
+    final today = DateTime.now();
+    final today0 = DateTime(today.year, today.month, today.day);
+    DateTime gridStart;
+    int totalCells;
+    if (_showAll) {
+      var earliest = today0;
+      final keys = _scores.keys.toList()..sort();
+      if (keys.isNotEmpty) {
+        final e = DateTime.tryParse(keys.first);
+        if (e != null && e.isBefore(today0)) earliest = DateTime(e.year, e.month, e.day);
+      }
+      gridStart = earliest.subtract(Duration(days: earliest.weekday % 7));
+      final diff = today0.difference(gridStart).inDays + 7;
+      totalCells = ((diff + 6) ~/ 7) * 7;
+    } else {
+      totalCells = 91 + (6 - (today0.weekday % 7));
+      gridStart = today0.subtract(Duration(days: totalCells - 1));
+    }
+    final weeks = (totalCells + 6) ~/ 7;
+    DateTime day(int i) => DateTime(gridStart.year, gridStart.month, gridStart.day + i);
+    const monthNames = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    final labels = <int, String>{};
+    String? last;
+    for (var w = 0; w < weeks; w++) {
+      final f = day(w * 7);
+      if (w == 0 || f.day <= 7) {
+        final m = monthNames[f.month - 1];
+        if (last != m) {
+          labels[w] = m;
+          last = m;
+        }
+      }
+    }
+    Widget cellBox(int score, bool isToday, bool future) => Container(
+          width: 13,
+          height: 13,
+          decoration: BoxDecoration(
+            color: future ? Colors.transparent : _cellColor(score, isToday),
+            borderRadius: BorderRadius.circular(3),
+            border: Border.all(
+                color: isToday
+                    ? const Color(0xFFC5A059)
+                    : const Color(0x14C5A059),
+                width: isToday ? 1.5 : 1),
+            boxShadow: score == 8 && !future
+                ? const [BoxShadow(color: Color(0xB3C5A059), blurRadius: 5)]
+                : null,
+          ),
+        );
     return Container(
-      width: 11,
-      height: 11,
-      margin: const EdgeInsets.all(1.5),
+      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: isFuture ? Colors.transparent : _cellColor(score, isToday),
-        borderRadius: BorderRadius.circular(2.5),
-        border: isToday ? Border.all(color: NoorColors.primary, width: 1) : null,
+        color: cardBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: cardBorder),
       ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Text('سجل الأيام',
+              style: TextStyle(
+                  fontFamily: 'Tajawal',
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: gold)),
+          GestureDetector(
+            onTap: () => setState(() => _showAll = !_showAll),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: _showAll ? const Color(0x33C5A059) : const Color(0x14C5A059),
+                borderRadius: BorderRadius.circular(99),
+                border: Border.all(color: const Color(0x40C5A059)),
+              ),
+              child: Text(_showAll ? 'آخر 13 أسبوع' : 'كل الأيام',
+                  style: const TextStyle(
+                      fontFamily: 'Tajawal', fontSize: 12, color: Color(0xFFC5A059))),
+            ),
+          ),
+        ]),
+        const SizedBox(height: 12),
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            reverse: true,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                for (var w = 0; w < weeks; w++)
+                  SizedBox(
+                      width: 15,
+                      height: 12,
+                      child: labels[w] == null
+                          ? null
+                          : OverflowBox(
+                              alignment: Alignment.centerLeft,
+                              maxWidth: 40,
+                              child: Text(labels[w]!,
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  style: TextStyle(
+                                      fontFamily: 'Tajawal',
+                                      fontSize: 8,
+                                      color: subText)))),
+                const SizedBox(width: 28),
+              ]),
+              const SizedBox(height: 4),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                for (var w = 0; w < weeks; w++)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 2),
+                    child: Column(children: [
+                      for (var d = 0; d < 7; d++)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 2),
+                          child: () {
+                            final i = w * 7 + d;
+                            final dt = day(i);
+                            final future = dt.isAfter(today0) || i >= totalCells;
+                            return cellBox(future ? -1 : _dayScore(_key(dt)),
+                                dt == today0, future);
+                          }(),
+                        ),
+                    ]),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: Column(children: [
+                    for (final d in ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'])
+                      SizedBox(
+                          height: 15,
+                          child: Text(d,
+                              style: TextStyle(
+                                  fontFamily: 'Tajawal', fontSize: 9, color: subText))),
+                  ]),
+                ),
+              ]),
+            ]),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.only(top: 12),
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: cardBorder))),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              for (final (score, label) in _legend)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Column(children: [
+                    cellBox(score, false, false),
+                    const SizedBox(height: 4),
+                    Text(label,
+                        style: TextStyle(
+                            fontFamily: 'Tajawal', fontSize: 9, color: subText)),
+                  ]),
+                ),
+            ]),
+          ),
+        ),
+      ]),
     );
   }
 

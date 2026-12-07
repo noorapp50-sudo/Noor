@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'guard_bridge.dart';
 import 'theme.dart';
 import 'icons.dart';
 import 'app_scope.dart';
@@ -33,6 +34,7 @@ class _ShellState extends State<Shell> {
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       AppScope.of(context).tabSwitch.addListener(_onTabSwitch);
+      maybeShowGlobalDisclosure(context);
     });
   }
 
