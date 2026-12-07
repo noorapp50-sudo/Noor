@@ -467,22 +467,74 @@ class _HomePageState extends State<HomePage> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            childAspectRatio: 2.6,
-            children: [
-              for (final p in _prayers)
-                _prayerTile(p.$2, _fmt12(times[p.$1]!),
-                    _dateOffset == 0 && nextName == p.$2),
-            ],
-          ),
+          const SizedBox(height: 14),
+          for (int i = 0; i < _prayers.length; i++)
+            _prayerRow(_prayers[i].$2, times[_prayers[i].$1]!,
+                _dateOffset == 0 && nextName == _prayers[i].$2,
+                _dateOffset == 0 && times[_prayers[i].$1]!.isBefore(DateTime.now()) && nextName != _prayers[i].$2,
+                i == _prayers.length - 1),
         ],
       ),
+    );
+  }
+
+  Widget _prayerRow(String name, DateTime t, bool isNext, bool passed, bool last) {
+    final gold = const Color(0xFFE8C98A);
+    final fg = context.noorFg;
+    return Container(
+      margin: EdgeInsets.only(bottom: last ? 0 : 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        gradient: isNext
+            ? LinearGradient(colors: [
+                NoorColors.primary.withValues(alpha: 0.28),
+                NoorColors.primary.withValues(alpha: 0.08)
+              ])
+            : null,
+        color: isNext ? null : fg.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+            color: isNext ? gold.withValues(alpha: 0.7) : fg.withValues(alpha: 0.06)),
+      ),
+      child: Row(children: [
+        Container(
+          width: 26,
+          height: 26,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: passed ? NoorColors.primary.withValues(alpha: 0.2) : Colors.transparent,
+            border: Border.all(
+                color: isNext ? gold : NoorColors.primary.withValues(alpha: passed ? 0.0 : 0.35),
+                width: isNext ? 2 : 1.2),
+          ),
+          child: passed
+              ? const Icon(Icons.check, size: 15, color: NoorColors.primary)
+              : isNext
+                  ? Center(child: Container(width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: gold)))
+                  : null,
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Text(name,
+              style: TextStyle(
+                  fontFamily: 'Tajawal',
+                  fontSize: 17,
+                  fontWeight: isNext ? FontWeight.bold : FontWeight.w500,
+                  color: isNext ? gold : fg.withValues(alpha: passed ? 0.45 : 0.85))),
+        ),
+        if (isNext)
+          Container(
+            margin: const EdgeInsetsDirectional.only(end: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(color: gold.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(99)),
+            child: const Text('القادمة', style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: Color(0xFFE8C98A))),
+          ),
+        Text(_fmt12(t),
+            style: TextStyle(
+                fontFamily: 'NoorDisplay',
+                fontSize: 19,
+                color: isNext ? gold : fg.withValues(alpha: passed ? 0.45 : 0.9))),
+      ]),
     );
   }
 
