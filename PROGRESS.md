@@ -35,3 +35,4 @@
 - Mushaf: page flip (3D), p282 verified line-for-line vs print.
 - Azkar v2 + mushaf p1-2 centered layout.
 - Tasbih v3: 30 dhikr phrases, glossy misbaha beads + tassel.
+- Tasbih v4: AI-generated photoreal wood/amber beads + tassel textures.

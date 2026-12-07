@@ -1,9 +1,28 @@
 import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme.dart';
+
+class _BeadImgs {
+  static ui.Image? wood, gold, tassel;
+  static bool _started = false;
+  static Future<void> load(VoidCallback done) async {
+    if (wood != null) return;
+    if (_started) return;
+    _started = true;
+    Future<ui.Image> l(String n) async {
+      final d = await rootBundle.load('assets/images/v2/$n.png');
+      return decodeImageFromList(d.buffer.asUint8List());
+    }
+    wood = await l('bead_wood');
+    gold = await l('bead_gold');
+    tassel = await l('tassel');
+    done();
+  }
+}
 
 class _TasbihType {
   final String id, label, text;
@@ -64,6 +83,9 @@ class _TasbihPageState extends State<TasbihPage> {
   @override
   void initState() {
     super.initState();
+    _BeadImgs.load(() {
+      if (mounted) setState(() {});
+    });
     SharedPreferences.getInstance().then((p) {
       if (!mounted) return;
       setState(() {
@@ -519,38 +541,44 @@ class _TasbihRing extends CustomPainter {
     final r = s.width / 2 - 8;
     final rect = Rect.fromCircle(center: ctr, radius: r);
     c.drawCircle(ctr, r, Paint()..style = PaintingStyle.stroke..strokeWidth = 2..color = gold.withValues(alpha: 0.10));
-    // misbaha beads: glossy spheres on a string, done = gold, rest = dark amber
+    // realistic misbaha: photo-textured beads on a silk string, with soft shadows
     final n = limit <= 33 ? limit : 33;
-    final br = (2 * math.pi * (r - 6) / n / 2 * 0.8).clamp(3.0, 7.0);
     final rr = r - 6;
-    c.drawCircle(ctr, rr, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = gold.withValues(alpha: 0.35));
+    final br = (2 * math.pi * rr / n / 2 * 0.86).clamp(4.0, 10.5);
+    c.drawCircle(ctr, rr, Paint()..style = PaintingStyle.stroke..strokeWidth = 2.2..color = const Color(0xFF3A2A18));
+    final wood = _BeadImgs.wood, goldI = _BeadImgs.gold;
     for (var i = 0; i < n; i++) {
       final a = -math.pi / 2 + 2 * math.pi * i / n;
       final p = ctr + Offset(math.cos(a), math.sin(a)) * rr;
       final done = (i / n) < v;
-      final base = done ? gold : (dark ? const Color(0xFF5A4630) : const Color(0xFFBBA27A));
-      final shader = RadialGradient(
-        center: const Alignment(-0.4, -0.45),
-        radius: 0.95,
-        colors: [Color.lerp(base, Colors.white, 0.7)!, base, Color.lerp(base, Colors.black, 0.55)!],
-        stops: const [0.0, 0.45, 1.0],
-      ).createShader(Rect.fromCircle(center: p, radius: br));
-      if (done) c.drawCircle(p, br + 3, Paint()..color = gold.withValues(alpha: 0.18)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
-      c.drawCircle(p, br, Paint()..shader = shader);
+      final img = done ? goldI : wood;
+      // contact shadow
+      c.drawCircle(p + const Offset(1.5, 3), br, Paint()..color = Colors.black.withValues(alpha: 0.55)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.5));
+      if (img != null) {
+        c.save();
+        c.translate(p.dx, p.dy);
+        c.rotate(a + math.pi / 2);
+        c.drawImageRect(img, Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
+            Rect.fromCircle(center: Offset.zero, radius: br), Paint()..filterQuality = FilterQuality.medium);
+        c.restore();
+      } else {
+        c.drawCircle(p, br, Paint()..color = done ? gold : const Color(0xFF5A4630));
+      }
+      if (done) c.drawCircle(p, br + 2.5, Paint()..color = gold.withValues(alpha: 0.22)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
     }
-    // imam bead + tassel at the top
-    final top = ctr + Offset(0, -rr);
-    final tg = Paint()..color = gold;
-    c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: top + Offset(0, -br - 9), width: 8, height: 18), const Radius.circular(4)), tg);
-    final tp = Path()
-      ..moveTo(top.dx - 4, top.dy - br - 18)
-      ..lineTo(top.dx + 4, top.dy - br - 18)
-      ..lineTo(top.dx + 6, top.dy - br - 40)
-      ..lineTo(top.dx - 6, top.dy - br - 40)
-      ..close();
-    c.drawPath(tp, Paint()..color = gold.withValues(alpha: 0.85));
-    for (var k = -2; k <= 2; k++) {
-      c.drawLine(Offset(top.dx + k * 2.4, top.dy - br - 40), Offset(top.dx + k * 3.2, top.dy - br - 52), Paint()..strokeWidth = 1.4..color = gold.withValues(alpha: 0.8));
+    // imam bead (larger) at the bottom + photo tassel
+    final bot = ctr + Offset(0, rr);
+    final ib = br * 1.35;
+    c.drawCircle(bot + const Offset(1.5, 3), ib, Paint()..color = Colors.black.withValues(alpha: 0.6)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
+    if (goldI != null) {
+      c.drawImageRect(goldI, Rect.fromLTWH(0, 0, goldI.width.toDouble(), goldI.height.toDouble()), Rect.fromCircle(center: bot, radius: ib), Paint()..filterQuality = FilterQuality.medium);
+    }
+    final ts = _BeadImgs.tassel;
+    if (ts != null) {
+      const th = 62.0;
+      final tw = th * ts.width / ts.height;
+      c.drawImageRect(ts, Rect.fromLTWH(0, 0, ts.width.toDouble(), ts.height.toDouble()),
+          Rect.fromLTWH(bot.dx - tw / 2, bot.dy + ib - 4, tw, th), Paint()..filterQuality = FilterQuality.medium);
     }
     if (v > 0) {
       c.drawArc(rect, -math.pi / 2, 2 * math.pi * v, false,
@@ -559,5 +587,5 @@ class _TasbihRing extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_TasbihRing o) => o.v != v;
+  bool shouldRepaint(_TasbihRing o) => o.v != v || _BeadImgs.wood != null;
 }
