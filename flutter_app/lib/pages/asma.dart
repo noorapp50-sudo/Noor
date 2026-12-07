@@ -25,46 +25,11 @@ class _AsmaPageState extends State<AsmaPage> {
             a.$3.toLowerCase().contains(_search.toLowerCase()))
         .toList();
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: NoorColors.bgA,
+      appBar: noorBar('أسماء الله الحسنى'),
       body: SafeArea(
         child: Column(
           children: [
-            // Header
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: context.noorCard,
-                border: Border(bottom: BorderSide(color: context.noorBorder)),
-              ),
-              child: Row(
-                children: [
-                  _backBtn(context),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text('أسماء الله الحسنى',
-                        style: TextStyle(
-                            fontFamily: 'Tajawal',
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: context.noorFg)),
-                  ),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: NoorColors.primary.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text('99 اسماً',
-                        style: TextStyle(
-                            fontFamily: 'Tajawal',
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            color: NoorColors.primary)),
-                  ),
-                ],
-              ),
-            ),
             // Search
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -73,7 +38,7 @@ class _AsmaPageState extends State<AsmaPage> {
                 style: TextStyle(
                     fontFamily: 'Tajawal', fontSize: 14, color: context.noorFg),
                 decoration: InputDecoration(
-                  hintText: 'ابحث عن اسم...',
+                  hintText: 'ابحث في ٩٩ اسماً...',
                   hintStyle: TextStyle(
                       fontFamily: 'Tajawal',
                       fontSize: 14,
@@ -81,7 +46,7 @@ class _AsmaPageState extends State<AsmaPage> {
                   prefixIcon:
                       Icon(Icons.search, color: context.noorMutedFg, size: 18),
                   filled: true,
-                  fillColor: context.noorCard
+                  fillColor: NoorColors.panel
                       .withValues(alpha: NoorColors.cardOpacity),
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -119,7 +84,7 @@ class _AsmaPageState extends State<AsmaPage> {
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: context.noorCard
+                        color: NoorColors.panel
                             .withValues(alpha: NoorColors.cardOpacity),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
@@ -179,7 +144,7 @@ class _AsmaPageState extends State<AsmaPage> {
         width: 38,
         height: 38,
         decoration: BoxDecoration(
-          color: context.noorCard.withValues(alpha: NoorColors.cardOpacity),
+          color: NoorColors.panel.withValues(alpha: NoorColors.cardOpacity),
           shape: BoxShape.circle,
         ),
         child: Icon(Icons.arrow_forward, size: 18, color: context.noorFg),
@@ -193,7 +158,7 @@ class _AsmaPageState extends State<AsmaPage> {
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
         decoration: BoxDecoration(
-          color: context.noorCard,
+          color: NoorColors.panel,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         ),
         padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),

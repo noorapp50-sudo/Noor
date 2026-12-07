@@ -173,3 +173,37 @@ Color tg(int hex) {
   final h = HSLColor.fromColor(c);
   return h.withHue(t.hue).withSaturation((h.saturation * t.sat).clamp(0.0, 1.0)).toColor();
 }
+
+PreferredSizeWidget noorBar(String t) => AppBar(
+      backgroundColor: NoorColors.bgA,
+      foregroundColor: const Color(0xFFE8D9B8),
+      elevation: 0,
+      automaticallyImplyLeading: false,
+      centerTitle: false,
+      titleSpacing: 18,
+      title: Text(t,
+          style: const TextStyle(
+              fontFamily: 'Tajawal', fontWeight: FontWeight.w800, fontSize: 20, color: Color(0xFFE8C98F))),
+      actions: [
+        Builder(
+          builder: (c) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () => Navigator.of(c).maybePop(),
+              child: Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: const Color(0x22C19A6B),
+                  border: Border.all(color: const Color(0x55C19A6B)),
+                ),
+                child: const Icon(Icons.arrow_forward_rounded, size: 20, color: Color(0xFFE8C98F)),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+

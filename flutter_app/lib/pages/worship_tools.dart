@@ -39,11 +39,7 @@ Widget _panel(Widget child, {EdgeInsets? padding}) => Container(
       child: child,
     );
 
-PreferredSizeWidget _bar(String t) => AppBar(
-      backgroundColor: NoorColors.bgA,
-      foregroundColor: _cream,
-      title: Text(t, style: const TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
-    );
+PreferredSizeWidget _bar(String t) => noorBar(t);
 
 // ───────────────────────── Zakat ─────────────────────────
 
