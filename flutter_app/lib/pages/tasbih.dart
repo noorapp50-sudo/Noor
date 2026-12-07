@@ -177,7 +177,7 @@ class _TasbihPageState extends State<TasbihPage> {
             child: Text('السبحة',
                 style: TextStyle(fontFamily: 'NoorTitle', fontSize: 32, fontWeight: FontWeight.bold, color: _gold)),
           ),
-          _roundBtn(Icon(Icons.bar_chart_rounded, size: 22, color: _showStats ? const Color(0xFF163A2A) : _gold),
+          _roundBtn(Icon(Icons.bar_chart_rounded, size: 22, color: _showStats ? tg(0xFF163A2A) : _gold),
               _showStats ? _gold : _gold.withValues(alpha: 0.12), () => setState(() => _showStats = !_showStats)),
           const SizedBox(width: 10),
           _roundBtn(const Icon(Icons.refresh_rounded, size: 22, color: _gold), _gold.withValues(alpha: 0.12), _confirmReset),
@@ -211,7 +211,7 @@ class _TasbihPageState extends State<TasbihPage> {
                           fontFamily: 'Tajawal',
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: on ? const Color(0xFF163A2A) : context.noorFg.withValues(alpha: 0.8))),
+                          color: on ? tg(0xFF163A2A) : context.noorFg.withValues(alpha: 0.8))),
                 ),
               );
             },
@@ -252,147 +252,62 @@ class _TasbihPageState extends State<TasbihPage> {
   }
 
   Widget _device(int cur, int limit, int rounds, bool dark) {
-    const lcdOn = Color(0xFF1B2417);
-    const ivory = Color(0xFFF1E6C8);
-    final body = [const Color(0xFF1F5A41), const Color(0xFF123A2B), const Color(0xFF0B2A1E)];
+    // Photoreal AI-generated device (assets/images/v2/tally_brown.png, 784x935).
+    const W = 300.0;
+    const k = W / 784;
+    const H = 935 * k;
+    const lcdInk = Color(0xFF2B2F2A);
+    Widget at(double x, double y, double w, double h, Widget c) =>
+        Positioned(left: x * k, top: y * k, width: w * k, height: h * k, child: c);
     return SizedBox(
-      width: 300,
-      height: 330,
+      width: W,
+      height: H,
       child: Stack(children: [
-        // finger ring (behind the body)
-        Positioned(
-          right: 0,
-          bottom: 14,
-          child: Container(
-            width: 120,
-            height: 190,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(60),
-              gradient: LinearGradient(colors: [ivory.withValues(alpha: 0.95), const Color(0xFFCFC0A0)]),
-              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.45), blurRadius: 18, offset: const Offset(0, 8))],
-            ),
-            child: Center(
-              child: Container(
-                width: 58,
-                height: 118,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(40),
-                  color: const Color(0xFF0B2A1E),
-                  boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 6, offset: Offset(2, 3))],
-                ),
+        Positioned.fill(
+          child: AnimatedScale(
+            scale: _pressing ? 0.985 : 1,
+            duration: const Duration(milliseconds: 80),
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(60),
+                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 34, offset: const Offset(0, 18))],
               ),
+              child: Image.asset('assets/images/v2/tally_brown.png', fit: BoxFit.fill, filterQuality: FilterQuality.high),
             ),
           ),
         ),
-        // body
-        Positioned(
-          left: 0,
-          top: 0,
-          child: Container(
-            width: 252,
-            height: 300,
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(46),
-              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: body),
-              border: Border.all(color: _gold.withValues(alpha: 0.6), width: 1.4),
-              boxShadow: [
-                BoxShadow(color: Colors.black.withValues(alpha: 0.6), blurRadius: 28, offset: const Offset(0, 14)),
-                BoxShadow(color: _gold.withValues(alpha: _pressing ? 0.22 : 0.08), blurRadius: 36),
-              ],
-            ),
+        // live LCD content over the empty panel
+        at(130, 190, 405, 150,
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 10 * k),
             child: Column(children: [
-              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Container(width: 22, height: 1, color: _gold.withValues(alpha: 0.5)),
-                const SizedBox(width: 8),
-                Text('TALLY COUNTER', style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 10, letterSpacing: 1.8, color: _gold.withValues(alpha: 0.85))),
-                const SizedBox(width: 8),
-                Container(width: 22, height: 1, color: _gold.withValues(alpha: 0.5)),
+              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                Text('x$rounds', style: const TextStyle(fontFamily: 'NoorDisplay', fontSize: 10, color: lcdInk)),
+                Text('/ $limit', style: const TextStyle(fontFamily: 'NoorDisplay', fontSize: 10, color: lcdInk)),
               ]),
-              const SizedBox(height: 10),
-              // LCD
-              Container(
-                width: double.infinity,
-                height: 104,
-                padding: const EdgeInsets.all(5),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  color: const Color(0xFF050F0A),
-                  border: Border.all(color: _gold.withValues(alpha: 0.35)),
-                ),
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(11),
-                    gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFC3D0B0), Color(0xFFA3B58C)]),
-                  ),
-                  padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
-                  child: Column(children: [
-                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      Text('x$rounds', style: const TextStyle(fontFamily: 'NoorDisplay', fontSize: 10, color: lcdOn)),
-                      Text('/ $limit', style: const TextStyle(fontFamily: 'NoorDisplay', fontSize: 10, color: lcdOn)),
-                    ]),
-                    Expanded(child: CustomPaint(size: Size.infinite, painter: _SevenSeg(cur, 4, lcdOn))),
-                  ]),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Row(children: [
-                const SizedBox(width: 22),
-                Text('COUNT', style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 11, letterSpacing: 1.2, color: _gold.withValues(alpha: 0.85))),
-                const Spacer(),
-                Text('RESET', style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 11, letterSpacing: 1.2, color: _gold.withValues(alpha: 0.85))),
-                const SizedBox(width: 8),
-              ]),
-              const Spacer(),
-              Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                // big count button
-                GestureDetector(
-                  onTapDown: (_) => setState(() => _pressing = true),
-                  onTapCancel: () => setState(() => _pressing = false),
-                  onTapUp: (_) => setState(() => _pressing = false),
-                  onTap: _press,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 80),
-                    width: 108,
-                    height: 108,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        center: Alignment(-0.3, _pressing ? -0.05 : -0.4),
-                        radius: 0.95,
-                        colors: _pressing
-                            ? const [Color(0xFFC9A55F), Color(0xFF8E6E34), Color(0xFF5E4720)]
-                            : const [Color(0xFFF6E4B0), Color(0xFFD4AE66), Color(0xFF8E6E34)],
-                      ),
-                      border: Border.all(color: const Color(0xFF3A2A12), width: 2),
-                      boxShadow: _pressing ? [] : [BoxShadow(color: Colors.black.withValues(alpha: 0.6), blurRadius: 10, offset: const Offset(0, 6))],
-                    ),
-                  ),
-                ),
-                const Spacer(),
-                // small reset button
-                GestureDetector(
-                  onTap: _confirmReset,
-                  child: Container(
-                    width: 38,
-                    height: 38,
-                    margin: const EdgeInsets.only(bottom: 34),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: const RadialGradient(center: Alignment(-0.3, -0.4), colors: [Color(0xFFF6E4B0), Color(0xFFB8924F)]),
-                      border: Border.all(color: const Color(0xFF3A2A12), width: 1.5),
-                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 6, offset: const Offset(0, 3))],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-              ]),
+              Expanded(child: CustomPaint(size: Size.infinite, painter: _SevenSeg(cur, 4, lcdInk))),
             ]),
-          ),
-        ),
+          )),
+        // COUNT button
+        at(160, 535, 210, 210,
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (_) => setState(() => _pressing = true),
+            onTapCancel: () => setState(() => _pressing = false),
+            onTapUp: (_) => setState(() => _pressing = false),
+            onTap: _press,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 80),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.black.withValues(alpha: _pressing ? 0.22 : 0)),
+            ),
+          )),
+        // RESET button
+        at(437, 505, 100, 100,
+          GestureDetector(behavior: HitTestBehavior.opaque, onTap: _confirmReset, child: const SizedBox.expand())),
       ]),
     );
   }
+
 
   Widget _statTile(String label, String v) => Expanded(
         child: Container(
@@ -436,7 +351,7 @@ class _TasbihPageState extends State<TasbihPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('المجموع الكلي لكل تسبيح',
+          Text('المجموع الكلي لكل تسبيح',
               style: TextStyle(
                   fontFamily: 'Tajawal',
                   fontSize: 14,
@@ -475,7 +390,7 @@ class _TasbihPageState extends State<TasbihPage> {
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text('${_totals[t.id]}',
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontFamily: 'Tajawal',
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
@@ -522,7 +437,7 @@ class _TasbihPageState extends State<TasbihPage> {
               Navigator.pop(ctx);
               _reset();
             },
-            child: const Text('تصفير',
+            child: Text('تصفير',
                 style: TextStyle(
                     fontFamily: 'Tajawal',
                     fontWeight: FontWeight.bold,
@@ -654,7 +569,7 @@ class _TasbihRing extends CustomPainter {
         ).createShader(Rect.fromCircle(center: p, radius: br));
         c.drawCircle(p, br, Paint()..shader = sh);
       } else {
-        c.drawCircle(p, br, Paint()..color = dark ? const Color(0xFF0E2219) : const Color(0xFFEBDDC3));
+        c.drawCircle(p, br, Paint()..color = dark ? tg(0xFF0E2219) : const Color(0xFFEBDDC3));
         c.drawCircle(p, br, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = gold.withValues(alpha: 0.55));
         c.drawCircle(p + Offset(-br * 0.3, -br * 0.3), br * 0.18, Paint()..color = gold.withValues(alpha: 0.35));
       }
@@ -706,10 +621,10 @@ class _SevenSeg extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     final str = value.toString().padLeft(digits, '0');
-    final gap = 8.0;
+    final gap = 10.0;
     final dw = (s.width - gap * (digits - 1)) / digits;
     final dh = s.height - 6;
-    final th = dw * 0.21;
+    final th = (dw * 0.2 < dh * 0.11 ? dw * 0.2 : dh * 0.11);
     for (var i = 0; i < digits; i++) {
       final x = i * (dw + gap);
       final lead = i < digits - value.toString().length;
@@ -720,20 +635,20 @@ class _SevenSeg extends CustomPainter {
 
   void _digit(Canvas c, Offset o, double w, double h, double t, List<int> seg, bool lead) {
     Path hor(double y) => Path()
-      ..moveTo(o.dx + t * 0.9, y)
-      ..lineTo(o.dx + t * 1.5, y - t / 2)
-      ..lineTo(o.dx + w - t * 1.5, y - t / 2)
-      ..lineTo(o.dx + w - t * 0.9, y)
-      ..lineTo(o.dx + w - t * 1.5, y + t / 2)
-      ..lineTo(o.dx + t * 1.5, y + t / 2)
+      ..moveTo(o.dx + t * 0.6, y)
+      ..lineTo(o.dx + t * 1.1, y - t / 2)
+      ..lineTo(o.dx + w - t * 1.1, y - t / 2)
+      ..lineTo(o.dx + w - t * 0.6, y)
+      ..lineTo(o.dx + w - t * 1.1, y + t / 2)
+      ..lineTo(o.dx + t * 1.1, y + t / 2)
       ..close();
     Path ver(double x, double y0, double y1) => Path()
-      ..moveTo(x, y0 + t * 0.9)
-      ..lineTo(x + t / 2, y0 + t * 1.5)
-      ..lineTo(x + t / 2, y1 - t * 1.5)
-      ..lineTo(x, y1 - t * 0.9)
-      ..lineTo(x - t / 2, y1 - t * 1.5)
-      ..lineTo(x - t / 2, y0 + t * 1.5)
+      ..moveTo(x, y0 + t * 0.6)
+      ..lineTo(x + t / 2, y0 + t * 1.1)
+      ..lineTo(x + t / 2, y1 - t * 1.1)
+      ..lineTo(x, y1 - t * 0.6)
+      ..lineTo(x - t / 2, y1 - t * 1.1)
+      ..lineTo(x - t / 2, y0 + t * 1.1)
       ..close();
     final mid = o.dy + h / 2;
     final paths = [

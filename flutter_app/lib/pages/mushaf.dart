@@ -435,7 +435,7 @@ class _MushafReaderState extends State<MushafReader> {
     if (_pages == null) {
       return const Center(child: CircularProgressIndicator(color: Color(0xFFE8C98A)));
     }
-    final bg = _paper == _Paper.night ? const Color(0xFF06150E) : const Color(0xFF0A1F16);
+    final bg = _paper == _Paper.night ? NoorColors.bgC : NoorColors.bgB;
     return Material(
       color: bg,
       child: Stack(children: [
@@ -520,7 +520,7 @@ class _MushafReaderState extends State<MushafReader> {
             shape: BoxShape.circle,
             color: gold ? const Color(0xFFE8C98A) : Colors.white.withValues(alpha: 0.1),
           ),
-          child: Icon(i, size: 22, color: gold ? const Color(0xFF163A2A) : Colors.white),
+          child: Icon(i, size: 22, color: gold ? NoorColors.panel2 : Colors.white),
         ),
       );
 
@@ -601,7 +601,7 @@ class _MushafReaderState extends State<MushafReader> {
           width: 62,
           height: 62,
           decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [Color(0xFFF4DDA8), Color(0xFFC19A6B)])),
-          child: Icon(_playing ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 34, color: const Color(0xFF163A2A)),
+          child: Icon(_playing ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 34, color: NoorColors.panel2),
         ),
       );
 

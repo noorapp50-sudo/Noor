@@ -80,8 +80,8 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
   @override
   Widget build(BuildContext context) {
     final dark = context.isDark;
-    final bg = dark ? const Color(0xFF0A1F16) : const Color(0xFFFDFBF0);
-    final cardBg = dark ? const Color(0xFF0F2A1F) : Colors.white;
+    final bg = dark ? NoorColors.bgB : const Color(0xFFFDFBF0);
+    final cardBg = dark ? NoorColors.bgA : Colors.white;
     final border = dark
         ? const Color(0xFFC19A6B).withValues(alpha: 0.15)
         : const Color(0xFFC19A6B).withValues(alpha: 0.2);
@@ -171,7 +171,7 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
                           size: 17, color: Color(0x99C19A6B)),
                       filled: true,
                       fillColor: dark
-                          ? const Color(0xFF0F2A1F)
+                          ? NoorColors.bgA
                           : const Color(0xFFF5EDD8),
                       contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 10),
@@ -271,7 +271,7 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
             const SizedBox(height: 6),
             Expanded(
               child: _loading || _metaLoading
-                  ? const Center(
+                  ? Center(
                       child: CircularProgressIndicator(
                           color: NoorColors.primary))
                   : filtered.isEmpty
@@ -392,7 +392,7 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
 
   void _showEvent(Map<String, dynamic> item) {
     final dark = context.isDark;
-    final bg = dark ? const Color(0xFF0F2A1F) : const Color(0xFFFDFBF0);
+    final bg = dark ? NoorColors.bgA : const Color(0xFFFDFBF0);
     final border = dark
         ? const Color(0xFFC19A6B).withValues(alpha: 0.2)
         : const Color(0xFFC19A6B).withValues(alpha: 0.25);

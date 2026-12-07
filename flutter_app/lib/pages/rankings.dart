@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme.dart';
@@ -151,7 +152,7 @@ class _RankingsPageState extends State<RankingsPage> {
     final isDark = context.isDark;
     final gold = isDark ? const Color(0xFFE8C98A) : const Color(0xFF7A4F1E);
     final subText =
-        isDark ? const Color(0x8CE8D9B8) : const Color(0xFF8B5E3C);
+        isDark ? Color(0x8CE8D9B8) : Color(0xFF8B5E3C);
     final cardBg = NoorColors.primary.withValues(alpha: isDark ? 0.06 : 0.08);
     final cardBorder =
         NoorColors.primary.withValues(alpha: isDark ? 0.2 : 0.3);
@@ -170,36 +171,27 @@ class _RankingsPageState extends State<RankingsPage> {
           center: Alignment.center,
           radius: 1.2,
           colors: isDark
-              ? const [Color(0xFF0F2A1F), Color(0xFF081A12), Color(0xFF06150E)]
+              ? [NoorColors.bgA, NoorColors.bgC, NoorColors.bgC]
               : const [Color(0xFFFAF4EA), Color(0xFFF0E4CF), Color(0xFFE6D5B5)],
           stops: const [0.0, 0.6, 1.0],
         ),
       ),
       child: !_loaded
-          ? const Center(
+          ? Center(
               child: CircularProgressIndicator(color: NoorColors.primary))
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 112),
               children: [
-                _ornament(isDark),
-                const SizedBox(height: 12),
-                Text('إحصائياتك الشخصية',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontFamily: 'Amiri',
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: gold)),
+                Text('إحصائياتي',
+                    style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 30, color: gold)),
                 if (profile != null)
-                  Text(
-                    '${profile.name} · 📍 ${profile.governorate.name}',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontFamily: 'Tajawal', fontSize: 14, color: subText),
-                  ),
-                const SizedBox(height: 12),
-                _ornament(isDark),
-                const SizedBox(height: 20),
+                  Text('${profile.name} · ${profile.governorate.name}',
+                      style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, color: subText)),
+                const SizedBox(height: 18),
+                _todayCard(gold, subText, cardBg, cardBorder, todayTasbeeh),
+                const SizedBox(height: 14),
+                _weekChart(gold, subText, cardBg, cardBorder),
+                const SizedBox(height: 14),
                 // Stat grid
                 _statGrid(<Widget>[
                     _statCard(
@@ -213,7 +205,7 @@ class _RankingsPageState extends State<RankingsPage> {
                         cardBg: cardBg,
                         cardBorder: cardBorder),
                     _statCard(
-                        icon: const Icon(Icons.menu_book,
+                        icon: Icon(Icons.menu_book,
                             size: 18, color: NoorColors.primary),
                         label: 'ختمات القرآن',
                         value: '$_quranCompletions',
@@ -223,7 +215,7 @@ class _RankingsPageState extends State<RankingsPage> {
                         cardBg: cardBg,
                         cardBorder: cardBorder),
                     _statCard(
-                        icon: const Icon(Icons.local_fire_department,
+                        icon: Icon(Icons.local_fire_department,
                             size: 18, color: NoorColors.primary),
                         label: 'أيام الأذكار',
                         value: '$_azkarStreak',
@@ -233,7 +225,7 @@ class _RankingsPageState extends State<RankingsPage> {
                         cardBg: cardBg,
                         cardBorder: cardBorder),
                     _statCard(
-                        icon: const Icon(Icons.star,
+                        icon: Icon(Icons.star,
                             size: 18, color: NoorColors.primary),
                         label: 'تدبّر القرآن',
                         value: '$_tadabburStreak',
@@ -302,6 +294,91 @@ class _RankingsPageState extends State<RankingsPage> {
                   ),
               ],
             ),
+    );
+  }
+
+  Widget _todayCard(Color gold, Color subText, Color cardBg, Color cardBorder, int tasbeeh) {
+    final sc = _dayScore(_key(DateTime.now()));
+    final frac = (sc / 8).clamp(0.0, 1.0);
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [gold.withValues(alpha: 0.2), gold.withValues(alpha: 0.05)]),
+        border: Border.all(color: gold.withValues(alpha: 0.35)),
+      ),
+      child: Row(children: [
+        SizedBox(
+          width: 112,
+          height: 112,
+          child: CustomPaint(
+            painter: _ScoreRing(frac, gold),
+            child: Center(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text('$sc', style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 38, color: gold, height: 1.0)),
+                Text('من 8', style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: subText)),
+              ]),
+            ),
+          ),
+        ),
+        const SizedBox(width: 18),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('إنجاز اليوم', style: TextStyle(fontFamily: 'Tajawal', fontSize: 17, fontWeight: FontWeight.bold, color: gold)),
+            const SizedBox(height: 4),
+            Text(sc >= 8 ? 'ما شاء الله، يوم كامل' : sc >= 5 ? 'مستواك ممتاز، كمّل' : 'ابدأ بصلواتك وأذكارك',
+                style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: subText)),
+            const SizedBox(height: 10),
+            Wrap(spacing: 8, runSpacing: 6, children: [
+              _chip('تسبيح $tasbeeh', gold),
+              _chip('أذكار $_azkarStreak يوم', gold),
+            ]),
+          ]),
+        ),
+      ]),
+    );
+  }
+
+  Widget _chip(String t, Color gold) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), color: gold.withValues(alpha: 0.12), border: Border.all(color: gold.withValues(alpha: 0.25))),
+        child: Text(t, style: TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: gold)),
+      );
+
+  Widget _weekChart(Color gold, Color subText, Color cardBg, Color cardBorder) {
+    final now = DateTime.now();
+    final days = [for (var i = 6; i >= 0; i--) DateTime(now.year, now.month, now.day).subtract(Duration(days: i))];
+    const names = ['إث', 'ثل', 'أر', 'خم', 'جم', 'سب', 'أح'];
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+      decoration: BoxDecoration(color: cardBg, borderRadius: BorderRadius.circular(22), border: Border.all(color: cardBorder)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('آخر ٧ أيام', style: TextStyle(fontFamily: 'Tajawal', fontSize: 14, fontWeight: FontWeight.bold, color: gold)),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 110,
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              for (final d in days.reversed)
+                Expanded(
+                  child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+                    Container(
+                      height: 6 + 74.0 * (_dayScore(_key(d)) / 8).clamp(0.0, 1.0),
+                      margin: const EdgeInsets.symmetric(horizontal: 7),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [gold.withValues(alpha: 0.35), gold]),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(names[d.weekday - 1], style: TextStyle(fontFamily: 'Tajawal', fontSize: 10.5, color: subText)),
+                  ]),
+                ),
+            ]),
+          ),
+        ),
+      ]),
     );
   }
 
@@ -628,7 +705,7 @@ class _RankingsPageState extends State<RankingsPage> {
 class _OrnamentPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    const color = NoorColors.primary;
+    final color = NoorColors.primary;
     final cy = size.height / 2;
     final line = Paint()
       ..color = color.withValues(alpha: 0.6)
@@ -663,4 +740,24 @@ class _OrnamentPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+
+class _ScoreRing extends CustomPainter {
+  final double v;
+  final Color c;
+  _ScoreRing(this.v, this.c);
+  @override
+  void paint(Canvas canvas, Size s) {
+    final r = s.width / 2 - 7;
+    final ctr = s.center(Offset.zero);
+    canvas.drawCircle(ctr, r, Paint()..style = PaintingStyle.stroke..strokeWidth = 9..color = c.withValues(alpha: 0.14));
+    if (v > 0) {
+      canvas.drawArc(Rect.fromCircle(center: ctr, radius: r), -math.pi / 2, 2 * math.pi * v, false,
+          Paint()..style = PaintingStyle.stroke..strokeWidth = 9..strokeCap = StrokeCap.round..color = c);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ScoreRing o) => o.v != v || o.c != c;
 }

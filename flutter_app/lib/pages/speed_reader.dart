@@ -167,14 +167,14 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
     final dark = context.isDark;
     final pageBg = dark ? const Color(0xFF0A0805) : const Color(0xFFFDFBF5);
     final headerBg =
-        dark ? const Color(0xFF0A1F16) : const Color(0xFFF7EDD6);
+        dark ? NoorColors.bgB : const Color(0xFFF7EDD6);
     final headerBorder = const Color(0xFFC19A6B)
         .withValues(alpha: dark ? 0.15 : 0.3);
     final text =
-        dark ? const Color(0xFFE8D9B8) : const Color(0xFF143025);
+        dark ? const Color(0xFFE8D9B8) : NoorColors.panel;
     final textSec = dark
         ? const Color(0xFFE8D9B8).withValues(alpha: 0.4)
-        : const Color(0xFF143025).withValues(alpha: 0.4);
+        : NoorColors.panel.withValues(alpha: 0.4);
     final btnBg =
         const Color(0xFFC19A6B).withValues(alpha: dark ? 0.1 : 0.12);
     final btnBorder = const Color(0xFFC19A6B)
@@ -627,7 +627,7 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
                               ? Icons.pause
                               : Icons.play_arrow,
                           size: 28,
-                          color: const Color(0xFF0A1F16)),
+                          color: NoorColors.bgB),
                     ),
                   ),
                   const SizedBox(width: 16),

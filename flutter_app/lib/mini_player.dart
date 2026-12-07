@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'theme.dart';
 import 'audio_service.dart';
 import 'pages/reciters.dart';
 
@@ -35,10 +36,10 @@ class MiniPlayerBar extends StatelessWidget {
             },
             child: Container(
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
+                gradient: LinearGradient(
                   begin: Alignment.topRight,
                   end: Alignment.bottomLeft,
-                  colors: [Color(0xFF0F2A1F), Color(0xFF130E06)],
+                  colors: [NoorColors.bgA, Color(0xFF130E06)],
                 ),
                 borderRadius: BorderRadius.circular(16),
                 border:
@@ -199,7 +200,7 @@ class _DiscPainter extends CustomPainter {
     canvas.scale(scale);
     const stroke = Color(0xFFC19A6B);
     canvas.drawCircle(
-        const Offset(20, 20), 20, Paint()..color = const Color(0xFF0F2A1F));
+        const Offset(20, 20), 20, Paint()..color = NoorColors.bgA);
     canvas.drawCircle(
         const Offset(20, 20),
         18,

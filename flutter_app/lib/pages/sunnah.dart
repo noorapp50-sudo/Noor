@@ -63,7 +63,7 @@ class _SunnahPageState extends State<SunnahPage> {
 
     return Scaffold(
       backgroundColor:
-          dark ? const Color(0xFF0A1F16) : const Color(0xFFFDFBF0),
+          dark ? NoorColors.bgB : const Color(0xFFFDFBF0),
       body: SafeArea(
         child: Column(
           children: [
@@ -168,7 +168,7 @@ class _SunnahPageState extends State<SunnahPage> {
             ),
             Expanded(
               child: _data == null
-                    ? const Center(
+                    ? Center(
                         child: CircularProgressIndicator(
                             color: NoorColors.primary))
                     : _activeSubcat == null
@@ -185,7 +185,7 @@ class _SunnahPageState extends State<SunnahPage> {
                                       padding: const EdgeInsets.all(16),
                                       decoration: BoxDecoration(
                                         color: dark
-                                            ? const Color(0xFF0F2A1F)
+                                            ? NoorColors.bgA
                                             : Colors.white,
                                         borderRadius:
                                             BorderRadius.circular(16),
@@ -308,7 +308,7 @@ class _SunnahCardState extends State<_SunnahCard> {
     final subColor = dark ? const Color(0xFF8B6B3D) : const Color(0xFF9E7B4A);
     return Container(
       decoration: BoxDecoration(
-        color: dark ? const Color(0xFF0F2A1F) : Colors.white,
+        color: dark ? NoorColors.bgA : Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: widget.border),
       ),

@@ -423,8 +423,8 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
   @override
   Widget build(BuildContext context) {
     final dark = context.isDark;
-    final bg = dark ? const Color(0xFF0A1F16) : const Color(0xFFFDFAF5);
-    final cardBg = dark ? const Color(0xFF0F2A1F) : Colors.white;
+    final bg = dark ? NoorColors.bgB : const Color(0xFFFDFAF5);
+    final cardBg = dark ? NoorColors.bgA : Colors.white;
     final border = dark
         ? const Color(0xFFC19A6B).withValues(alpha: 0.2)
         : const Color(0xFFC19A6B).withValues(alpha: 0.25);
@@ -804,7 +804,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                           colors: dark
                               ? [
                                   current.color.withValues(alpha: 0.33),
-                                  const Color(0xFF0A1F16)
+                                  NoorColors.bgB
                                 ]
                               : [
                                   current.color.withValues(alpha: 0.13),

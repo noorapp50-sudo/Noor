@@ -81,9 +81,7 @@ class _NoorAppState extends State<NoorApp> {
         return MaterialApp(
           title: 'نور — رفيقك الإسلامي الشامل',
           debugShowCheckedModeBanner: false,
-          theme: noorLightTheme(),
-          darkTheme: noorDarkTheme(),
-          themeMode: _state.isDark ? ThemeMode.dark : ThemeMode.light,
+          theme: noorThemeData(),
           locale: const Locale('ar'),
           supportedLocales: const [Locale('ar')],
           localizationsDelegates: const [

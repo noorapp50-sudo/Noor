@@ -63,13 +63,13 @@ class _SettingsPageState extends State<SettingsPage> {
         : (dark ? const Color(0x0AFFFFFF) : const Color(0x0FC19A6B));
     final borderColor =
         dark ? const Color(0x33C19A6B) : const Color(0x4DC19A6B);
-    final textColor = dark ? const Color(0xFFE8D9B8) : const Color(0xFF143025);
+    final textColor = dark ? const Color(0xFFE8D9B8) : NoorColors.panel;
     final subText =
         dark ? const Color(0x8CE8D9B8) : const Color(0xFF8B5E3C);
 
     return Scaffold(
       backgroundColor:
-          hasBg ? Colors.transparent : (dark ? const Color(0xFF0A1F16) : const Color(0xFFFDFBF5)),
+          hasBg ? Colors.transparent : (dark ? NoorColors.bgB : const Color(0xFFFDFBF5)),
       body: SafeArea(
         child: Column(children: [
           Container(
@@ -786,7 +786,7 @@ class _FontSection extends StatelessWidget {
                               ? FontWeight.bold
                               : FontWeight.normal,
                           color: state.fontScale == _values[i]
-                              ? const Color(0xFF0A1F16)
+                              ? NoorColors.bgB
                               : subText)),
                 ),
               ),
@@ -895,7 +895,7 @@ class _OpacitySection extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: (dark
-                        ? const Color(0xFF12291F)
+                        ? NoorColors.cardDark
                         : const Color(0xFFFFFFFF))
                     .withValues(alpha: state.cardOpacity),
                 borderRadius: BorderRadius.circular(12),

@@ -453,11 +453,11 @@ class _HomePageState extends State<HomePage> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.location_on,
+                      Icon(Icons.location_on,
                           size: 12, color: NoorColors.primary),
                       const SizedBox(width: 4),
                       Text(profile.governorate.name,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontFamily: 'Tajawal',
                               fontSize: 12,
                               color: NoorColors.primary)),
@@ -508,7 +508,7 @@ class _HomePageState extends State<HomePage> {
                 width: isNext ? 2 : 1.2),
           ),
           child: passed
-              ? const Icon(Icons.check, size: 15, color: NoorColors.primary)
+              ? Icon(Icons.check, size: 15, color: NoorColors.primary)
               : isNext
                   ? Center(child: Container(width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: gold)))
                   : null,
@@ -630,7 +630,7 @@ class _HomePageState extends State<HomePage> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('اختر محافظتك',
+                      Text('اختر محافظتك',
                           style: TextStyle(
                               fontFamily: 'Tajawal',
                               fontSize: 16,
@@ -645,7 +645,7 @@ class _HomePageState extends State<HomePage> {
                             color: NoorColors.primary.withValues(alpha: 0.1),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.close,
+                          child: Icon(Icons.close,
                               size: 16, color: NoorColors.primary),
                         ),
                       ),

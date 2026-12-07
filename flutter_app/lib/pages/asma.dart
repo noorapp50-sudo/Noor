@@ -53,7 +53,7 @@ class _AsmaPageState extends State<AsmaPage> {
                       color: NoorColors.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: const Text('99 اسماً',
+                    child: Text('99 اسماً',
                         style: TextStyle(
                             fontFamily: 'Tajawal',
                             fontSize: 13,
@@ -95,7 +95,7 @@ class _AsmaPageState extends State<AsmaPage> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(
+                    borderSide: BorderSide(
                         color: NoorColors.primary, width: 1.5),
                   ),
                 ),
@@ -136,7 +136,7 @@ class _AsmaPageState extends State<AsmaPage> {
                             ),
                             child: Center(
                               child: Text('${item.$1}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                       fontFamily: 'Tajawal',
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
@@ -146,7 +146,7 @@ class _AsmaPageState extends State<AsmaPage> {
                           const SizedBox(height: 8),
                           Text(item.$2,
                               textAlign: TextAlign.center,
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontFamily: 'Amiri',
                                   fontSize: 21,
                                   height: 1.3,
@@ -214,7 +214,7 @@ class _AsmaPageState extends State<AsmaPage> {
               ),
               child: Center(
                 child: Text('${item.$1}',
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontFamily: 'Tajawal',
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -223,7 +223,7 @@ class _AsmaPageState extends State<AsmaPage> {
             ),
             const SizedBox(height: 12),
             Text(item.$2,
-                style: const TextStyle(
+                style: TextStyle(
                     fontFamily: 'Amiri',
                     fontSize: 42,
                     height: 1.4,

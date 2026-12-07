@@ -306,9 +306,9 @@ class _QuranPageState extends State<QuranPage> {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             children: [
-              const NoorIcon(NoorIcons.quranBook, size: 26, color: NoorColors.primary),
+              NoorIcon(NoorIcons.quranBook, size: 26, color: NoorColors.primary),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text('القرآن الكريم',
                     style: TextStyle(
                         fontFamily: 'Tajawal',
@@ -327,7 +327,7 @@ class _QuranPageState extends State<QuranPage> {
                     border: Border.all(
                         color: NoorColors.primary.withValues(alpha: 0.4)),
                   ),
-                  child: const Icon(Icons.download,
+                  child: Icon(Icons.download,
                       size: 17, color: NoorColors.primary),
                 ),
               ),
@@ -554,13 +554,13 @@ class _QuranPageState extends State<QuranPage> {
         ),
         child: Row(
           children: [
-            const Icon(Icons.bookmark, size: 18, color: NoorColors.primary),
+            Icon(Icons.bookmark, size: 18, color: NoorColors.primary),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('متابعة القراءة',
+                  Text('متابعة القراءة',
                       style: TextStyle(
                           fontFamily: 'Tajawal',
                           fontSize: 11,
@@ -574,7 +574,7 @@ class _QuranPageState extends State<QuranPage> {
                 ],
               ),
             ),
-            const Icon(Icons.play_arrow, size: 20, color: NoorColors.primary),
+            Icon(Icons.play_arrow, size: 20, color: NoorColors.primary),
           ],
         ),
       ),
@@ -613,7 +613,7 @@ class _QuranPageState extends State<QuranPage> {
                     children: [
                       Text(
                         '${kSurahs[(r['s'] as int) - 1].name} — الآية ${r['a']}',
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontFamily: 'Tajawal',
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -667,7 +667,7 @@ class _QuranPageState extends State<QuranPage> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: NoorColors.primary, width: 1.5),
+        borderSide: BorderSide(color: NoorColors.primary, width: 1.5),
       ),
     );
   }
@@ -710,7 +710,7 @@ class _QuranPageState extends State<QuranPage> {
                           color: context.noorFg)),
                   const SizedBox(height: 12),
                   if (snap.connectionState != ConnectionState.done)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.all(16),
                       child: CircularProgressIndicator(color: NoorColors.primary),
                     )
@@ -732,7 +732,7 @@ class _QuranPageState extends State<QuranPage> {
                             ),
                             child: Row(
                               children: [
-                                const NoorIcon(NoorIcons.quranBook,
+                                NoorIcon(NoorIcons.quranBook,
                                     size: 22, color: NoorColors.primary),
                                 const SizedBox(width: 10),
                                 Expanded(
@@ -754,7 +754,7 @@ class _QuranPageState extends State<QuranPage> {
                                   ),
                                 ),
                                 IconButton(
-                                  icon: const Icon(Icons.download,
+                                  icon: Icon(Icons.download,
                                       size: 20, color: NoorColors.primary),
                                   onPressed: () => launchUrl(
                                       Uri.parse(m['download_link'] as String),
@@ -1024,7 +1024,7 @@ class _SurahReaderState extends State<SurahReader> {
             side: BorderSide(color: context.noorBorder)),
         title: Text('التفسير الميسر — الآية $ayah',
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
                 fontFamily: 'Tajawal',
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
@@ -1045,7 +1045,7 @@ class _SurahReaderState extends State<SurahReader> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('إغلاق',
+            child: Text('إغلاق',
                 style: TextStyle(
                     fontFamily: 'Tajawal',
                     fontWeight: FontWeight.bold,
@@ -1119,7 +1119,7 @@ class _SurahReaderState extends State<SurahReader> {
                           color: context.noorFg)),
                   onTap: () => _setFontScale(_fontScale + _fontStep)),
               _ctrlBtn(
-                  child: const Icon(Icons.bookmark,
+                  child: Icon(Icons.bookmark,
                       size: 15, color: NoorColors.primary),
                   onTap: () {
                     final b = _bookmark;
@@ -1173,7 +1173,7 @@ class _SurahReaderState extends State<SurahReader> {
                       style: TextStyle(
                           fontFamily: 'Tajawal', color: context.noorMutedFg)))
               : _ayahs == null
-                  ? const Center(
+                  ? Center(
                       child: CircularProgressIndicator(
                           color: NoorColors.primary))
                   : _buildReader(),
@@ -1303,11 +1303,11 @@ class _SurahReaderState extends State<SurahReader> {
         ),
         child: Row(
           children: [
-            const Icon(Icons.graphic_eq, size: 18, color: NoorColors.primary),
+            Icon(Icons.graphic_eq, size: 18, color: NoorColors.primary),
             const SizedBox(width: 8),
             Expanded(
               child: Text('$name — الآية $_readingAyah',
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontFamily: 'Tajawal',
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
@@ -1371,7 +1371,7 @@ class _SurahReaderState extends State<SurahReader> {
                                 ? NoorColors.primary
                                 : context.noorFg)),
                     trailing: active
-                        ? const Icon(Icons.check_circle,
+                        ? Icon(Icons.check_circle,
                             size: 18, color: NoorColors.primary)
                         : null,
                     onTap: () {
@@ -1596,7 +1596,7 @@ class _SurahReaderState extends State<SurahReader> {
               Icon(icon, size: 12, color: NoorColors.primary),
               const SizedBox(width: 4),
               Text(label,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontFamily: 'Tajawal',
                       fontSize: 11,
                       fontWeight: FontWeight.bold,

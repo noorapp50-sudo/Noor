@@ -275,7 +275,7 @@ class _MorePageState extends State<MorePage> {
                     NoorColors.primary.withValues(alpha: 0.2),
                 child: Text(
                   profile.name.isEmpty ? '؟' : profile.name[0],
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontFamily: 'Tajawal',
                       fontWeight: FontWeight.bold,
                       color: NoorColors.primary),
@@ -869,7 +869,7 @@ class _EditNameSheetState extends State<_EditNameSheet> {
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide:
-                        const BorderSide(color: NoorColors.primary, width: 2),
+                        BorderSide(color: NoorColors.primary, width: 2),
                   ),
                 ),
                 onChanged: (_) => setState(() {}),
@@ -942,7 +942,7 @@ class _AboutCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            const Text('نُـور',
+            Text('نُـور',
                 style: TextStyle(
                     fontFamily: 'Amiri',
                     fontSize: 42,
@@ -1050,7 +1050,7 @@ class _AboutCard extends StatelessWidget {
                     fontFamily: 'Tajawal',
                     fontSize: 12,
                     color: context.noorMutedFg)),
-            const Text('سيف كامل',
+            Text('سيف كامل',
                 style: TextStyle(
                     fontFamily: 'Amiri',
                     fontSize: 18,

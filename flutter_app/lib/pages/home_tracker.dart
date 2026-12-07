@@ -321,7 +321,7 @@ class _HomeTrackerState extends State<HomeTracker> {
                       border: Border.all(color: _gold.withValues(alpha: (_prayerDone[p.$1] ?? false) ? 0 : 0.35), width: 1.5),
                     ),
                     child: (_prayerDone[p.$1] ?? false)
-                        ? const Icon(Icons.check_rounded, color: Color(0xFF163A2A), size: 26)
+                        ? Icon(Icons.check_rounded, color: NoorColors.panel2, size: 26)
                         : Icon(Icons.circle_outlined, color: _gold.withValues(alpha: 0.25), size: 22),
                   ),
                   const SizedBox(height: 8),

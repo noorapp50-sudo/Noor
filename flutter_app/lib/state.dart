@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'widget_bridge.dart';
+import 'theme.dart';
 
 class Governorate {
   final String id, name;
@@ -55,7 +56,17 @@ class AppState extends ChangeNotifier {
   static const _kGov = 'noor_gov';
 
   bool loaded = false;
-  bool isDark = false;
+  String themeId = 'brown';
+  bool get isDark => NoorTheme.current.dark;
+  ThemeSpec get spec => NoorTheme.current;
+  Future<void> setTheme(String id) async {
+    themeId = id;
+    NoorTheme.current = NoorTheme.byId(id);
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    await p.setString(_kTheme, id);
+  }
+
   UserProfile? profile;
 
   /// Cross-page tab switching: set to a tab index to make the shell jump there.
@@ -75,7 +86,8 @@ class AppState extends ChangeNotifier {
   Future<void> load() async {
     // Screenshot/demo helper: ?demo=1 seeds a profile (web only).
     if (kIsWeb && Uri.base.queryParameters['demo'] == '1') {
-      isDark = Uri.base.queryParameters['theme'] == 'dark';
+      themeId = Uri.base.queryParameters['theme'] ?? 'brown';
+      NoorTheme.current = NoorTheme.byId(themeId);
       profile = UserProfile(
           name: 'سيف', gender: 'male', governorate: kGovernorates[21]);
       loaded = true;
@@ -83,7 +95,10 @@ class AppState extends ChangeNotifier {
       return;
     }
     final p = await SharedPreferences.getInstance();
-    isDark = p.getString(_kTheme) == 'dark';
+    themeId = p.getString(_kTheme) ?? 'brown';
+    if (themeId == 'dark') themeId = 'brown';
+    if (themeId == 'light') themeId = 'beige';
+    NoorTheme.current = NoorTheme.byId(themeId);
     fontScale = p.getDouble('app_font_scale') ?? 1;
     cardOpacity = p.getDouble('app_card_opacity') ?? 0.92;
     bgType = p.getString('app_bg_type') ?? 'none';
@@ -137,10 +152,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> setDark(bool v) async {
-    isDark = v;
-    notifyListeners();
-    final p = await SharedPreferences.getInstance();
-    await p.setString(_kTheme, v ? 'dark' : 'light');
+    await setTheme(v ? 'brown' : 'beige');
     WidgetBridge.push(profile, dark: v);
   }
 
