@@ -1,0 +1,159 @@
+import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'quran_meta.dart';
+
+/// App-global recitation audio — port of AudioContext.tsx. A single player
+/// survives navigation so recitation keeps playing across sections, with the
+/// mini player bar reflecting it everywhere (see mini_player.dart).
+class NoorAudio extends ChangeNotifier {
+  NoorAudio._() {
+    _init();
+  }
+  static final NoorAudio instance = NoorAudio._();
+
+  final AudioPlayer _player = AudioPlayer();
+
+  String reciterId = '';
+  String reciterName = '';
+  String serverUrl = '';
+  int? surahNum;
+  String surahName = '';
+  bool isPlaying = false;
+  bool isLoading = false;
+  Duration position = Duration.zero;
+  Duration duration = Duration.zero;
+  bool autoPlay = true;
+
+  Future<void> _init() async {
+    final prefs = await SharedPreferences.getInstance();
+    autoPlay = prefs.getString('noor_autoplay') != 'false';
+    _player.onPlayerStateChanged.listen((s) {
+      isPlaying = s == PlayerState.playing;
+      if (isPlaying) isLoading = false;
+      notifyListeners();
+    });
+    _player.onPositionChanged.listen((p) {
+      position = p;
+      notifyListeners();
+    });
+    _player.onDurationChanged.listen((d) {
+      duration = d;
+      notifyListeners();
+    });
+    _player.onPlayerComplete.listen((_) {
+      if (autoPlay && surahNum != null && surahNum! < 114) {
+        play(
+          reciterId: reciterId,
+          reciterName: reciterName,
+          serverUrl: serverUrl,
+          surahNum: surahNum! + 1,
+          surahName: '',
+        );
+      } else {
+        isPlaying = false;
+        position = Duration.zero;
+        notifyListeners();
+      }
+    });
+  }
+
+  Future<void> play({
+    required String reciterId,
+    required String reciterName,
+    required String serverUrl,
+    required int surahNum,
+    required String surahName,
+  }) async {
+    this.reciterId = reciterId;
+    this.reciterName = reciterName;
+    this.serverUrl = serverUrl;
+    this.surahNum = surahNum;
+    this.surahName = surahName.isNotEmpty
+        ? surahName
+        : (surahNum >= 1 && surahNum <= 114
+            ? kSurahs[surahNum - 1].name
+            : 'سورة $surahNum');
+    isLoading = true;
+    position = Duration.zero;
+    notifyListeners();
+    final pad = surahNum.toString().padLeft(3, '0');
+    try {
+      await _player.play(UrlSource('$serverUrl$pad.mp3'));
+    } catch (_) {
+      isLoading = false;
+      isPlaying = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> togglePlay() async {
+    if (isPlaying) {
+      await _player.pause();
+    } else if (surahNum != null) {
+      await _player.resume();
+    }
+  }
+
+  Future<void> pause() async {
+    await _player.pause();
+  }
+
+  void seekFraction(double fraction) {
+    if (duration.inMilliseconds == 0) return;
+    _player.seek(Duration(
+        milliseconds: (fraction * duration.inMilliseconds).round()));
+  }
+
+  Future<void> seekNext() async {
+    final cur = surahNum;
+    if (cur == null || cur >= 114) return;
+    await play(
+        reciterId: reciterId,
+        reciterName: reciterName,
+        serverUrl: serverUrl,
+        surahNum: cur + 1,
+        surahName: '');
+  }
+
+  Future<void> seekPrev() async {
+    final cur = surahNum;
+    if (cur == null || cur <= 1) return;
+    await play(
+        reciterId: reciterId,
+        reciterName: reciterName,
+        serverUrl: serverUrl,
+        surahNum: cur - 1,
+        surahName: '');
+  }
+
+  Future<void> stop() async {
+    await _player.stop();
+    surahNum = null;
+    isPlaying = false;
+    isLoading = false;
+    position = Duration.zero;
+    duration = Duration.zero;
+    notifyListeners();
+  }
+
+  /// Demo/screenshot helper: seed a fake playing state without audio.
+  void seedDemo() {
+    reciterId = '7';
+    reciterName = 'مشاري راشد العفاسي';
+    serverUrl = 'https://server8.mp3quran.net/afs/';
+    surahNum = 18;
+    surahName = 'الكهف';
+    isPlaying = true;
+    position = const Duration(minutes: 3, seconds: 42);
+    duration = const Duration(minutes: 33, seconds: 10);
+    notifyListeners();
+  }
+
+  Future<void> toggleAutoPlay() async {
+    autoPlay = !autoPlay;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('noor_autoplay', '$autoPlay');
+  }
+}

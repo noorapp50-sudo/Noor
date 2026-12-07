@@ -11,3 +11,9 @@
 - Linen verse card: warp/weft line patterns via CustomPainter (feTurbulence noise layer approximated by base+patterns); dashed-underline blank; green/red answer highlight; per-ayah audio plays after answering with reciter name / انتهت التلاوة indicator.
 - Results: score cards, trophy, rating pill (ممتاز/متوسط/ضعيف with original colors), answer bubbles, retry/back actions.
 - ALL 14 SECTIONS NOW PORTED.
+
+## Global mini player + notifications — done Dec 7 ~04:08 EET
+- lib/audio_service.dart: NoorAudio singleton ChangeNotifier — port of AudioContext.tsx (play/togglePlay/pause/seekFraction/seekNext/seekPrev/stop/toggleAutoPlay; auto-advance on complete; noor_autoplay persisted). Reciters page refactored to use it: recitation now keeps playing across the whole app; page jumps straight to player phase when a recitation is already running (e.g. opened from the mini player).
+- lib/mini_player.dart: 1:1 MiniPlayer.tsx port in the shell above the bottom nav — RTL progress bar, 8-pointed-star disc (CustomPainter), سورة + reciter, current time, gradient play/pause; tap opens the Reciters player.
+- lib/notifications_service.dart: port of notifications.ts via flutter_local_notifications — same ID scheme (day*10000+idx*100+type, daily 500000+slot), channels prayers/daily, 14 days of prayer reminders (20 min / 10 min / at time, Egyptian method, Egypt TZ), 30 days of daily messages at the user-chosen hour (13-21, default 17) with the 252 original messages ported to lib/daily_messages.dart. Settings toggles now actually reschedule; startup schedules all; tap routes map to shell tabs.
+- Android: manifest permissions (POST_NOTIFICATIONS, exact alarms, boot receiver, INTERNET, location), ScheduledNotificationReceiver + boot receiver, white 8-point-star ic_stat_noor drawable, app label نور.

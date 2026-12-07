@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../notifications_service.dart';
 import '../state.dart';
 import '../theme.dart';
 
@@ -375,6 +376,12 @@ class _NotificationsSectionState extends State<_NotificationsSection> {
                     final next = !(_prayerOn[pr.$1] ?? true);
                     setState(() => _prayerOn[pr.$1] = next);
                     _set('notif_${pr.$1}', next);
+                    final g = activeSettingsState.profile?.governorate;
+                    if (g != null) {
+                      Future.delayed(const Duration(milliseconds: 300), () =>
+                          NoorNotifications.instance
+                              .reschedulePrayers(g.lat, g.lng));
+                    }
                   },
                 ),
               ]),
@@ -394,6 +401,8 @@ class _NotificationsSectionState extends State<_NotificationsSection> {
               onToggle: () {
                 setState(() => _dailyOn = !_dailyOn);
                 _set('notif_daily', _dailyOn);
+                Future.delayed(const Duration(milliseconds: 300),
+                    () => NoorNotifications.instance.rescheduleDaily());
               }),
         ]),
         if (_dailyOn) ...[
@@ -427,6 +436,7 @@ class _NotificationsSectionState extends State<_NotificationsSection> {
                       setState(() => _dailyHour = h.$2);
                       final p = await SharedPreferences.getInstance();
                       await p.setString('notif_daily_hour', '${h.$2}');
+                      NoorNotifications.instance.rescheduleDaily();
                     },
                     borderRadius: BorderRadius.circular(8),
                     child: Container(

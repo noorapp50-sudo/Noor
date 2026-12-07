@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'notifications_service.dart';
 import 'theme.dart';
 import 'state.dart';
 import 'splash.dart';
@@ -28,9 +29,30 @@ class _NoorAppState extends State<NoorApp> {
   @override
   void initState() {
     super.initState();
-    _state.load().then((_) {
+    _state.load().then((_) async {
       if (mounted) setState(() {});
+      // Prayer + daily notifications (Android): schedule on startup.
+      final g = _state.profile?.governorate;
+      if (g != null) {
+        await NoorNotifications.instance.init(_onNotificationRoute);
+        // Fire and forget — must not block startup.
+        NoorNotifications.instance.scheduleAll(g.lat, g.lng);
+      }
     });
+  }
+
+  void _onNotificationRoute(String route) {
+    // Map original web routes to shell tabs.
+    const tabs = {
+      '/': 0,
+      '/quran': 1,
+      '/azkar': 2,
+      '/tasbih': 3,
+      '/rankings': 4,
+      '/more': 5,
+    };
+    final tab = tabs[route];
+    if (tab != null) _state.tabSwitch.value = tab;
   }
 
   @override

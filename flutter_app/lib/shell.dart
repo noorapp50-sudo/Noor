@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'theme.dart';
 import 'icons.dart';
@@ -7,6 +8,8 @@ import 'pages/quran.dart';
 import 'pages/azkar.dart';
 import 'pages/tasbih.dart';
 import 'pages/rankings.dart';
+import 'audio_service.dart';
+import 'mini_player.dart';
 import 'pages/more.dart';
 
 /// App shell with the 6-tab bottom nav — 1:1 port of BottomNav.tsx.
@@ -24,6 +27,10 @@ class _ShellState extends State<Shell> {
   @override
   void initState() {
     super.initState();
+    // Screenshot/demo helper: ?miniplayer=1 seeds a fake playing state.
+    if (kIsWeb && Uri.base.queryParameters['miniplayer'] == '1') {
+      NoorAudio.instance.seedDemo();
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       AppScope.of(context).tabSwitch.addListener(_onTabSwitch);
     });
@@ -79,7 +86,11 @@ class _ShellState extends State<Shell> {
                 child: IndexedStack(index: _index, children: pages),
               ),
             ),
-      bottomNavigationBar: Container(
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const MiniPlayerBar(),
+          Container(
         decoration: BoxDecoration(
           color: context.noorCard.withValues(alpha: NoorColors.cardOpacity),
           border: Border(
@@ -99,6 +110,8 @@ class _ShellState extends State<Shell> {
             ),
           ),
         ),
+          ),
+        ],
       ),
     );
   }

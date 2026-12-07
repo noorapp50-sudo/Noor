@@ -2,13 +2,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
-import 'package:audioplayers/audioplayers.dart';
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../audio_service.dart';
 import '../theme.dart';
 import '../quran_meta.dart';
 
@@ -256,14 +257,16 @@ class _RecitersPageState extends State<RecitersPage>
   int? _selReciterId;
   String _selName = '', _selServer = '', _selMoshafName = '';
 
-  // audio state
-  final _player = AudioPlayer();
-  int? _surahNum;
-  String _surahName = '';
-  bool _isPlaying = false, _isLoadingAudio = false;
-  Duration _position = Duration.zero, _duration = Duration.zero;
-  bool _autoPlay = true;
-  StreamSubscription? _stateSub, _posSub, _durSub, _completeSub;
+  // Audio state lives in the app-global NoorAudio service (port of the
+  // original's AudioContext) so recitation keeps playing across sections.
+  NoorAudio get _audio => NoorAudio.instance;
+  int? get _surahNum => _audio.surahNum;
+  String get _surahName => _audio.surahName;
+  bool get _isPlaying => _audio.isPlaying;
+  bool get _isLoadingAudio => _audio.isLoading;
+  Duration get _position => _audio.position;
+  Duration get _duration => _audio.duration;
+  bool get _autoPlay => _audio.autoPlay;
 
   // favorites
   Map<String, _FavReciter> _favs = {};
@@ -295,42 +298,32 @@ class _RecitersPageState extends State<RecitersPage>
         });
       }
     });
-    _stateSub = _player.onPlayerStateChanged.listen((s) {
-      if (!mounted) return;
-      setState(() {
-        _isPlaying = s == PlayerState.playing;
-        _isLoadingAudio = false;
-      });
-      if (_isPlaying && !_spinCtrl.isAnimating) {
-        _spinCtrl.repeat();
-      } else if (!_isPlaying) {
-        _spinCtrl.stop();
-      }
-    });
-    _posSub = _player.onPositionChanged.listen((p) {
-      if (mounted) setState(() => _position = p);
-    });
-    _durSub = _player.onDurationChanged.listen((d) {
-      if (mounted) setState(() => _duration = d);
-    });
-    _completeSub = _player.onPlayerComplete.listen((_) {
-      if (!mounted) return;
-      if (_autoPlay && _surahNum != null && _surahNum! < 114) {
-        _play(_surahNum! + 1);
-      } else {
-        setState(() => _isPlaying = false);
-      }
-    });
+    // Jump straight to the player phase when a recitation is already
+    // running globally (e.g. opened from the mini player bar).
+    if (_audio.surahNum != null) {
+      _selReciterId = int.tryParse(_audio.reciterId);
+      _selName = _audio.reciterName;
+      _selServer = _audio.serverUrl;
+      _phase = _Phase.player;
+    }
+    if (_audio.isPlaying && !_spinCtrl.isAnimating) _spinCtrl.repeat();
+    _audio.addListener(_onAudioChanged);
+  }
+
+  void _onAudioChanged() {
+    if (!mounted) return;
+    setState(() {});
+    if (_isPlaying && !_spinCtrl.isAnimating) {
+      _spinCtrl.repeat();
+    } else if (!_isPlaying && _spinCtrl.isAnimating) {
+      _spinCtrl.stop();
+    }
   }
 
   @override
   void dispose() {
-    _stateSub?.cancel();
-    _posSub?.cancel();
-    _durSub?.cancel();
-    _completeSub?.cancel();
+    _audio.removeListener(_onAudioChanged);
     _spinCtrl.dispose();
-    _player.dispose();
     super.dispose();
   }
 
@@ -413,33 +406,17 @@ class _RecitersPageState extends State<RecitersPage>
     final name = surahNum >= 1 && surahNum <= 114
         ? kSurahs[surahNum - 1].name
         : 'سورة $surahNum';
-    final pad = surahNum.toString().padLeft(3, '0');
-    setState(() {
-      _surahNum = surahNum;
-      _surahName = name;
-      _isLoadingAudio = true;
-      _position = Duration.zero;
-      _phase = _Phase.player;
-    });
-    try {
-      await _player.play(UrlSource('$_selServer$pad.mp3'));
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _isLoadingAudio = false;
-          _isPlaying = false;
-        });
-      }
-    }
+    setState(() => _phase = _Phase.player);
+    await _audio.play(
+      reciterId: '${_selReciterId ?? ''}',
+      reciterName: _selName,
+      serverUrl: _selServer,
+      surahNum: surahNum,
+      surahName: name,
+    );
   }
 
-  Future<void> _togglePlay() async {
-    if (_isPlaying) {
-      await _player.pause();
-    } else if (_surahNum != null) {
-      await _player.resume();
-    }
-  }
+  Future<void> _togglePlay() => _audio.togglePlay();
 
   String? get _directMp3 => _surahNum != null && _selServer.isNotEmpty
       ? '$_selServer${_surahNum!.toString().padLeft(3, '0')}.mp3'
@@ -1185,13 +1162,9 @@ class _RecitersPageState extends State<RecitersPage>
                         playerBtnW(
                             const Icon(Icons.close,
                                 size: 20, color: Color(0xFFC19A6B)), () async {
-                          await _player.stop();
+                          await _audio.stop();
                           if (mounted) {
-                            setState(() {
-                              _surahNum = null;
-                              _isPlaying = false;
-                              _phase = _Phase.reciters;
-                            });
+                            setState(() => _phase = _Phase.reciters);
                           }
                         }, size: 40),
                       ],
@@ -1338,11 +1311,7 @@ class _RecitersPageState extends State<RecitersPage>
                                 }
                                 final frac =
                                     1 - (d.localPosition.dx / cons.maxWidth);
-                                _player.seek(Duration(
-                                    milliseconds:
-                                        (_duration.inMilliseconds *
-                                                frac)
-                                            .round()));
+                                _audio.seekFraction(frac);
                               },
                               child: SizedBox(
                                 height: 8,
@@ -1476,8 +1445,7 @@ class _RecitersPageState extends State<RecitersPage>
                         ),
                         const SizedBox(height: 20),
                         GestureDetector(
-                          onTap: () => setState(
-                              () => _autoPlay = !_autoPlay),
+                          onTap: () => _audio.toggleAutoPlay(),
                           child: Container(
                             padding:
                                 const EdgeInsets.symmetric(
