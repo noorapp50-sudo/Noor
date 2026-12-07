@@ -182,7 +182,7 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
 
     if (_phase == 'select') {
       return Scaffold(
-        backgroundColor: pageBg,
+        backgroundColor: noorPhotoBg(pageBg),
         body: SafeArea(
           child: Column(
             children: [
@@ -374,7 +374,7 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
         _savedProgress!.wordIndex == _wordIndex;
 
     return Scaffold(
-      backgroundColor: pageBg,
+      backgroundColor: noorPhotoBg(pageBg),
       body: SafeArea(
         child: Column(
           children: [

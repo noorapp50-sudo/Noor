@@ -103,7 +103,7 @@ class _HijriCalendarPageState extends State<HijriCalendarPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: NoorColors.bgA,
+        backgroundColor: noorPhotoBg(NoorColors.bgA),
         appBar: noorBar('التقويم الهجري والمناسبات'),
         body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
           Container(

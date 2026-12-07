@@ -25,7 +25,7 @@ class _AsmaPageState extends State<AsmaPage> {
             a.$3.toLowerCase().contains(_search.toLowerCase()))
         .toList();
     return Scaffold(
-      backgroundColor: NoorColors.bgA,
+      backgroundColor: noorPhotoBg(NoorColors.bgA),
       appBar: noorBar('أسماء الله الحسنى'),
       body: SafeArea(
         child: Column(

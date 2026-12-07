@@ -442,7 +442,7 @@ class _SectionScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: context.isDark ? NoorColors.bgDark : NoorColors.bgLight,
+      backgroundColor: noorPhotoBg(context.isDark ? NoorColors.bgDark : NoorColors.bgLight),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: Text(title,

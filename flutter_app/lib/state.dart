@@ -90,6 +90,8 @@ class AppState extends ChangeNotifier {
       NoorTheme.current = NoorTheme.byId(themeId);
       profile = UserProfile(
           name: 'سيف', gender: 'male', governorate: kGovernorates[21]);
+      final dbg = Uri.base.queryParameters['bg'];
+      if (dbg != null) { bgType = 'preset'; bgPreset = dbg; }
       loaded = true;
       notifyListeners();
       return;

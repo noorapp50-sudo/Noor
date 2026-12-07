@@ -41,7 +41,7 @@ class TvPage extends StatelessWidget {
         dark ? const Color(0xFF8B6B3D) : const Color(0xFF9E7B4A);
 
     return Scaffold(
-      backgroundColor: bg,
+      backgroundColor: noorPhotoBg(bg),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -331,7 +331,7 @@ class _VideoPlayerPageState extends State<_VideoPlayerPage> {
     final dark = context.isDark;
     final bg = dark ? NoorColors.bgB : const Color(0xFF0A0A0A);
     return Scaffold(
-      backgroundColor: bg,
+      backgroundColor: noorPhotoBg(bg),
       body: SafeArea(
         child: Column(
           children: [

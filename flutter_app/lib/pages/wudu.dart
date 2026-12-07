@@ -108,7 +108,7 @@ class _WuduPageState extends State<WuduPage> {
     final allDone = _completed.length == total;
 
     return Scaffold(
-      backgroundColor: bg,
+      backgroundColor: noorPhotoBg(bg),
       body: SafeArea(
         child: Column(
           children: [

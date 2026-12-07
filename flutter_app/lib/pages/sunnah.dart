@@ -62,8 +62,7 @@ class _SunnahPageState extends State<SunnahPage> {
         : const <Map<String, dynamic>>[];
 
     return Scaffold(
-      backgroundColor:
-          dark ? NoorColors.bgB : const Color(0xFFFDFBF0),
+      backgroundColor: noorPhotoBg(dark ? NoorColors.bgB : const Color(0xFFFDFBF0)),
       body: SafeArea(
         child: Column(
           children: [

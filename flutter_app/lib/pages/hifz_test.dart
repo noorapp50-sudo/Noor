@@ -574,8 +574,7 @@ class _HifzTestPageState extends State<HifzTestPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor:
-            _screen == 'question' ? const Color(0xFF160E05) : bg,
+        backgroundColor: noorPhotoBg(_screen == 'question' ? const Color(0xFF160E05) : bg),
         body: SafeArea(
           child: Column(
             children: [

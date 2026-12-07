@@ -100,7 +100,7 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
             .toList();
 
     return Scaffold(
-      backgroundColor: bg,
+      backgroundColor: noorPhotoBg(bg),
       body: SafeArea(
         child: Column(
           children: [

@@ -199,7 +199,7 @@ class _AdhanDiagnosticPageState extends State<AdhanDiagnosticPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: NoorColors.bgA,
+        backgroundColor: noorPhotoBg(NoorColors.bgA),
         appBar: AppBar(
           backgroundColor: NoorColors.bgA,
           foregroundColor: const Color(0xFFE8D9B8),

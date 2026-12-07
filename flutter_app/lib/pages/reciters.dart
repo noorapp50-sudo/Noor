@@ -510,7 +510,7 @@ class _RecitersPageState extends State<RecitersPage>
     final favsList = _favs.values.toList();
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      backgroundColor: noorPhotoBg(theme.scaffoldBackgroundColor),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -934,7 +934,7 @@ class _RecitersPageState extends State<RecitersPage>
   Widget _buildSurahs(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      backgroundColor: noorPhotoBg(theme.scaffoldBackgroundColor),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

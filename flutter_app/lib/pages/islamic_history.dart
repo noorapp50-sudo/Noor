@@ -127,7 +127,7 @@ class _IslamicHistoryPageState extends State<IslamicHistoryPage> {
         : (hasMoreChunks ? _era.total - _items.length : 0);
 
     return Scaffold(
-      backgroundColor: bg,
+      backgroundColor: noorPhotoBg(bg),
       body: SafeArea(
         child: Column(
           children: [

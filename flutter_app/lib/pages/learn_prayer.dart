@@ -433,7 +433,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
     final mutedColor = textColor.withValues(alpha: dark ? 0.5 : 0.45);
 
     return Scaffold(
-      backgroundColor: bg,
+      backgroundColor: noorPhotoBg(bg),
       body: SafeArea(
         child: _selectedPrayer == null
             ? _selector(bg, cardBg, border, textColor, mutedColor)

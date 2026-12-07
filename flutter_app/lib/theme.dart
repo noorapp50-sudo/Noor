@@ -109,7 +109,7 @@ class NoorFonts {
   static const quran = 'Scheherazade New';
 }
 
-ThemeData noorThemeData() {
+ThemeData noorThemeData({bool transparentScaffold = false}) {
   final t = NoorTheme.current;
   final scheme = ColorScheme(
     brightness: t.dark ? Brightness.dark : Brightness.light,
@@ -120,7 +120,7 @@ ThemeData noorThemeData() {
   );
   return ThemeData(
     useMaterial3: true, colorScheme: scheme,
-    scaffoldBackgroundColor: t.bg, fontFamily: NoorFonts.sans,
+    scaffoldBackgroundColor: transparentScaffold ? Colors.transparent : t.bg, fontFamily: NoorFonts.sans,
     splashFactory: InkRipple.splashFactory,
   );
 }
@@ -175,31 +175,42 @@ Color tg(int hex) {
 }
 
 PreferredSizeWidget noorBar(String t) => AppBar(
-      backgroundColor: NoorColors.bgA,
+      backgroundColor: Colors.transparent,
       foregroundColor: const Color(0xFFE8D9B8),
       elevation: 0,
+      scrolledUnderElevation: 0,
       automaticallyImplyLeading: false,
       centerTitle: false,
-      titleSpacing: 18,
+      toolbarHeight: 72,
+      titleSpacing: 20,
+      flexibleSpace: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: noorPhotoActive ? [Color(0xCC2B2113), Color(0xB314100A)] : [Color(0xFF2B2113), Color(0xFF14100A)]),
+          border: Border(bottom: BorderSide(color: Color(0x55E8C98F))),
+        ),
+      ),
       title: Text(t,
           style: const TextStyle(
-              fontFamily: 'Tajawal', fontWeight: FontWeight.w800, fontSize: 20, color: Color(0xFFE8C98F))),
+              fontFamily: 'Amiri', fontWeight: FontWeight.bold, fontSize: 26, color: Color(0xFFE8C98F))),
       actions: [
         Builder(
           builder: (c) => Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: () => Navigator.of(c).maybePop(),
               child: Container(
-                width: 38,
-                height: 38,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0x22C19A6B),
-                  border: Border.all(color: const Color(0x55C19A6B)),
+                  color: const Color(0x1FC19A6B),
+                  border: Border.all(color: const Color(0x66E8C98F)),
                 ),
-                child: const Icon(Icons.arrow_forward_rounded, size: 20, color: Color(0xFFE8C98F)),
+                child: const Icon(Icons.arrow_forward_rounded, size: 21, color: Color(0xFFE8C98F)),
               ),
             ),
           ),
@@ -207,3 +218,8 @@ PreferredSizeWidget noorBar(String t) => AppBar(
       ],
     );
 
+
+/// True while a photo background is active; page Scaffolds go transparent so
+/// the photo (drawn under the Navigator in main.dart) shows on every screen.
+bool noorPhotoActive = false;
+Color noorPhotoBg(Color c) => noorPhotoActive ? Colors.transparent : c;

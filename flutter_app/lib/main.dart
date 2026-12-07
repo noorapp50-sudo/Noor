@@ -88,11 +88,12 @@ class _NoorAppState extends State<NoorApp> {
     return AnimatedBuilder(
       animation: _state,
       builder: (context, _) {
+        noorPhotoActive = _state.hasBg;
         return MaterialApp(
           navigatorKey: appNavKey,
           title: 'نور — رفيقك الإسلامي الشامل',
           debugShowCheckedModeBanner: false,
-          theme: noorThemeData(),
+          theme: noorThemeData(transparentScaffold: _state.hasBg),
           locale: const Locale('ar'),
           supportedLocales: const [Locale('ar')],
           localizationsDelegates: const [
@@ -106,20 +107,36 @@ class _NoorAppState extends State<NoorApp> {
               data: MediaQuery.of(context).copyWith(
                 textScaler: TextScaler.linear(_state.fontScale),
               ),
-              child: child ?? const SizedBox.shrink(),
+              // The chosen photo sits under the whole Navigator, so every
+              // screen (tabs and pushed pages) shows it. A dark scrim keeps
+              // text readable.
+              child: Stack(children: [
+                if (_state.hasBg)
+                  Positioned.fill(
+                    child: _state.bgType == 'preset'
+                        ? Image.asset(_state.bgPresetAsset!, fit: BoxFit.cover)
+                        : Image.memory(
+                            base64Decode(_state.bgCustom.split(',').last),
+                            fit: BoxFit.cover),
+                  ),
+                if (_state.hasBg)
+                  const Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0x73000000), Color(0x99000000)],
+                        ),
+                      ),
+                    ),
+                  ),
+                Positioned.fill(child: child ?? const SizedBox.shrink()),
+              ]),
             ),
           ),
           home: Stack(
             children: [
-              // Full-screen background image (Settings → خلفية التطبيق).
-              if (_state.hasBg)
-                Positioned.fill(
-                  child: _state.bgType == 'preset'
-                      ? Image.asset(_state.bgPresetAsset!, fit: BoxFit.cover)
-                      : Image.memory(
-                          base64Decode(_state.bgCustom.split(',').last),
-                          fit: BoxFit.cover),
-                ),
               if (!_state.loaded)
                 const _LoadingScreen()
               else if (_state.profile == null)

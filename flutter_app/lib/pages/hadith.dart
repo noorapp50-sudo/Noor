@@ -1100,7 +1100,7 @@ class _HadithPageState extends State<HadithPage> {
     final dark = context.isDark;
     final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      backgroundColor: noorPhotoBg(theme.scaffoldBackgroundColor),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

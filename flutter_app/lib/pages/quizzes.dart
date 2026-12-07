@@ -218,7 +218,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
     };
 
     return Scaffold(
-      backgroundColor: bg,
+      backgroundColor: noorPhotoBg(bg),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

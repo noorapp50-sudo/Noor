@@ -30,11 +30,15 @@ String _fmt(double v) {
 
 Widget _panel(Widget child, {EdgeInsets? padding}) => Container(
       padding: padding ?? const EdgeInsets.all(14),
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [NoorColors.panel, NoorColors.panel2]),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0x55C19A6B)),
+        gradient: const LinearGradient(
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+            colors: [Color(0xFF2E2418), Color(0xFF1A140C)]),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0x40E8C98F)),
+        boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 16, offset: Offset(0, 7))],
       ),
       child: child,
     );
@@ -104,7 +108,7 @@ class _ZakatPageState extends State<ZakatPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: NoorColors.bgA,
+        backgroundColor: noorPhotoBg(NoorColors.bgA),
         appBar: _bar('حاسبة الزكاة'),
         body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 30), children: [
           _panel(Text(
@@ -320,7 +324,7 @@ class _QadaPageState extends State<QadaPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: NoorColors.bgA,
+        backgroundColor: noorPhotoBg(NoorColors.bgA),
         appBar: _bar('قضاء الفوائت'),
         body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 30), children: [
           _panel(Column(children: [
@@ -477,7 +481,7 @@ class _ReadingPlanPageState extends State<ReadingPlanPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: NoorColors.bgA,
+        backgroundColor: noorPhotoBg(NoorColors.bgA),
         appBar: _bar('خطة القراءة والختمة'),
         body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 30), children: [
           _panel(Column(children: [
