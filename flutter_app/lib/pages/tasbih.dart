@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -92,6 +93,9 @@ class _TasbihPageState extends State<TasbihPage> {
         _typeIndex = p.getInt('noor_tasbih_type_idx') ?? 0;
         _totals = _decode(p.getString('noor_tasbih_totals'));
         _counts = _decode(p.getString('noor_tasbih_counts'));
+        if (kIsWeb && Uri.base.queryParameters['demo'] == '1' && Uri.base.queryParameters['count'] != null) {
+          _counts = {_types[_typeIndex].id: int.tryParse(Uri.base.queryParameters['count']!) ?? 0};
+        }
       });
     });
   }
@@ -288,7 +292,7 @@ class _TasbihPageState extends State<TasbihPage> {
             ),
           ),
         ),
-        const SizedBox(height: 26),
+        const SizedBox(height: 72),
         Row(children: [
           _statTile('اليوم', '$_daily'),
           const SizedBox(width: 10),
