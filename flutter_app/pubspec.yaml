@@ -41,14 +41,23 @@ flutter:
   fonts:
     - family: Tajawal
       fonts:
-        - asset: assets/fonts/Tajawal-Regular.ttf
+        - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
           weight: 400
-        - asset: assets/fonts/Tajawal-Medium.ttf
+        - asset: assets/fonts/IBMPlexSansArabic-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Tajawal-Bold.ttf
+        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
           weight: 700
-        - asset: assets/fonts/Tajawal-Black.ttf
+        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
           weight: 900
+    - family: NoorDisplay
+      fonts:
+        - asset: assets/fonts/ReemKufi.ttf
+    - family: NoorTitle
+      fonts:
+        - asset: assets/fonts/ArefRuqaa-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/ArefRuqaa-Bold.ttf
+          weight: 700
     - family: Amiri
       fonts:
         - asset: assets/fonts/Amiri-Regular.ttf
@@ -65,6 +74,7 @@ flutter:
   assets:
     - assets/images/
     - assets/images/bg/
+    - assets/images/v2/
     - assets/images/prayer/
     - assets/images/wudu/
     - assets/icons/

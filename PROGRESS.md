@@ -27,3 +27,4 @@
 - Background playback: native foreground media notification (noor/media channel, play/pause + close) driven by NoorAudio.
 - applicationId changed to com.noor.noor.flutter so the Flutter build installs side by side with the original Capacitor app (com.noor.noor).
 - Fixes from on-device report: Prayer Guard ported natively (accessibility service + overlay, MethodChannel noor/guard, disclosure dialog, setPrayedStatus from tracker); Android detection no longer shows "Android only". Stats page rewritten to match Rankings.tsx (day scoring incl. azkar, "سجل الأيام" heatmap with months/weekdays/legend/all-days toggle, tasbih breakdown, quran completions/last surah/tadabbur tracking).
+- 13:05 design system v2: fonts (Plex Arabic, Reem Kufi, Aref Ruqaa), new splash (original logo), new Home hero with time-of-day AI bg
