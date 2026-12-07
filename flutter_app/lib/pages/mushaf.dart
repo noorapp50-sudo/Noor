@@ -722,7 +722,7 @@ class _MushafPage extends StatelessWidget {
             for (final item in plan) {
               if (item is int) {
                 final f = _fit(byLine[item]!, w, lineH);
-                if (!f.$2 && f.$1 < pageSize) pageSize = f.$1;
+                if ((isFirstPages || !f.$2) && f.$1 < pageSize) pageSize = f.$1;
               }
             }
             for (final item in plan) {
@@ -827,8 +827,8 @@ class _MushafPage extends StatelessWidget {
     final spaceW = base * 0.05;
     final minGaps = spaceW * (items.length - 1);
     final fit = _fit(words, w, h);
-    final short = fit.$2;
-    final size = short ? math.min(base, pageSize) : pageSize;
+    final short = page <= 2 ? true : fit.$2;
+    final size = (short && page > 2) ? math.min(base, pageSize) : pageSize;
     final scale = size / base;
     final row = <Widget>[];
     for (var i = 0; i < items.length; i++) {
