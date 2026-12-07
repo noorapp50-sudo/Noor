@@ -105,11 +105,13 @@ class _QiblaPageState extends State<QiblaPage> {
 
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF121B10), Color(0xFF0C1309), Color(0xFF080E06)],
+            colors: noorPhotoActive
+                ? const [Color(0x66121B10), Color(0x800C1309), Color(0x99080E06)]
+                : const [Color(0xFF121B10), Color(0xFF0C1309), Color(0xFF080E06)],
             stops: [0, 0.5, 1],
           ),
         ),

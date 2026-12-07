@@ -107,8 +107,12 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
             // Header
             Container(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-              decoration:
-                  BoxDecoration(border: Border(bottom: BorderSide(color: border))),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFF2B2113), Color(0xFF14100A)]),
+                border: const Border(bottom: BorderSide(color: Color(0x55E8C98F)))),
               child: Column(
                 children: [
                   Row(
@@ -134,10 +138,10 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
                           children: [
                             Text('قصص الأنبياء',
                                 style: TextStyle(
-                                    fontFamily: 'Tajawal',
-                                    fontSize: 20,
+                                    fontFamily: 'Amiri',
+                                    fontSize: 26,
                                     fontWeight: FontWeight.bold,
-                                    color: textPrimary)),
+                                    color: Color(0xFFE8C98F))),
                             Text(
                                 _metaLoading
                                     ? 'جارٍ التحميل...'
