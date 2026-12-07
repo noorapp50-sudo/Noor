@@ -21,6 +21,7 @@ import 'radio.dart';
 import 'tv.dart';
 import 'reciters.dart';
 import 'speed_reader.dart';
+import 'hifz_test.dart';
 
 /// المزيد — 1:1 port of MoreMenu.tsx
 class MorePage extends StatefulWidget {
@@ -166,6 +167,18 @@ class _MorePageState extends State<MorePage> {
               MaterialPageRoute(builder: (_) => const RecitersPage()));
         }
       });
+    } else if (demo == 'hifz') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          final q = Uri.base.queryParameters;
+          Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => HifzTestPage(
+                    demoScreen: q['hscreen'],
+                    demoSurah: int.tryParse(q['hsurah'] ?? '') ?? 1,
+                    demoTest: int.tryParse(q['htest'] ?? '') ?? 0,
+                  )));
+        }
+      });
     } else if (demo == 'speedreader') {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
@@ -197,6 +210,7 @@ class _MorePageState extends State<MorePage> {
       'القنوات الإسلامية' => const TvPage(),
       'القراء والاستماع' => const RecitersPage(),
       'قارئ التدبر الذكي' => const SpeedReaderPage(),
+      'اختبار الحفظ' => const HifzTestPage(),
       _ => _SectionScaffold(title: title),
     };
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
