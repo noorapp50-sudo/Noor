@@ -1234,7 +1234,7 @@ class _AboutCard extends StatelessWidget {
             const SizedBox(height: 12),
             InkWell(
               onTap: () => launchUrl(
-                  Uri.parse('https://noorapp10000-web.github.io/Noooooor/'),
+                  Uri.parse('https://orbiul.github.io/Noooooor/'),
                   mode: LaunchMode.externalApplication),
               child: const Text('سياسة الخصوصية',
                   style: TextStyle(
