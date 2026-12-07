@@ -2,7 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'theme.dart';
 import 'audio_service.dart';
-import 'pages/reciters.dart';
+import 'now_playing.dart';
 
 /// Global mini player — 1:1 port of MiniPlayer.tsx. Sits above the bottom
 /// nav and reflects the app-global NoorAudio service; tapping it opens the
@@ -32,7 +32,7 @@ class MiniPlayerBar extends StatelessWidget {
           child: GestureDetector(
             onTap: () {
               Navigator.of(context, rootNavigator: true).push(
-                  MaterialPageRoute(builder: (_) => const RecitersPage()));
+                  MaterialPageRoute(builder: (_) => const NowPlayingPage()));
             },
             child: Container(
               decoration: BoxDecoration(

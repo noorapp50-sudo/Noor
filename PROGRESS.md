@@ -50,3 +50,4 @@ Note: fonts.quran.ws QPC-v1 fonts differ byte-wise from quran.com's; data and fo
 - More v3: 21 new custom SVG icons (More + nav), ornamented tiles, floating pill bottom nav with gold active capsule.
 - More v5: prayer-rug icon, stronger star ornament, azkar category icons redrawn in same set.
 - Smoke job: added mushaf UI taps/swipes with screenshots (10-14) for visual review; still needs eyes on artifacts.
+- Full-screen player (lib/now_playing.dart): medallion, animated wave, RTL controls; mini player opens it. Web screenshot only, not emulator-tested.
