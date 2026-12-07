@@ -17,3 +17,7 @@
 - lib/mini_player.dart: 1:1 MiniPlayer.tsx port in the shell above the bottom nav — RTL progress bar, 8-pointed-star disc (CustomPainter), سورة + reciter, current time, gradient play/pause; tap opens the Reciters player.
 - lib/notifications_service.dart: port of notifications.ts via flutter_local_notifications — same ID scheme (day*10000+idx*100+type, daily 500000+slot), channels prayers/daily, 14 days of prayer reminders (20 min / 10 min / at time, Egyptian method, Egypt TZ), 30 days of daily messages at the user-chosen hour (13-21, default 17) with the 252 original messages ported to lib/daily_messages.dart. Settings toggles now actually reschedule; startup schedules all; tap routes map to shell tabs.
 - Android: manifest permissions (POST_NOTIFICATIONS, exact alarms, boot receiver, INTERNET, location), ScheduledNotificationReceiver + boot receiver, white 8-point-star ic_stat_noor drawable, app label نور.
+
+## First APK built — Dec 7 ~05:03 EET
+- build/app/outputs/flutter-apk/app-release.apk (~82MB, debug-signed, no minify). Build fixes: gradle heap/no-daemon (box has 2GB RAM), compileSdk 37, core desugaring, AAR-metadata check + lintVital disabled, CMake 3.22.1 installed (ninja). Build via android/gradlew assembleRelease --no-daemon with ANDROID_HOME=~/android-sdk JAVA_HOME=~/jdk17 and cmake bin on PATH.
+- Widget port still pending.
