@@ -52,6 +52,7 @@ class NoorIcons {
   static const wudu = 'noor_wudu';
   static const prayerSteps = 'noor_prayersteps';
 
+  static const tv = 'noor_tv';
   static const navHome = 'nav_home';
   static const navQuran = 'nav_quran';
   static const navAzkar = 'nav_azkar';

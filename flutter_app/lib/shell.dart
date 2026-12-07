@@ -92,26 +92,28 @@ class _ShellState extends State<Shell> {
         mainAxisSize: MainAxisSize.min,
         children: [
           const MiniPlayerBar(),
-          Container(
-        decoration: BoxDecoration(
-          color: context.noorCard.withValues(alpha: NoorColors.cardOpacity),
-          border: Border(
-            top: BorderSide(
-                color: context.noorBorder.withValues(alpha: 0.5), width: 1),
-          ),
-        ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 64,
-            child: Row(
-              children: [
-                for (var i = 0; i < _items.length; i++)
-                  Expanded(child: _navItem(i)),
-              ],
+          SafeArea(
+            top: false,
+            child: Container(
+              margin: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+              height: 68,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(30),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [context.noorCard, NoorColors.bgB],
+                ),
+                border: Border.all(color: NoorColors.primary.withValues(alpha: 0.28), width: 1),
+                boxShadow: [
+                  BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 24, offset: const Offset(0, 10)),
+                  BoxShadow(color: NoorColors.primary.withValues(alpha: 0.08), blurRadius: 18),
+                ],
+              ),
+              child: Row(children: [
+                for (var i = 0; i < _items.length; i++) Expanded(child: _navItem(i)),
+              ]),
             ),
-          ),
-        ),
           ),
         ],
       ),
@@ -120,8 +122,8 @@ class _ShellState extends State<Shell> {
 
   Widget _navItem(int i) {
     final active = _index == i;
-    final color =
-        active ? NoorColors.primary : context.noorMutedFg;
+    final gold = NoorColors.primary;
+    final muted = context.noorMutedFg;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => setState(() => _index = i),
@@ -129,26 +131,30 @@ class _ShellState extends State<Shell> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
-            padding: const EdgeInsets.all(6),
-            transform:
-                active ? (Matrix4.identity()..scale(1.08)) : Matrix4.identity(),
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
+            width: active ? 46 : 36,
+            height: active ? 36 : 30,
             decoration: BoxDecoration(
-              color: active
-                  ? NoorColors.primary.withValues(alpha: 0.12)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(18),
+              gradient: active
+                  ? LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [NoorColors.accentSoft, gold, NoorColors.accentDeep])
+                  : null,
+              boxShadow: active ? [BoxShadow(color: gold.withValues(alpha: 0.45), blurRadius: 14, offset: const Offset(0, 3))] : null,
             ),
-            child: NoorIcon(_items[i].$1, size: 22, color: color),
+            child: Center(
+              child: NoorIcon(_items[i].$1, size: active ? 22 : 21, color: active ? NoorColors.onAccent : muted),
+            ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 3),
           Text(
             _items[i].$2,
+            maxLines: 1,
             style: TextStyle(
               fontFamily: 'Tajawal',
               fontSize: 10,
               fontWeight: active ? FontWeight.bold : FontWeight.w500,
-              color: active ? color : color.withValues(alpha: 0.6),
+              color: active ? NoorColors.accentSoft : muted.withValues(alpha: 0.8),
             ),
           ),
         ],

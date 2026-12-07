@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
@@ -40,11 +41,11 @@ class _MorePageState extends State<MorePage> {
     (NoorIcons.hadith, 'الأحاديث الشريفة', 'أحاديث النبي ﷺ من كبار المصادر', [Color(0xFF2D6A4F), Color(0xFF1B4332)]),
     (NoorIcons.scroll, 'التاريخ الإسلامي', 'من السيرة النبوية حتى الدولة العثمانية', [Color(0xFF6B3A0F), Color(0xFF3D2008)]),
     (NoorIcons.islamicStar, 'قصص الأنبياء', 'قصص الأنبياء لابن كثير • تحقيق د. مصطفى عبد الواحد', [Color(0xFF1B4332), Color(0xFF0D2B1E)]),
-    (NoorIcons.duaHands, 'سنن النبي ﷺ', 'اقتداءً بهدي المصطفى في يومك', [Color(0xFF1B4332), Color(0xFF0D2B1E)]),
+    (NoorIcons.shieldHeart, 'سنن النبي ﷺ', 'اقتداءً بهدي المصطفى في يومك', [Color(0xFF1B4332), Color(0xFF0D2B1E)]),
     (NoorIcons.quranBook, 'الاختبارات الإسلامية', '5820 سؤال في 6 تخصصات شرعية', [Color(0xFF3A1A5C), Color(0xFF1E0D30)]),
     (NoorIcons.qiblaCompass, 'تحديد القبلة', 'بوصلة ذكية لاتجاه الكعبة المشرفة', [Color(0xFF1E4D7B), Color(0xFF0F2D4D)]),
     (NoorIcons.radio, 'الإذاعات الإسلامية', 'إذاعة القرآن الكريم وكبار القراء', [Color(0xFF5C3A7A), Color(0xFF3A1F52)]),
-    (NoorIcons.moon, 'القنوات الإسلامية', 'بث مباشر لقناة القرآن والسنة وغيرها', [Color(0xFF0F3D2E), Color(0xFF072218)]),
+    (NoorIcons.tv, 'القنوات الإسلامية', 'بث مباشر لقناة القرآن والسنة وغيرها', [Color(0xFF0F3D2E), Color(0xFF072218)]),
     (NoorIcons.islamicStar, 'أسماء الله الحسنى', '99 اسماً مع معانيها وشرحها', [Color(0xFF8B6340), Color(0xFF5C3E1E)]),
     (NoorIcons.headphones, 'القراء والاستماع', '50+ قارئ للقرآن الكريم', [Color(0xFF1A5C5C), Color(0xFF0D3B3B)]),
     (NoorIcons.smartReader, 'قارئ التدبر الذكي', 'تدبر القرآن كلمةً بكلمة', [Color(0xFF7A3A1E), Color(0xFF4D2310)]),
@@ -431,35 +432,88 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = NoorColors.primary;
-    return Material(
-      color: context.noorCard,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: context.noorBorder),
-            gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [c.withValues(alpha: 0.10), Colors.transparent]),
-          ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: c.withValues(alpha: 0.16), border: Border.all(color: c.withValues(alpha: 0.4))),
-              child: Center(child: NoorIcon(icon, size: 22, color: NoorColors.accentSoft)),
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 14, offset: const Offset(0, 6)),
+          BoxShadow(color: c.withValues(alpha: 0.05), blurRadius: 12),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(22),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Ink(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: c.withValues(alpha: 0.28)),
+              gradient: LinearGradient(
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+                colors: [Color.lerp(context.noorCard, c, 0.16)!, context.noorCard, NoorColors.bgB],
+                stops: const [0, 0.55, 1],
+              ),
             ),
-            const Spacer(),
-            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, fontSize: 15)),
-            const SizedBox(height: 2),
-            Text(desc.split(' • ').first, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, height: 1.3, color: context.noorMutedFg)),
-          ]),
+            child: Stack(children: [
+              Positioned.fill(child: CustomPaint(painter: _TileOrnament(c))),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(colors: [c.withValues(alpha: 0.35), c.withValues(alpha: 0.08)]),
+                      border: Border.all(color: NoorColors.accentSoft.withValues(alpha: 0.55), width: 1.2),
+                      boxShadow: [BoxShadow(color: c.withValues(alpha: 0.35), blurRadius: 14)],
+                    ),
+                    child: Center(child: NoorIcon(icon, size: 26, color: NoorColors.accentSoft)),
+                  ),
+                  const Spacer(),
+                  Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, fontSize: 15.5)),
+                  const SizedBox(height: 2),
+                  Text(desc.split(' • ').first, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, height: 1.3, color: context.noorMutedFg)),
+                ]),
+              ),
+            ]),
+          ),
         ),
       ),
     );
   }
+}
+
+class _TileOrnament extends CustomPainter {
+  final Color c;
+  _TileOrnament(this.c);
+  @override
+  void paint(Canvas canvas, Size s) {
+    // big faint 8-point star at the top-left corner (RTL: far side from the icon)
+    final ctr = Offset(s.width * 0.12, s.height * 0.12);
+    final p = Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = c.withValues(alpha: 0.13);
+    for (var k = 0; k < 2; k++) {
+      final path = Path();
+      for (var i = 0; i < 4; i++) {
+        final a = math.pi / 4 * (i * 2 + k) * 1.0 + k * math.pi / 4 * 0;
+        final pt = ctr + Offset(math.cos(a + k * math.pi / 4), math.sin(a + k * math.pi / 4)) * 46;
+        i == 0 ? path.moveTo(pt.dx, pt.dy) : path.lineTo(pt.dx, pt.dy);
+      }
+      path.close();
+      canvas.drawPath(path, p);
+    }
+    canvas.drawCircle(ctr, 32, p);
+    canvas.drawCircle(ctr, 20, p..color = c.withValues(alpha: 0.08));
+    // gold hairline along the bottom
+    final line = Paint()..shader = LinearGradient(colors: [Colors.transparent, c.withValues(alpha: 0.55), Colors.transparent]).createShader(Rect.fromLTWH(0, s.height - 2, s.width, 2));
+    canvas.drawRect(Rect.fromLTWH(14, s.height - 1.5, s.width - 28, 1.5), line);
+  }
+
+  @override
+  bool shouldRepaint(_TileOrnament o) => o.c != c;
 }
 
 class _MenuCard extends StatelessWidget {

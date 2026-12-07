@@ -47,3 +47,4 @@ Note: fonts.quran.ws QPC-v1 fonts differ byte-wise from quran.com's; data and fo
 - Photoreal tally counter: AI-generated asset (assets/images/v2/tally_brown.png) from user's reference photo, live LCD digits overlay. Theme engine added (brown default, green/beige entries, not exposed in Settings per user).
 - Tasbih restored to the approved gold tick-ring design (user: 'ارجع لده حلو اوي'). More page re-architected: search, 4 sections, 2-col tiles, unified gold icons.
 - Home: hero 470->400px, prayer name/countdown scaled to proportion, hijri adjust +/- restored.
+- More v3: 21 new custom SVG icons (More + nav), ornamented tiles, floating pill bottom nav with gold active capsule.
