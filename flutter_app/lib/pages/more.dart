@@ -54,17 +54,17 @@ class _MorePageState extends State<MorePage> {
     (NoorIcons.prayerSteps, 'قضاء الفوائت', 'تتبّع صلواتك وصيامك الفائت وسدّده', [Color(0xFF1E4D7B), Color(0xFF0A2D5C)]),
     (NoorIcons.quranBook, 'خطة القراءة والختمة', 'ورد يومي يوصلك لختمة القرآن في المدة التي تختارها', [Color(0xFF2D6A4F), Color(0xFF1B4332)]),
     (NoorIcons.islamicStar, 'أسماء الله الحسنى', '99 اسماً مع معانيها وشرحها', [Color(0xFF8B6340), Color(0xFF5C3E1E)]),
-    (NoorIcons.headphones, 'القراء والاستماع', '50+ قارئ للقرآن الكريم', [Color(0xFF1A5C5C), Color(0xFF0D3B3B)]),
+    (NoorIcons.headphones, 'القراء والاستماع', 'استمع للقرآن كاملاً بأصوات كبار القراء', [Color(0xFF1A5C5C), Color(0xFF0D3B3B)]),
     (NoorIcons.smartReader, 'قارئ التدبر الذكي', 'تدبر القرآن كلمةً بكلمة', [Color(0xFF7A3A1E), Color(0xFF4D2310)]),
   ];
 
   static const _features = <(String, String, List<Color>)>[
     (NoorIcons.quranBook, 'القرآن الكريم كاملاً', [Color(0xFF2D6A4F), Color(0xFF1B4332)]),
-    (NoorIcons.headphones, '+٣٠ قارئاً عالمياً', [Color(0xFF1A5C5C), Color(0xFF0D3B3B)]),
+    (NoorIcons.headphones, 'قراء القرآن الكريم', [Color(0xFF1A5C5C), Color(0xFF0D3B3B)]),
     (NoorIcons.duaHands, 'الأذكار والأدعية', [Color(0xFF5C3A7A), Color(0xFF3A1F52)]),
     (NoorIcons.tasbih, 'السبحة الإلكترونية', [Color(0xFF8B6340), Color(0xFF5C3E1E)]),
     (NoorIcons.hadith, 'الأحاديث — ٦ كتب', [Color(0xFF2D6A4F), Color(0xFF163828)]),
-    (NoorIcons.scroll, 'تفسير ميسر', [Color(0xFF7A5C1E), Color(0xFF4D3A10)]),
+    (NoorIcons.scroll, '٣ كتب تفسير بلا إنترنت', [Color(0xFF7A5C1E), Color(0xFF4D3A10)]),
     (NoorIcons.islamicStar, 'أسماء الله الحسنى', [Color(0xFF8B6340), Color(0xFF4D3210)]),
     (NoorIcons.qiblaCompass, 'بوصلة القبلة', [Color(0xFF1E4D7B), Color(0xFF102840)]),
     (NoorIcons.radio, 'الراديو والتلفزيون', [Color(0xFF5C3A7A), Color(0xFF2E1A42)]),
