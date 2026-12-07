@@ -34,3 +34,4 @@
 - Mushaf QCF: real KFGQPC per-page glyph fonts, printed header ornament; page 2 and 604 verified vs android.quran.com refs (structure matches). Pending: page flip, more page checks.
 - Mushaf: page flip (3D), p282 verified line-for-line vs print.
 - Azkar v2 + mushaf p1-2 centered layout.
+- Tasbih v3: 30 dhikr phrases, glossy misbaha beads + tassel.

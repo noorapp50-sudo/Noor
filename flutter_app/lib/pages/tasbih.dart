@@ -25,6 +25,24 @@ const _types = <_TasbihType>[
   _TasbihType('laila2', 'لا إله إلا الله',
       'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ لَهُ الْمُلْكُ', 10),
   _TasbihType('bism', 'البسملة', 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', 100),
+  _TasbihType('rabbi', 'اغفر لي', 'رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ', 100),
+  _TasbihType('sayyid', 'سيد الاستغفار', 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ', 100),
+  _TasbihType('yunus', 'دعاء ذي النون', 'لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ', 40),
+  _TasbihType('hayy', 'يا حي يا قيوم', 'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ', 100),
+  _TasbihType('kanz', 'كنز الجنة', 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ', 100),
+  _TasbihType('bakiyat', 'الباقيات الصالحات', 'سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ', 100),
+  _TasbihType('ibrahim', 'الصلاة الإبراهيمية', 'اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى سَيِّدِنَا مُحَمَّدٍ', 100),
+  _TasbihType('ridha', 'الرضا', 'رَضِيتُ بِاللَّهِ رَبًّا وَبِالإِسْلَامِ دِينًا وَبِمُحَمَّدٍ نَبِيًّا', 33),
+  _TasbihType('afw', 'دعاء العفو', 'اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي', 100),
+  _TasbihType('thabit', 'تثبيت القلب', 'يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ', 100),
+  _TasbihType('hasbuna', 'حسبنا الله', 'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ', 100),
+  _TasbihType('tawakkal', 'التوكل', 'تَوَكَّلْتُ عَلَى اللَّهِ', 100),
+  _TasbihType('subbuh', 'سبوح قدوس', 'سُبُّوحٌ قُدُّوسٌ رَبُّ الْمَلَائِكَةِ وَالرُّوحِ', 33),
+  _TasbihType('alhamd2', 'الحمد حمدا كثيرا', 'الْحَمْدُ لِلَّهِ حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ', 33),
+  _TasbihType('astaghfir2', 'استغفار الصباح', 'أَسْتَغْفِرُ اللَّهَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيَّ الْقَيُّومَ', 100),
+  _TasbihType('shukr', 'الشكر', 'اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ', 33),
+  _TasbihType('rahma', 'الرحمة', 'يَا أَرْحَمَ الرَّاحِمِينَ ارْحَمْنِي', 100),
+  _TasbihType('noor', 'نور الصلاة', 'اللَّهُمَّ اجْعَلْ فِي قَلْبِي نُورًا', 33),
 ];
 
 /// Tasbih — port of Tasbih.tsx: beads circle, tap button, type selector, stats.
@@ -500,19 +518,43 @@ class _TasbihRing extends CustomPainter {
     final ctr = s.center(Offset.zero);
     final r = s.width / 2 - 8;
     final rect = Rect.fromCircle(center: ctr, radius: r);
-    c.drawCircle(ctr, r, Paint()..style = PaintingStyle.stroke..strokeWidth = 8..color = gold.withValues(alpha: 0.14));
-    // tick marks
-    final ticks = limit <= 40 ? limit : 40;
-    for (var i = 0; i < ticks; i++) {
-      final a = -math.pi / 2 + 2 * math.pi * i / ticks;
-      final done = (i / ticks) < v;
-      final p1 = ctr + Offset(math.cos(a), math.sin(a)) * (r - 14);
-      final p2 = ctr + Offset(math.cos(a), math.sin(a)) * (r - 20);
-      c.drawLine(p1, p2, Paint()..strokeWidth = 1.5..color = gold.withValues(alpha: done ? 0.9 : 0.25));
+    c.drawCircle(ctr, r, Paint()..style = PaintingStyle.stroke..strokeWidth = 2..color = gold.withValues(alpha: 0.10));
+    // misbaha beads: glossy spheres on a string, done = gold, rest = dark amber
+    final n = limit <= 33 ? limit : 33;
+    final br = (2 * math.pi * (r - 6) / n / 2 * 0.8).clamp(3.0, 7.0);
+    final rr = r - 6;
+    c.drawCircle(ctr, rr, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = gold.withValues(alpha: 0.35));
+    for (var i = 0; i < n; i++) {
+      final a = -math.pi / 2 + 2 * math.pi * i / n;
+      final p = ctr + Offset(math.cos(a), math.sin(a)) * rr;
+      final done = (i / n) < v;
+      final base = done ? gold : (dark ? const Color(0xFF5A4630) : const Color(0xFFBBA27A));
+      final shader = RadialGradient(
+        center: const Alignment(-0.4, -0.45),
+        radius: 0.95,
+        colors: [Color.lerp(base, Colors.white, 0.7)!, base, Color.lerp(base, Colors.black, 0.55)!],
+        stops: const [0.0, 0.45, 1.0],
+      ).createShader(Rect.fromCircle(center: p, radius: br));
+      if (done) c.drawCircle(p, br + 3, Paint()..color = gold.withValues(alpha: 0.18)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
+      c.drawCircle(p, br, Paint()..shader = shader);
+    }
+    // imam bead + tassel at the top
+    final top = ctr + Offset(0, -rr);
+    final tg = Paint()..color = gold;
+    c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: top + Offset(0, -br - 9), width: 8, height: 18), const Radius.circular(4)), tg);
+    final tp = Path()
+      ..moveTo(top.dx - 4, top.dy - br - 18)
+      ..lineTo(top.dx + 4, top.dy - br - 18)
+      ..lineTo(top.dx + 6, top.dy - br - 40)
+      ..lineTo(top.dx - 6, top.dy - br - 40)
+      ..close();
+    c.drawPath(tp, Paint()..color = gold.withValues(alpha: 0.85));
+    for (var k = -2; k <= 2; k++) {
+      c.drawLine(Offset(top.dx + k * 2.4, top.dy - br - 40), Offset(top.dx + k * 3.2, top.dy - br - 52), Paint()..strokeWidth = 1.4..color = gold.withValues(alpha: 0.8));
     }
     if (v > 0) {
       c.drawArc(rect, -math.pi / 2, 2 * math.pi * v, false,
-          Paint()..style = PaintingStyle.stroke..strokeWidth = 8..strokeCap = StrokeCap.round..color = gold);
+          Paint()..style = PaintingStyle.stroke..strokeWidth = 2..strokeCap = StrokeCap.round..color = gold.withValues(alpha: 0.9));
     }
   }
 
