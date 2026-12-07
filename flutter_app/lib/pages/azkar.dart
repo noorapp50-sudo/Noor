@@ -351,6 +351,7 @@ class _ItemsView extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(category.title, style: const TextStyle(fontFamily: 'NoorTitle', fontSize: 22, fontWeight: FontWeight.bold, color: _gold, height: 1.4)),
                 Text(allDone ? 'أتممتها، تقبّل الله منك' : 'اضغط على الدائرة مع كل مرة', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: context.noorMutedFg)),
+                Text('المصدر: حصن المسلم، سعيد بن علي القحطاني', style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: context.noorMutedFg.withValues(alpha: 0.8))),
               ]),
             ),
           ]),

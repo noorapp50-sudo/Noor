@@ -90,3 +90,4 @@ google-chrome --headless=new --window-size=390,844 --virtual-time-budget=15000 -
 - 99 names: audio button in detail sheet (assets/audio/names/NN.m4a, hidden if missing); TTS list /downloads/tts_99_names.txt
 - Adhan: replaced Wikimedia placeholder with selectable voices (makkah, madinah, classic CC0, fajr) + per-voice channels + AdhanVoicePage
 - Adhan: added aaqib voice (CC BY-SA 4.0)
+- azkar: category source line
