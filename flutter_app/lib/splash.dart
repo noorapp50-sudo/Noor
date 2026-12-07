@@ -114,8 +114,11 @@ class _SplashScreenState extends State<SplashScreen>
                       scale: 0.6 + 0.4 * logoT,
                       child: Transform.rotate(
                         angle: (1 - logoT) * -0.5,
-                        child: Image.asset('assets/images/logo-transparent.png',
-                            width: 250, height: 250),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(48),
+                          child: Image.asset('assets/images/logo-full.png',
+                              width: 250, height: 250),
+                        ),
                       ),
                     ),
                   ),
