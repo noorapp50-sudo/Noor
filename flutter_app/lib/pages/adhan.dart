@@ -267,7 +267,7 @@ class AdhanVoicePage extends StatefulWidget {
 
 class _AdhanVoicePageState extends State<AdhanVoicePage> {
   final AudioPlayer _p = AudioPlayer();
-  String _voice = 'makkah';
+  String _voice = 'qatami';
   bool _fajrSpecial = true;
   String? _playing;
 
@@ -277,8 +277,8 @@ class _AdhanVoicePageState extends State<AdhanVoicePage> {
     SharedPreferences.getInstance().then((pr) {
       if (!mounted) return;
       setState(() {
-        _voice = pr.getString('adhan_voice') ?? 'makkah';
-        if (_voice == 'fajr') _voice = 'makkah';
+        _voice = pr.getString('adhan_voice') ?? 'qatami';
+        if (_voice == 'afasy_fajr') _voice = 'qatami';
         _fajrSpecial = (pr.getString('adhan_fajr_special') ?? 'on') == 'on';
       });
     });
@@ -325,13 +325,13 @@ class _AdhanVoicePageState extends State<AdhanVoicePage> {
             width: selected ? 1.6 : 1),
       ),
       child: ListTile(
-        onTap: id == 'fajr'
+        onTap: id == 'afasy_fajr'
             ? null
             : () {
                 setState(() => _voice = id);
                 _save('adhan_voice', id);
               },
-        leading: id == 'fajr'
+        leading: id == 'afasy_fajr'
             ? Icon(Icons.nightlight_round, color: NoorColors.primary)
             : Icon(
                 selected ? Icons.radio_button_checked : Icons.radio_button_off,
@@ -368,7 +368,7 @@ class _AdhanVoicePageState extends State<AdhanVoicePage> {
           padding: const EdgeInsets.all(16),
           children: [
             for (final id in NoorNotifications.adhanVoices.keys)
-              if (id != 'fajr') _row(id),
+              if (id != 'afasy_fajr') _row(id),
             const SizedBox(height: 8),
             SwitchListTile(
               value: _fajrSpecial,
@@ -383,7 +383,7 @@ class _AdhanVoicePageState extends State<AdhanVoicePage> {
                       fontWeight: FontWeight.bold,
                       color: context.noorFg)),
             ),
-            _row('fajr'),
+            _row('afasy_fajr'),
             const SizedBox(height: 12),
             Text(
                 'التسجيلات مفتوحة الترخيص ومصدر كل واحد مكتوب تحته. يتغير الصوت من تنبيه الصلاة القادم.',

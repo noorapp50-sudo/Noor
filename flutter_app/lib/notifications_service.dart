@@ -90,11 +90,15 @@ class NoorNotifications {
   /// Adhan voices: id -> (Arabic label, short credit). Files live in
   /// assets/audio/adhan/<id>.ogg and android res/raw/adhan_<id>.ogg.
   static const adhanVoices = <String, (String, String)>{
+    'qatami': ('الشيخ ناصر القطامي', 'archive.org، Adhan Notifications (Public Domain Mark، ترخيص غير موثق)'),
+    'imadi': ('الشيخ أحمد العمادي', 'archive.org، Adhan Notifications (Public Domain Mark، ترخيص غير موثق)'),
+    'hamathani': ('الشيخ ماجد الحمداني', 'archive.org، Adhan Notifications (Public Domain Mark، ترخيص غير موثق)'),
+    'slimane': ('الشيخ مختار حاج سليمان', 'archive.org، Adhan Notifications (Public Domain Mark، ترخيص غير موثق)'),
     'makkah': ('أذان مكة المكرمة', 'المسجد الحرام، تسجيل Seyfula Islam (CC BY 3.0)'),
     'madinah': ('أذان المدينة المنورة', 'المسجد النبوي، تسجيل ejaz215 (CC BY 3.0)'),
-    'aaqib': ('أذان عاقب عزيز', 'Atcovi, تسجيل منشور بترخيص CC BY-SA 4.0'),
+    'aaqib': ('أذان عاقب عزيز', 'Atcovi، تسجيل منشور بترخيص CC BY-SA 4.0'),
     'classic': ('أذان كلاسيكي', 'تسجيل Adam-synagda (CC0)'),
-    'fajr': ('أذان الفجر', 'Islamic Center Malmö (CC BY 3.0)'),
+    'afasy_fajr': ('أذان الفجر: مشاري العفاسي', 'archive.org، Adhan Notifications (Public Domain Mark، ترخيص غير موثق)'),
   };
 
   /// Voice to use for [prayer] given the user's choices.
@@ -102,10 +106,10 @@ class NoorNotifications {
     final prefs = await SharedPreferences.getInstance();
     if (prayer == 'Fajr' &&
         (prefs.getString('adhan_fajr_special') ?? 'on') == 'on') {
-      return 'fajr';
+      return 'afasy_fajr';
     }
-    final v = prefs.getString('adhan_voice') ?? 'makkah';
-    return (adhanVoices.containsKey(v) && v != 'fajr') ? v : 'makkah';
+    final v = prefs.getString('adhan_voice') ?? 'qatami';
+    return (adhanVoices.containsKey(v) && v != 'afasy_fajr') ? v : 'qatami';
   }
 
   static NotificationDetails adhanDetailsFor(String voice) {

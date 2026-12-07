@@ -91,3 +91,4 @@ google-chrome --headless=new --window-size=390,844 --virtual-time-budget=15000 -
 - Adhan: replaced Wikimedia placeholder with selectable voices (makkah, madinah, classic CC0, fajr) + per-voice channels + AdhanVoicePage
 - Adhan: added aaqib voice (CC BY-SA 4.0)
 - azkar: category source line
+- Adhan: archive.org set (qatami, imadi, hamathani, slimane, afasy fajr) added; fajr malmo removed
