@@ -76,3 +76,9 @@ google-chrome --headless=new --window-size=390,844 --virtual-time-budget=15000 -
 
 ## الاختبارات الإسلامية (Quizzes) — Dec 7 ~3:29 AM
 - lib/pages/quizzes.dart: 6 categories with original gradients, topics (97), 3 levels each, 20-question shuffled quizzes, answer reveal (green/red), source link to dorar.net, results screen with score bubbles + verdict + restart. quizzes.json (4.6MB, 5820 questions) bundled; one null answer tolerated like React.
+
+## الإذاعات الإسلامية (Radio) — Dec 7 ~3:32 AM
+- lib/pages/radio.dart: full vintage UI port — woodgrain + islamic-tile overlay painters, brand plate with speaker icon, VFD frequency display (phosphor green, needle on active station, ON AIR/STANDBY), 6 station cards (original names/urls/freqs) with vintage gold play button, spinning vinyl disc, animated EQ bars, footer. Audio via audioplayers with URL fallback chain. Station vintage SVG icons exist in original data but are never rendered — same here (assets kept anyway).
+
+## القنوات الإسلامية (TV) — Dec 7 ~3:32 AM
+- lib/pages/tv.dart: channel list (قرآن/سنة holol HLS), wifi notice, live-dot pulse, fullscreen player via video_player with mute/retry/status. video_player dep added.
