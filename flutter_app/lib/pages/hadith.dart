@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:intl/intl.dart' hide TextDirection;
+import '../clip_button.dart';
+import '../hadith_clips.dart';
 import '../theme.dart';
 import 'quran.dart' show normalizeArabic;
 
@@ -284,6 +286,11 @@ class _HadithCardState extends State<_HadithCard> {
                     textAlign: TextAlign.right,
                   );
                 }),
+                if (kHadithClips['${widget.book.slug}:${widget.hadith.n}'] != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: ClipButton(keys: ['audio/hadith/${kHadithClips['${widget.book.slug}:${widget.hadith.n}']}.ogg'], label: 'استمع إلى نص الحديث'),
+                  ),
               ],
             ),
           ),
