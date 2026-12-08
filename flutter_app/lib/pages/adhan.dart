@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../notifications_service.dart';
 import '../theme.dart';
+import '../ui_kit.dart';
 
 final GlobalKey<NavigatorState> appNavKey = GlobalKey<NavigatorState>();
 
@@ -313,66 +314,97 @@ class _AdhanVoicePageState extends State<AdhanVoicePage> {
   Widget _row(String id) {
     final info = NoorNotifications.adhanVoices[id]!;
     final selected = id == _voice;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: context.noorCard.withValues(alpha: NoorColors.cardOpacity),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-            color: selected
-                ? NoorColors.primary
-                : context.noorBorder.withValues(alpha: 0.5),
-            width: selected ? 1.6 : 1),
-      ),
-      child: ListTile(
-        onTap: () {
-          setState(() => _voice = id);
-          _save(widget.fajr ? 'adhan_fajr_voice' : 'adhan_voice', id);
-        },
-        leading: Icon(
-            selected ? Icons.radio_button_checked : Icons.radio_button_off,
-            color: NoorColors.primary),
-        title: Text(info.$1,
-            style: TextStyle(
-                fontFamily: 'Tajawal',
-                fontWeight: FontWeight.bold,
-                color: context.noorFg)),
-        subtitle: Text(info.$2,
-            style: TextStyle(
-                fontFamily: 'Tajawal',
-                fontSize: 11,
-                color: context.noorMutedFg)),
-        trailing: IconButton(
-          icon: Icon(_playing == id ? Icons.stop_circle : Icons.play_circle,
-              size: 32, color: NoorColors.primary),
-          onPressed: () => _preview(id),
+    final playing = _playing == id;
+    return GestureDetector(
+      onTap: () {
+        setState(() => _voice = id);
+        _save(widget.fajr ? 'adhan_fajr_voice' : 'adhan_voice', id);
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF2E2418), Color(0xFF1A140C)]),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: selected ? kGold : const Color(0x33E8C98F), width: selected ? 1.8 : 1),
+          boxShadow: selected ? const [BoxShadow(color: Color(0x33E8C98F), blurRadius: 14)] : null,
         ),
+        child: Row(children: [
+          Icon(selected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+              color: selected ? kGold : const Color(0x66E8C98F), size: 26),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(info.$1,
+                  style: const TextStyle(
+                      fontFamily: 'Tajawal', fontWeight: FontWeight.w800, fontSize: 15, color: kCream)),
+              if (selected)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: goldChip('الصوت المختار'),
+                ),
+            ]),
+          ),
+          GestureDetector(
+            onTap: () => _preview(id),
+            child: Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(colors: [Color(0xFFF1D9A0), Color(0xFFC19A6B)]),
+              ),
+              child: Icon(playing ? Icons.stop_rounded : Icons.play_arrow_rounded,
+                  size: 28, color: const Color(0xFF2A1A08)),
+            ),
+          ),
+        ]),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final ids = [
+      for (final id in NoorNotifications.adhanVoices.keys)
+        if (NoorNotifications.fajrVoiceIds.contains(id) == widget.fajr) id
+    ];
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(widget.fajr ? 'صوت أذان الفجر' : 'صوت الأذان',
-              style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
-        ),
-        body: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            for (final id in NoorNotifications.adhanVoices.keys)
-              if (NoorNotifications.fajrVoiceIds.contains(id) == widget.fajr) _row(id),
-            const SizedBox(height: 12),
-            Text(
-                'المصدر مكتوب تحت كل صوت. التسجيلات من مكتبة منشورة بلا ترخيص موثق. يتغير الصوت من تنبيه الصلاة القادم.',
-                style: TextStyle(
-                    fontFamily: 'Tajawal',
-                    fontSize: 12,
-                    color: context.noorMutedFg)),
-          ],
+        backgroundColor: noorPhotoBg(const Color(0xFF14100A)),
+        body: SafeArea(
+          bottom: false,
+          child: Column(children: [
+            NoorHero(
+              title: widget.fajr ? 'صوت أذان الفجر' : 'صوت الأذان',
+              subtitle: 'اسمع كل صوت واختر اللي يعجبك',
+              icon: Icons.volume_up_rounded,
+              chips: ['${ids.length} أصوات'],
+              onBack: () => Navigator.of(context).maybePop(),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 30),
+                children: [
+                  for (final id in ids) _row(id),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                        color: const Color(0xCC1A140C), borderRadius: BorderRadius.circular(14)),
+                    child: const Text(
+                        'التسجيلات من مكتبة Kiwifu/adhan-mp3 المنشورة بلا ترخيص موثق، للاستخدام الشخصي فقط. يتغير الصوت من تنبيه الصلاة القادم.',
+                        style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, height: 1.6, color: Color(0xFFD9C8A4))),
+                  ),
+                ],
+              ),
+            ),
+          ]),
         ),
       ),
     );
