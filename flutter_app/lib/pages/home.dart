@@ -1,5 +1,6 @@
 import 'home_tracker.dart';
 import 'dart:async';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'dart:ui' as ui;
 import 'package:adhan/adhan.dart';
@@ -11,6 +12,10 @@ import '../icons.dart';
 import '../state.dart';
 import '../daily_ayahs_data.dart';
 import '../app_scope.dart';
+import '../quran_meta.dart';
+import '../ui_kit.dart';
+import 'quran.dart' show SurahReader;
+import 'dart:convert' show jsonDecode;
 
 /// Home screen — 1:1 port of Home.tsx.
 class HomePage extends StatefulWidget {
@@ -136,6 +141,7 @@ class _HomePageState extends State<HomePage> {
         const SizedBox(height: 20),
         const DailyAyahCard(),
         const SizedBox(height: 20),
+        const ContinueReadingCard(),
         const HomeTracker(),
         const SizedBox(height: 8),
         _dhikrFooter(),
@@ -886,6 +892,96 @@ class DailyAyahCard extends StatelessWidget {
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   color: color)),
+        ),
+      ),
+    );
+  }
+}
+
+
+/// تابع قراءتك: jumps back to the saved bookmark (quran_bookmark).
+class ContinueReadingCard extends StatefulWidget {
+  const ContinueReadingCard({super.key});
+  @override
+  State<ContinueReadingCard> createState() => _ContinueReadingCardState();
+}
+
+class _ContinueReadingCardState extends State<ContinueReadingCard> {
+  int? _s, _a;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    var raw = (await SharedPreferences.getInstance()).getString('quran_bookmark');
+    final demo = kIsWeb ? Uri.base.queryParameters['bm'] : null; // screenshot helper: ?bm=2:255
+    if (demo != null) { final p = demo.split(':'); raw = '{"surah":${p[0]},"ayah":${p[1]}}'; }
+    if (raw == null || !mounted) return;
+    try {
+      final m = jsonDecode(raw) as Map<String, dynamic>;
+      final s = m['surah'] as int, a = m['ayah'] as int;
+      if (s >= 1 && s <= 114) setState(() { _s = s; _a = a; });
+    } catch (_) {}
+  }
+
+  String _ar(int n) => n.toString().split('').map((c) => '٠١٢٣٤٥٦٧٨٩'[int.parse(c)]).join();
+
+  @override
+  Widget build(BuildContext context) {
+    if (_s == null) return const SizedBox.shrink();
+    final meta = kSurahs[_s! - 1];
+    final state = AppScope.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: GestureDetector(
+        onTap: () async {
+          await Navigator.of(context).push(MaterialPageRoute(
+            builder: (ctx) => AppScope(
+              state: state,
+              child: Scaffold(
+                backgroundColor: noorPhotoBg(const Color(0xFF14100A)),
+                body: SafeArea(
+                  bottom: false,
+                  child: SurahReader(
+                    surah: meta,
+                    initialAyah: _a!,
+                    onBack: () => Navigator.of(ctx).pop(),
+                  ),
+                ),
+              ),
+            ),
+          ));
+          _load();
+        },
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: noorCardDeco(),
+          child: Row(children: [
+            Container(
+              width: 46,
+              height: 46,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(colors: [Color(0xFFF1D9A0), Color(0xFFC19A6B)]),
+              ),
+              child: const Icon(Icons.menu_book_rounded, color: Color(0xFF2A1A08)),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('تابع قراءتك',
+                    style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: kMuted)),
+                const SizedBox(height: 2),
+                Text('سورة ${meta.name} · الآية ${_ar(_a!)}',
+                    style: const TextStyle(
+                        fontFamily: 'Tajawal', fontSize: 16, fontWeight: FontWeight.w800, color: kCream)),
+              ]),
+            ),
+            const Icon(Icons.chevron_left_rounded, color: kGold, size: 28),
+          ]),
         ),
       ),
     );
