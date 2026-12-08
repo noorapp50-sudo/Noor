@@ -10,28 +10,31 @@ adb install -r noor-smoke.apk || { echo "INSTALL FAILED"; exit 1; }
 
 echo "=== launch 1: seed legacy localStorage (stands in for the original app) ==="
 adb shell am start -n $PKG/com.noor.noor.MainActivity --ez noor_seed_legacy true
-sleep 12
-adb shell am force-stop $PKG
-sleep 2
-
-# force-stop must leave no live process: a second `am start` on a running
-# instance only fires onNewIntent, so the hooks and the migration would never run.
-for i in $(seq 1 12); do
-  pid=$(adb shell pidof $PKG | tr -d '\r')
-  [ -z "$pid" ] && break
-  echo "force-stop: pid still alive ($pid), retry $i"
-  adb shell am force-stop $PKG
-  sleep 1
+for i in $(seq 1 20); do
+  adb shell "test -f /sdcard/Android/data/$PKG/files/seed_done.txt" 2>/dev/null && break
+  sleep 2
 done
-[ -n "${pid:-}" ] && { echo "FORCE-STOP FAILED, pid=$pid"; exit 1; }
+adb shell "test -f /sdcard/Android/data/$PKG/files/seed_done.txt" 2>/dev/null || { echo "SEED FAILED"; exit 1; }
+adb shell cat /sdcard/Android/data/$PKG/files/seed_done.txt
 adb shell rm -f /sdcard/Android/data/$PKG/files/migration_dump.json
+adb shell rm -f /sdcard/Android/data/$PKG/files/hooks_seen.txt
 
-echo "=== launch 2: update path — clear flag, run migration, dump prefs ==="
+echo "=== reboot: stands in for the update install — data persists, all processes die ==="
+adb reboot
+adb wait-for-device
+until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; do sleep 3; done
+sleep 5
+adb shell settings put global window_animation_scale 0.0
+adb shell settings put global transition_animation_scale 0.0
+adb shell settings put global animator_duration_scale 0.0
+
+echo "=== launch 2 (cold, the real update path): clear flag, run migration, dump prefs ==="
 adb shell am start -n $PKG/com.noor.noor.MainActivity --ez noor_unmigrate true --ez noor_run_migration true --ez noor_dump_prefs true
-for i in $(seq 1 25); do
+for i in $(seq 1 30); do
   adb shell "test -f /sdcard/Android/data/$PKG/files/migration_dump.json" 2>/dev/null && break
   sleep 2
 done
+sleep 28  # let the staggered dumps (15..40s) settle to the final state
 echo "=== diagnostics ==="
 adb shell ls -la /sdcard/Android/data/$PKG/files/ 2>&1
 adb pull /sdcard/Android/data/$PKG/files/hooks_seen.txt out/hooks_seen.txt 2>/dev/null && cat out/hooks_seen.txt

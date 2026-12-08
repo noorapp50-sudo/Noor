@@ -278,23 +278,29 @@ class MainActivity : FlutterActivity() {
             }, 400)
         }
         if (i.getBooleanExtra("noor_dump_prefs", false)) {
-            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                try {
-                    val prefs = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
-                    val out = org.json.JSONObject()
-                    for ((k, v) in prefs.all) {
-                        if (k.startsWith("flutter.")) out.put(k.removePrefix("flutter."), v)
-                    }
-                    java.io.File(getExternalFilesDir(null), "migration_dump.json").writeText(out.toString())
-                    android.util.Log.i("NoorMig", "dump written")
-                } catch (e: Exception) {
-                    android.util.Log.e("NoorMig", "dump failed", e)
+            // Staggered dumps: a cold launch runs the migration from Dart main
+            // with a bridge read that can take seconds; repeated overwrites
+            // guarantee the pulled file reflects the settled state.
+            val h = android.os.Handler(android.os.Looper.getMainLooper())
+            for (delay in longArrayOf(15000, 20000, 25000, 30000, 35000, 40000)) {
+                h.postDelayed({
                     try {
-                        java.io.File(getExternalFilesDir(null), "dump_error.txt")
-                            .writeText(e.toString())
-                    } catch (_: Exception) {}
-                }
-            }, 15000)
+                        val prefs = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+                        val out = org.json.JSONObject()
+                        for ((k, v) in prefs.all) {
+                            if (k.startsWith("flutter.")) out.put(k.removePrefix("flutter."), v)
+                        }
+                        java.io.File(getExternalFilesDir(null), "migration_dump.json").writeText(out.toString())
+                        android.util.Log.i("NoorMig", "dump written at " + delay)
+                    } catch (e: Exception) {
+                        android.util.Log.e("NoorMig", "dump failed", e)
+                        try {
+                            java.io.File(getExternalFilesDir(null), "dump_error.txt")
+                                .writeText(e.toString())
+                        } catch (_: Exception) {}
+                    }
+                }, delay)
+            }
         }
     }
 
@@ -331,6 +337,9 @@ class MainActivity : FlutterActivity() {
                     // mark migration done so the seed launch itself skips it
                     getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
                         .edit().putBoolean("flutter.legacy_migrated_v1", true).apply()
+                    try {
+                        java.io.File(getExternalFilesDir(null), "seed_done.txt").writeText("ok " + v.length)
+                    } catch (_: Exception) {}
                     android.os.Handler(android.os.Looper.getMainLooper()).post {
                         try { view.destroy() } catch (_: Exception) {}
                     }
