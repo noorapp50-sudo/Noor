@@ -268,7 +268,7 @@ class _QiblaPageState extends State<QiblaPage> {
       decoration: noorCardDeco(),
       child: Column(children: [
         Row(children: [
-          stat('\u202D${_ar(km.round())} كم', 'المسافة إلى مكة', Icons.route_rounded),
+          stat('${_ar(km.round())} كم', 'المسافة إلى مكة', Icons.route_rounded),
           Container(width: 1, height: 52, color: const Color(0x33E8C98F)),
           stat('\u202D${_ar(q.round())}°', 'زاوية القبلة', Icons.explore_rounded),
           Container(width: 1, height: 52, color: const Color(0x33E8C98F)),

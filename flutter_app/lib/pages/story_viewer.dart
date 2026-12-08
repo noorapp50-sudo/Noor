@@ -175,8 +175,7 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         if (_hasAudio)
           Row(children: [
-            Text(_fmt(_dur - _pos < Duration.zero ? Duration.zero : _dur - _pos),
-                style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: kMuted)),
+            Text(_fmt(_pos), style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: kMuted)),
             Expanded(
               child: SliderTheme(
                 data: SliderTheme.of(context).copyWith(
@@ -193,7 +192,8 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
                 ),
               ),
             ),
-            Text(_fmt(_pos), style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: kMuted)),
+            Text(_fmt(_dur - _pos < Duration.zero ? Duration.zero : _dur - _pos),
+                style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: kMuted)),
           ]),
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           _chipBtn(_auto ? 'تتابع تلقائي' : 'يدوي', Icons.playlist_play_rounded, _auto, () => setState(() => _auto = !_auto)),
