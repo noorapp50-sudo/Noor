@@ -204,6 +204,7 @@ const kQuranReciters = <(String, String)>[
   ('Abdullah_Basfar_192kbps', 'عبد الله بصفر'),
   ('Nasser_Alqatami_128kbps', 'ناصر القطامي'),
   ('Yasser_Ad-Dussary_128kbps', 'ياسر الدوسري'),
+  ('Saad_Al-Ghamdi_128kbps', 'سعد الغامدي'),
   ('Muhammad_Ayyoub_128kbps', 'محمد أيوب'),
   ('Muhammad_Jibreel_128kbps', 'محمد جبريل'),
   ('Mohammad_al_Tablaway_128kbps', 'محمد الطبلاوي'),
