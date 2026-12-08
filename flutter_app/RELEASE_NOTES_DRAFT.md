@@ -7,6 +7,7 @@ PERSONAL BUILD. DO NOT PUBLISH PUBLICLY.
 - Backgrounds `assets/images/bg/bg7` to `bg18` are Pinterest images. Personal build only. Remove or replace before any public release.
 - AI-generated scene images (`assets/images/stories`, `assets/images/history`, `assets/images/kaaba_cut.webp`). Generated with an image model, scenes only, no people or figures (checked visually, not machine-verified). Personal build only until licensing of the generator output is confirmed.
 - Sura-name font and header-frame: provenance is unconfirmed. Check the source and license before public release.
+- Wudu and prayer step images (`assets/images/wudu`, `assets/images/prayer`): AI-generated 3D-cartoon character (one consistent character, no camera gaze). Same status as the other AI images: personal build only until generator-output licensing is confirmed.
 
 ## What it is
 - Native Flutter rebuild of the Noor app. Fully offline except reciter audio, radio and TV.
