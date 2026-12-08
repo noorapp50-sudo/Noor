@@ -75,5 +75,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp noor-flutter.apk noor-v3.3.0-flutter.apk
-          gh release upload v3.3.0-flutter noor-v3.3.0-flutter.apk --clobber
+          cp noor-flutter.apk noor-v3.4.0-flutter.apk
+          gh release upload v3.4.0-flutter noor-v3.4.0-flutter.apk --clobber
