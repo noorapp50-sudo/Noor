@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../ui_kit.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../theme.dart';
 import '../icons.dart';
@@ -583,423 +584,173 @@ class _RadioPageState extends State<RadioPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
-    final pageBg = isDark
-        ? const [Color(0xFF2C1A06), Color(0xFF1A0D02), Color(0xFF0F0800)]
-        : const [Color(0xFFFAF4E4), Color(0xFFF5EDD5), const Color(0xFFEDE2C4)];
-
-    Color cardBorder(bool active) => isDark
-        ? Color(0xFFC8991A).withValues(alpha: active ? 0.5 : 0.15)
-        : Color(0xFFC19A6B).withValues(alpha: active ? 0.7 : 0.3);
-    Color nameColor(bool active) => isDark
-        ? (active ? const Color(0xFFE8C060) : const Color(0xFFC8991A))
-        : (active ? const Color(0xFF8B6340) : const Color(0xFF6B4A20));
-    Color subColor(bool active) => isDark
-        ? (active ? const Color(0xFFA08040) : const Color(0xFF5A4020))
-        : (active ? const Color(0xFF7A5A30) : const Color(0xFF9A7A50));
-    final freqColor =
-        isDark ? const Color(0xFF6B4500) : const Color(0xFFB08050);
-
+    _Station? active;
+    for (final st in _stations) {
+      if (st.id == _activeId) active = st;
+    }
+    final playing = _status == _Status.playing;
+    final statusText = active == null
+        ? 'اختر محطة لتبدأ الاستماع'
+        : _status == _Status.loading
+            ? 'جارٍ الاتصال بالبث...'
+            : _status == _Status.error
+                ? 'تعذّر الاتصال، جرّب محطة أخرى'
+                : 'بث مباشر الآن';
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: const Alignment(0.3, -1),
-            end: const Alignment(-0.3, 1),
-            colors: pageBg,
-            stops: isDark ? const [0.0, 0.4, 1.0] : const [0.0, 0.5, 1.0],
+      backgroundColor: noorPhotoBg(const Color(0xFF14100A)),
+      body: SafeArea(
+        bottom: false,
+        child: Column(children: [
+          NoorHero(
+            title: 'الإذاعات الإسلامية',
+            subtitle: 'استمع واخشع',
+            icon: Icons.radio_rounded,
+            chips: const ['٦ محطات', 'بث مباشر ٢٤/٧'],
+            onBack: () => Navigator.of(context).maybePop(),
           ),
-        ),
-        child: Stack(
-          children: [
-            Opacity(
-                opacity: 0.04,
-                child: CustomPaint(
-                    painter: _WoodPainter(),
-                    size: Size.infinite,
-                    child: const SizedBox.expand())),
-            Opacity(
-                opacity: 0.035,
-                child: CustomPaint(
-                    painter: _IslamicPainter(),
-                    size: Size.infinite,
-                    child: const SizedBox.expand())),
-            SafeArea(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 512),
-                  child: Column(
-                    children: [
-                      // Top bar: back + brand plate
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
-                        child: Row(
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
+              children: [
+                // now playing panel
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: noorCardDeco(active: true, radius: 28),
+                  child: Row(children: [
+                    Container(
+                      width: 62,
+                      height: 62,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0xFFF1D9A0), Color(0xFFC19A6B)]),
+                        boxShadow: const [
+                          BoxShadow(color: Color(0x66C19A6B), blurRadius: 16)
+                        ],
+                      ),
+                      child: Icon(
+                          playing ? Icons.graphic_eq_rounded : Icons.radio_rounded,
+                          size: 30,
+                          color: const Color(0xFF2A1A08)),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            GestureDetector(
-                              onTap: () => Navigator.of(context).maybePop(),
-                              child: Container(
-                                width: 36,
-                                height: 36,
+                            Text(active?.name ?? 'لا توجد محطة قيد التشغيل',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontFamily: 'Tajawal',
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFFF6EBD3))),
+                            const SizedBox(height: 4),
+                            Row(children: [
+                              Container(
+                                width: 8,
+                                height: 8,
                                 decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: isDark
-                                      ? const Color(0xFFC8991A)
-                                          .withValues(alpha: 0.15)
-                                      : const Color(0xFFC19A6B)
-                                          .withValues(alpha: 0.12),
-                                  border: Border.all(
-                                      color: isDark
-                                          ? const Color(0xFFC8991A)
-                                              .withValues(alpha: 0.3)
-                                          : const Color(0xFFC19A6B)
-                                              .withValues(alpha: 0.35)),
-                                ),
-                                child: Icon(Icons.arrow_back,
-                                    size: 20,
-                                    color: isDark
-                                        ? const Color(0xFFC8991A)
-                                        : const Color(0xFF8B6340)),
+                                    shape: BoxShape.circle,
+                                    color: playing
+                                        ? const Color(0xFF22C55E)
+                                        : _status == _Status.error
+                                            ? const Color(0xFFEF4444)
+                                            : const Color(0xFF8A7A5A)),
                               ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 16, vertical: 8),
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: isDark
-                                        ? const [
-                                            Color(0xFF2A1500),
-                                            Color(0xFF1A0D00)
-                                          ]
-                                        : const [
-                                            Color(0xFFFFFFFF),
-                                            Color(0xFFEBE6E0)
-                                          ],
-                                  ),
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                      color: isDark
-                                          ? const Color(0xFFC8991A)
-                                              .withValues(alpha: 0.25)
-                                          : const Color(0xFFC19A6B)
-                                              .withValues(alpha: 0.35)),
-                                  boxShadow: [
-                                    BoxShadow(
-                                        color: Colors.black.withValues(
-                                            alpha: isDark ? 0.4 : 0.08),
-                                        offset: const Offset(0, 2),
-                                        blurRadius: 8),
-                                  ],
-                                ),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text('الإذاعات الإسلامية',
-                                            style: TextStyle(
-                                                fontFamily: NoorFonts.sans,
-                                                fontWeight: FontWeight.w900,
-                                                fontSize: 16,
-                                                height: 1.2,
-                                                color: isDark
-                                                    ? const Color(0xFFE8C060)
-                                                    : const Color(
-                                                        0xFF6B4A20),
-                                                shadows: isDark
-                                                    ? const [
-                                                        Shadow(
-                                                            color: Color(
-                                                                0x80E8C060),
-                                                            blurRadius: 8)
-                                                      ]
-                                                    : null)),
-                                        const SizedBox(height: 2),
-                                        Text('ISLAMIC RADIO · استمع واخشع',
-                                            style: TextStyle(
-                                                fontSize: 10,
-                                                letterSpacing: 1,
-                                                color: isDark
-                                                    ? const Color(0xFF7A6030)
-                                                    : const Color(
-                                                        0xFF9A7050))),
-                                      ],
-                                    ),
-                                    NoorIcon('radio_speaker',
-                                        size: 32,
-                                        color: (isDark
-                                                ? const Color(0xFFC8991A)
-                                                : const Color(0xFF8B6340))
-                                            .withValues(alpha: 0.7)),
-                                  ],
-                                ),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(statusText,
+                                    style: const TextStyle(
+                                        fontFamily: 'Tajawal',
+                                        fontSize: 13,
+                                        color: Color(0xFFD9C8A4))),
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      _FrequencyDisplay(
-                          activeId: _activeId, isDark: isDark),
-                      // Section label
-                      Padding(
-                        padding:
-                            const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                        child: Row(
-                          children: [
-                            Expanded(
-                                child: Container(
-                                    height: 1,
-                                    decoration: const BoxDecoration(
-                                        gradient: LinearGradient(colors: [
-                                      Colors.transparent,
-                                      Color(0x4DC8991A),
-                                    ])))),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12),
-                              child: Text('اختر المحطة',
-                                  style: TextStyle(
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.bold,
-                                      letterSpacing: 3,
-                                      color: isDark
-                                          ? const Color(0xFF7A6030)
-                                          : const Color(0xFF8B6340))),
-                            ),
-                            Expanded(
-                                child: Container(
-                                    height: 1,
-                                    decoration: const BoxDecoration(
-                                        gradient: LinearGradient(colors: [
-                                      Color(0x4DC8991A),
-                                      Colors.transparent,
-                                    ])))),
-                          ],
-                        ),
-                      ),
-                      // Station cards
-                      Expanded(
-                        child: ListView(
-                          padding:
-                              const EdgeInsets.fromLTRB(16, 0, 16, 28),
-                          children: [
-                            for (final s in _stations) ...[
-                              Builder(builder: (_) {
-                                final isActive = _activeId == s.id;
-                                final stStatus =
-                                    isActive ? _status : null;
-                                final isPlaying = isActive &&
-                                    _status == _Status.playing;
-                                return GestureDetector(
-                                  onTap: () => _toggle(s),
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                        colors: isDark
-                                            ? (isActive
-                                                ? const [
-                                                    Color(0xFF3A1F00),
-                                                    Color(0xFF2A1500),
-                                                    Color(0xFF1F0F00)
-                                                  ]
-                                                : const [
-                                                    Color(0xFF2A1500),
-                                                    Color(0xFF1E0E00)
-                                                  ])
-                                            : (isActive
-                                                ? const [
-                                                    Color(0xFFFFF8E8),
-                                                    Color(0xFFFDF2D4)
-                                                  ]
-                                                : const [
-                                                    Color(0xFFFDFBF0),
-                                                    Color(0xFFF8F2DC)
-                                                  ]),
-                                        stops: isDark && isActive
-                                            ? const [0.0, 0.5, 1.0]
-                                            : null,
-                                      ),
-                                      borderRadius:
-                                          BorderRadius.circular(18),
-                                      border: Border.all(
-                                          color: cardBorder(isActive)),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black.withValues(
-                                              alpha: isDark
-                                                  ? (isActive
-                                                      ? 0.5
-                                                      : 0.3)
-                                                  : (isActive
-                                                      ? 0.12
-                                                      : 0.07)),
-                                          offset: Offset(
-                                              0, isActive ? 4 : 2),
-                                          blurRadius:
-                                              isActive ? 16 : 8,
-                                        ),
-                                      ],
-                                    ),
-                                    child: Column(
-                                      children: [
-                                        Padding(
-                                          padding:
-                                              const EdgeInsets.all(14),
-                                          child: Row(
-                                            children: [
-                                              _VintageBtn(
-                                                  status: stStatus),
-                                              const SizedBox(width: 12),
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment
-                                                          .start,
-                                                  children: [
-                                                    Row(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .end,
-                                                      children: [
-                                                        if (isPlaying)
-                                                          const Padding(
-                                                            padding: EdgeInsets
-                                                                .only(
-                                                                    right:
-                                                                        8),
-                                                            child:
-                                                                _AnalogEq(),
-                                                          ),
-                                                        Flexible(
-                                                          child: Text(
-                                                            s.name,
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis,
-                                                            style: TextStyle(
-                                                                fontFamily:
-                                                                    NoorFonts
-                                                                        .sans,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .bold,
-                                                                fontSize:
-                                                                    16,
-                                                                height:
-                                                                    1.2,
-                                                                color: nameColor(
-                                                                    isActive)),
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                    const SizedBox(
-                                                        height: 2),
-                                                    Text(s.subtitle,
-                                                        style: TextStyle(
-                                                            fontFamily:
-                                                                NoorFonts
-                                                                    .sans,
-                                                            fontSize: 12,
-                                                            color: subColor(
-                                                                    isActive)
-                                                                .withValues(
-                                                                    alpha:
-                                                                        0.9))),
-                                                    const SizedBox(
-                                                        height: 4),
-                                                    Text(s.freq,
-                                                        style: TextStyle(
-                                                            fontSize: 9,
-                                                            letterSpacing:
-                                                                1,
-                                                            color: freqColor
-                                                                .withValues(
-                                                                    alpha: isActive
-                                                                        ? 0.85
-                                                                        : 0.5))),
-                                                  ],
-                                                ),
-                                              ),
-                                              const SizedBox(width: 12),
-                                              _VinylDisc(
-                                                  spinning: isPlaying),
-                                            ],
-                                          ),
-                                        ),
-                                        if (isActive)
-                                          Container(
-                                            height: 1,
-                                            margin: const EdgeInsets
-                                                .fromLTRB(
-                                                12, 0, 12, 4),
-                                            decoration:
-                                                const BoxDecoration(
-                                              gradient: LinearGradient(
-                                                  colors: [
-                                                    Colors.transparent,
-                                                    Color(0x66C8991A),
-                                                    Colors.transparent,
-                                                  ]),
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              }),
-                              const SizedBox(height: 12),
-                            ],
-                            // Footer
-                            const SizedBox(height: 12),
-                            Row(
-                              mainAxisAlignment:
-                                  MainAxisAlignment.center,
-                              children: [
-                                Container(
-                                    width: 64,
-                                    height: 1,
-                                    color: const Color(0x33C8991A)),
-                                const Padding(
-                                  padding: EdgeInsets.symmetric(
-                                      horizontal: 12),
-                                  child: NoorIcon('radio_mosque_sm',
-                                      size: 16,
-                                      color: Color(0xFF7A6030)),
-                                ),
-                                Container(
-                                    width: 64,
-                                    height: 1,
-                                    color: const Color(0x33C8991A)),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Text('QURAN RADIO · بث مستمر ٢٤/٧',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                    fontSize: 10,
-                                    letterSpacing: 1,
-                                    color: const Color(0xFF5A4020)
-                                        .withValues(alpha: 0.6))),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                            ]),
+                          ]),
+                    ),
+                    if (playing) const _AnalogEq(),
+                  ]),
                 ),
-              ),
+                const SizedBox(height: 18),
+                for (final st in _stations) ...[
+                  Builder(builder: (_) {
+                    final isActive = _activeId == st.id;
+                    final isPlaying = isActive && _status == _Status.playing;
+                    final isLoading = isActive && _status == _Status.loading;
+                    return GestureDetector(
+                      onTap: () => _toggle(st),
+                      child: Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: noorCardDeco(active: isActive, radius: 22),
+                        child: Row(children: [
+                          Container(
+                            width: 56,
+                            height: 56,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: isActive
+                                  ? const LinearGradient(colors: [
+                                      Color(0xFFF1D9A0),
+                                      Color(0xFFC19A6B)
+                                    ])
+                                  : const LinearGradient(colors: [
+                                      Color(0xFF3A2D1B),
+                                      Color(0xFF241B10)
+                                    ]),
+                              border: Border.all(
+                                  color: const Color(0x80E8C98F), width: 1.2),
+                            ),
+                            child: isLoading
+                                ? const Padding(
+                                    padding: EdgeInsets.all(16),
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2.5,
+                                        color: Color(0xFF2A1A08)))
+                                : Icon(
+                                    isPlaying
+                                        ? Icons.stop_rounded
+                                        : Icons.play_arrow_rounded,
+                                    size: 30,
+                                    color: isActive
+                                        ? const Color(0xFF2A1A08)
+                                        : const Color(0xFFE8C98F)),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(st.name,
+                                      style: TextStyle(
+                                          fontFamily: 'Tajawal',
+                                          fontSize: 16.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: isActive
+                                              ? const Color(0xFFE8C98F)
+                                              : const Color(0xFFF6EBD3))),
+                                  const SizedBox(height: 3),
+                                  Text(st.subtitle,
+                                      style: const TextStyle(
+                                          fontFamily: 'Tajawal',
+                                          fontSize: 13,
+                                          color: Color(0xFFD9C8A4))),
+                                ]),
+                          ),
+                          if (isPlaying) const _AnalogEq(),
+                        ]),
+                      ),
+                    );
+                  }),
+                  const SizedBox(height: 12),
+                ],
+              ],
             ),
-          ],
-        ),
+          ),
+        ]),
       ),
     );
   }
