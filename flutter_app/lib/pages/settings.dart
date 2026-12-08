@@ -10,6 +10,7 @@ import '../notifications_service.dart';
 import 'adhan.dart';
 import '../state.dart';
 import '../theme.dart';
+import '../ui_kit.dart';
 
 /// الخصائص — 1:1 port of Settings.tsx
 
@@ -85,51 +86,18 @@ class _SettingsPageState extends State<SettingsPage> {
           hasBg ? Colors.transparent : (dark ? NoorColors.bgB : const Color(0xFFFDFBF5)),
       body: SafeArea(
         child: Column(children: [
-          Container(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFF2B2113), Color(0xF20F0C07)]),
-              border: Border(bottom: BorderSide(color: Color(0x55E8C98F))),
-            ),
-            child: Row(children: [
-              InkWell(
-                onTap: () => Navigator.of(context).pop(),
-                borderRadius: BorderRadius.circular(20),
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: const Color(0x1FC19A6B),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0x66E8C98F)),
-                  ),
-                  child: const Icon(Icons.chevron_left,
-                      size: 22, color: Color(0xFFE8C98F)),
-                ),
-              ),
-              const Spacer(),
-              Column(crossAxisAlignment: CrossAxisAlignment.end, children: const [
-                Text('الخصائص',
-                    style: TextStyle(
-                        fontFamily: 'Amiri',
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFFE8C98F))),
-                Text('خصّص التطبيق على ذوقك',
-                    style: TextStyle(
-                        fontFamily: 'Tajawal',
-                        fontSize: 12,
-                        color: Color(0x99E8D9B8))),
-              ]),
-            ]),
+          NoorHero(
+            title: 'الخصائص',
+            subtitle: 'خصّص التطبيق على ذوقك',
+            icon: Icons.tune_rounded,
+            chips: const ['التنبيهات', 'المظهر', 'نسخة احتياطية'],
+            onBack: () => Navigator.of(context).pop(),
           ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 20, 16, 112),
               children: [
+                _group('التنبيهات والصلاة', 'الأذان والإشعارات وحارس الأوقات', Icons.notifications_active_rounded),
                 _NotificationsSection(
                     sectionBg: sectionBg,
                     borderColor: borderColor,
@@ -142,6 +110,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     textColor: textColor,
                     subText: subText),
                 const SizedBox(height: 20),
+                _group('المظهر', 'حجم الخط والشفافية والخلفية', Icons.palette_rounded),
                 _FontSection(
                     sectionBg: sectionBg,
                     borderColor: borderColor,
@@ -160,6 +129,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     textColor: textColor,
                     subText: subText),
                 const SizedBox(height: 20),
+                _group('بياناتك', 'احفظ تقدّمك واسترجعه', Icons.cloud_sync_rounded),
                 _BackupSection(
                     sectionBg: sectionBg,
                     borderColor: borderColor,
@@ -188,6 +158,40 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 }
+
+Widget _group(String title, String sub, IconData icon) => Padding(
+      padding: const EdgeInsets.only(bottom: 12, top: 4),
+      child: Row(children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: const LinearGradient(colors: [Color(0xFFF1D9A0), Color(0xFFC19A6B)]),
+            boxShadow: const [BoxShadow(color: Color(0x55C19A6B), blurRadius: 10)],
+          ),
+          child: Icon(icon, size: 18, color: const Color(0xFF2A1A08)),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title,
+                style: const TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFFE8C98F),
+                    shadows: [Shadow(color: Color(0xCC000000), blurRadius: 8)])),
+            Text(sub,
+                style: const TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 12,
+                    color: Color(0xFFF1E6CF),
+                    shadows: [Shadow(color: Color(0xCC000000), blurRadius: 8)])),
+          ]),
+        ),
+      ]),
+    );
 
 class _SectionHeader extends StatelessWidget {
   final IconData icon;
@@ -1185,12 +1189,12 @@ class _BackgroundSection extends StatelessWidget {
                 color: subText)),
         const SizedBox(height: 8),
         GridView.count(
-          crossAxisCount: 3,
+          crossAxisCount: 4,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           mainAxisSpacing: 8,
           crossAxisSpacing: 8,
-          childAspectRatio: 9 / 14,
+          childAspectRatio: 0.62,
           children: kBgPresets.map((bg) {
             final selected = state.bgType == 'preset' && state.bgPreset == bg.$1;
             return InkWell(

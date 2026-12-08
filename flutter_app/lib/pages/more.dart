@@ -1136,13 +1136,13 @@ class _AboutCard extends StatelessWidget {
                     border: Border.all(color: const Color(0x44C19A6B)),
                   ),
                   child: const Text('Noor App  ·  الإصدار 3.3',
-                      style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, letterSpacing: 1.2, color: _gold)),
+                      style: TextStyle(fontFamily: 'Tajawal', fontSize: 13.5, letterSpacing: 1.0, color: _gold)),
                 ),
                 const SizedBox(height: 18),
                 const Text(
                   'رفيقك الإسلامي الشامل، صُمِّم لمساعدة المسلمين على تعزيز صلتهم بالله وإحياء سنة النبي ﷺ في حياتهم اليومية.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 14, height: 1.95, color: Color(0xCCE8D9B8)),
+                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 15, height: 1.95, color: Color(0xFFF1E6CF)),
                 ),
               ]),
             ),
@@ -1156,7 +1156,7 @@ class _AboutCard extends StatelessWidget {
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 12),
                   child: Text('مميزات التطبيق',
-                      style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, fontWeight: FontWeight.w800, color: _gold)),
+                      style: TextStyle(fontFamily: 'Tajawal', fontSize: 15, fontWeight: FontWeight.w800, color: _gold)),
                 ),
                 Expanded(child: Container(height: 1, color: const Color(0x33C19A6B))),
               ]),
@@ -1168,20 +1168,20 @@ class _AboutCard extends StatelessWidget {
                 physics: const NeverScrollableScrollPhysics(),
                 mainAxisSpacing: 10,
                 crossAxisSpacing: 10,
-                childAspectRatio: 2.75,
+                childAspectRatio: 2.35,
                 children: [
                   for (final f in features)
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(colors: [Color(0x1FC19A6B), Color(0x0AC19A6B)]),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0x2EC19A6B)),
+                        gradient: const LinearGradient(colors: [Color(0xFF2E2418), Color(0xFF1F170D)]),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: const Color(0x55E8C98F)),
                       ),
                       child: Row(children: [
                         Container(
-                          width: 32,
-                          height: 32,
+                          width: 36,
+                          height: 36,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: const Color(0x26C19A6B),
@@ -1194,7 +1194,7 @@ class _AboutCard extends StatelessWidget {
                           child: Text(f.$2,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, height: 1.3, fontWeight: FontWeight.w600, color: Color(0xE6E8D9B8))),
+                              style: const TextStyle(fontFamily: 'Tajawal', fontSize: 13, height: 1.3, fontWeight: FontWeight.w700, color: Color(0xFFF1E6CF))),
                         ),
                       ]),
                     ),
@@ -1214,12 +1214,12 @@ class _AboutCard extends StatelessWidget {
             ),
             child: Column(children: [
               const Text('تصميم وتطوير',
-                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: Color(0x99E8D9B8))),
+                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, color: Color(0xFFD9C8A4))),
               const SizedBox(height: 2),
               _goldText('سيف كامل',
                   const TextStyle(fontFamily: 'Amiri', fontSize: 30, fontWeight: FontWeight.w900, height: 1.25)),
               const Text('مطوّر تطبيق نُور',
-                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: Color(0x80E8D9B8))),
+                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: Color(0xFFD9C8A4))),
               const SizedBox(height: 14),
               InkWell(
                 borderRadius: BorderRadius.circular(20),
@@ -1241,7 +1241,7 @@ class _AboutCard extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               const Text('جميع الحقوق محفوظة © 2026',
-                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 10.5, color: Color(0x66E8D9B8))),
+                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: Color(0xFFB8A57F))),
             ]),
           ),
         ]),
