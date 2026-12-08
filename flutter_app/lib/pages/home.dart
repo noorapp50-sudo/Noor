@@ -195,8 +195,8 @@ class _HomePageState extends State<HomePage> {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0x66000000), Color(0x00000000), Color(0x99000000), Color(0xF20A0704)],
-              stops: [0.0, 0.3, 0.62, 1.0],
+              colors: [Color(0xB3000000), Color(0x33000000), Color(0x55000000), Color(0xB3000000), Color(0xF20A0704)],
+              stops: [0.0, 0.34, 0.5, 0.7, 1.0],
             ),
           ),
         ),
@@ -205,7 +205,14 @@ class _HomePageState extends State<HomePage> {
           child: Column(children: [
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               _roundArrow(Icons.chevron_right, () => setState(() => _dateOffset--)),
-              Column(children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+                decoration: BoxDecoration(
+                  color: const Color(0x8C140E06),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: const Color(0x4DE8C98A)),
+                ),
+                child: Column(children: [
                 Text(hijriLabel,
                     style: const TextStyle(
                         fontFamily: 'Tajawal',
@@ -220,12 +227,15 @@ class _HomePageState extends State<HomePage> {
                         fontSize: 12,
                         color: Color(0xCCFFFFFF),
                         shadows: [Shadow(blurRadius: 8, color: Colors.black54)])),
-              ]),
+              ])),
               _roundArrow(Icons.chevron_left, () => setState(() => _dateOffset++)),
             ]),
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                decoration: BoxDecoration(color: const Color(0x73140E06), borderRadius: BorderRadius.circular(16)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
                 _adjBtn('−', () => _changeHijriAdjust(-1)),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -234,7 +244,7 @@ class _HomePageState extends State<HomePage> {
                       style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: Color(0xCCFFFFFF))),
                 ),
                 _adjBtn('+', () => _changeHijriAdjust(1)),
-              ]),
+              ])),
             ),
             if (_dateOffset != 0)
               GestureDetector(
@@ -251,13 +261,17 @@ class _HomePageState extends State<HomePage> {
               ),
             const Spacer(),
             if (_dateOffset == 0 && next != null) ...[
-              const Text('الصلاة القادمة',
-                  style: TextStyle(
-                      fontFamily: 'Tajawal',
-                      fontSize: 14,
-                      letterSpacing: 0.5,
-                      color: Color(0xCCE8C98A))),
-              const SizedBox(height: 22),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                decoration: BoxDecoration(
+                  color: const Color(0x99140E06),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0x66E8C98A)),
+                ),
+                child: const Text('الصلاة القادمة',
+                    style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFFE8C98A))),
+              ),
+              const SizedBox(height: 10),
               ShaderMask(
                 shaderCallback: (r) => const LinearGradient(
                         colors: [Color(0xFFFFF1CC), Color(0xFFE8C98A), Color(0xFFC19A6B)])

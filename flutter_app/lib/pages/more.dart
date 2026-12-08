@@ -295,16 +295,18 @@ class _MorePageState extends State<MorePage> {
             Text(title, style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, fontSize: 16, color: NoorColors.accentSoft)),
           ]),
         ),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 10,
-          crossAxisSpacing: 10,
-          childAspectRatio: 1.22,
-          padding: EdgeInsets.zero,
-          children: [for (final i in idx) _Tile(icon: _menu[i].$1, label: _menu[i].$2, desc: _menu[i].$3, onTap: () => _openSection(_menu[i].$2))],
-        ),
+        LayoutBuilder(builder: (ctx, c) {
+          final w = (c.maxWidth - 10) / 2;
+          final h = w / 1.22;
+          Widget tile(int i, double width) => SizedBox(
+              width: width,
+              height: h,
+              child: _Tile(icon: _menu[i].$1, label: _menu[i].$2, desc: _menu[i].$3, onTap: () => _openSection(_menu[i].$2)));
+          return Wrap(spacing: 10, runSpacing: 10, children: [
+            for (var k = 0; k < idx.length; k++)
+              tile(idx[k], (idx.length.isOdd && k == idx.length - 1) ? c.maxWidth : w),
+          ]);
+        }),
       ]);
     }
 
@@ -1135,7 +1137,7 @@ class _AboutCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: const Color(0x44C19A6B)),
                   ),
-                  child: const Text('Noor App  ·  الإصدار 3.3',
+                  child: const Text('Noor App  ·  الإصدار 3.4',
                       style: TextStyle(fontFamily: 'Tajawal', fontSize: 13.5, letterSpacing: 1.0, color: _gold)),
                 ),
                 const SizedBox(height: 18),
