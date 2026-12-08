@@ -2,6 +2,7 @@ import 'home_tracker.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'dart:ui' as ui;
 import 'package:adhan/adhan.dart';
 import 'package:hijri/hijri_calendar.dart';
@@ -142,6 +143,7 @@ class _HomePageState extends State<HomePage> {
         const SizedBox(height: 20),
         const DailyAyahCard(),
         const SizedBox(height: 20),
+        const DailyHadithCard(),
         const ContinueReadingCard(),
         const NextOccasionCard(),
         const HomeTracker(),
@@ -1045,6 +1047,58 @@ class _NextOccasionCardState extends State<NextOccasionCard> {
             const Icon(Icons.chevron_left_rounded, color: kGold, size: 28),
           ]),
         ),
+      ),
+    );
+  }
+}
+
+
+/// One short, authentic hadith per day, taken from the bundled Bukhari/Muslim
+/// texts (matn only, chain omitted). Source book only, no hadith number.
+class DailyHadithCard extends StatefulWidget {
+  const DailyHadithCard({super.key});
+  @override
+  State<DailyHadithCard> createState() => _DailyHadithCardState();
+}
+
+class _DailyHadithCardState extends State<DailyHadithCard> {
+  Map<String, dynamic>? _h;
+  @override
+  void initState() {
+    super.initState();
+    rootBundle.loadString('assets/data/daily-hadith.json').then((raw) {
+      final l = (jsonDecode(raw) as List).cast<Map<String, dynamic>>();
+      final now = DateTime.now();
+      final doy = now.difference(DateTime(now.year, 1, 0)).inDays;
+      if (mounted) setState(() => _h = l[(doy + 3) % l.length]);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final h = _h;
+    if (h == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+        decoration: noorCardDeco(),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            const Icon(Icons.format_quote_rounded, color: kGold, size: 20),
+            const SizedBox(width: 6),
+            const Text('حديث اليوم', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, fontWeight: FontWeight.bold, color: kGold)),
+            const Spacer(),
+            Text(h['b'] as String, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kMuted)),
+          ]),
+          const SizedBox(height: 10),
+          const Text('عن النبي ﷺ', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: kMuted)),
+          const SizedBox(height: 4),
+          Text(h['t'] as String,
+              textAlign: TextAlign.center,
+              textDirection: ui.TextDirection.rtl,
+              style: const TextStyle(fontFamily: 'Scheherazade New', fontSize: 20, height: 1.9, color: kCream)),
+        ]),
       ),
     );
   }
