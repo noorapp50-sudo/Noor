@@ -17,6 +17,8 @@ import 'adhan.dart';
 import 'notif_settings.dart';
 import 'sunnah.dart';
 import 'prophet_stories.dart';
+import 'story_viewer.dart';
+import 'dart:convert';
 import 'islamic_history.dart';
 import 'wudu.dart';
 import 'learn_prayer.dart';
@@ -126,6 +128,41 @@ class _MorePageState extends State<MorePage> {
           Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const ProphetStoriesPage()));
         }
+      });
+    } else if (demo == 'storyview') {
+      // Screenshot helper: open the story viewer on one event, e.g.
+      // ?page=storyview&sid=adam&sidx=2
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        final qq = Uri.base.queryParameters;
+        final sid = qq['sid'] ?? 'adam';
+        final idx = int.tryParse(qq['sidx'] ?? '') ?? 2;
+        try {
+          final raw = await rootBundle.loadString('assets/data/prophet-$sid.json');
+          final ev = (jsonDecode(raw) as List).cast<Map<String, dynamic>>();
+          var name = sid;
+          try {
+            final meta = (jsonDecode(await rootBundle.loadString('assets/data/prophets-meta.json')) as List)
+                .cast<Map<String, dynamic>>();
+            name = meta.firstWhere((m) => m['id'] == sid, orElse: () => {'name': sid})['name'] as String;
+          } catch (_) {}
+          if (!mounted) return;
+          Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => StoryViewerPage(
+                    prophetId: sid,
+                    prophetName: name,
+                    events: ev,
+                    start: idx,
+                    audioDir: 'audio/prophets',
+                    audioKey: (e) =>
+                        'audio/prophets/${e['prophet']}_${(e['id'] as num).toInt().toString().padLeft(2, '0')}.ogg',
+                    imageKey: (e) {
+                      final n = (e['id'] as num).toInt();
+                      return '${e['prophet']}_${(n == 1 ? 2 : n).toString().padLeft(2, '0')}';
+                    },
+                    readPrefix: 'noor_story_read_$sid',
+                  )));
+        } catch (_) {}
       });
     } else if (demo == 'zakat' || demo == 'qada' || demo == 'plan') {
       WidgetsBinding.instance.addPostFrameCallback((_) {

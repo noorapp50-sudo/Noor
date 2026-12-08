@@ -32,6 +32,11 @@ for i in $(seq 1 25); do
   adb shell "test -f /sdcard/Android/data/$PKG/files/migration_dump.json" 2>/dev/null && break
   sleep 2
 done
+echo "=== diagnostics ==="
+adb shell ls -la /sdcard/Android/data/$PKG/files/ 2>&1
+adb pull /sdcard/Android/data/$PKG/files/hooks_seen.txt out/hooks_seen.txt 2>/dev/null && cat out/hooks_seen.txt
+adb pull /sdcard/Android/data/$PKG/files/dump_error.txt out/dump_error.txt 2>/dev/null && cat out/dump_error.txt
+adb logcat -d -t 300 2>/dev/null | grep -i "NoorMig\|AndroidRuntime\|FATAL" | tail -30
 adb pull /sdcard/Android/data/$PKG/files/migration_dump.json out/migration_dump.json || { echo "DUMP PULL FAILED"; exit 1; }
 echo "=== dump ==="
 cat out/migration_dump.json

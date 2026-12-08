@@ -79,7 +79,7 @@ class MainActivity : FlutterActivity() {
         setIntent(intent)
         // CI-only: a warm second launch lands here (singleTop), not in
         // onCreate, so the migration test hooks must run here too.
-        migrationTestHooks()
+        migrationTestHooks("newIntent")
     }
 
     override fun onResume() {
@@ -232,8 +232,20 @@ class MainActivity : FlutterActivity() {
     ///   migration (needed on warm launches, which skip Dart main()).
     /// noor_dump_prefs: 15s after launch, dump FlutterSharedPreferences to
     ///   files/migration_dump.json for adb pull.
-    private fun migrationTestHooks() {
+    private fun migrationTestHooks(from: String = "configure") {
         val i = intent ?: return
+        val seen = listOf("noor_unmigrate", "noor_seed_legacy", "noor_run_migration", "noor_dump_prefs")
+            .filter { i.getBooleanExtra(it, false) }
+        if (seen.isNotEmpty()) {
+            // CI diagnostics: prove the hooks ran, where, and with what extras.
+            try {
+                java.io.File(getExternalFilesDir(null), "hooks_seen.txt")
+                    .appendText("${'$'}{System.currentTimeMillis()} from=" + from + " hooks=" + seen.joinToString(",") + "\n")
+                android.util.Log.i("NoorMig", "hooks seen from=" + from + ": " + seen.joinToString(","))
+            } catch (e: Exception) {
+                android.util.Log.e("NoorMig", "marker write failed", e)
+            }
+        }
         if (i.getBooleanExtra("noor_unmigrate", false)) {
             getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
                 .edit()
@@ -267,7 +279,14 @@ class MainActivity : FlutterActivity() {
                         if (k.startsWith("flutter.")) out.put(k.removePrefix("flutter."), v)
                     }
                     java.io.File(getExternalFilesDir(null), "migration_dump.json").writeText(out.toString())
-                } catch (_: Exception) {}
+                    android.util.Log.i("NoorMig", "dump written")
+                } catch (e: Exception) {
+                    android.util.Log.e("NoorMig", "dump failed", e)
+                    try {
+                        java.io.File(getExternalFilesDir(null), "dump_error.txt")
+                            .writeText(e.toString())
+                    } catch (_: Exception) {}
+                }
             }, 15000)
         }
     }
