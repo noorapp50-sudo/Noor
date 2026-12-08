@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import '../theme.dart';
@@ -26,11 +27,20 @@ const _channels = <_Channel>[
 const _dhikr =
     'وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ وَلَا تَعَاوَنُوا عَلَى الْإِثْمِ وَالْعُدْوَانِ ۝ المائدة: 2';
 
+bool _demoPushed = false;
+
 class TvPage extends StatelessWidget {
   const TvPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    if (kIsWeb && Uri.base.queryParameters['tvplay'] == '1' && !_demoPushed) {
+      _demoPushed = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => _VideoPlayerPage(channel: _channels.first)));
+      });
+    }
     final dark = context.isDark;
     final bg = dark ? NoorColors.bgB : const Color(0xFFFDFBF0);
     final cardBg = dark ? NoorColors.bgA : Colors.white;
@@ -291,69 +301,39 @@ class _VideoPlayerPageState extends State<_VideoPlayerPage> {
       body: SafeArea(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _roundBtn(
-                      icon: Icons.close,
-                      onTap: () => Navigator.of(context).maybePop()),
-                  Column(
-                    children: [
-                      Text(widget.channel.name,
-                          style: const TextStyle(
-                              fontFamily: NoorFonts.sans,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                              color: Colors.white)),
-                      const SizedBox(height: 2),
-                      Row(
-                        children: [
-                          Container(
-                              width: 6,
-                              height: 6,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: _status == 'playing'
-                                    ? const Color(0xFF4ADE80)
-                                    : _status == 'error'
-                                        ? const Color(0xFFF87171)
-                                        : const Color(0xFFFACC15),
-                              )),
-                          const SizedBox(width: 6),
-                          Text(
-                            _status == 'playing'
-                                ? 'بث مباشر'
-                                : _status == 'error'
-                                    ? 'تعذّر التحميل'
-                                    : 'جارٍ التحميل',
-                            style: TextStyle(
-                                fontFamily: NoorFonts.sans,
-                                fontSize: 12,
-                                color: _status == 'playing'
-                                    ? const Color(0xFF4ADE80)
-                                    : _status == 'error'
-                                        ? const Color(0xFFF87171)
-                                        : const Color(0xFFFACC15)),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  _roundBtn(
-                      icon: _muted ? Icons.volume_off : Icons.volume_up,
-                      onTap: () {
-                        setState(() => _muted = !_muted);
-                        _ctrl?.setVolume(_muted ? 0 : 1);
-                      }),
-                ],
+            NoorHero(
+              title: widget.channel.name,
+              subtitle: _status == 'playing'
+                  ? 'بث مباشر الآن'
+                  : _status == 'error'
+                      ? 'تعذّر التحميل'
+                      : 'جارٍ التحميل...',
+              icon: Icons.live_tv_rounded,
+              chips: [if (_status == 'playing') 'مباشر'],
+              onBack: () => Navigator.of(context).maybePop(),
+              trailing: GestureDetector(
+                onTap: () {
+                  setState(() => _muted = !_muted);
+                  _ctrl?.setVolume(_muted ? 0 : 1);
+                },
+                child: Icon(_muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+                    size: 24, color: const Color(0xFFE8C98F)),
               ),
             ),
             Expanded(
-              child: Stack(
+              child: Container(
+                width: double.infinity,
+                margin: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                clipBehavior: Clip.antiAlias,
+                decoration: noorCardDeco(active: true, radius: 28),
+                child: Stack(
                 alignment: Alignment.center,
                 children: [
+                  Opacity(
+                    opacity: 0.35,
+                    child: Icon(Icons.live_tv_rounded,
+                        size: 84, color: widget.channel.grad.first),
+                  ),
                   if (_ctrl != null &&
                       _ctrl!.value.isInitialized)
                     Center(
@@ -441,26 +421,27 @@ class _VideoPlayerPageState extends State<_VideoPlayerPage> {
                               decoration: BoxDecoration(
                                 gradient: const LinearGradient(
                                     colors: [
-                                      Color(0xFF8B6340),
+                                      Color(0xFFF1D9A0),
                                       Color(0xFFC19A6B)
                                     ],
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight),
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter),
                                 borderRadius:
-                                    BorderRadius.circular(16),
+                                    BorderRadius.circular(22),
                               ),
                               child: const Text('إعادة المحاولة',
                                   style: TextStyle(
                                       fontFamily: NoorFonts.sans,
                                       fontWeight: FontWeight.bold,
-                                      fontSize: 14,
-                                      color: Colors.white)),
+                                      fontSize: 15,
+                                      color: Color(0xFF2A1A08))),
                             ),
                           ),
                         ],
                       ),
                     ),
                 ],
+              ),
               ),
             ),
           ],
