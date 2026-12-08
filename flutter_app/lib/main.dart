@@ -35,6 +35,7 @@ class _NoorAppState extends State<NoorApp> {
     super.initState();
     // Recover the original Capacitor app's data once before loading state, so
     // an in-place update keeps the user's tracker, azkar, tasbih and settings.
+    LegacyMigration.registerControl();
     LegacyMigration.run().then((_) => _state.load()).then((_) async {
       if (mounted) setState(() {});
       if (const bool.fromEnvironment('SMOKE')) {

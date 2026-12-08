@@ -9,8 +9,11 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private var engineRef: FlutterEngine? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        engineRef = flutterEngine
         migrationTestHooks()
         mediaChannel(flutterEngine)
         guardChannel(flutterEngine)
@@ -74,6 +77,9 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        // CI-only: a warm second launch lands here (singleTop), not in
+        // onCreate, so the migration test hooks must run here too.
+        migrationTestHooks()
     }
 
     override fun onResume() {
@@ -222,6 +228,8 @@ class MainActivity : FlutterActivity() {
     ///   localStorage, exactly where the Capacitor original kept it, and mark
     ///   the migration done so this first launch does not consume it.
     /// noor_unmigrate: clear the migration flag so the next launch migrates.
+    /// noor_run_migration: ask the running Dart isolate to re-run the
+    ///   migration (needed on warm launches, which skip Dart main()).
     /// noor_dump_prefs: 15s after launch, dump FlutterSharedPreferences to
     ///   files/migration_dump.json for adb pull.
     private fun migrationTestHooks() {
@@ -235,6 +243,20 @@ class MainActivity : FlutterActivity() {
         }
         if (i.getBooleanExtra("noor_seed_legacy", false)) {
             seedLegacyLocalStorage()
+        }
+        if (i.getBooleanExtra("noor_run_migration", false)) {
+            // Warm launches never re-execute Dart main(), so ask the running
+            // isolate to re-run the migration after the flag was cleared.
+            // On a cold launch the handler is not registered yet and Dart
+            // main() runs the migration itself; the error is swallowed.
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                try {
+                    engineRef?.let {
+                        MethodChannel(it.dartExecutor.binaryMessenger, "noor/migrate_ctl")
+                            .invokeMethod("run", null)
+                    }
+                } catch (_: Exception) {}
+            }, 400)
         }
         if (i.getBooleanExtra("noor_dump_prefs", false)) {
             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({

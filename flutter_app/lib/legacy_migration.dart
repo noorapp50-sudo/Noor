@@ -18,6 +18,24 @@ class LegacyMigration {
   static const _flag = 'legacy_migrated_v1';
   static const _attempts = 'legacy_migrate_attempts';
 
+  /// CI-only control channel: the migration test relaunches the app with an
+  /// intent that clears the flag and asks the running isolate to re-run the
+  /// migration (a warm second launch never re-executes main()). Inert unless
+  /// the native side passes the test-only intent extras.
+  static const _ctl = MethodChannel('noor/migrate_ctl');
+  static bool _ctlRegistered = false;
+  static void registerControl() {
+    if (_ctlRegistered) return;
+    _ctlRegistered = true;
+    _ctl.setMethodCallHandler((call) async {
+      if (call.method == 'run') {
+        await run();
+        return true;
+      }
+      return null;
+    });
+  }
+
   static Future<void> run() async {
     final p = await SharedPreferences.getInstance();
     if (p.getBool(_flag) == true) return;

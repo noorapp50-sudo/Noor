@@ -27,7 +27,7 @@ done
 adb shell rm -f /sdcard/Android/data/$PKG/files/migration_dump.json
 
 echo "=== launch 2: update path — clear flag, run migration, dump prefs ==="
-adb shell am start -n $PKG/com.noor.noor.MainActivity --ez noor_unmigrate true --ez noor_dump_prefs true
+adb shell am start -n $PKG/com.noor.noor.MainActivity --ez noor_unmigrate true --ez noor_run_migration true --ez noor_dump_prefs true
 for i in $(seq 1 25); do
   adb shell "test -f /sdcard/Android/data/$PKG/files/migration_dump.json" 2>/dev/null && break
   sleep 2
