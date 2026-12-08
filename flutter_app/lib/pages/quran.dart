@@ -870,6 +870,7 @@ class _SurahReaderState extends State<SurahReader> {
   List<String>? _ayahs; // raw uthmani texts
   String? _error;
   final Map<int, GlobalKey> _keys = {};
+  final ScrollController _readerCtrl = ScrollController();
   int? _selected;
   _ReaderMode _mode = _ReaderMode.normal;
   double _fontScale = 1.75;
@@ -897,6 +898,7 @@ class _SurahReaderState extends State<SurahReader> {
   @override
   void dispose() {
     _readComplete?.cancel();
+    _readerCtrl.dispose();
     _wordPlayer.dispose();
     _readPlayer.dispose();
     _jumpCtrl.dispose();
@@ -943,13 +945,39 @@ class _SurahReaderState extends State<SurahReader> {
     return raw;
   }
 
-  void _scrollToAyah(int n, {bool instant = false}) {
+  void _scrollToAyah(int n, {bool instant = false, int attempt = 0}) {
     final ctx = _keys[n]?.currentContext;
-    if (ctx == null) return;
-    Scrollable.ensureVisible(ctx,
-        duration: instant ? Duration.zero : const Duration(milliseconds: 400),
-        alignment: 0.3,
-        curve: Curves.easeInOut);
+    if (ctx != null) {
+      Scrollable.ensureVisible(ctx,
+          duration: instant ? Duration.zero : const Duration(milliseconds: 400),
+          alignment: 0.3,
+          curve: Curves.easeInOut);
+      return;
+    }
+    // Block not built yet (lazy list): walk toward it from the nearest built
+    // ayah, one viewport at a time, until its block exists.
+    if (attempt > 60 || !_readerCtrl.hasClients) return;
+    int? lo, hi;
+    for (final e in _keys.entries) {
+      if (e.value.currentContext == null) continue;
+      if (lo == null || e.key < lo) lo = e.key;
+      if (hi == null || e.key > hi) hi = e.key;
+    }
+    final pos = _readerCtrl.position;
+    if (lo == null || hi == null) {
+      pos.jumpTo((240 + ((n - 1) / _chunk) * 850.0 * (_fontScale / 1.75)).clamp(0.0, pos.maxScrollExtent));
+    } else {
+      double y(int k) {
+        final rb = _keys[k]!.currentContext!.findRenderObject() as RenderBox;
+        return rb.localToGlobal(Offset.zero).dy;
+      }
+      final ppa = hi > lo ? ((y(hi) - y(lo)).abs() / (hi - lo)).clamp(40.0, 400.0) : 140.0;
+      final near = (n - lo).abs() < (n - hi).abs() ? lo : hi;
+      final delta = (n - near) * ppa;
+      pos.jumpTo((pos.pixels + delta - (delta > 0 ? 0 : 300)).clamp(0.0, pos.maxScrollExtent));
+    }
+    WidgetsBinding.instance.addPostFrameCallback(
+        (_) { if (mounted) _scrollToAyah(n, instant: instant, attempt: attempt + 1); });
   }
 
   Future<void> _setFontScale(double v) async {
@@ -1446,19 +1474,27 @@ class _SurahReaderState extends State<SurahReader> {
         ));
   }
 
+  static const int _chunk = 6; // ayahs per lazily built block
+
   Widget _buildReader() {
     final s = widget.surah;
     final fontPx = _fontScale * 16;
-    return ListView(
+    final total = _ayahs!.length;
+    final chunks = (total + _chunk - 1) ~/ _chunk;
+    final cardColor = context.noorCard.withValues(alpha: NoorColors.cardOpacity);
+    return ListView.builder(
+      controller: _readerCtrl,
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-      children: [
-        Container(
-          decoration: BoxDecoration(
-            color: context.noorCard.withValues(alpha: NoorColors.cardOpacity),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Column(
-            children: [
+      itemCount: chunks + 2,
+      itemBuilder: (ctx, i) {
+        if (i == 0) {
+          return Container(
+            decoration: BoxDecoration(
+              color: cardColor,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+            ),
+            child: Column(
+              children: [
               const SizedBox(height: 10),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -1498,15 +1534,18 @@ class _SurahReaderState extends State<SurahReader> {
                         color: context.noorFg)),
               ],
               const SizedBox(height: 12),
-              // Ayah flow — one continuous rich text like the mushaf.
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text.rich(
-                  TextSpan(children: _buildAyahSpans()),
-                  textAlign: TextAlign.center,
-                  textDirection: TextDirection.rtl,
-                ),
-              ),
+              ],
+            ),
+          );
+        }
+        if (i == chunks + 1) {
+          return Container(
+            decoration: BoxDecoration(
+              color: cardColor,
+              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(16)),
+            ),
+            child: Column(
+              children: [
               const SizedBox(height: 12),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -1519,14 +1558,26 @@ class _SurahReaderState extends State<SurahReader> {
                 ]),
               ),
               const SizedBox(height: 10),
-            ],
+              ],
+            ),
+          );
+        }
+        final from = (i - 1) * _chunk + 1;
+        final to = (from + _chunk - 1).clamp(1, total);
+        return Container(
+          color: cardColor,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text.rich(
+            TextSpan(children: _buildAyahSpans(from, to)),
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.rtl,
           ),
-        ),
-      ],
+        );
+      },
     );
   }
 
-  List<InlineSpan> _buildAyahSpans() {
+  List<InlineSpan> _buildAyahSpans(int from, int to) {
     final ayahs = _ayahs!;
     final fontPx = _fontScale * 16;
     final base = TextStyle(
@@ -1536,7 +1587,7 @@ class _SurahReaderState extends State<SurahReader> {
       color: context.noorFg,
     );
     final spans = <InlineSpan>[];
-    for (var n = 1; n <= ayahs.length; n++) {
+    for (var n = from; n <= to; n++) {
       final isSelected = _selected == n;
       final isBookmarked = _bookmark != null &&
           _bookmark!['surah'] == widget.surah.number &&
