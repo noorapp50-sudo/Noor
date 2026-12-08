@@ -35,6 +35,12 @@ done
 echo "=== diagnostics ==="
 adb shell ls -la /sdcard/Android/data/$PKG/files/ 2>&1
 adb pull /sdcard/Android/data/$PKG/files/hooks_seen.txt out/hooks_seen.txt 2>/dev/null && cat out/hooks_seen.txt
+echo "=== resumed activity ==="
+adb shell "dumpsys activity activities | grep -i mResumedActivity"
+echo "=== processes ==="
+adb shell "ps -A | grep -i noor"
+echo "=== logcat NoorMig ==="
+adb logcat -d > out/logcat_full.txt 2>&1; grep -i "NoorMig\|AndroidRuntime\|FATAL" out/logcat_full.txt | tail -40
 adb pull /sdcard/Android/data/$PKG/files/dump_error.txt out/dump_error.txt 2>/dev/null && cat out/dump_error.txt
 adb logcat -d -t 300 2>/dev/null | grep -i "NoorMig\|AndroidRuntime\|FATAL" | tail -30
 adb pull /sdcard/Android/data/$PKG/files/migration_dump.json out/migration_dump.json || { echo "DUMP PULL FAILED"; exit 1; }

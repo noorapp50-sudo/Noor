@@ -75,6 +75,13 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
+        // CI diagnostics: prove (or disprove) that a warm second launch fires
+        // onNewIntent, before anything can swallow it.
+        try {
+            java.io.File(getExternalFilesDir(null), "hooks_seen.txt")
+                .appendText(System.currentTimeMillis().toString() + " onNewIntent extras=" + (intent.extras?.keySet()?.toString() ?: "null") + "\n")
+        } catch (_: Exception) {}
+        android.util.Log.e("NoorMig", "onNewIntent fired extras=" + (intent.extras?.keySet()?.toString() ?: "null"))
         super.onNewIntent(intent)
         setIntent(intent)
         // CI-only: a warm second launch lands here (singleTop), not in
@@ -240,7 +247,7 @@ class MainActivity : FlutterActivity() {
             // CI diagnostics: prove the hooks ran, where, and with what extras.
             try {
                 java.io.File(getExternalFilesDir(null), "hooks_seen.txt")
-                    .appendText("${'$'}{System.currentTimeMillis()} from=" + from + " hooks=" + seen.joinToString(",") + "\n")
+                    .appendText(System.currentTimeMillis().toString() + " from=" + from + " hooks=" + seen.joinToString(",") + "\n")
                 android.util.Log.i("NoorMig", "hooks seen from=" + from + ": " + seen.joinToString(","))
             } catch (e: Exception) {
                 android.util.Log.e("NoorMig", "marker write failed", e)
