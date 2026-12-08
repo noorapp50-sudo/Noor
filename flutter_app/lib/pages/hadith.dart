@@ -180,23 +180,19 @@ class _HadithCardState extends State<_HadithCard> {
     const gold = Color(0xFFC19A6B);
     final hl = widget.highlighted;
     return Container(
-      decoration: BoxDecoration(
-        color: gold.withValues(alpha: hl ? (dark ? 0.12 : 0.10) : (dark ? 0.04 : 0.03)),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-            color: gold.withValues(
-                alpha: hl ? (dark ? 0.45 : 0.40) : (dark ? 0.18 : 0.20))),
-        boxShadow: hl
-            ? [BoxShadow(color: gold.withValues(alpha: 0.25), blurRadius: 0, spreadRadius: 2)]
-            : null,
-      ),
+      decoration: noorCardDeco(active: hl, radius: 22),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-              height: 3,
-              color: widget.book.iconBg.withValues(alpha: dark ? 0.8 : 0.7)),
+              height: 4,
+              decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: [
+                widget.book.iconBg.withValues(alpha: 0.9),
+                const Color(0xFFE8C98F).withValues(alpha: 0.6),
+                widget.book.iconBg.withValues(alpha: 0.9),
+              ]))),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -205,27 +201,37 @@ class _HadithCardState extends State<_HadithCard> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: gold.withValues(alpha: dark ? 0.15 : 0.12),
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(
-                            color: gold.withValues(alpha: dark ? 0.35 : 0.30)),
-                      ),
-                      child: Text(
-                        'حديث ${_arNum(widget.hadith.n)}',
-                        style: TextStyle(
-                          fontFamily: NoorFonts.sans,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: dark
-                              ? const Color(0xFFE8C98A)
-                              : const Color(0xFF7A4F1E),
+                    Row(children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: const LinearGradient(
+                              begin: Alignment.topRight,
+                              end: Alignment.bottomLeft,
+                              colors: [Color(0xFF3A2C18), Color(0xFF1B140B)]),
+                          border: Border.all(color: kGold, width: 1.2),
+                          boxShadow: const [
+                            BoxShadow(color: Color(0x44C19A6B), blurRadius: 10)
+                          ],
                         ),
+                        child: Text(_arNum(widget.hadith.n),
+                            style: const TextStyle(
+                                fontFamily: NoorFonts.sans,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFFE8C98F))),
                       ),
-                    ),
+                      const SizedBox(width: 10),
+                      Text('حديث رقم ${_arNum(widget.hadith.n)}',
+                          style: const TextStyle(
+                              fontFamily: NoorFonts.sans,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFFC19A6B))),
+                    ]),
                     Row(
                       children: [
                         _iconBtn(
@@ -261,11 +267,9 @@ class _HadithCardState extends State<_HadithCard> {
                 Builder(builder: (_) {
                   final base = TextStyle(
                     fontFamily: NoorFonts.serif,
-                    fontSize: 14,
-                    height: 2.2 / 1.0,
-                    color: dark
-                        ? Colors.white.withValues(alpha: 0.88)
-                        : const Color(0xFF1E140A).withValues(alpha: 0.88),
+                    fontSize: 16,
+                    height: 2.1,
+                    color: const Color(0xFFF1E6CF),
                   );
                   final mark = base.copyWith(
                     backgroundColor: gold.withValues(alpha: 0.35),
@@ -438,27 +442,17 @@ class _SearchResultsState extends State<_SearchResults> {
               style: TextStyle(
                   fontFamily: NoorFonts.sans,
                   fontSize: 14,
-                  color: dark
-                      ? const Color(0xFFC19A6B).withValues(alpha: 0.5)
-                      : const Color(0xFF643C14).withValues(alpha: 0.5))),
+                  color: const Color(0xFFE8C98F))),
         ),
       );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Text(
-            '${_arNum(_results.length)}${_results.length >= _kSearchLimit ? '+' : ''} نتيجة',
-            textAlign: TextAlign.right,
-            style: TextStyle(
-                fontFamily: NoorFonts.sans,
-                fontSize: 12,
-                color: dark
-                    ? const Color(0xFFC19A6B).withValues(alpha: 0.5)
-                    : const Color(0xFF643C14).withValues(alpha: 0.5)),
-          ),
+        Align(
+          alignment: Alignment.centerRight,
+          child: goldChip(
+              '${_arNum(_results.length)}${_results.length >= _kSearchLimit ? '+' : ''} نتيجة'),
         ),
         const SizedBox(height: 12),
         for (final r in _results) ...[
@@ -468,24 +462,26 @@ class _SearchResultsState extends State<_SearchResults> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (widget.book == null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4, right: 4),
-                    child: Row(
-                      children: [
-                        Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                                color: r.book.iconBg,
-                                shape: BoxShape.circle)),
-                        const SizedBox(width: 6),
-                        Text(r.book.name,
-                            style: TextStyle(
-                                fontFamily: NoorFonts.sans,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: r.book.iconBg)),
-                      ],
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 5),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(colors: [
+                          r.book.iconBg,
+                          Color.lerp(r.book.iconBg, Colors.black, 0.35)!
+                        ]),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: const Color(0x66E8C98F)),
+                      ),
+                      child: Text(r.book.name,
+                          style: const TextStyle(
+                              fontFamily: NoorFonts.sans,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white)),
                     ),
                   ),
                 _HadithCard(
@@ -584,46 +580,40 @@ class _HadithReaderState extends State<_HadithReader> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Reader header
+        // Reader toolbar (book name lives in the hero)
         Row(
           children: [
-            _roundBtn(
-                theme, () => widget.onBack(), Icons.chevron_left, 16),
-            const SizedBox(width: 12),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(widget.book.name,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                decoration: noorCardDeco(radius: 16),
+                child: Row(children: [
+                  const Icon(Icons.menu_book_rounded,
+                      size: 17, color: Color(0xFFC19A6B)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'صفحة ${_arNum(_page)} من ${_arNum(_totalPages)}  •  ${_arNum(_hadiths.length)} حديث',
+                      style: const TextStyle(
                           fontFamily: NoorFonts.sans,
-                          fontWeight: FontWeight.bold,
-                          color: theme.colorScheme.onSurface)),
-                  Text(
-                    'صفحة ${_arNum(_page)} من ${_arNum(_totalPages)} • ${_arNum(_hadiths.length)} حديث',
-                    style: TextStyle(
-                        fontFamily: NoorFonts.sans,
-                        fontSize: 12,
-                        color: theme.colorScheme.onSurface
-                            .withValues(alpha: 0.6)),
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFFE8C98F)),
+                    ),
                   ),
-                ],
+                ]),
               ),
             ),
+            const SizedBox(width: 10),
             GestureDetector(
               onTap: () => setState(() => _searchMode = !_searchMode),
               child: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFC19A6B)
-                      .withValues(alpha: _searchMode ? 0.18 : 0.08),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                      color: const Color(0xFFC19A6B).withValues(alpha: 0.25)),
-                ),
-                child: const Icon(Icons.search,
-                    size: 16, color: Color(0xFFC19A6B)),
+                width: 46,
+                height: 46,
+                decoration: noorCardDeco(active: _searchMode, radius: 16),
+                child: const Icon(Icons.search_rounded,
+                    size: 22, color: Color(0xFFE8C98F)),
               ),
             ),
           ],
@@ -794,11 +784,8 @@ class _HadithReaderState extends State<_HadithReader> {
       child: GestureDetector(
         onTap: enabled ? onTap : null,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.secondary,
-            borderRadius: BorderRadius.circular(12),
-          ),
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: noorCardDeco(radius: 16),
           child: DefaultTextStyle.merge(
               style: TextStyle(color: theme.colorScheme.onSurface),
               child: IconTheme(
@@ -821,14 +808,7 @@ Widget _searchBar({
 }) {
   return Container(
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-    decoration: BoxDecoration(
-      color: dark
-          ? const Color(0xFFC19A6B).withValues(alpha: 0.06)
-          : Colors.white.withValues(alpha: 0.8),
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(
-          color: const Color(0xFFC19A6B).withValues(alpha: 0.3), width: 1.5),
-    ),
+    decoration: noorCardDeco(radius: 18),
     child: Row(
       children: [
         const Icon(Icons.search, size: 16, color: Color(0xFFC19A6B)),
@@ -931,10 +911,10 @@ class _GlobalSearch extends StatefulWidget {
 }
 
 class _GlobalSearchState extends State<_GlobalSearch> {
-  String _query = '';
+  String _query = Uri.base.queryParameters['hq'] ?? '';
   HadithBook? _selectedBook;
   Timer? _debounce;
-  final _ctrl = TextEditingController();
+  late final _ctrl = TextEditingController(text: _query);
 
   @override
   void dispose() {
@@ -1009,23 +989,29 @@ class _GlobalSearchState extends State<_GlobalSearch> {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
         decoration: BoxDecoration(
-          color: selected
-              ? selectedBg
-              : const Color(0xFFC19A6B).withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(12),
+          gradient: selected
+              ? LinearGradient(colors: [
+                  selectedBg,
+                  Color.lerp(selectedBg, Colors.black, 0.35)!
+                ])
+              : const LinearGradient(
+                  colors: [Color(0xFF2E2418), Color(0xFF1A140C)]),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+              color: selected
+                  ? const Color(0xFFE8C98F)
+                  : const Color(0x40E8C98F)),
         ),
         child: Text(label,
             style: TextStyle(
                 fontFamily: NoorFonts.sans,
-                fontSize: 12,
+                fontSize: 12.5,
                 fontWeight: FontWeight.bold,
                 color: selected
                     ? Colors.white
-                    : (dark
-                        ? const Color(0xFFC19A6B)
-                        : const Color(0xFF7A4F1E)))),
+                    : const Color(0xFFE8C98F))),
       ),
     );
   }
@@ -1049,6 +1035,7 @@ class _HadithPageState extends State<HadithPage> {
   @override
   void initState() {
     super.initState();
+    if (Uri.base.queryParameters['htab'] == 'search') _tab = 'search';
     final slug = widget.initialBookSlug;
     if (slug != null) {
       for (final b in kHadithBooks) {

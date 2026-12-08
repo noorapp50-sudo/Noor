@@ -133,6 +133,27 @@ class _QuizzesPageState extends State<QuizzesPage> {
         _cats = cats;
         _loading = false;
         final cid = widget.initialCategoryId;
+        final qd = Uri.base.queryParameters['quizdemo'];
+        if (qd != null && cats.isNotEmpty) {
+          _selectedCat = cats.first;
+          _selectedTopic = cats.first.topics.first;
+          _screen = _Screen.levels;
+          if (qd != 'levels') {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _startQuiz('level1');
+              if (qd == 'answer' || qd == 'results') {
+                final qq = _questions[0];
+                _handleAnswer(qq.answers.indexWhere((a) => a.t != 1) == -1 ? 0 : qq.answers.indexWhere((a) => a.t != 1));
+              }
+              if (qd == 'results') {
+                for (var i = 0; i < _questions.length; i++) {
+                  if (i > 0) _handleAnswer(i % 3 == 0 ? 1 : (_questions[i].answers.indexWhere((a) => a.t == 1)));
+                  _handleNext();
+                }
+              }
+            });
+          }
+        }
         if (cid != null) {
           for (final c in cats) {
             if (c.id == cid) {
@@ -438,16 +459,21 @@ class _QuizzesPageState extends State<QuizzesPage> {
         );
       case _Screen.levels:
         final topic = _selectedTopic!;
+        const lvlIcons = {
+          'level1': Icons.looks_one_rounded,
+          'level2': Icons.looks_two_rounded,
+          'level3': Icons.looks_3_rounded
+        };
         return Column(
           children: [
-            Text('اختر مستوى الاختبار',
+            const Text('اختر مستوى الاختبار',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontFamily: NoorFonts.sans,
-                    fontSize: 14,
+                    fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: textSec)),
-            const SizedBox(height: 16),
+                    color: Color(0xFFE8C98F))),
+            const SizedBox(height: 14),
             for (final lvl in const ['level1', 'level2', 'level3']) ...[
               Builder(builder: (_) {
                 final count = (topic.levelsData[lvl] ?? const []).length;
@@ -455,110 +481,159 @@ class _QuizzesPageState extends State<QuizzesPage> {
                   onTap: () => _startQuiz(lvl),
                   child: Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                           colors: _levelColors[lvl]!,
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(_levelNames[lvl]!,
-                            style: const TextStyle(
-                                fontFamily: NoorFonts.sans,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
-                                color: Colors.white)),
-                        const SizedBox(height: 4),
-                        Text(
-                            '${count < 20 ? count : 20} سؤال • الإجابات من موقع الدرر السنية',
-                            style: TextStyle(
-                                fontFamily: NoorFonts.sans,
-                                fontSize: 14,
-                                color: Colors.white.withValues(alpha: 0.7))),
+                          begin: Alignment.topRight,
+                          end: Alignment.bottomLeft),
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: const Color(0x66E8C98F)),
+                      boxShadow: const [
+                        BoxShadow(
+                            color: Color(0x55000000),
+                            blurRadius: 14,
+                            offset: Offset(0, 6))
                       ],
                     ),
+                    child: Row(children: [
+                      Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.black.withValues(alpha: 0.25),
+                          border: Border.all(color: const Color(0xFFE8C98F), width: 1.4),
+                        ),
+                        child: Icon(lvlIcons[lvl], size: 30, color: const Color(0xFFE8C98F)),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(_levelNames[lvl]!,
+                                style: const TextStyle(
+                                    fontFamily: NoorFonts.sans,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 19,
+                                    color: Colors.white)),
+                            const SizedBox(height: 4),
+                            Text('${count < 20 ? count : 20} سؤال • الإجابات من موقع الدرر السنية',
+                                style: TextStyle(
+                                    fontFamily: NoorFonts.sans,
+                                    fontSize: 12.5,
+                                    color: Colors.white.withValues(alpha: 0.75))),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_left_rounded, color: Color(0xFFE8C98F), size: 28),
+                    ]),
                   ),
                 );
               }),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
             ],
           ],
         );
       case _Screen.quiz:
         final q = _questions[_qIndex];
-        final cardBg = dark ? NoorColors.bgA : Colors.white;
+        const letters = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
+        const green = Color(0xFF22C55E);
+        const red = Color(0xFFEF4444);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Container(
-              padding: const EdgeInsets.all(20),
-              margin: const EdgeInsets.only(bottom: 20),
-              decoration: BoxDecoration(
-                color: cardBg,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: border),
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+              margin: const EdgeInsets.only(bottom: 18),
+              decoration: noorCardDeco(active: true, radius: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(children: [
+                    goldChip('السؤال ${_qIndex + 1} / ${_questions.length}'),
+                    const Spacer(),
+                    const Icon(Icons.help_outline_rounded, color: Color(0xFFC19A6B), size: 22),
+                  ]),
+                  const SizedBox(height: 12),
+                  Text(q.q,
+                      style: const TextStyle(
+                          fontFamily: NoorFonts.sans,
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                          height: 1.8,
+                          color: Color(0xFFF6EBD3))),
+                ],
               ),
-              child: Text(q.q,
-                  style: TextStyle(
-                      fontFamily: NoorFonts.sans,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      height: 1.7,
-                      color: textPrimary)),
             ),
             for (var idx = 0; idx < q.answers.length; idx++) ...[
               Builder(builder: (_) {
                 final ans = q.answers[idx];
                 final isCorrect = ans.t == 1;
-                var bg2 = cardBg;
-                var border2 = border;
-                var textColor = textPrimary;
-                if (_selected != null) {
-                  if (isCorrect) {
-                    bg2 = const Color(0xFF22C55E).withValues(alpha: 0.12);
-                    border2 = const Color(0xFF22C55E).withValues(alpha: 0.5);
-                    textColor = dark
-                        ? const Color(0xFF4ADE80)
-                        : const Color(0xFF166534);
-                  } else if (idx == _selected) {
-                    bg2 = const Color(0xFFEF4444).withValues(alpha: 0.12);
-                    border2 = const Color(0xFFEF4444).withValues(alpha: 0.5);
-                    textColor = dark
-                        ? const Color(0xFFF87171)
-                        : const Color(0xFF991B1B);
-                  }
-                }
+                final answered = _selected != null;
+                final showGreen = answered && isCorrect;
+                final showRed = answered && idx == _selected && !isCorrect;
+                final accent = showGreen
+                    ? green
+                    : showRed
+                        ? red
+                        : const Color(0xFFE8C98F);
                 return GestureDetector(
                   onTap: () => _handleAnswer(idx),
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                     decoration: BoxDecoration(
-                      color: bg2,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: border2, width: 1.5),
+                      gradient: LinearGradient(
+                          begin: Alignment.topRight,
+                          end: Alignment.bottomLeft,
+                          colors: showGreen
+                              ? const [Color(0xFF1E5A34), Color(0xFF123820)]
+                              : showRed
+                                  ? const [Color(0xFF6A2222), Color(0xFF3E1414)]
+                                  : const [Color(0xFF2E2418), Color(0xFF1A140C)]),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                          color: (showGreen || showRed) ? accent : const Color(0x40E8C98F),
+                          width: (showGreen || showRed) ? 1.8 : 1),
                     ),
                     child: Row(
                       children: [
+                        Container(
+                          width: 34,
+                          height: 34,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.black.withValues(alpha: 0.28),
+                            border: Border.all(color: accent.withValues(alpha: 0.8)),
+                          ),
+                          child: showGreen
+                              ? const Icon(Icons.check_rounded, size: 20, color: green)
+                              : showRed
+                                  ? const Icon(Icons.close_rounded, size: 20, color: red)
+                                  : Text(idx < letters.length ? letters[idx] : '${idx + 1}',
+                                      style: const TextStyle(
+                                          fontFamily: NoorFonts.sans,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 14,
+                                          color: Color(0xFFE8C98F))),
+                        ),
+                        const SizedBox(width: 12),
                         Expanded(
                           child: Text(ans.answer,
                               style: TextStyle(
                                   fontFamily: NoorFonts.sans,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                  color: textColor)),
+                                  fontSize: 15,
+                                  height: 1.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: showGreen
+                                      ? const Color(0xFF86EFAC)
+                                      : showRed
+                                          ? const Color(0xFFFCA5A5)
+                                          : const Color(0xFFF1E6CF))),
                         ),
-                        if (_selected != null && isCorrect)
-                          const Icon(Icons.check_circle,
-                              size: 18, color: Color(0xFF22C55E)),
-                        if (_selected != null &&
-                            idx == _selected &&
-                            !isCorrect)
-                          const Icon(Icons.cancel,
-                              size: 18, color: Color(0xFFEF4444)),
                       ],
                     ),
                   ),
@@ -567,30 +642,25 @@ class _QuizzesPageState extends State<QuizzesPage> {
               const SizedBox(height: 12),
             ],
             if (_selected != null) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               if (q.link != null)
                 GestureDetector(
-                  onTap: () =>
-                      launchUrl(Uri.parse(q.link!.trim()),
-                          mode: LaunchMode.externalApplication),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Row(
+                  onTap: () => launchUrl(Uri.parse(q.link!.trim()),
+                      mode: LaunchMode.externalApplication),
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    decoration: noorCardDeco(radius: 16),
+                    child: const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.open_in_new,
-                            size: 12,
-                            color: dark
-                                ? const Color(0xFF8B6B3D)
-                                : const Color(0xFF9E7B4A)),
-                        const SizedBox(width: 6),
+                        Icon(Icons.open_in_new_rounded, size: 15, color: Color(0xFFC19A6B)),
+                        SizedBox(width: 8),
                         Text('مصدر الإجابة - الدرر السنية',
                             style: TextStyle(
                                 fontFamily: NoorFonts.sans,
-                                fontSize: 12,
-                                color: dark
-                                    ? const Color(0xFF8B6B3D)
-                                    : const Color(0xFF9E7B4A))),
+                                fontSize: 13,
+                                color: Color(0xFFE8C98F))),
                       ],
                     ),
                   ),
@@ -602,21 +672,20 @@ class _QuizzesPageState extends State<QuizzesPage> {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                        colors: [Color(0xFF8B6340), Color(0xFFC19A6B)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight),
-                    borderRadius: BorderRadius.circular(16),
+                        colors: [Color(0xFFF1D9A0), Color(0xFFC19A6B)],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter),
+                    borderRadius: BorderRadius.circular(22),
+                    boxShadow: const [BoxShadow(color: Color(0x55C19A6B), blurRadius: 14)],
                   ),
                   alignment: Alignment.center,
                   child: Text(
-                    _qIndex + 1 >= _questions.length
-                        ? 'عرض النتيجة'
-                        : 'السؤال التالي',
+                    _qIndex + 1 >= _questions.length ? 'عرض النتيجة' : 'السؤال التالي',
                     style: const TextStyle(
                         fontFamily: NoorFonts.sans,
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
-                        color: Colors.white),
+                        color: Color(0xFF2A1A08)),
                   ),
                 ),
               ),
@@ -633,122 +702,106 @@ class _QuizzesPageState extends State<QuizzesPage> {
                 : _score >= total * 0.5
                     ? 'جيد، استمر في التعلم'
                     : 'لا بأس، حاول مجدداً';
+        Widget statBox(String n, String label, Color c) => Expanded(
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                decoration: noorCardDeco(radius: 20).copyWith(
+                    border: Border.all(color: c.withValues(alpha: 0.6))),
+                child: Column(children: [
+                  Text(n,
+                      style: TextStyle(
+                          fontFamily: NoorFonts.sans,
+                          fontSize: 26,
+                          fontWeight: FontWeight.bold,
+                          color: c)),
+                  Text(label,
+                      style: TextStyle(
+                          fontFamily: NoorFonts.sans,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: c)),
+                ]),
+              ),
+            );
         return Column(
           children: [
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF22C55E).withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                          color: const Color(0xFF22C55E)
-                              .withValues(alpha: 0.25)),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+              decoration: noorCardDeco(active: true, radius: 28),
+              child: Column(children: [
+                SizedBox(
+                  width: 150,
+                  height: 150,
+                  child: Stack(alignment: Alignment.center, children: [
+                    SizedBox(
+                      width: 150,
+                      height: 150,
+                      child: CircularProgressIndicator(
+                        value: total == 0 ? 0 : _score / total,
+                        strokeWidth: 10,
+                        backgroundColor: const Color(0x33C19A6B),
+                        valueColor: const AlwaysStoppedAnimation(Color(0xFFE8C98F)),
+                      ),
                     ),
-                    child: Column(
-                      children: [
-                        Text('$_score',
-                            style: const TextStyle(
-                                fontFamily: NoorFonts.sans,
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF22C55E))),
-                        const Text('إجابات صحيحة',
-                            style: TextStyle(
-                                fontFamily: NoorFonts.sans,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF22C55E))),
-                      ],
-                    ),
-                  ),
+                    Column(mainAxisSize: MainAxisSize.min, children: [
+                      const Icon(Icons.emoji_events_rounded, size: 30, color: Color(0xFFE8C98F)),
+                      Text('\u202D$_score / $total\u202C',
+                          style: const TextStyle(
+                              fontFamily: NoorFonts.sans,
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFFF6EBD3))),
+                    ]),
+                  ]),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEF4444).withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                          color: const Color(0xFFEF4444)
-                              .withValues(alpha: 0.25)),
-                    ),
-                    child: Column(
-                      children: [
-                        Text('${total - _score}',
-                            style: const TextStyle(
-                                fontFamily: NoorFonts.sans,
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFFEF4444))),
-                        const Text('إجابات خاطئة',
-                            style: TextStyle(
-                                fontFamily: NoorFonts.sans,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFFEF4444))),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+                const SizedBox(height: 14),
+                goldText(verdict,
+                    const TextStyle(fontFamily: 'Amiri', fontSize: 28, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                Text('نسبة النجاح: $pct٪',
+                    style: const TextStyle(
+                        fontFamily: NoorFonts.sans, fontSize: 14, color: Color(0xFFC19A6B))),
+              ]),
             ),
-            const SizedBox(height: 24),
-            const Icon(Icons.emoji_events,
-                size: 56, color: Color(0xFFC19A6B)),
-            const SizedBox(height: 12),
-            Text('$_score / $total',
-                style: TextStyle(
-                    fontFamily: NoorFonts.sans,
-                    fontSize: 30,
-                    fontWeight: FontWeight.bold,
-                    color: textPrimary)),
-            const SizedBox(height: 4),
-            Text(verdict,
-                style: TextStyle(
-                    fontFamily: NoorFonts.sans,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: dark
-                        ? const Color(0xFFC19A6B)
-                        : const Color(0xFF8B6340))),
-            const SizedBox(height: 4),
-            Text('نسبة النجاح: $pct٪',
-                style: TextStyle(
-                    fontFamily: NoorFonts.sans,
-                    fontSize: 14,
-                    color: textSec)),
-            const SizedBox(height: 24),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              alignment: WrapAlignment.center,
-              children: [
-                for (var i = 0; i < _answers.length; i++)
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: _answers[i]
-                          ? const Color(0xFF22C55E)
-                          : const Color(0xFFEF4444),
-                      shape: BoxShape.circle,
+            const SizedBox(height: 16),
+            Row(children: [
+              statBox('$_score', 'إجابات صحيحة', const Color(0xFF4ADE80)),
+              const SizedBox(width: 12),
+              statBox('${total - _score}', 'إجابات خاطئة', const Color(0xFFF87171)),
+            ]),
+            const SizedBox(height: 18),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: noorCardDeco(radius: 22),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: [
+                  for (var i = 0; i < _answers.length; i++)
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: (_answers[i] ? const Color(0xFF22C55E) : const Color(0xFFEF4444))
+                            .withValues(alpha: 0.85),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white24),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text('${i + 1}',
+                          style: const TextStyle(
+                              fontFamily: NoorFonts.sans,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white)),
                     ),
-                    alignment: Alignment.center,
-                    child: Text('${i + 1}',
-                        style: const TextStyle(
-                            fontFamily: NoorFonts.sans,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white)),
-                  ),
-              ],
+                ],
+              ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 22),
             GestureDetector(
               onTap: () => _startQuiz(_selectedLevel),
               child: Container(
@@ -756,21 +809,23 @@ class _QuizzesPageState extends State<QuizzesPage> {
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                      colors: [Color(0xFF8B6340), Color(0xFFC19A6B)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight),
-                  borderRadius: BorderRadius.circular(16),
+                      colors: [Color(0xFFF1D9A0), Color(0xFFC19A6B)],
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter),
+                  borderRadius: BorderRadius.circular(22),
+                  boxShadow: const [BoxShadow(color: Color(0x55C19A6B), blurRadius: 14)],
                 ),
                 child: const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.rotate_left, size: 18, color: Colors.white),
+                    Icon(Icons.rotate_left_rounded, size: 20, color: Color(0xFF2A1A08)),
                     SizedBox(width: 8),
                     Text('أعد الاختبار',
                         style: TextStyle(
                             fontFamily: NoorFonts.sans,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white)),
+                            fontSize: 16,
+                            color: Color(0xFF2A1A08))),
                   ],
                 ),
               ),
@@ -781,20 +836,14 @@ class _QuizzesPageState extends State<QuizzesPage> {
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFC19A6B)
-                      .withValues(alpha: dark ? 0.1 : 0.12),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: border),
-                ),
+                decoration: noorCardDeco(radius: 22),
                 alignment: Alignment.center,
-                child: Text('اختر مستوى آخر',
+                child: const Text('اختر مستوى آخر',
                     style: TextStyle(
                         fontFamily: NoorFonts.sans,
                         fontWeight: FontWeight.bold,
-                        color: dark
-                            ? const Color(0xFFC19A6B)
-                            : const Color(0xFF8B6340))),
+                        fontSize: 15,
+                        color: Color(0xFFE8C98F))),
               ),
             ),
           ],
