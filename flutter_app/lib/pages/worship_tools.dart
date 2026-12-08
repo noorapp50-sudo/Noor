@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme.dart';
+import '../ui_kit.dart';
 
 const _gold = Color(0xFFC19A6B);
 const _cream = Color(0xFFE8D9B8);
@@ -43,7 +44,7 @@ Widget _panel(Widget child, {EdgeInsets? padding}) => Container(
       child: child,
     );
 
-PreferredSizeWidget _bar(String t) => noorBar(t);
+
 
 // ───────────────────────── Zakat ─────────────────────────
 
@@ -109,7 +110,7 @@ class _ZakatPageState extends State<ZakatPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: noorPhotoBg(NoorColors.bgA),
-        appBar: _bar('حاسبة الزكاة'),
+        appBar: noorHeroBar(context, 'حاسبة الزكاة', subtitle: 'احسب زكاة مالك بالنصاب', icon: Icons.calculate_rounded),
         body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 30), children: [
           _panel(Text(
               'اكتب ما تملكه الآن. الزكاة 2.5٪ على المال الذي بلغ النصاب ومرّ عليه عام هجري كامل. الأسعار تكتبها أنت لأن التطبيق يعمل بلا إنترنت.',
@@ -325,7 +326,7 @@ class _QadaPageState extends State<QadaPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: noorPhotoBg(NoorColors.bgA),
-        appBar: _bar('قضاء الفوائت'),
+        appBar: noorHeroBar(context, 'قضاء الفوائت', subtitle: 'تتبّع صلواتك وصيامك وسدّدها', icon: Icons.event_repeat_rounded),
         body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 30), children: [
           _panel(Column(children: [
             Text(remaining == 0 ? 'لا فوائت مسجلة' : 'المتبقي عليك',
@@ -482,7 +483,7 @@ class _ReadingPlanPageState extends State<ReadingPlanPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: noorPhotoBg(NoorColors.bgA),
-        appBar: _bar('خطة القراءة والختمة'),
+        appBar: noorHeroBar(context, 'خطة القراءة والختمة', subtitle: 'ورد يومي يوصلك لختمة القرآن', icon: Icons.auto_stories_rounded),
         body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 30), children: [
           _panel(Column(children: [
             SizedBox(

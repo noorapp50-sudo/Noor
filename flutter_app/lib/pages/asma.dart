@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../asma_data.dart';
 import '../theme.dart';
+import '../ui_kit.dart';
 import 'quran.dart' show normalizeArabic;
 
 /// أسماء الله الحسنى — port of Asma.tsx.
@@ -26,7 +27,7 @@ class _AsmaPageState extends State<AsmaPage> {
         .toList();
     return Scaffold(
       backgroundColor: noorPhotoBg(NoorColors.bgA),
-      appBar: noorBar('أسماء الله الحسنى'),
+      appBar: noorHeroBar(context, 'أسماء الله الحسنى', subtitle: '٩٩ اسماً مع معانيها وشرحها', icon: Icons.auto_awesome_rounded),
       body: SafeArea(
         child: Column(
           children: [

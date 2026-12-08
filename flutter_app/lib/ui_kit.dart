@@ -263,3 +263,16 @@ Widget noorSearch(String hint, ValueChanged<String> onChanged) => TextField(
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: const BorderSide(color: kGold, width: 1.5)),
       ),
     );
+
+/// Hero header usable as a Scaffold appBar (accounts for the status bar).
+PreferredSizeWidget noorHeroBar(BuildContext context, String title,
+    {String subtitle = '', IconData? icon}) {
+  final top = MediaQuery.of(context).padding.top;
+  return PreferredSize(
+    preferredSize: Size.fromHeight(top + 142),
+    child: Padding(
+      padding: EdgeInsets.only(top: top),
+      child: NoorHero(title: title, subtitle: subtitle, icon: icon),
+    ),
+  );
+}

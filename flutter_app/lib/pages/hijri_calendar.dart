@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme.dart';
+import '../ui_kit.dart';
 
 /// (hijri month, hijri day, title, note). Fixed dates widely agreed on.
 const _occasions = <(int, int, String, String)>[
@@ -104,7 +105,7 @@ class _HijriCalendarPageState extends State<HijriCalendarPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: noorPhotoBg(NoorColors.bgA),
-        appBar: noorBar('التقويم الهجري والمناسبات'),
+        appBar: noorHeroBar(context, 'التقويم الهجري', subtitle: 'الشهور والمناسبات والأيام البيض', icon: Icons.nightlight_round),
         body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
           Container(
             padding: const EdgeInsets.all(14),
