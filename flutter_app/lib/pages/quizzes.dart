@@ -80,6 +80,10 @@ List<T> _shuffled<T>(List<T> arr) {
 
 IconData _catIcon(int id) => const {1: Icons.menu_book_rounded, 2: Icons.balance_rounded, 3: Icons.history_edu_rounded, 4: Icons.gavel_rounded, 5: Icons.translate_rounded, 6: Icons.auto_stories_rounded}[id] ?? Icons.quiz_rounded;
 
+String _arNum(Object n) => n
+    .toString()
+    .replaceAllMapped(RegExp(r'\d'), (m) => '٠١٢٣٤٥٦٧٨٩'[int.parse(m.group(0)!)]);
+
 enum _Screen { categories, topics, levels, quiz, results }
 
 class QuizzesPage extends StatefulWidget {
@@ -252,7 +256,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
                 NoorHero(
                   title: headerTitle,
                   subtitle: _screen == _Screen.quiz
-                      ? 'السؤال ${_qIndex + 1} من ${_questions.length}'
+                      ? 'السؤال ${_arNum(_qIndex + 1)} من ${_arNum(_questions.length)}'
                       : _screen == _Screen.categories
                           ? 'اختر تخصصاً واختبر معلوماتك'
                           : '',
@@ -552,7 +556,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(children: [
-                    goldChip('السؤال ${_qIndex + 1} / ${_questions.length}'),
+                    goldChip('السؤال \u202D${_arNum(_qIndex + 1)} / ${_arNum(_questions.length)}\u202C'),
                     const Spacer(),
                     const Icon(Icons.help_outline_rounded, color: Color(0xFFC19A6B), size: 22),
                   ]),
@@ -746,7 +750,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
                     ),
                     Column(mainAxisSize: MainAxisSize.min, children: [
                       const Icon(Icons.emoji_events_rounded, size: 30, color: Color(0xFFE8C98F)),
-                      Text('\u202D$_score / $total\u202C',
+                      Text('\u202D${_arNum(_score)} / ${_arNum(total)}\u202C',
                           style: const TextStyle(
                               fontFamily: NoorFonts.sans,
                               fontSize: 28,
@@ -759,16 +763,16 @@ class _QuizzesPageState extends State<QuizzesPage> {
                 goldText(verdict,
                     const TextStyle(fontFamily: 'Amiri', fontSize: 28, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
-                Text('نسبة النجاح: $pct٪',
+                Text('نسبة النجاح: ${_arNum(pct)}٪',
                     style: const TextStyle(
                         fontFamily: NoorFonts.sans, fontSize: 14, color: Color(0xFFC19A6B))),
               ]),
             ),
             const SizedBox(height: 16),
             Row(children: [
-              statBox('$_score', 'إجابات صحيحة', const Color(0xFF4ADE80)),
+              statBox(_arNum(_score), 'إجابات صحيحة', const Color(0xFF4ADE80)),
               const SizedBox(width: 12),
-              statBox('${total - _score}', 'إجابات خاطئة', const Color(0xFFF87171)),
+              statBox(_arNum(total - _score), 'إجابات خاطئة', const Color(0xFFF87171)),
             ]),
             const SizedBox(height: 18),
             Container(
@@ -791,7 +795,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
                         border: Border.all(color: Colors.white24),
                       ),
                       alignment: Alignment.center,
-                      child: Text('${i + 1}',
+                      child: Text(_arNum(i + 1),
                           style: const TextStyle(
                               fontFamily: NoorFonts.sans,
                               fontSize: 12,
