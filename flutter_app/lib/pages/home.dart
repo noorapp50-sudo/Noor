@@ -144,6 +144,7 @@ class _HomePageState extends State<HomePage> {
         const DailyAyahCard(),
         const SizedBox(height: 20),
         const DailyHadithCard(),
+        const DayContextCard(),
         const ContinueReadingCard(),
         const NextOccasionCard(),
         const HomeTracker(),
@@ -1099,6 +1100,94 @@ class _DailyHadithCardState extends State<DailyHadithCard> {
               textDirection: ui.TextDirection.rtl,
               style: const TextStyle(fontFamily: 'Scheherazade New', fontSize: 20, height: 1.9, color: kCream)),
         ]),
+      ),
+    );
+  }
+}
+
+
+/// Shown only on Fridays (Al-Kahf shortcut) and on the white days
+/// (13, 14, 15 of the Hijri month, fasting reminder). Otherwise nothing.
+class DayContextCard extends StatefulWidget {
+  const DayContextCard({super.key});
+  @override
+  State<DayContextCard> createState() => _DayContextCardState();
+}
+
+class _DayContextCardState extends State<DayContextCard> {
+  String? _kind; // 'friday' | 'white'
+  int _hDay = 0;
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) {
+      final adj = p.getInt('noor_hijri_adjust') ?? 0;
+      final now = DateTime.now();
+      HijriCalendar.language = 'ar';
+      final h = HijriCalendar.fromDate(now.add(Duration(days: adj)));
+      var k = now.weekday == DateTime.friday ? 'friday' : null;
+      if (h.hDay >= 13 && h.hDay <= 15) k = 'white';
+      if (kIsWeb) {
+        final f = Uri.base.queryParameters['ctx'];
+        if (f == 'friday' || f == 'white') k = f;
+      }
+      if (mounted) setState(() { _kind = k; _hDay = h.hDay; });
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final k = _kind;
+    if (k == null) return const SizedBox.shrink();
+    final friday = k == 'friday';
+    final title = friday ? 'جمعة مباركة' : 'الأيام البيض';
+    final sub = friday ? 'اقرأ سورة الكهف، ومن الصلاة على النبي ﷺ' : 'يُستحب صيام ١٣ و١٤ و١٥ من كل شهر هجري';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: GestureDetector(
+        onTap: friday
+            ? () async {
+                final state = AppScope.of(context);
+                final meta = kSurahs[17];
+                await Navigator.of(context).push(MaterialPageRoute(
+                  builder: (ctx) => AppScope(
+                    state: state,
+                    child: Scaffold(
+                      backgroundColor: noorPhotoBg(const Color(0xFF14100A)),
+                      body: SafeArea(
+                        bottom: false,
+                        child: SurahReader(surah: meta, initialAyah: 1, onBack: () => Navigator.of(ctx).pop()),
+                      ),
+                    ),
+                  ),
+                ));
+              }
+            : null,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF3A2C14), Color(0xFF1A140C)]),
+            border: Border.all(color: kGold.withValues(alpha: 0.55)),
+          ),
+          child: Row(children: [
+            Container(
+              width: 46,
+              height: 46,
+              decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [Color(0xFFF1D9A0), Color(0xFFC19A6B)])),
+              child: Icon(friday ? Icons.menu_book_rounded : Icons.nights_stay_rounded, color: const Color(0xFF2A1A08)),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 16, fontWeight: FontWeight.w800, color: kCream)),
+                const SizedBox(height: 2),
+                Text(friday ? sub : '$sub · اليوم ${_hDay.toString().split('').map((c) => '٠١٢٣٤٥٦٧٨٩'[int.parse(c)]).join()}', style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: kMuted)),
+              ]),
+            ),
+            if (friday) const Icon(Icons.chevron_left_rounded, color: kGold, size: 28),
+          ]),
+        ),
       ),
     );
   }
