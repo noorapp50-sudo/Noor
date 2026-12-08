@@ -176,6 +176,12 @@ class _QuranPageState extends State<QuranPage> {
     Future.delayed(const Duration(seconds: 2), () { if (mounted) _ensureSearchIndex(); });
     // Screenshot/demo helper: ?surah=N&ayah=M opens the reader directly.
     if (kIsWeb) {
+      final qs = Uri.base.queryParameters['qsearch'];
+      if (qs != null && qs.isNotEmpty) {
+        _tab = _QuranTab.search;
+        _searchCtrl.text = qs;
+        WidgetsBinding.instance.addPostFrameCallback((_) => _onSearchChanged(qs));
+      }
       final s = int.tryParse(Uri.base.queryParameters['surah'] ?? '');
       if (s != null && s >= 1 && s <= 114) {
         final a = int.tryParse(Uri.base.queryParameters['ayah'] ?? '') ?? 1;
