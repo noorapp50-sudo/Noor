@@ -284,6 +284,11 @@ class _RecitersPageState extends State<RecitersPage>
   @override
   void initState() {
     super.initState();
+    if (kIsWeb && Uri.base.queryParameters['rcdemo'] == 'surahs') {
+      _phase = _Phase.surahs;
+      _selName = 'مشاري راشد العفاسي';
+      _selMoshafName = 'حفص عن عاصم - مرتل';
+    }
     _loadFavorites();
     _loadReciters().then((list) {
       if (mounted) {
@@ -888,29 +893,27 @@ class _RecitersPageState extends State<RecitersPage>
                           return GestureDetector(
                             onTap: () => _play(num),
                             child: Container(
-                              padding: const EdgeInsets.all(16),
-                              decoration: BoxDecoration(
-                                color: playingThis
-                                    ? theme.colorScheme.primary
-                                        .withValues(alpha: 0.1)
-                                    : theme.colorScheme.surface,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                    color: playingThis
-                                        ? theme.colorScheme.primary
-                                            .withValues(alpha: 0.3)
-                                        : theme
-                                            .colorScheme.outlineVariant),
-                              ),
+                              padding: const EdgeInsets.all(14),
+                              decoration: noorCardDeco(
+                                  active: playingThis, radius: 22),
                               child: Row(
                                 children: [
                                   Container(
-                                    width: 40,
-                                    height: 40,
+                                    width: 44,
+                                    height: 44,
                                     decoration: BoxDecoration(
-                                      color: theme.colorScheme.primary
-                                          .withValues(alpha: 0.1),
                                       shape: BoxShape.circle,
+                                      gradient: playingThis
+                                          ? const LinearGradient(colors: [
+                                              Color(0xFFF1D9A0),
+                                              Color(0xFFC19A6B)
+                                            ])
+                                          : const LinearGradient(colors: [
+                                              Color(0xFF3A2D1B),
+                                              Color(0xFF241B10)
+                                            ]),
+                                      border: Border.all(
+                                          color: const Color(0x80E8C98F)),
                                     ),
                                     alignment: Alignment.center,
                                     child: Text('$num',
@@ -918,39 +921,37 @@ class _RecitersPageState extends State<RecitersPage>
                                             fontFamily: NoorFonts.sans,
                                             fontWeight: FontWeight.bold,
                                             fontSize: 14,
-                                            color: theme
-                                                .colorScheme.primary)),
+                                            color: playingThis
+                                                ? const Color(0xFF2A1A08)
+                                                : const Color(0xFFE8C98F))),
                                   ),
-                                  const SizedBox(width: 16),
+                                  const SizedBox(width: 14),
                                   Expanded(
                                     child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        Text(kSurahs[num - 1].name,
+                                        Text('سورة ${kSurahs[num - 1].name}',
                                             style: TextStyle(
-                                                fontFamily:
-                                                    NoorFonts.serif,
-                                                fontWeight:
-                                                    FontWeight.bold,
-                                                color: theme.colorScheme
-                                                    .onSurface)),
-                                        Text(
-                                            '${kSurahs[num - 1].ayahs} آية',
-                                            style: TextStyle(
-                                                fontFamily:
-                                                    NoorFonts.sans,
-                                                fontSize: 12,
-                                                color: theme
-                                                    .colorScheme
-                                                    .onSurface
-                                                    .withValues(
-                                                        alpha: 0.6))),
+                                                fontFamily: NoorFonts.serif,
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 19,
+                                                color: playingThis
+                                                    ? const Color(0xFFE8C98F)
+                                                    : const Color(0xFFF6EBD3))),
+                                        Text('${kSurahs[num - 1].ayahs} آية',
+                                            style: const TextStyle(
+                                                fontFamily: NoorFonts.sans,
+                                                fontSize: 12.5,
+                                                color: Color(0xFFD9C8A4))),
                                       ],
                                     ),
                                   ),
                                   if (playingThis && _isPlaying)
-                                    const _PlayingBars(),
+                                    const _PlayingBars()
+                                  else
+                                    const Icon(Icons.play_circle_outline_rounded,
+                                        size: 26, color: Color(0xFFC19A6B)),
                                 ],
                               ),
                             ),
