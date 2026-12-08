@@ -28,6 +28,81 @@ String normalizeArabic(String text) {
   return t;
 }
 
+
+bool _isDiac(int u) =>
+    (u >= 0x0610 && u <= 0x061A) || (u >= 0x064B && u <= 0x065F) || u == 0x0670 ||
+    (u >= 0x06D6 && u <= 0x06DC) || (u >= 0x06DF && u <= 0x06E4) || u == 0x06E7 || u == 0x06E8 ||
+    (u >= 0x06EA && u <= 0x06ED);
+
+/// Finds the normalized query [nq] inside the original [text] and returns the
+/// [start, end) range in the ORIGINAL string (diacritics included), or null.
+(int, int)? findArabicMatch(String text, String nq) {
+  final buf = StringBuffer();
+  final map = <int>[];
+  var lastSpace = true;
+  for (var i = 0; i < text.length; i++) {
+    final c = text[i];
+    if (c == '\uFEFF' || _isDiac(c.codeUnitAt(0))) continue;
+    String n = c;
+    if ('أإآٱ'.contains(c)) n = 'ا';
+    else if (c == 'ة') n = 'ه';
+    else if (c == 'ى') n = 'ي';
+    if (RegExp(r'\s').hasMatch(c)) {
+      if (lastSpace) continue;
+      n = ' ';
+      lastSpace = true;
+    } else {
+      lastSpace = false;
+    }
+    buf.write(n.toLowerCase());
+    map.add(i);
+  }
+  final norm = buf.toString();
+  final at = norm.indexOf(nq);
+  if (at < 0 || nq.isEmpty) return null;
+  final st = map[at];
+  var en = map[at + nq.length - 1] + 1;
+  while (en < text.length && _isDiac(text.codeUnitAt(en))) {
+    en++;
+  }
+  return (st, en);
+}
+
+/// Result text with the match in gold, cut around the match when long.
+Widget searchSnippet(String raw, String nq, Color color) {
+  final text = raw.replaceAll('\uFEFF', '');
+  const style = TextStyle(fontFamily: 'Scheherazade New', fontSize: 17, height: 1.8);
+  final m = findArabicMatch(text, nq);
+  if (m == null) {
+    return Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, textDirection: TextDirection.rtl, style: style.copyWith(color: color));
+  }
+  var (st, en) = m;
+  var from = 0, to = text.length;
+  const keep = 34;
+  var pre = false, post = false;
+  if (text.length > 80) {
+    if (st > keep) {
+      from = text.lastIndexOf(' ', st - keep);
+      if (from < 0) from = 0;
+      pre = from > 0;
+    }
+    if (text.length - en > keep * 2) {
+      to = text.indexOf(' ', en + keep * 2);
+      if (to < 0) to = text.length;
+      post = to < text.length;
+    }
+  }
+  final spans = <InlineSpan>[
+    if (pre) const TextSpan(text: '… '),
+    TextSpan(text: text.substring(from, st)),
+    TextSpan(text: text.substring(st, en), style: const TextStyle(color: Color(0xFFE8C98F), fontWeight: FontWeight.w900, backgroundColor: Color(0x33C19A6B))),
+    TextSpan(text: text.substring(en, to)),
+    if (post) const TextSpan(text: ' …'),
+  ];
+  return Text.rich(TextSpan(style: style.copyWith(color: color), children: spans),
+      maxLines: 3, overflow: TextOverflow.ellipsis, textDirection: TextDirection.rtl);
+}
+
 /// Strip a leading basmala from surah 1st ayah (surahs other than 1 and 9),
 /// following the original normalization-aware walk.
 String stripBasmala(String text) {
@@ -162,6 +237,8 @@ class _QuranPageState extends State<QuranPage> {
   int? _hlS, _hlA;
   int _initialAyah = 1;
   String _search = '';
+  String _qNorm = '';
+  final _qCtrl = TextEditingController();
   final _searchCtrl = TextEditingController();
   Timer? _debounce;
   List<Map<String, dynamic>>? _searchIndex;
@@ -179,7 +256,7 @@ class _QuranPageState extends State<QuranPage> {
       final qs = Uri.base.queryParameters['qsearch'];
       if (qs != null && qs.isNotEmpty) {
         _tab = _QuranTab.search;
-        _searchCtrl.text = qs;
+        _qCtrl.text = qs;
         WidgetsBinding.instance.addPostFrameCallback((_) => _onSearchChanged(qs));
       }
       final s = int.tryParse(Uri.base.queryParameters['surah'] ?? '');
@@ -238,7 +315,7 @@ class _QuranPageState extends State<QuranPage> {
           if (results.length >= 100) break;
         }
       }
-      if (mounted) setState(() => _searchResults = results);
+      if (mounted) setState(() { _searchResults = results; _qNorm = nq; });
     });
   }
 
@@ -597,6 +674,7 @@ class _QuranPageState extends State<QuranPage> {
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
       children: [
         TextField(
+          controller: _qCtrl,
           onChanged: _onSearchChanged,
           style: TextStyle(fontFamily: 'Tajawal', fontSize: 14, color: context.noorFg),
           decoration: _searchDecoration('ابحث في نص القرآن (٣ أحرف على الأقل)...', ''),
@@ -631,15 +709,7 @@ class _QuranPageState extends State<QuranPage> {
                             color: NoorColors.primary),
                       ),
                       const SizedBox(height: 4),
-                      Text((r['t'] as String).replaceAll('﻿', ''),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          textDirection: TextDirection.rtl,
-                          style: TextStyle(
-                              fontFamily: 'Scheherazade New',
-                              fontSize: 17,
-                              height: 1.8,
-                              color: context.noorFg)),
+                      searchSnippet(r['t'] as String, _qNorm, context.noorFg),
                     ],
                   ),
                 ),
