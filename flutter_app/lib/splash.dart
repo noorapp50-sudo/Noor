@@ -150,12 +150,16 @@ class _SplashScreenState extends State<SplashScreen>
                         Container(width: 48 * textT, height: 1, color: const Color(0x99C19A6B)),
                       ]),
                       const SizedBox(height: 14),
-                      const Text('رفيقك اليومي مع القرآن والذكر والصلاة',
-                          style: TextStyle(
-                              fontFamily: 'Tajawal',
-                              fontSize: 15,
-                              letterSpacing: 0.3,
-                              color: Color(0xFFF4E6C8), shadows: [Shadow(color: Color(0xFF000000), blurRadius: 8)])),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+                        decoration: BoxDecoration(color: const Color(0xB3120D07), borderRadius: BorderRadius.circular(99), border: Border.all(color: const Color(0x66C19A6B))),
+                        child: const Text('رفيقك اليومي مع القرآن والذكر والصلاة',
+                            style: TextStyle(
+                                fontFamily: 'Tajawal',
+                                fontSize: 16.5,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFFF4E6C8))),
+                      ),
                     ]),
                   ),
                 ],
