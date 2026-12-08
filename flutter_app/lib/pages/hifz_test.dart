@@ -843,18 +843,14 @@ class _HifzTestPageState extends State<HifzTestPage> {
         Container(
           padding: const EdgeInsets.all(16),
           margin: const EdgeInsets.only(bottom: 16),
-          decoration: BoxDecoration(
-            color: cardBg,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: border),
-          ),
+          decoration: noorCardDeco(active: true, radius: 24),
           child: Column(
             children: [
               Text('سورة ${surah.name}',
-                  style: TextStyle(
+                  style: const TextStyle(
                       fontFamily: NoorFonts.quran,
-                      fontSize: 24,
-                      color: textPrimary)),
+                      fontSize: 26,
+                      color: Color(0xFFE8C98F))),
               const SizedBox(height: 4),
               Text('${surah.count} آية • $tests اختبار',
                   style: TextStyle(
@@ -881,11 +877,10 @@ class _HifzTestPageState extends State<HifzTestPage> {
       onTap: () => _startTest(_selectedSurah, i),
       child: Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: cardBg,
-          borderRadius: BorderRadius.circular(16),
+        decoration: noorCardDeco(radius: 22).copyWith(
           border: Border.all(
-              color: rating != null ? rColor.border : border, width: 1.5),
+              color: rating != null ? rColor.border : const Color(0x40E8C98F),
+              width: 1.5),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1206,25 +1201,21 @@ class _HifzTestPageState extends State<HifzTestPage> {
 
     Color bgStyle, borderStyle, textColor;
     if (!answered) {
-      bgStyle = Colors.white.withValues(alpha: dark ? 0.06 : 0.48);
-      borderStyle = dark
-          ? const Color(0x38C19A6B)
-          : const Color(0x4D64461E);
-      textColor = dark ? const Color(0xFFD4B070) : const Color(0xFF2D1400);
+      bgStyle = const Color(0xFF241B10);
+      borderStyle = const Color(0x66E8C98F);
+      textColor = const Color(0xFFF1E6CF);
     } else if (isCorrect) {
-      bgStyle = const Color(0x2E22C55E);
-      borderStyle = const Color(0x8022C55E);
-      textColor = dark ? const Color(0xFF4ADE80) : const Color(0xFF166534);
+      bgStyle = const Color(0xFF173D26);
+      borderStyle = const Color(0xFF22C55E);
+      textColor = const Color(0xFF86EFAC);
     } else if (isSelected) {
-      bgStyle = const Color(0x26EF4444);
-      borderStyle = const Color(0x80EF4444);
-      textColor = dark ? const Color(0xFFF87171) : const Color(0xFF991B1B);
+      bgStyle = const Color(0xFF4A1A1A);
+      borderStyle = const Color(0xFFEF4444);
+      textColor = const Color(0xFFFCA5A5);
     } else {
-      bgStyle = Colors.white.withValues(alpha: dark ? 0.03 : 0.28);
-      borderStyle = dark
-          ? const Color(0x1FC19A6B)
-          : const Color(0x2664461E);
-      textColor = const Color(0xFFC19A6B).withValues(alpha: 0.45);
+      bgStyle = const Color(0xFF1A140C);
+      borderStyle = const Color(0x26E8C98F);
+      textColor = const Color(0xFFC19A6B).withValues(alpha: 0.55);
     }
 
     return GestureDetector(
@@ -1234,8 +1225,8 @@ class _HifzTestPageState extends State<HifzTestPage> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: bgStyle,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: borderStyle, width: 1.5),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: borderStyle, width: 1.6),
         ),
         child: Row(
           children: [
@@ -1281,11 +1272,8 @@ class _HifzTestPageState extends State<HifzTestPage> {
             Expanded(
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 20),
-                decoration: BoxDecoration(
-                  color: const Color(0x1A22C55E),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0x4022C55E)),
-                ),
+                decoration: noorCardDeco(radius: 20).copyWith(
+                    border: Border.all(color: const Color(0xAA22C55E))),
                 child: Column(
                   children: [
                     Text('$finalScore',
@@ -1308,11 +1296,8 @@ class _HifzTestPageState extends State<HifzTestPage> {
             Expanded(
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 20),
-                decoration: BoxDecoration(
-                  color: const Color(0x1AEF4444),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0x40EF4444)),
-                ),
+                decoration: noorCardDeco(radius: 20).copyWith(
+                    border: Border.all(color: const Color(0xAAEF4444))),
                 child: Column(
                   children: [
                     Text('${_questions.length - finalScore}',
@@ -1336,22 +1321,18 @@ class _HifzTestPageState extends State<HifzTestPage> {
         const SizedBox(height: 24),
         Container(
           padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: cardBg,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: border),
-          ),
+          decoration: noorCardDeco(active: true, radius: 28),
           child: Column(
             children: [
-              const Icon(Icons.emoji_events,
-                  size: 52, color: Color(0xFFC19A6B)),
+              const Icon(Icons.emoji_events_rounded,
+                  size: 52, color: Color(0xFFE8C98F)),
               const SizedBox(height: 16),
-              Text('$finalScore / ${_questions.length}',
-                  style: TextStyle(
+              Text('\u202D$finalScore / ${_questions.length}\u202C',
+                  style: const TextStyle(
                       fontFamily: NoorFonts.sans,
-                      fontSize: 36,
+                      fontSize: 38,
                       fontWeight: FontWeight.bold,
-                      color: textPrimary)),
+                      color: Color(0xFFF6EBD3))),
               const SizedBox(height: 8),
               Container(
                 padding:
@@ -1378,7 +1359,7 @@ class _HifzTestPageState extends State<HifzTestPage> {
                 style: TextStyle(
                     fontFamily: NoorFonts.sans,
                     fontSize: 14,
-                    color: textSec),
+                    color: Color(0xFFC19A6B)),
               ),
             ],
           ),
@@ -1416,21 +1397,24 @@ class _HifzTestPageState extends State<HifzTestPage> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 16),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(22),
+              boxShadow: const [BoxShadow(color: Color(0x55C19A6B), blurRadius: 14)],
               gradient: const LinearGradient(
-                  colors: [Color(0xFF8B6340), Color(0xFFC19A6B)]),
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFF1D9A0), Color(0xFFC19A6B)]),
             ),
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.rotate_left, size: 18, color: Colors.white),
+                Icon(Icons.rotate_left_rounded, size: 20, color: Color(0xFF2A1A08)),
                 SizedBox(width: 8),
                 Text('أعد الاختبار',
                     style: TextStyle(
                         fontFamily: NoorFonts.sans,
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
-                        color: Colors.white)),
+                        color: Color(0xFF2A1A08))),
               ],
             ),
           ),
@@ -1441,20 +1425,14 @@ class _HifzTestPageState extends State<HifzTestPage> {
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 16),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              color: const Color(0xFFC19A6B).withValues(alpha: 0.08),
-              border: Border.all(color: border),
-            ),
+            decoration: noorCardDeco(radius: 22),
             alignment: Alignment.center,
-            child: Text('اختبارات السورة',
+            child: const Text('اختبارات السورة',
                 style: TextStyle(
                     fontFamily: NoorFonts.sans,
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
-                    color: dark
-                        ? const Color(0xFFC19A6B)
-                        : const Color(0xFF8B6340))),
+                    color: Color(0xFFE8C98F))),
           ),
         ),
       ],
