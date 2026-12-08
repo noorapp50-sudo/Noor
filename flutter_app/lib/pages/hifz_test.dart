@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme.dart';
+import '../ui_kit.dart';
 
 /// اختبار الحفظ — port of HifzTest.tsx: fill-in-the-blank verse memorization
 /// tests with per-ayah audio, reciter picker and stored ratings.
@@ -578,100 +579,28 @@ class _HifzTestPageState extends State<HifzTestPage> {
         body: SafeArea(
           child: Column(
             children: [
-              // Header
-              Container(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-                decoration: BoxDecoration(
-                  color: bg,
-                  border: Border(bottom: BorderSide(color: border)),
-                ),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        GestureDetector(
-                          onTap: _handleBack,
-                          child: Container(
-                            width: 36,
-                            height: 36,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: const Color(0xFFC19A6B)
-                                  .withValues(alpha: 0.12),
-                            ),
-                            child: Transform.rotate(
-                              angle: pi,
-                              child: const Icon(Icons.chevron_left,
-                                  size: 20, color: Color(0xFFC19A6B)),
-                            ),
-                          ),
+              NoorHero(
+                title: headerTitle,
+                subtitle: _screen == 'question'
+                    ? 'سؤال ${_qIndex + 1} من ${_questions.length} • الاختبار ${_selectedTest + 1}'
+                    : _screen == 'surahs'
+                        ? 'اختبر حفظك بإكمال الآيات'
+                        : '',
+                icon: Icons.menu_book_rounded,
+                onBack: _handleBack,
+                bottom: (_screen == 'question' && _questions.isNotEmpty)
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(999),
+                        child: LinearProgressIndicator(
+                          minHeight: 6,
+                          value: (_qIndex + (_selectedChoice != null ? 1 : 0)) /
+                              _questions.length,
+                          backgroundColor: Colors.white24,
+                          valueColor: const AlwaysStoppedAnimation(
+                              Color(0xFFE8C98F)),
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                headerTitle,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontFamily: NoorFonts.sans,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                  color: textPrimary,
-                                ),
-                              ),
-                              if (_screen == 'question')
-                                Text(
-                                  'سؤال ${_qIndex + 1} من ${_questions.length} • الاختبار ${_selectedTest + 1}',
-                                  style: TextStyle(
-                                    fontFamily: NoorFonts.sans,
-                                    fontSize: 12,
-                                    color: textSec,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                        const Icon(Icons.menu_book_outlined,
-                            size: 22, color: Color(0xFFC19A6B)),
-                      ],
-                    ),
-                    if (_screen == 'question' && _questions.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(999),
-                          child: SizedBox(
-                            height: 6,
-                            child: Stack(
-                              children: [
-                                Container(
-                                  color: const Color(0xFFC19A6B)
-                                      .withValues(alpha: dark ? 0.12 : 0.15),
-                                ),
-                                AnimatedContainer(
-                                  duration: const Duration(milliseconds: 300),
-                                  width: MediaQuery.of(context).size.width *
-                                      ((_qIndex +
-                                              (_selectedChoice != null
-                                                  ? 1
-                                                  : 0)) /
-                                          _questions.length),
-                                  decoration: const BoxDecoration(
-                                    gradient: LinearGradient(colors: [
-                                      Color(0xFFC19A6B),
-                                      Color(0xFF8B6340)
-                                    ]),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+                      )
+                    : null,
               ),
               // Body
               Expanded(
