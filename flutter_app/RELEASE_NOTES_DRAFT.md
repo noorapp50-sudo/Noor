@@ -1,4 +1,4 @@
-# Noor Flutter v1.0 (draft release notes)
+# Noor Flutter v3.4 (draft release notes)
 
 PERSONAL BUILD. DO NOT PUBLISH PUBLICLY.
 
@@ -11,6 +11,7 @@ PERSONAL BUILD. DO NOT PUBLISH PUBLICLY.
 
 ## What it is
 - Native Flutter rebuild of the Noor app. Fully offline except reciter audio, radio and TV.
+- Installs over the original app and keeps user data: a one-time bridge reads the original app's stored data on first launch and maps it into the new app (tracker, azkar, tasbih, hifz, quran progress, settings). Verified on the emulator.
 - arm64 only. No font subsetting.
 
 ## Known untested
