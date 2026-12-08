@@ -11,6 +11,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        migrationTestHooks()
         mediaChannel(flutterEngine)
         guardChannel(flutterEngine)
         sysChannel(flutterEngine)
@@ -129,6 +130,62 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun guardChannel(flutterEngine: FlutterEngine) {
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/migrate")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "readLegacy") { result.notImplemented(); return@setMethodCallHandler }
+                // One-shot bridge: the original Capacitor app kept user data in the
+                // WebView localStorage of origin https://localhost. That storage
+                // survives the in-place update (same package + signature), so an
+                // offscreen WebView on the same origin can read it once.
+                var replied = false
+                var wv: android.webkit.WebView? = null
+                fun done(v: String?) {
+                    if (replied) return
+                    replied = true
+                    try { wv?.destroy() } catch (_: Exception) {}
+                    result.success(v)
+                }
+                try {
+                    val view = android.webkit.WebView(this)
+                    wv = view
+                    view.settings.javaScriptEnabled = true
+                    view.settings.domStorageEnabled = true
+                    view.addJavascriptInterface(object {
+                        @android.webkit.JavascriptInterface
+                        fun postResult(v: String) { android.os.Handler(android.os.Looper.getMainLooper()).post { done(v.ifEmpty { null }) } }
+                    }, "NoorMigrate")
+                    view.webViewClient = object : android.webkit.WebViewClient() {
+                        override fun shouldInterceptRequest(
+                            v: android.webkit.WebView,
+                            req: android.webkit.WebResourceRequest
+                        ): android.webkit.WebResourceResponse? {
+                            if (req.url.scheme == "https" && req.url.host == "localhost") {
+                                return android.webkit.WebResourceResponse(
+                                    "text/html", "utf-8",
+                                    "<!doctype html><html><body></body></html>".byteInputStream(Charsets.UTF_8))
+                            }
+                            return super.shouldInterceptRequest(v, req)
+                        }
+                        override fun onPageFinished(v: android.webkit.WebView, url: String) {
+                            v.evaluateJavascript(
+                                "(function(){try{" +
+                                "var cache=null;var clen=-1;" +
+                                "for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);" +
+                                "if(k&&k.indexOf('noor_rtdb_cache_')===0){var val=localStorage.getItem(k);" +
+                                "if(val&&val.length>clen){clen=val.length;cache=val;}}}" +
+                                "var out={cache:cache," +
+                                "autoplay:localStorage.getItem('noor_autoplay')," +
+                                "bgCustom:localStorage.getItem('app_bg_custom')};" +
+                                "NoorMigrate.postResult(JSON.stringify(out));" +
+                                "}catch(e){NoorMigrate.postResult('');}})();", null)
+                        }
+                    }
+                    view.loadUrl("https://localhost/legacy_migrate.html")
+                    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ done(null) }, 8000)
+                } catch (e: Exception) {
+                    done(null)
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/guard")
             .setMethodCallHandler { call, result ->
                 val ctx = applicationContext
@@ -158,6 +215,97 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    /// CI-only hooks (intent extras; never set in production builds):
+    /// noor_seed_legacy: write a fixture into the https://localhost WebView
+    ///   localStorage, exactly where the Capacitor original kept it, and mark
+    ///   the migration done so this first launch does not consume it.
+    /// noor_unmigrate: clear the migration flag so the next launch migrates.
+    /// noor_dump_prefs: 15s after launch, dump FlutterSharedPreferences to
+    ///   files/migration_dump.json for adb pull.
+    private fun migrationTestHooks() {
+        val i = intent ?: return
+        if (i.getBooleanExtra("noor_unmigrate", false)) {
+            getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+                .edit()
+                .remove("flutter.legacy_migrated_v1")
+                .remove("flutter.legacy_migrate_attempts")
+                .apply()
+        }
+        if (i.getBooleanExtra("noor_seed_legacy", false)) {
+            seedLegacyLocalStorage()
+        }
+        if (i.getBooleanExtra("noor_dump_prefs", false)) {
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                try {
+                    val prefs = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+                    val out = org.json.JSONObject()
+                    for ((k, v) in prefs.all) {
+                        if (k.startsWith("flutter.")) out.put(k.removePrefix("flutter."), v)
+                    }
+                    java.io.File(getExternalFilesDir(null), "migration_dump.json").writeText(out.toString())
+                } catch (_: Exception) {}
+            }, 15000)
+        }
+    }
+
+    private fun seedLegacyLocalStorage() {
+        // Fixture mirroring the original app's blob (rtdb cache + direct keys).
+        val cache = """
+            {"settings":{"app_bg_preset":"bg9","app_bg_type":"preset",
+             "app_card_opacity":0.85,"app_font_scale":1.2,"quran_font_size":1.9,
+             "theme":"light","notif_fajr":true,"notif_isha":false,
+             "notif_daily":true,"notif_daily_hour":14,
+             "tadabbur_last_date":"2026-11-30",
+             "quran_bookmark":{"surah":2,"ayah":255},
+             "favorite_surahs":[1,18,36],"favorite_reciters":["afs","basit"]},
+             "daily_tracker":{"2026-12-01":{"prayers":{"fajr":true,"dhuhr":true},"quranWird":true}},
+             "azkar":{"2026-12-01":{"27":{"2001":3,"2003":1},"9001":{"3002":3}}},
+             "tasbih_daily":{"2026-12-01":250},
+             "tasbih_totals":{"subhan":500},"tasbih_counts":{"subhan":12},
+             "tasbih_type_idx":4,"hifz_results":{"2_0":"excellent"}}
+        """.trimIndent().replace("
+", "").replace(" ", "")
+        val js = "try{" +
+            "localStorage.setItem('noor_uid','test-uid');" +
+            "localStorage.setItem('noor_rtdb_cache_test-uid'," + org.json.JSONObject.quote(cache) + ");" +
+            "localStorage.setItem('noor_autoplay','true');" +
+            "NoorSeed.postResult('ok');" +
+            "}catch(e){NoorSeed.postResult('');}"
+        try {
+            val view = android.webkit.WebView(this)
+            view.settings.javaScriptEnabled = true
+            view.settings.domStorageEnabled = true
+            view.addJavascriptInterface(object {
+                @android.webkit.JavascriptInterface
+                fun postResult(v: String) {
+                    // mark migration done so the seed launch itself skips it
+                    getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+                        .edit().putBoolean("flutter.legacy_migrated_v1", true).apply()
+                    android.os.Handler(android.os.Looper.getMainLooper()).post {
+                        try { view.destroy() } catch (_: Exception) {}
+                    }
+                }
+            }, "NoorSeed")
+            view.webViewClient = object : android.webkit.WebViewClient() {
+                override fun shouldInterceptRequest(
+                    v: android.webkit.WebView,
+                    req: android.webkit.WebResourceRequest
+                ): android.webkit.WebResourceResponse? {
+                    if (req.url.scheme == "https" && req.url.host == "localhost") {
+                        return android.webkit.WebResourceResponse(
+                            "text/html", "utf-8",
+                            "<!doctype html><html><body></body></html>".byteInputStream(Charsets.UTF_8))
+                    }
+                    return super.shouldInterceptRequest(v, req)
+                }
+                override fun onPageFinished(v: android.webkit.WebView, url: String) {
+                    v.evaluateJavascript(js, null)
+                }
+            }
+            view.loadUrl("https://localhost/legacy_seed.html")
+        } catch (_: Exception) {}
     }
 
     private fun hasAccessibility(): Boolean {

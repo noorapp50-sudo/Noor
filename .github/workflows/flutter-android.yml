@@ -63,8 +63,35 @@ jobs:
         with:
           name: smoke-out
           path: out
+  migration:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apks }
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 20
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          target: google_apis
+          disable-animations: true
+          script: bash flutter_app/ci/migration_test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: migration-out
+          path: out
   publish:
-    needs: [build, smoke]
+    needs: [build, smoke, migration]
     if: contains(github.event.head_commit.message, '[release]')
     runs-on: ubuntu-latest
     steps:

@@ -9,6 +9,7 @@ import 'widget_bridge.dart';
 import 'theme.dart';
 import 'state.dart';
 import 'splash.dart';
+import 'legacy_migration.dart';
 import 'login.dart';
 import 'shell.dart';
 import 'app_scope.dart';
@@ -32,7 +33,9 @@ class _NoorAppState extends State<NoorApp> {
   @override
   void initState() {
     super.initState();
-    _state.load().then((_) async {
+    // Recover the original Capacitor app's data once before loading state, so
+    // an in-place update keeps the user's tracker, azkar, tasbih and settings.
+    LegacyMigration.run().then((_) => _state.load()).then((_) async {
       if (mounted) setState(() {});
       if (const bool.fromEnvironment('SMOKE')) {
         // CI smoke test only: seed a profile and start recitation so the
