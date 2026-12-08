@@ -944,17 +944,15 @@ class _HifzTestPageState extends State<HifzTestPage> {
                 '${_surahInfo[q.surahNum - 1].name} : ${q.verseNum}',
                 style: TextStyle(
                     fontFamily: NoorFonts.sans,
-                    fontSize: 12,
+                    fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFFC19A6B)
-                        .withValues(alpha: dark ? 0.65 : 0.7)),
+                    color: const Color(0xFF2A1A08)),
               ),
               Text(q.verseKey,
                   style: TextStyle(
                       fontFamily: NoorFonts.sans,
-                      fontSize: 12,
-                      color: const Color(0xFFC19A6B)
-                          .withValues(alpha: dark ? 0.5 : 0.5))),
+                      fontSize: 14,
+                      color: const Color(0xFF2A1A08))),
             ],
           ),
         ),
@@ -991,10 +989,8 @@ class _HifzTestPageState extends State<HifzTestPage> {
                             child: Text('أكمل الآية الكريمة',
                                 style: TextStyle(
                                     fontFamily: NoorFonts.sans,
-                                    fontSize: 10,
-                                    letterSpacing: 0.6,
-                                    color: const Color(0xFFC19A6B)
-                                        .withValues(alpha: 0.6))),
+                                    fontSize: 13,
+                                    color: const Color(0xFFE8C98F))),
                           ),
                           Expanded(
                               child: Container(
@@ -1477,7 +1473,7 @@ class _VerseWithBlank extends StatelessWidget {
         children.add(Text('$w ',
             style: TextStyle(
                 fontFamily: NoorFonts.quran,
-                fontSize: 20,
+                fontSize: 27,
                 height: 2.4,
                 color: baseColor)));
       } else if (!answered) {
@@ -1497,7 +1493,7 @@ class _VerseWithBlank extends StatelessWidget {
           child: Text(w,
               style: TextStyle(
                   fontFamily: NoorFonts.quran,
-                  fontSize: 20,
+                  fontSize: 27,
                   height: 2.4,
                   color: correct
                       ? (dark

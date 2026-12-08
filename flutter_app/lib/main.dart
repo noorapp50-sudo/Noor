@@ -193,12 +193,12 @@ class _LoadingScreen extends StatelessWidget {
               shaderCallback: (r) => const LinearGradient(
                 colors: [Color(0xFFE8C98A), Color(0xFFC19A6B), Color(0xFFA07840)],
               ).createShader(r),
-              child: const Text('نُور',
+              child: const Padding(padding: const EdgeInsets.symmetric(vertical: 18), child: Text('نُور',
                   style: TextStyle(
                       fontFamily: 'Amiri',
                       fontSize: 30,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white)),
+                      color: Colors.white))),
             ),
             const SizedBox(height: 8),
             const SizedBox(

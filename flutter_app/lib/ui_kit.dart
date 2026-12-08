@@ -37,14 +37,21 @@ class StarRingsPainter extends CustomPainter {
   bool shouldRepaint(covariant StarRingsPainter old) => old.color != color;
 }
 
-Widget goldText(String s, TextStyle st) => ShaderMask(
-      shaderCallback: (r) => const LinearGradient(
-              colors: [Color(0xFFFBE9B7), Color(0xFFE8C98F), Color(0xFFB98A4E)],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter)
-          .createShader(r),
-      child: Text(s, style: st.copyWith(color: Colors.white)),
-    );
+Widget goldText(String s, TextStyle st) {
+  final h = (st.fontSize ?? 20) * 1.8;
+  return Text(
+    s,
+    style: st.copyWith(
+      color: null,
+      foreground: Paint()
+        ..shader = const LinearGradient(
+                colors: [Color(0xFFFBE9B7), Color(0xFFE8C98F), Color(0xFFB98A4E)],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter)
+            .createShader(Rect.fromLTWH(0, -h * 0.2, 400, h)),
+    ),
+  );
+}
 
 /// Large screen header: ornament, back button, gold title, subtitle, chips.
 class NoorHero extends StatelessWidget {

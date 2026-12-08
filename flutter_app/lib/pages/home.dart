@@ -262,13 +262,13 @@ class _HomePageState extends State<HomePage> {
                 shaderCallback: (r) => const LinearGradient(
                         colors: [Color(0xFFFFF1CC), Color(0xFFE8C98A), Color(0xFFC19A6B)])
                     .createShader(r),
-                child: Text(next.$1,
+                child: Padding(padding: const EdgeInsets.symmetric(vertical: 18), child: Text(next.$1,
                     style: const TextStyle(
                         fontFamily: 'NoorTitle',
                         fontWeight: FontWeight.bold,
                         fontSize: 54,
                         height: 1.45,
-                        color: Colors.white)),
+                        color: Colors.white))),
               ),
               Directionality(
                 textDirection: ui.TextDirection.ltr,

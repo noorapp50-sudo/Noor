@@ -1,3 +1,4 @@
+import '../ui_kit.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1087,15 +1088,7 @@ class _AboutCard extends StatelessWidget {
   static const _gold = Color(0xFFE8C98F);
   static const _goldDeep = Color(0xFFC19A6B);
 
-  Widget _goldText(String t, TextStyle st) => ShaderMask(
-        shaderCallback: (r) => const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFF6E3B4), Color(0xFFC19A6B)],
-        ).createShader(r),
-        blendMode: BlendMode.srcIn,
-        child: Text(t, style: st.copyWith(color: Colors.white)),
-      );
+  Widget _goldText(String t, TextStyle st) => goldText(t, st);
 
   @override
   Widget build(BuildContext context) {

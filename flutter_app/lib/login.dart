@@ -71,14 +71,14 @@ class _LoginScreenState extends State<LoginScreen> {
                           Color(0xFFA07840)
                         ],
                       ).createShader(r),
-                      child: const Text(
+                      child: const Padding(padding: const EdgeInsets.symmetric(vertical: 18), child: Text(
                         'نُور',
                         style: TextStyle(
                             fontFamily: 'Amiri',
                             fontSize: 30,
                             fontWeight: FontWeight.bold,
                             color: Colors.white),
-                      ),
+                      )),
                     ),
                     const Text(
                       'رفيقك الإسلامي الشامل',
