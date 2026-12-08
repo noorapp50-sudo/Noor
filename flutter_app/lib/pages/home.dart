@@ -15,6 +15,7 @@ import '../app_scope.dart';
 import '../quran_meta.dart';
 import '../ui_kit.dart';
 import 'quran.dart' show SurahReader;
+import 'hijri_calendar.dart' show HijriCalendarPage, nextHijriOccasion;
 import 'dart:convert' show jsonDecode;
 
 /// Home screen — 1:1 port of Home.tsx.
@@ -142,6 +143,7 @@ class _HomePageState extends State<HomePage> {
         const DailyAyahCard(),
         const SizedBox(height: 20),
         const ContinueReadingCard(),
+        const NextOccasionCard(),
         const HomeTracker(),
         const SizedBox(height: 8),
         _dhikrFooter(),
@@ -976,6 +978,66 @@ class _ContinueReadingCardState extends State<ContinueReadingCard> {
                     style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: kMuted)),
                 const SizedBox(height: 2),
                 Text('سورة ${meta.name} · الآية ${_ar(_a!)}',
+                    style: const TextStyle(
+                        fontFamily: 'Tajawal', fontSize: 16, fontWeight: FontWeight.w800, color: kCream)),
+              ]),
+            ),
+            const Icon(Icons.chevron_left_rounded, color: kGold, size: 28),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+
+class NextOccasionCard extends StatefulWidget {
+  const NextOccasionCard({super.key});
+  @override
+  State<NextOccasionCard> createState() => _NextOccasionCardState();
+}
+
+class _NextOccasionCardState extends State<NextOccasionCard> {
+  (String, String, int)? _o;
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) {
+      if (!mounted) return;
+      setState(() => _o = nextHijriOccasion(p.getInt('noor_hijri_adjust') ?? 0));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final o = _o;
+    if (o == null) return const SizedBox.shrink();
+    final d = o.$3;
+    final when = d == 0 ? 'اليوم' : d == 1 ? 'غداً' : d == 2 ? 'بعد يومين' : d <= 10 ? 'بعد \u202D$d\u202C أيام' : 'بعد \u202D$d\u202C يوماً';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: GestureDetector(
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HijriCalendarPage())),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: noorCardDeco(),
+          child: Row(children: [
+            Container(
+              width: 46,
+              height: 46,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(colors: [Color(0xFFF1D9A0), Color(0xFFC19A6B)]),
+              ),
+              child: const Icon(Icons.event_rounded, color: Color(0xFF2A1A08)),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('المناسبة القادمة · $when',
+                    style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: kMuted)),
+                const SizedBox(height: 2),
+                Text(o.$1,
                     style: const TextStyle(
                         fontFamily: 'Tajawal', fontSize: 16, fontWeight: FontWeight.w800, color: kCream)),
               ]),

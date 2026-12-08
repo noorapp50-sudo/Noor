@@ -20,6 +20,23 @@ const _occasions = <(int, int, String, String)>[
   (12, 10, 'عيد الأضحى', 'يوم النحر'),
 ];
 
+/// Next occasion from today: (title, note, days away). Used by the home card.
+(String, String, int)? nextHijriOccasion(int adj) {
+  final now = DateTime.now();
+  final base = DateTime(now.year, now.month, now.day);
+  HijriCalendar.language = 'ar';
+  final hy = HijriCalendar.fromDate(base.add(Duration(days: adj))).hYear;
+  (String, String, int)? best;
+  for (var yy = hy; yy <= hy + 1; yy++) {
+    for (final o in _occasions) {
+      final g = HijriCalendar().hijriToGregorian(yy, o.$1, o.$2).subtract(Duration(days: adj));
+      final diff = DateTime(g.year, g.month, g.day).difference(base).inDays;
+      if (diff >= 0 && (best == null || diff < best.$3)) best = (o.$3, o.$4, diff);
+    }
+  }
+  return best;
+}
+
 String _ad(int n) {
   const d = '٠١٢٣٤٥٦٧٨٩';
   return n.toString().split('').map((c) => d[int.parse(c)]).join();
