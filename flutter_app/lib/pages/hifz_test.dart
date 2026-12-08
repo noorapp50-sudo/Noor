@@ -697,11 +697,16 @@ class _HifzTestPageState extends State<HifzTestPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
       children: [
-        Text(
-          'اختر السورة التي تريد اختبار حفظها',
-          textAlign: TextAlign.center,
-          style:
-              TextStyle(fontFamily: NoorFonts.sans, fontSize: 12, color: textSec),
+        Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+            decoration: BoxDecoration(color: const Color(0xE61A140C), borderRadius: BorderRadius.circular(99)),
+            child: const Text(
+              'اختر السورة التي تريد اختبار حفظها',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontFamily: NoorFonts.sans, fontSize: 12.5, color: Color(0xFFE8C98F)),
+            ),
+          ),
         ),
         const SizedBox(height: 16),
         for (var idx = 0; idx < _surahInfo.length; idx++) ...[
