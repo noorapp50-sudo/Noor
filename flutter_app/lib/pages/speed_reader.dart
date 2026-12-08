@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme.dart';
+import '../ui_kit.dart';
 import '../quran_meta.dart';
 import 'quran.dart' show stripBasmala;
 
@@ -186,35 +187,11 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
         body: SafeArea(
           child: Column(
             children: [
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                    color: headerBg,
-                    border:
-                        Border(bottom: BorderSide(color: headerBorder))),
-                child: Row(
-                  children: [
-                    _circleBtn(btnBg, btnBorder, Icons.arrow_back,
-                        () => Navigator.of(context).maybePop()),
-                    const SizedBox(width: 12),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('قارئ التدبر الذكي',
-                            style: TextStyle(
-                                fontFamily: NoorFonts.sans,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
-                                color: text)),
-                        Text('قراءة كلمة بكلمة مع التدبر',
-                            style: TextStyle(
-                                fontFamily: NoorFonts.sans,
-                                fontSize: 12,
-                                color: textSec)),
-                      ],
-                    ),
-                  ],
-                ),
+              NoorHero(
+                title: 'قارئ التدبر الذكي',
+                subtitle: 'قراءة كلمة بكلمة مع التدبر',
+                icon: Icons.auto_stories_rounded,
+                onBack: () => Navigator.of(context).maybePop(),
               ),
               if (_savedProgress != null)
                 GestureDetector(
@@ -273,11 +250,11 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
                 child: ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    Text('اختر سورة للبدء:',
+                    const Text('اختر سورة للبدء:',
                         style: TextStyle(
                             fontFamily: NoorFonts.sans,
                             fontSize: 14,
-                            color: textSec)),
+                            color: Color(0xFFE8C98F))),
                     const SizedBox(height: 12),
                     for (var num = 1; num <= 114; num++) ...[
                       GestureDetector(
@@ -290,26 +267,13 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
                         },
                         child: Container(
                           padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: _selectedSurah == num
-                                ? const Color(0xFFC19A6B)
-                                    .withValues(alpha: 0.18)
-                                : (dark
-                                    ? Colors.white
-                                        .withValues(alpha: 0.04)
-                                    : const Color(0xFFC19A6B)
-                                        .withValues(alpha: 0.06)),
-                            borderRadius: BorderRadius.circular(12),
+                          decoration: noorCardDeco().copyWith(
+                            borderRadius: BorderRadius.circular(14),
                             border: Border.all(
                                 color: _selectedSurah == num
-                                    ? const Color(0xFFC19A6B)
-                                        .withValues(alpha: 0.4)
-                                    : (dark
-                                        ? Colors.white
-                                            .withValues(alpha: 0.06)
-                                        : const Color(0xFFC19A6B)
-                                            .withValues(
-                                                alpha: 0.15))),
+                                    ? const Color(0xFFE8C98F)
+                                    : const Color(0xFFC19A6B)
+                                        .withValues(alpha: 0.25)),
                           ),
                           child: Row(
                             children: [
@@ -378,47 +342,20 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
       body: SafeArea(
         child: Column(
           children: [
-            Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                  color: headerBg,
-                  border:
-                      Border(bottom: BorderSide(color: headerBorder))),
-              child: Row(
-                mainAxisAlignment:
-                    MainAxisAlignment.spaceBetween,
-                children: [
-                  _circleBtn(btnBg, btnBorder, Icons.arrow_back, () {
-                    _setPlaying(false);
-                    setState(() => _phase = 'select');
-                  }),
-                  Column(
-                    children: [
-                      Text('سورة ${kSurahs[_selectedSurah - 1].name}',
-                          style: TextStyle(
-                              fontFamily: NoorFonts.serif,
-                              fontWeight: FontWeight.bold,
-                              color: text)),
-                      Text('آية ${currentWord?.ayah ?? 1}',
-                          style: TextStyle(
-                              fontFamily: NoorFonts.sans,
-                              fontSize: 12,
-                              color: textSec)),
-                    ],
-                  ),
-                  GestureDetector(
-                    onTap: _saveBookmark,
-                    child: Icon(
-                        bookmarked
-                            ? Icons.bookmark
-                            : Icons.bookmark_border,
-                        size: 20,
-                        color: bookmarked
-                            ? const Color(0xFFC19A6B)
-                            : textSec),
-                  ),
-                ],
+            NoorHero(
+              title: 'سورة ${kSurahs[_selectedSurah - 1].name}',
+              subtitle: 'آية ${currentWord?.ayah ?? 1}',
+              icon: Icons.auto_stories_rounded,
+              onBack: () {
+                _setPlaying(false);
+                setState(() => _phase = 'select');
+              },
+              trailing: GestureDetector(
+                onTap: _saveBookmark,
+                child: Icon(
+                    bookmarked ? Icons.bookmark : Icons.bookmark_border,
+                    size: 24,
+                    color: const Color(0xFFE8C98F)),
               ),
             ),
             // Word display
