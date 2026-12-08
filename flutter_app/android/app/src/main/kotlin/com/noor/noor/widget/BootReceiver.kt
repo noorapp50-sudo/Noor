@@ -1,30 +1,18 @@
 package com.noor.noor.widget
 
-import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 
-/**
- * Restarts the PrayerWidgetService after device reboot.
- * Requires RECEIVE_BOOT_COMPLETED permission in AndroidManifest.xml
- *
- * REPLACE "com.noor.noor" with your actual package name.
- */
+/** Redraws the widgets and re-arms the next-prayer alarm after a reboot. */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action ?: return
         if (action == Intent.ACTION_BOOT_COMPLETED ||
-            action == "android.intent.action.QUICKBOOT_POWERON"
+            action == "android.intent.action.QUICKBOOT_POWERON" ||
+            action == Intent.ACTION_MY_PACKAGE_REPLACED
         ) {
-            val awm = AppWidgetManager.getInstance(context)
-            val ids = awm.getAppWidgetIds(
-                ComponentName(context, PrayerWidget::class.java)
-            )
-            if (ids.isNotEmpty()) {
-                PrayerWidgetService.start(context)
-            }
+            WidgetCore.refreshAll(context)
         }
     }
 }

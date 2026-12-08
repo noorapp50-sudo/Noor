@@ -13,6 +13,7 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <application
+        android:supportsRtl="true"
         android:label="نور"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
@@ -43,12 +44,34 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-        <receiver android:name=".widget.PrayerWidget" android:exported="true">
+        <receiver android:name=".widget.PrayerTimesWidget" android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/prayer_widget_info" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_times_info" />
         </receiver>
+        <receiver android:name=".widget.NextPrayerWidget" android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_next_info" />
+        </receiver>
+        <receiver android:name=".widget.AyahWidget" android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_ayah_info" />
+        </receiver>
+        <receiver android:name=".widget.TasbihWidget" android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.noor.noor.widget.TASBIH_ADD" />
+                <action android:name="com.noor.noor.widget.TASBIH_RESET" />
+                <action android:name="com.noor.noor.widget.TASBIH_NEXT" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_tasbih_info" />
+        </receiver>
+        <receiver android:name=".widget.WidgetRefreshReceiver" android:exported="false" />
         <service
             android:name=".guard.PrayerGuardService"
             android:label="@string/accessibility_service_label"
@@ -60,11 +83,11 @@
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibility_service_config" />
         </service>
         <service android:name=".MediaNotifService" android:foregroundServiceType="mediaPlayback" android:exported="false" />
-        <service android:name=".widget.PrayerWidgetService" android:foregroundServiceType="dataSync" android:exported="false" />
         <receiver android:name=".widget.BootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
         <!-- Scheduled + reboot-persistent local notifications -->

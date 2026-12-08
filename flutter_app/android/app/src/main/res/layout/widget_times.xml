@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:background="@drawable/nw_bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <TextView
+            android:id="@+id/city"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="القاهرة"
+            android:textColor="#FFE8C98F"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:maxLines="1" />
+        <TextView
+            android:id="@+id/hijri"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="٢٠ جمادى الآخرة ١٤٤٨"
+            android:textColor="#FFD9C8A4"
+            android:textSize="11sp"
+            android:maxLines="1" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal"
+        android:baselineAligned="false">
+        <LinearLayout android:id="@+id/c0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="4dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/nw_cell">
+            <TextView android:id="@+id/n0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="الفجر" android:textColor="#FFE8C98F" android:textSize="12sp" android:textStyle="bold" />
+            <TextView android:id="@+id/t0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="4:52" android:textColor="#FFF6EBD3" android:textSize="16sp" android:textStyle="bold" />
+            <TextView android:id="@+id/p0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ص" android:textColor="#FFD9C8A4" android:textSize="10sp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/c1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="4dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/nw_cell">
+            <TextView android:id="@+id/n1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="الظهر" android:textColor="#FFE8C98F" android:textSize="12sp" android:textStyle="bold" />
+            <TextView android:id="@+id/t1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="11:54" android:textColor="#FFF6EBD3" android:textSize="16sp" android:textStyle="bold" />
+            <TextView android:id="@+id/p1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ص" android:textColor="#FFD9C8A4" android:textSize="10sp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/c2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="4dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/nw_cell_active">
+            <TextView android:id="@+id/n2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="العصر" android:textColor="#FF2A1A08" android:textSize="12sp" android:textStyle="bold" />
+            <TextView android:id="@+id/t2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="2:41" android:textColor="#FF2A1A08" android:textSize="16sp" android:textStyle="bold" />
+            <TextView android:id="@+id/p2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="م" android:textColor="#FF4A3416" android:textSize="10sp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/c3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="4dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/nw_cell">
+            <TextView android:id="@+id/n3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="المغرب" android:textColor="#FFE8C98F" android:textSize="12sp" android:textStyle="bold" />
+            <TextView android:id="@+id/t3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="5:12" android:textColor="#FFF6EBD3" android:textSize="16sp" android:textStyle="bold" />
+            <TextView android:id="@+id/p3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="م" android:textColor="#FFD9C8A4" android:textSize="10sp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/c4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:background="@drawable/nw_cell">
+            <TextView android:id="@+id/n4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="العشاء" android:textColor="#FFE8C98F" android:textSize="12sp" android:textStyle="bold" />
+            <TextView android:id="@+id/t4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="6:34" android:textColor="#FFF6EBD3" android:textSize="16sp" android:textStyle="bold" />
+            <TextView android:id="@+id/p4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="م" android:textColor="#FFD9C8A4" android:textSize="10sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
+        android:background="@drawable/nw_pill">
+        <TextView
+            android:id="@+id/nextLabel"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="العصر بعد"
+            android:textColor="#FFF1E6CF"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+        <Chronometer
+            android:id="@+id/countdown"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layoutDirection="ltr"
+            android:textColor="#FFE8C98F"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>
