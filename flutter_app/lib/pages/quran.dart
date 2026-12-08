@@ -165,6 +165,7 @@ class _QuranPageState extends State<QuranPage> {
   final _searchCtrl = TextEditingController();
   Timer? _debounce;
   List<Map<String, dynamic>>? _searchIndex;
+  List<String>? _normIndex;
   List<Map<String, dynamic>> _searchResults = [];
   Map<String, int>? _bookmark; // {'surah': n, 'ayah': m}
 
@@ -172,6 +173,7 @@ class _QuranPageState extends State<QuranPage> {
   void initState() {
     super.initState();
     _loadBookmark();
+    Future.delayed(const Duration(seconds: 2), () { if (mounted) _ensureSearchIndex(); });
     // Screenshot/demo helper: ?surah=N&ayah=M opens the reader directly.
     if (kIsWeb) {
       final s = int.tryParse(Uri.base.queryParameters['surah'] ?? '');
@@ -204,27 +206,30 @@ class _QuranPageState extends State<QuranPage> {
   Future<void> _ensureSearchIndex() async {
     if (_searchIndex != null) return;
     final raw = await rootBundle.loadString('assets/data/quran-search.json');
-    _searchIndex = (jsonDecode(raw) as List).cast<Map<String, dynamic>>();
+    final idx = (jsonDecode(raw) as List).cast<Map<String, dynamic>>();
+    _normIndex = [for (final e in idx) normalizeArabic(e['t'] as String)];
+    _searchIndex = idx;
   }
 
   void _onSearchChanged(String v) {
     _debounce?.cancel();
-    if (v.trim().length < 3) {
+    if (v.trim().length < 2) {
       setState(() {
         _search = v;
         _searchResults = [];
       });
       return;
     }
-    _debounce = Timer(const Duration(milliseconds: 450), () async {
+    _debounce = Timer(const Duration(milliseconds: 60), () async {
       await _ensureSearchIndex();
       final nq = normalizeArabic(v.trim());
       final results = <Map<String, dynamic>>[];
-      for (final e in _searchIndex!) {
-        final t = normalizeArabic(e['t'] as String);
-        if (t.contains(nq)) {
+      final idx = _searchIndex!, norm = _normIndex!;
+      for (var i = 0; i < norm.length; i++) {
+        if (norm[i].contains(nq)) {
+          final e = idx[i];
           results.add({'s': e['s'], 'a': e['a'], 't': e['t']});
-          if (results.length >= 60) break;
+          if (results.length >= 100) break;
         }
       }
       if (mounted) setState(() => _searchResults = results);
