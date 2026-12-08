@@ -61,6 +61,9 @@ chk(json.loads(d.get('noor_tasbih_totals', '{}')) == {'subhan': 500}, 'tasbih_to
 chk(json.loads(d.get('noor_tasbih_counts', '{}')) == {'subhan': 12}, 'tasbih_counts')
 chk(d.get('noor_tasbih_type_idx') == 4, 'tasbih_type_idx')
 chk(d.get('hifz_results_2_0') == 'excellent', 'hifz_results')
+chk(d.get('last_surah') == 18, 'last_surah')
+chk(d.get('quran_completions') == 2, 'quran_completions')
+chk(d.get('tadabbur_streak') == 5, 'tadabbur_streak')
 chk(d.get('noor_autoplay') == True, 'noor_autoplay')
 
 if fails:

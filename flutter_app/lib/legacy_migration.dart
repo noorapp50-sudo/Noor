@@ -176,6 +176,12 @@ class LegacyMigration {
     final typeIdx = cache['tasbih_type_idx'];
     if (typeIdx is num) await p.setInt('noor_tasbih_type_idx', typeIdx.toInt());
 
+    // Top-level counters used by the rankings page.
+    for (final k in ['last_surah', 'quran_completions', 'tadabbur_streak']) {
+      final v = cache[k];
+      if (v is num) await p.setInt(k, v.toInt());
+    }
+
     // hifz_results/{surah}_{test} -> hifz_results_{surah}_{test}
     final hifz = cache['hifz_results'];
     if (hifz is Map) {

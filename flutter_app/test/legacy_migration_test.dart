@@ -57,6 +57,9 @@ void main() {
       'tasbih_counts': {'subhan': 12},
       'tasbih_type_idx': 4,
       'hifz_results': {'2_0': 'excellent'},
+      'last_surah': 18,
+      'quran_completions': 2,
+      'tadabbur_streak': 5,
     };
     mockBridge(jsonEncode({
       'cache': jsonEncode(cache),
@@ -102,6 +105,9 @@ void main() {
     expect(jsonDecode(p.getString('noor_tasbih_counts')!), {'subhan': 12});
     expect(p.getInt('noor_tasbih_type_idx'), 4);
     expect(p.getString('hifz_results_2_0'), 'excellent');
+    expect(p.getInt('last_surah'), 18);
+    expect(p.getInt('quran_completions'), 2);
+    expect(p.getInt('tadabbur_streak'), 5);
     expect(p.getBool('noor_autoplay'), isTrue);
     expect(p.getString('app_bg_custom'), 'data:image/png;base64,AAAA');
   });

@@ -264,7 +264,8 @@ class MainActivity : FlutterActivity() {
              "azkar":{"2026-12-01":{"27":{"2001":3,"2003":1},"9001":{"3002":3}}},
              "tasbih_daily":{"2026-12-01":250},
              "tasbih_totals":{"subhan":500},"tasbih_counts":{"subhan":12},
-             "tasbih_type_idx":4,"hifz_results":{"2_0":"excellent"}}
+             "tasbih_type_idx":4,"hifz_results":{"2_0":"excellent"},
+             "last_surah":18,"quran_completions":2,"tadabbur_streak":5}
         """.trimIndent().filter { !it.isWhitespace() }
         val js = "try{" +
             "localStorage.setItem('noor_uid','test-uid');" +
