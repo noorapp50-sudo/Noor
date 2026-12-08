@@ -74,8 +74,23 @@ class _SplashScreenState extends State<SplashScreen>
               ),
             ),
             child: Stack(fit: StackFit.expand, children: [
+              Transform.scale(
+                scale: 1.0 + 0.08 * bgT,
+                child: Image.asset('assets/images/bg/bg9.webp',
+                    fit: BoxFit.cover, alignment: Alignment.topCenter),
+              ),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x1A000000), Color(0x33100A04), Color(0xA0100A04), Color(0xF0100A04)],
+                    stops: [0.0, 0.4, 0.7, 1.0],
+                  ),
+                ),
+              ),
               Opacity(
-                opacity: 0.55 * bgT,
+                opacity: 0.12 * bgT,
                 child: CustomPaint(painter: _StarPattern(bgT), size: Size.infinite),
               ),
               // vignette
@@ -83,7 +98,7 @@ class _SplashScreenState extends State<SplashScreen>
                 decoration: BoxDecoration(
                   gradient: RadialGradient(
                     radius: 1.0,
-                    colors: [Color(0x00000000), Color(0xCC0A0704)],
+                    colors: [Color(0x00000000), Color(0x660A0704)],
                     stops: [0.35, 1.0],
                   ),
                 ),
@@ -140,7 +155,7 @@ class _SplashScreenState extends State<SplashScreen>
                               fontFamily: 'Tajawal',
                               fontSize: 15,
                               letterSpacing: 0.3,
-                              color: Color(0xCCF4E6C8))),
+                              color: Color(0xFFF4E6C8), shadows: [Shadow(color: Color(0xFF000000), blurRadius: 8)])),
                     ]),
                   ),
                 ],

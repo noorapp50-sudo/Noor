@@ -360,18 +360,22 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
             ),
             // Word display
             Expanded(
-              child: Column(
+              child: Container(
+                width: double.infinity,
+                margin: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                decoration: noorCardDeco(active: true, radius: 28),
+                child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   SizedBox(
                     height: 64,
                     child: Opacity(
-                      opacity: 0.25,
+                      opacity: 0.45,
                       child: Text(prevWord?.word ?? '',
                           style: TextStyle(
                               fontFamily: NoorFonts.serif,
                               fontSize: 24,
-                              color: text)),
+                              color: const Color(0xFFF1E6CF))),
                     ),
                   ),
                   SizedBox(
@@ -384,10 +388,8 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
                                 fontFamily: NoorFonts.quran,
                                 fontSize: 60,
                                 height: 1.2,
-                                color: dark
-                                    ? const Color(0xFFC19A6B)
-                                    : const Color(0xFF7A4E25),
-                                shadows: dark
+                                color: const Color(0xFFE8C98F),
+                                shadows: dark || true
                                     ? const [
                                         Shadow(
                                             color:
@@ -415,35 +417,34 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
                   SizedBox(
                     height: 64,
                     child: Opacity(
-                      opacity: 0.25,
+                      opacity: 0.45,
                       child: Text(nextWord?.word ?? '',
                           style: TextStyle(
                               fontFamily: NoorFonts.serif,
                               fontSize: 24,
-                              color: text)),
+                              color: const Color(0xFFF1E6CF))),
                     ),
                   ),
                 ],
+              ),
               ),
             ),
             // Status bar
             Container(
               padding: const EdgeInsets.symmetric(
                   horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFC19A6B)
-                    .withValues(alpha: dark ? 0.06 : 0.08),
-                border:
-                    Border(top: BorderSide(color: headerBorder)),
+              decoration: const BoxDecoration(
+                color: Color(0xFF1A140C),
+                border: Border(top: BorderSide(color: Color(0x40E8C98F))),
               ),
               child: Row(
                 children: [
                   _stat('الكلمة',
-                      '${_wordIndex + 1} / ${_words.length}', text, textSec),
+                      '\u202D${_wordIndex + 1} / ${_words.length}\u202C', const Color(0xFFF1E6CF), const Color(0xFFC19A6B)),
                   _stat('باقي للسورة', _fmtTime(minsToFinishSurah),
-                      const Color(0xFFC19A6B), textSec),
+                      const Color(0xFFE8C98F), const Color(0xFFC19A6B)),
                   _stat('باقي للختمة', _fmtTime(minsToFinishQuran),
-                      textSec, textSec),
+                      const Color(0xFFF1E6CF), const Color(0xFFC19A6B)),
                 ],
               ),
             ),
@@ -477,7 +478,7 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
             ),
             // WPM slider + controls
             Container(
-              color: headerBg,
+              color: const Color(0xFF1A140C),
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: Column(
                 children: [
@@ -487,7 +488,7 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
                           style: TextStyle(
                               fontFamily: NoorFonts.sans,
                               fontSize: 12,
-                              color: textSec)),
+                              color: const Color(0xFFC19A6B))),
                       Expanded(
                         child: Slider(
                           value: _wpm.toDouble(),
@@ -502,7 +503,7 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
                           style: TextStyle(
                               fontFamily: NoorFonts.sans,
                               fontSize: 12,
-                              color: textSec)),
+                              color: const Color(0xFFC19A6B))),
                     ],
                   ),
                   Text('$_wpm كلمة/دقيقة',
@@ -515,7 +516,7 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
               ),
             ),
             Container(
-              color: headerBg,
+              color: const Color(0xFF1A140C),
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -605,13 +606,13 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
           Text(label,
               style: TextStyle(
                   fontFamily: NoorFonts.sans,
-                  fontSize: 10,
+                  fontSize: 12,
                   color: labelColor)),
           Text(value,
               style: TextStyle(
                   fontFamily: NoorFonts.sans,
                   fontWeight: FontWeight.bold,
-                  fontSize: 14,
+                  fontSize: 16,
                   color: valueColor)),
         ],
       ),
