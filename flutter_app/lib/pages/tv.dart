@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import '../theme.dart';
+import '../ui_kit.dart';
 
 /// القنوات الإسلامية — port of IslamicTV.tsx (live HLS channels).
 
@@ -48,51 +49,11 @@ class TvPage extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 512),
             child: Column(
               children: [
-                Container(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-                  decoration: BoxDecoration(
-                      color: bg,
-                      border:
-                          Border(bottom: BorderSide(color: border))),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => Navigator.of(context).maybePop(),
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFC19A6B)
-                                .withValues(alpha: 0.12),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(Icons.chevron_right,
-                              size: 20, color: Color(0xFFC19A6B)),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('القنوات الإسلامية',
-                                style: TextStyle(
-                                    fontFamily: NoorFonts.sans,
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold,
-                                    color: textPrimary)),
-                            Text('${_channels.length} قنوات بث مباشر',
-                                style: TextStyle(
-                                    fontFamily: NoorFonts.sans,
-                                    fontSize: 12,
-                                    color: textSec)),
-                          ],
-                        ),
-                      ),
-                      const Icon(Icons.tv,
-                          size: 22, color: Color(0xFFC19A6B)),
-                    ],
-                  ),
+                NoorHero(
+                  title: 'القنوات الإسلامية',
+                  subtitle: '${_channels.length} قنوات بث مباشر',
+                  icon: Icons.live_tv_rounded,
+                  onBack: () => Navigator.of(context).maybePop(),
                 ),
                 Expanded(
                   child: ListView(
@@ -101,12 +62,7 @@ class TvPage extends StatelessWidget {
                       Container(
                         margin: const EdgeInsets.only(bottom: 20),
                         padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFC19A6B)
-                              .withValues(alpha: dark ? 0.07 : 0.1),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: border),
-                        ),
+                        decoration: noorCardDeco(radius: 16),
                         child: Row(
                           children: [
                             const Icon(Icons.wifi,
