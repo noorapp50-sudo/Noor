@@ -265,8 +265,7 @@ class MainActivity : FlutterActivity() {
              "tasbih_daily":{"2026-12-01":250},
              "tasbih_totals":{"subhan":500},"tasbih_counts":{"subhan":12},
              "tasbih_type_idx":4,"hifz_results":{"2_0":"excellent"}}
-        """.trimIndent().replace("
-", "").replace(" ", "")
+        """.trimIndent().filter { !it.isWhitespace() }
         val js = "try{" +
             "localStorage.setItem('noor_uid','test-uid');" +
             "localStorage.setItem('noor_rtdb_cache_test-uid'," + org.json.JSONObject.quote(cache) + ");" +
