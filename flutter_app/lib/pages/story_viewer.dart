@@ -16,7 +16,15 @@ class StoryViewerPage extends StatefulWidget {
   final String Function(Map<String, dynamic>) audioKey;
   final String Function(Map<String, dynamic>) imageKey;
   final String readPrefix;
+  final String imageDir;
+  final String chipSuffix;
+  final bool showDock;
+  final Widget Function(Map<String, dynamic>)? footer;
   const StoryViewerPage({
+    this.imageDir = 'assets/images/stories',
+    this.chipSuffix = ' عليه السلام',
+    this.showDock = true,
+    this.footer,
     super.key,
     required this.prophetId,
     required this.prophetName,
@@ -124,6 +132,10 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
             prophet: widget.prophetName,
             image: widget.imageKey(ev[i]),
             font: _font,
+            imageDir: widget.imageDir,
+            chipSuffix: widget.chipSuffix,
+            footer: widget.footer,
+            bottomPad: widget.showDock ? 190 : 40,
           ),
         ),
         // top controls
@@ -140,12 +152,13 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
           ),
         ),
         // audio dock
-        Positioned(
-          left: 12,
-          right: 12,
-          bottom: 14,
-          child: SafeArea(top: false, child: _dock()),
-        ),
+        if (widget.showDock)
+          Positioned(
+            left: 12,
+            right: 12,
+            bottom: 14,
+            child: SafeArea(top: false, child: _dock()),
+          ),
       ]),
     );
   }
@@ -250,8 +263,10 @@ class _StoryPage extends StatelessWidget {
   final Map<String, dynamic> item;
   final int index, total;
   final String prophet, image;
-  final double font;
-  const _StoryPage({required this.item, required this.index, required this.total, required this.prophet, required this.image, required this.font});
+  final double font, bottomPad;
+  final String imageDir, chipSuffix;
+  final Widget Function(Map<String, dynamic>)? footer;
+  const _StoryPage({required this.imageDir, required this.chipSuffix, required this.bottomPad, this.footer, required this.item, required this.index, required this.total, required this.prophet, required this.image, required this.font});
 
   @override
   Widget build(BuildContext context) {
@@ -261,7 +276,7 @@ class _StoryPage extends StatelessWidget {
       SizedBox(
         height: h * 0.42,
         child: Stack(fit: StackFit.expand, children: [
-          Image.asset('assets/images/stories/$image.webp',
+          Image.asset('$imageDir/$image.webp',
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => Container(
                   decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF3A2C18), Color(0xFF0E0A06)])))),
@@ -274,7 +289,7 @@ class _StoryPage extends StatelessWidget {
             bottom: 14,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                goldChip('$prophet عليه السلام'),
+                goldChip('$prophet$chipSuffix'),
                 const SizedBox(width: 8),
                 goldChip('${index + 1} / $total'),
               ]),
@@ -286,8 +301,9 @@ class _StoryPage extends StatelessWidget {
         ]),
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(22, 10, 22, 190),
+        padding: EdgeInsets.fromLTRB(22, 10, 22, bottomPad),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (footer != null) footer!(item),
           for (final p in paras)
             Padding(
               padding: const EdgeInsets.only(bottom: 14),
