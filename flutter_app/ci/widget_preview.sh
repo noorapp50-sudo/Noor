@@ -11,3 +11,4 @@ sleep 6
 adb exec-out screencap -p > out/guard.png
 adb logcat -d -s AndroidRuntime:E > out/log.txt
 # 1796718326
+# 1796733890
