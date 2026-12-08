@@ -14,9 +14,24 @@ sleep 12
 adb shell am force-stop $PKG
 sleep 2
 
+# force-stop must leave no live process: a second `am start` on a running
+# instance only fires onNewIntent, so the hooks and the migration would never run.
+for i in $(seq 1 12); do
+  pid=$(adb shell pidof $PKG | tr -d '\r')
+  [ -z "$pid" ] && break
+  echo "force-stop: pid still alive ($pid), retry $i"
+  adb shell am force-stop $PKG
+  sleep 1
+done
+[ -n "${pid:-}" ] && { echo "FORCE-STOP FAILED, pid=$pid"; exit 1; }
+adb shell rm -f /sdcard/Android/data/$PKG/files/migration_dump.json
+
 echo "=== launch 2: update path — clear flag, run migration, dump prefs ==="
 adb shell am start -n $PKG/com.noor.noor.MainActivity --ez noor_unmigrate true --ez noor_dump_prefs true
-sleep 22
+for i in $(seq 1 25); do
+  adb shell "test -f /sdcard/Android/data/$PKG/files/migration_dump.json" 2>/dev/null && break
+  sleep 2
+done
 adb pull /sdcard/Android/data/$PKG/files/migration_dump.json out/migration_dump.json || { echo "DUMP PULL FAILED"; exit 1; }
 echo "=== dump ==="
 cat out/migration_dump.json
