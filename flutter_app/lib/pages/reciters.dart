@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../audio_service.dart';
 import '../theme.dart';
+import '../ui_kit.dart';
 import '../quran_meta.dart';
 
 /// القراء والاستماع — port of Reciters.tsx (mp3quran API, favorites, player).
@@ -517,83 +518,13 @@ class _RecitersPageState extends State<RecitersPage>
             constraints: const BoxConstraints(maxWidth: 512),
             child: Column(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surface,
-                    border: Border(
-                        bottom: BorderSide(
-                            color: theme.colorScheme.outlineVariant)),
-                  ),
-                  child: Row(
-                    children: [
-                      _headerBtn(theme, Icons.arrow_back,
-                          () => Navigator.of(context).maybePop()),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('القراء والاستماع',
-                                style: TextStyle(
-                                    fontFamily: NoorFonts.sans,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 20,
-                                    color: theme.colorScheme.onSurface)),
-                            Text('${_reciters?.length ?? 0} قارئ',
-                                style: TextStyle(
-                                    fontFamily: NoorFonts.sans,
-                                    fontSize: 12,
-                                    color: theme.colorScheme.onSurface
-                                        .withValues(alpha: 0.6))),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surface,
-                    border: Border(
-                        bottom: BorderSide(
-                            color: theme.colorScheme.outlineVariant)),
-                  ),
-                  child: TextField(
-                    onChanged: (v) => setState(() => _search = v),
-                    textAlign: TextAlign.right,
-                    style: TextStyle(
-                        fontFamily: NoorFonts.sans,
-                        color: theme.colorScheme.onSurface),
-                    decoration: InputDecoration(
-                      hintText: 'ابحث عن قارئ...',
-                      hintStyle: TextStyle(
-                          fontFamily: NoorFonts.sans,
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.5)),
-                      prefixIcon: Icon(Icons.search,
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.5)),
-                      filled: true,
-                      fillColor: theme.colorScheme.secondary,
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide(
-                              color: theme.colorScheme.outlineVariant)),
-                      enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide(
-                              color: theme.colorScheme.outlineVariant)),
-                      focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide(
-                              color: theme.colorScheme.primary)),
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(
-                          vertical: 12, horizontal: 16),
-                    ),
-                  ),
+                NoorHero(
+                  title: 'القراء والاستماع',
+                  subtitle: '${_reciters?.length ?? 0} قارئ',
+                  icon: Icons.headphones_rounded,
+                  onBack: () => Navigator.of(context).maybePop(),
+                  bottom: noorSearch('ابحث عن قارئ...',
+                      (v) => setState(() => _search = v)),
                 ),
                 Expanded(
                   child: _loading
@@ -941,41 +872,11 @@ class _RecitersPageState extends State<RecitersPage>
             constraints: const BoxConstraints(maxWidth: 512),
             child: Column(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surface,
-                    border: Border(
-                        bottom: BorderSide(
-                            color: theme.colorScheme.outlineVariant)),
-                  ),
-                  child: Row(
-                    children: [
-                      _headerBtn(theme, Icons.arrow_back,
-                          () => setState(() => _phase = _Phase.reciters)),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(_selName,
-                                style: TextStyle(
-                                    fontFamily: NoorFonts.sans,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 18,
-                                    height: 1.2,
-                                    color: theme.colorScheme.onSurface)),
-                            Text(_selMoshafName,
-                                style: TextStyle(
-                                    fontFamily: NoorFonts.sans,
-                                    fontSize: 12,
-                                    color: theme.colorScheme.onSurface
-                                        .withValues(alpha: 0.6))),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                NoorHero(
+                  title: _selName,
+                  subtitle: _selMoshafName,
+                  icon: Icons.headphones_rounded,
+                  onBack: () => setState(() => _phase = _Phase.reciters),
                 ),
                 Expanded(
                   child: ListView(
