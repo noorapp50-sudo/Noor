@@ -6,3 +6,4 @@ adb shell am start -n com.noor.noor.flutter/com.noor.noor.widget.WidgetPreviewAc
 sleep 8
 adb exec-out screencap -p > out/widgets.png
 adb logcat -d -s AndroidRuntime:E > out/log.txt
+# 1796718326

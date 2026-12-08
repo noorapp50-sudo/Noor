@@ -152,7 +152,7 @@ class PrayerTimesWidget : BaseWidget() {
         val ps = intArrayOf(R.id.p0, R.id.p1, R.id.p2, R.id.p3, R.id.p4)
         if (day == null) {
             for (i in 0..4) {
-                rv.setTextViewText(ts[i], "--:--"); rv.setTextViewText(ps[i], "")
+                rv.setTextViewText(ts[i], "--:--")
                 rv.setInt(cells[i], "setBackgroundResource", R.drawable.nw_cell)
             }
             rv.setTextViewText(R.id.nextLabel, "افتح نُور لتحديد موقعك")
@@ -162,7 +162,9 @@ class PrayerTimesWidget : BaseWidget() {
         for (i in 0..4) {
             val (t, ap) = WidgetCore.time12(day.times[i])
             val active = i == day.next
-            rv.setTextViewText(ts[i], t); rv.setTextViewText(ps[i], ap)
+            val sp = android.text.SpannableString("$t $ap")
+            sp.setSpan(android.text.style.RelativeSizeSpan(0.62f), t.length, sp.length, 0)
+            rv.setTextViewText(ts[i], sp)
             rv.setInt(cells[i], "setBackgroundResource", if (active) R.drawable.nw_cell_active else R.drawable.nw_cell)
             rv.setTextColor(ns[i], if (active) 0xFF2A1A08.toInt() else 0xFFE8C98F.toInt())
             rv.setTextColor(ts[i], if (active) 0xFF2A1A08.toInt() else 0xFFF6EBD3.toInt())

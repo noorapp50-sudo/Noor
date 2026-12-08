@@ -54,7 +54,7 @@
             android:layout_marginStart="6dp"
             android:gravity="center"
             android:background="@drawable/nw_btn_dark"
-            android:text="٠"
+            android:text="↺"
             android:textColor="#FFE8C98F"
             android:textSize="15sp"
             android:textStyle="bold" />
