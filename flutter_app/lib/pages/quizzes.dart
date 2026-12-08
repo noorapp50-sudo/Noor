@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../theme.dart';
+import '../ui_kit.dart';
 
 /// الاختبارات الإسلامية — port of IslamicQuizzes.tsx.
 
@@ -76,6 +77,8 @@ List<T> _shuffled<T>(List<T> arr) {
   }
   return a;
 }
+
+IconData _catIcon(int id) => const {1: Icons.menu_book_rounded, 2: Icons.balance_rounded, 3: Icons.history_edu_rounded, 4: Icons.gavel_rounded, 5: Icons.translate_rounded, 6: Icons.auto_stories_rounded}[id] ?? Icons.quiz_rounded;
 
 enum _Screen { categories, topics, levels, quiz, results }
 
@@ -225,71 +228,26 @@ class _QuizzesPageState extends State<QuizzesPage> {
             constraints: const BoxConstraints(maxWidth: 512),
             child: Column(
               children: [
-                // Header
-                Container(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-                  decoration: BoxDecoration(
-                      border: Border(bottom: BorderSide(color: border))),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          GestureDetector(
-                            onTap: _handleBack,
-                            child: Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFC19A6B)
-                                    .withValues(alpha: 0.12),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(Icons.chevron_right,
-                                  size: 20, color: Color(0xFFC19A6B)),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(headerTitle,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                        fontFamily: NoorFonts.sans,
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.bold,
-                                        color: textPrimary)),
-                                if (_screen == _Screen.quiz)
-                                  Text(
-                                      'السؤال ${_qIndex + 1} من ${_questions.length}',
-                                      style: TextStyle(
-                                          fontFamily: NoorFonts.sans,
-                                          fontSize: 12,
-                                          color: textSec)),
-                              ],
-                            ),
-                          ),
-                          const Icon(Icons.emoji_events_outlined,
-                              size: 22, color: Color(0xFFC19A6B)),
-                        ],
-                      ),
-                      if (_screen == _Screen.quiz && _questions.isNotEmpty) ...[
-                        const SizedBox(height: 8),
-                        ClipRRect(
+                NoorHero(
+                  title: headerTitle,
+                  subtitle: _screen == _Screen.quiz
+                      ? 'السؤال ${_qIndex + 1} من ${_questions.length}'
+                      : _screen == _Screen.categories
+                          ? 'اختر تخصصاً واختبر معلوماتك'
+                          : '',
+                  icon: Icons.emoji_events_rounded,
+                  onBack: _handleBack,
+                  bottom: (_screen == _Screen.quiz && _questions.isNotEmpty)
+                      ? ClipRRect(
                           borderRadius: BorderRadius.circular(999),
                           child: LinearProgressIndicator(
                             value: (_qIndex + 1) / _questions.length,
-                            minHeight: 6,
-                            backgroundColor: const Color(0xFFC19A6B)
-                                .withValues(alpha: dark ? 0.15 : 0.2),
-                            valueColor: const AlwaysStoppedAnimation(
-                                Color(0xFFC19A6B)),
+                            minHeight: 7,
+                            backgroundColor: const Color(0x33C19A6B),
+                            valueColor: const AlwaysStoppedAnimation(kGold),
                           ),
-                        ),
-                      ],
-                    ],
-                  ),
+                        )
+                      : null,
                 ),
                 // Content
                 Expanded(
@@ -343,7 +301,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
-              childAspectRatio: 1.35,
+              childAspectRatio: 1.05,
               children: [
                 for (final cat in _cats ?? const <QuizCategory>[])
                   GestureDetector(
@@ -352,33 +310,39 @@ class _QuizzesPageState extends State<QuizzesPage> {
                       _screen = _Screen.topics;
                     }),
                     child: Container(
-                      padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                            colors: _catGrads[cat.id] ??
-                                const [Color(0xFF1B4332), Color(0xFF0D2B1E)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight),
-                        borderRadius: BorderRadius.circular(16),
+                            colors: _catGrads[cat.id] ?? const [Color(0xFF1B4332), Color(0xFF0D2B1E)],
+                            begin: Alignment.topRight,
+                            end: Alignment.bottomLeft),
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(color: const Color(0x66E8C98F)),
+                        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 12, offset: Offset(0, 6))],
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(cat.arabicName,
-                              style: const TextStyle(
-                                  fontFamily: NoorFonts.sans,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white)),
-                          Text('${cat.topics.length} موضوع',
-                              style: TextStyle(
-                                  fontFamily: NoorFonts.sans,
-                                  fontSize: 12,
-                                  color: Colors.white
-                                      .withValues(alpha: 0.7))),
-                        ],
-                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Stack(children: [
+                        Positioned(left: -18, bottom: -22, child: Icon(_catIcon(cat.id), size: 110, color: Colors.white.withValues(alpha: 0.09))),
+                        Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x33000000), border: Border.all(color: const Color(0x88E8C98F))),
+                                child: Icon(_catIcon(cat.id), size: 21, color: kGold),
+                              ),
+                              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text(cat.arabicName,
+                                    style: const TextStyle(fontFamily: 'Amiri', fontSize: 21, fontWeight: FontWeight.bold, color: Colors.white)),
+                                Text('${cat.topics.length} موضوع', style: TextStyle(fontFamily: NoorFonts.sans, fontSize: 12, color: Colors.white.withValues(alpha: 0.75))),
+                              ]),
+                            ],
+                          ),
+                        ),
+                      ]),
                     ),
                   ),
               ],
@@ -438,11 +402,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
                 }),
                 child: Container(
                   padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: dark ? NoorColors.bgA : Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: border),
-                  ),
+                  decoration: noorCardDeco(radius: 18),
                   child: Row(
                     children: [
                       Expanded(

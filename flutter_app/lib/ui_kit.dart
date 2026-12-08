@@ -54,7 +54,9 @@ class NoorHero extends StatelessWidget {
   final List<String> chips;
   final Widget? bottom;
   final Widget? trailing;
+  final VoidCallback? onBack;
   const NoorHero({
+    this.onBack,
     super.key,
     required this.title,
     this.subtitle = '',
@@ -93,7 +95,7 @@ class NoorHero extends StatelessWidget {
               Row(children: [
                 InkWell(
                   customBorder: const CircleBorder(),
-                  onTap: () => Navigator.of(context).maybePop(),
+                  onTap: onBack ?? () => Navigator.of(context).maybePop(),
                   child: Container(
                     width: 40,
                     height: 40,
