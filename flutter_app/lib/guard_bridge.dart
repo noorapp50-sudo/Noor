@@ -143,6 +143,7 @@ Future<bool> showAccessibilityDisclosure(BuildContext context) async {
               const SizedBox(height: 24),
               Row(children: [
                 Expanded(
+                  flex: 40,
                   child: OutlinedButton(
                     onPressed: () => Navigator.pop(ctx, false),
                     style: OutlinedButton.styleFrom(
@@ -159,7 +160,7 @@ Future<bool> showAccessibilityDisclosure(BuildContext context) async {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  flex: 135,
+                  flex: 60,
                   child: ElevatedButton(
                     onPressed: () => Navigator.pop(ctx, true),
                     style: ElevatedButton.styleFrom(
