@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -54,6 +55,8 @@ class _AzkarPageState extends State<AzkarPage> {
   @override
   void initState() {
     super.initState();
+    final demoCat = kIsWeb ? int.tryParse(Uri.base.queryParameters['azkarcat'] ?? '') : null; // screenshot helper
+    if (demoCat != null && _byId[demoCat] != null) _selected = _byId[demoCat];
     SharedPreferences.getInstance().then((p) {
       final raw = p.getString('noor_azkar_$_today');
       if (raw != null && mounted) {
@@ -312,7 +315,7 @@ class _ItemsView extends StatelessWidget {
             child: Container(
               width: 42,
               height: 42,
-              decoration: BoxDecoration(color: _gold.withValues(alpha: 0.12), shape: BoxShape.circle),
+              decoration: const BoxDecoration(color: Color(0xE61A140C), shape: BoxShape.circle),
               child: const Icon(Icons.arrow_forward_rounded, color: _gold, size: 22),
             ),
           ),
@@ -321,7 +324,7 @@ class _ItemsView extends StatelessWidget {
             onTap: onReset,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(color: _gold.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(99)),
+              decoration: BoxDecoration(color: const Color(0xE61A140C), borderRadius: BorderRadius.circular(99)),
               child: const Row(children: [
                 Icon(Icons.refresh_rounded, color: _gold, size: 18),
                 SizedBox(width: 6),
@@ -335,8 +338,8 @@ class _ItemsView extends StatelessWidget {
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(26),
-            gradient: LinearGradient(colors: [_gold.withValues(alpha: 0.2), context.noorCard]),
-            border: Border.all(color: _gold.withValues(alpha: 0.3)),
+            gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2E2418), Color(0xFF1A140C)]),
+            border: Border.all(color: _gold.withValues(alpha: 0.4)),
           ),
           child: Row(children: [
             SizedBox(
@@ -344,15 +347,15 @@ class _ItemsView extends StatelessWidget {
               height: 68,
               child: CustomPaint(
                 painter: _Ring(pct, allDone ? _green : _gold, 6),
-                child: Center(child: allDone ? const Icon(Icons.check_rounded, color: _green, size: 30) : Text('$totalDone/${items.length}', style: const TextStyle(fontFamily: 'NoorDisplay', fontSize: 15))),
+                child: Center(child: allDone ? const Icon(Icons.check_rounded, color: _green, size: 30) : Text('$totalDone/${items.length}', style: const TextStyle(fontFamily: 'NoorDisplay', fontSize: 15, color: Color(0xFFF3E6C8)))),
               ),
             ),
             const SizedBox(width: 16),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(category.title, style: const TextStyle(fontFamily: 'NoorTitle', fontSize: 22, fontWeight: FontWeight.bold, color: _gold, height: 1.4)),
-                Text(allDone ? 'أتممتها، تقبّل الله منك' : 'اضغط على الدائرة مع كل مرة', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: context.noorMutedFg)),
-                Text('المصدر: حصن المسلم، سعيد بن علي القحطاني', style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: context.noorMutedFg.withValues(alpha: 0.8))),
+                Text(allDone ? 'أتممتها، تقبّل الله منك' : 'اضغط على الدائرة مع كل مرة', style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: Color(0xFFD9C8A4))),
+                Text('المصدر: حصن المسلم، سعيد بن علي القحطاني', style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: Color(0xFFB9A883))),
               ]),
             ),
           ]),
