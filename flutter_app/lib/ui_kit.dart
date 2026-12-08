@@ -1,0 +1,263 @@
+import 'dart:math' as math;
+import 'package:flutter/material.dart';
+import 'theme.dart';
+
+const kGold = Color(0xFFE8C98F);
+const kGoldDeep = Color(0xFFC19A6B);
+const kCream = Color(0xFFF3E6C8);
+const kMuted = Color(0xFFB59B73);
+
+/// Paints soft concentric 8-point star outlines, used as hero ornament.
+class StarRingsPainter extends CustomPainter {
+  final Color color;
+  const StarRingsPainter({this.color = const Color(0x33E8C98F)});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height / 2);
+    final p = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = color;
+    for (var k = 1; k <= 5; k++) {
+      final r = size.shortestSide * (0.10 + 0.09 * k);
+      final path = Path();
+      for (var i = 0; i < 16; i++) {
+        final a = math.pi * 2 * i / 16 - math.pi / 2;
+        final rr = i.isEven ? r : r * 0.78;
+        final pt = Offset(c.dx + rr * math.cos(a), c.dy + rr * math.sin(a));
+        i == 0 ? path.moveTo(pt.dx, pt.dy) : path.lineTo(pt.dx, pt.dy);
+      }
+      path.close();
+      canvas.drawPath(path, p..color = color.withValues(alpha: color.a * (1.1 - k * 0.15)));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant StarRingsPainter old) => old.color != color;
+}
+
+Widget goldText(String s, TextStyle st) => ShaderMask(
+      shaderCallback: (r) => const LinearGradient(
+              colors: [Color(0xFFFBE9B7), Color(0xFFE8C98F), Color(0xFFB98A4E)],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter)
+          .createShader(r),
+      child: Text(s, style: st.copyWith(color: Colors.white)),
+    );
+
+/// Large screen header: ornament, back button, gold title, subtitle, chips.
+class NoorHero extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final IconData? icon;
+  final List<String> chips;
+  final Widget? bottom;
+  final Widget? trailing;
+  const NoorHero({
+    super.key,
+    required this.title,
+    this.subtitle = '',
+    this.icon,
+    this.chips = const [],
+    this.bottom,
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: noorPhotoActive
+              ? const [Color(0xCC2B2113), Color(0xB3120D07)]
+              : const [Color(0xFF2B2113), Color(0xFF120D07)],
+        ),
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(30)),
+        border: const Border(bottom: BorderSide(color: Color(0x66E8C98F))),
+        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 18, offset: Offset(0, 8))],
+      ),
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(30)),
+        child: Stack(children: [
+          Positioned(
+            left: -70,
+            top: -70,
+            child: SizedBox(width: 260, height: 260, child: CustomPaint(painter: const StarRingsPainter())),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () => Navigator.of(context).maybePop(),
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: const Color(0x1FC19A6B),
+                      border: Border.all(color: const Color(0x66E8C98F)),
+                    ),
+                    child: const Icon(Icons.arrow_forward_rounded, size: 21, color: kGold),
+                  ),
+                ),
+                const Spacer(),
+                if (trailing != null) trailing!,
+              ]),
+              const SizedBox(height: 10),
+              Row(children: [
+                if (icon != null)
+                  Container(
+                    width: 58,
+                    height: 58,
+                    margin: const EdgeInsetsDirectional.only(end: 14),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: const LinearGradient(
+                          begin: Alignment.topRight,
+                          end: Alignment.bottomLeft,
+                          colors: [Color(0xFF3A2C18), Color(0xFF1B140B)]),
+                      border: Border.all(color: kGold, width: 1.4),
+                      boxShadow: const [BoxShadow(color: Color(0x55C19A6B), blurRadius: 18)],
+                    ),
+                    child: Icon(icon, color: kGold, size: 26),
+                  ),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    goldText(title,
+                        const TextStyle(fontFamily: 'Amiri', fontSize: 34, fontWeight: FontWeight.bold, height: 1.15)),
+                    if (subtitle.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(subtitle,
+                            style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: kMuted)),
+                      ),
+                  ]),
+                ),
+              ]),
+              if (chips.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Wrap(spacing: 8, runSpacing: 8, children: [for (final c in chips) goldChip(c)]),
+              ],
+              if (bottom != null) ...[const SizedBox(height: 14), bottom!],
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+Widget goldChip(String s) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      decoration: BoxDecoration(
+        color: const Color(0x1FC19A6B),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0x55E8C98F)),
+      ),
+      child: Text(s, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12, fontWeight: FontWeight.w700, color: kGold)),
+    );
+
+/// Standard card surface: gradient, gold edge, depth.
+BoxDecoration noorCardDeco({bool active = false, double radius = 22}) => BoxDecoration(
+      gradient: const LinearGradient(
+          begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF2E2418), Color(0xFF1A140C)]),
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: active ? kGold : const Color(0x40E8C98F), width: active ? 1.6 : 1),
+      boxShadow: [
+        const BoxShadow(color: Color(0x55000000), blurRadius: 14, offset: Offset(0, 6)),
+        if (active) const BoxShadow(color: Color(0x44C19A6B), blurRadius: 18),
+      ],
+    );
+
+/// Round medallion with a letter or icon.
+class Medallion extends StatelessWidget {
+  final String? text;
+  final IconData? icon;
+  final List<Color> colors;
+  final double size;
+  final bool selected;
+  const Medallion({super.key, this.text, this.icon, required this.colors, this.size = 60, this.selected = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: colors),
+        border: Border.all(color: selected ? kGold : const Color(0x66E8C98F), width: selected ? 2.4 : 1.2),
+        boxShadow: [
+          if (selected) BoxShadow(color: colors.first.withValues(alpha: 0.7), blurRadius: 18, spreadRadius: 1),
+          const BoxShadow(color: Color(0x55000000), blurRadius: 8, offset: Offset(0, 4)),
+        ],
+      ),
+      child: Center(
+        child: icon != null
+            ? Icon(icon, color: Colors.white, size: size * 0.45)
+            : Text(text ?? '',
+                style: TextStyle(fontFamily: 'Amiri', fontSize: size * 0.46, fontWeight: FontWeight.bold, color: Colors.white)),
+      ),
+    );
+  }
+}
+
+/// Vertical gold timeline row: [card] ——● badge.
+class TimelineRow extends StatelessWidget {
+  final Widget badge;
+  final Widget child;
+  final bool first, last;
+  const TimelineRow({super.key, required this.badge, required this.child, this.first = false, this.last = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return IntrinsicHeight(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SizedBox(
+          width: 46,
+          child: Column(children: [
+            Expanded(flex: 0, child: Container(width: 2, height: 10, color: first ? Colors.transparent : const Color(0x55E8C98F))),
+            badge,
+            Expanded(child: Container(width: 2, color: last ? Colors.transparent : const Color(0x55E8C98F))),
+          ]),
+        ),
+        Expanded(child: Padding(padding: const EdgeInsets.only(bottom: 12), child: child)),
+      ]),
+    );
+  }
+}
+
+Widget timelineDot(String s) => Container(
+      width: 34,
+      height: 34,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: const LinearGradient(colors: [Color(0xFF3A2C18), Color(0xFF1B140B)]),
+        border: Border.all(color: kGold, width: 1.3),
+      ),
+      child: Text(s, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, fontWeight: FontWeight.w800, color: kGold)),
+    );
+
+/// Search field in the app style.
+Widget noorSearch(String hint, ValueChanged<String> onChanged) => TextField(
+      onChanged: onChanged,
+      style: const TextStyle(fontFamily: 'Tajawal', fontSize: 14, color: kCream),
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: const TextStyle(fontFamily: 'Tajawal', fontSize: 13.5, color: kMuted),
+        prefixIcon: const Icon(Icons.search_rounded, size: 20, color: kGoldDeep),
+        filled: true,
+        fillColor: const Color(0x99120D07),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: const BorderSide(color: Color(0x40E8C98F))),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: const BorderSide(color: Color(0x40E8C98F))),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: const BorderSide(color: kGold, width: 1.5)),
+      ),
+    );

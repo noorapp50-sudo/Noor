@@ -5,6 +5,7 @@ import 'package:flutter_compass/flutter_compass.dart';
 import 'package:geolocator/geolocator.dart';
 import '../state.dart';
 import '../theme.dart';
+import '../ui_kit.dart';
 
 /// تحديد القبلة — port of Qibla.tsx.
 double calculateQibla(double lat, double lng) {
@@ -85,315 +86,282 @@ class _QiblaPageState extends State<QiblaPage> {
     }
   }
 
+  static double _distanceKm(double lat, double lng) {
+    const r = 6371.0, mLat = 21.422487, mLng = 39.826206;
+    final dLat = (mLat - lat) * math.pi / 180, dLng = (mLng - lng) * math.pi / 180;
+    final a = math.pow(math.sin(dLat / 2), 2) +
+        math.cos(lat * math.pi / 180) * math.cos(mLat * math.pi / 180) * math.pow(math.sin(dLng / 2), 2);
+    return 2 * r * math.asin(math.sqrt(a.toDouble()));
+  }
+
+  static String _ar(Object n) =>
+      n.toString().replaceAllMapped(RegExp(r'\d'), (m) => '٠١٢٣٤٥٦٧٨٩'[int.parse(m.group(0)!)]);
+
   @override
   Widget build(BuildContext context) {
     final state = widget.state;
     final Governorate gov = state.profile?.governorate ?? kGovernorates.first;
-    final profileCoords = (gov.lat, gov.lng);
-    final coords = _geoCoords ?? profileCoords;
+    final coords = _geoCoords ?? (gov.lat, gov.lng);
     final usingProfileCoords = _geoCoords == null;
-
     final qiblaAngle = calculateQibla(coords.$1, coords.$2);
     final heading = _heading;
     final arrowAngle = ((qiblaAngle - (heading ?? 0)) % 360 + 360) % 360;
-    final isAligned =
-        heading != null && (arrowAngle < 8 || arrowAngle > 352);
-    final isSearching = heading == null;
-
-    const gold = Color(0xFFC8991A);
-    const goldLight = Color(0xFFE8C060);
+    final aligned = heading != null && (arrowAngle < 6 || arrowAngle > 354);
+    final km = _distanceKm(coords.$1, coords.$2);
 
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: noorPhotoActive
-                ? const [Color(0x66121B10), Color(0x800C1309), Color(0x99080E06)]
-                : const [Color(0xFF121B10), Color(0xFF0C1309), Color(0xFF080E06)],
-            stops: [0, 0.5, 1],
+      backgroundColor: noorPhotoBg(const Color(0xFF0E0A06)),
+      body: Column(children: [
+        SafeArea(
+          bottom: false,
+          child: NoorHero(
+            title: 'تحديد القبلة',
+            subtitle: 'اتجاه الكعبة المشرفة من موقعك',
+            icon: Icons.explore_rounded,
+            trailing: (_geoError != null || (!_geoLoading && _geoCoords == null))
+                ? InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: _requestLocation,
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x1FC19A6B), border: Border.all(color: const Color(0x66E8C98F))),
+                      child: const Icon(Icons.my_location_rounded, size: 20, color: kGold),
+                    ))
+                : null,
           ),
         ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              // Header
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.35),
-                  border: const Border(
-                      bottom: BorderSide(color: Color(0x33C8991A))),
-                ),
-                child: Row(
+        Expanded(
+          child: _geoLoading && _geoCoords == null
+              ? const Center(child: CircularProgressIndicator(color: kGold))
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 40),
                   children: [
-                    GestureDetector(
-                      onTap: () => Navigator.of(context).pop(),
-                      child: Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: gold.withValues(alpha: 0.15),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.arrow_forward,
-                            size: 18, color: gold),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    const Expanded(
-                      child: Text('تحديد القبلة',
-                          style: TextStyle(
-                              fontFamily: 'Tajawal',
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: goldLight)),
-                    ),
-                    if (_geoError != null || (!_geoLoading && _geoCoords == null))
-                      GestureDetector(
-                        onTap: _requestLocation,
-                        child: Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            color: gold.withValues(alpha: 0.15),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(Icons.refresh,
-                              size: 18, color: gold),
-                        ),
-                      ),
+                    Center(child: _status(aligned, heading == null, qiblaAngle)),
+                    const SizedBox(height: 16),
+                    _compass(qiblaAngle, heading, aligned),
+                    const SizedBox(height: 20),
+                    _infoCard(qiblaAngle, km, coords, usingProfileCoords),
+                    const SizedBox(height: 14),
+                    _tips(),
                   ],
                 ),
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(16),
-                  child: _compassContent(
-                      qiblaAngle, arrowAngle, isAligned, isSearching,
-                      coords, usingProfileCoords, gold, goldLight),
-                ),
-              ),
-            ],
-          ),
         ),
-      ),
+      ]),
     );
   }
 
-  Widget _kaaba(bool isAligned, [double size = 82]) {
-    return Image.asset('assets/images/kaaba.webp',
-        width: size, height: size, fit: BoxFit.contain);
-  }
-
-  Widget _statusPill(bool isAligned, bool isSearching, double qiblaAngle) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+  Widget _status(bool aligned, bool searching, double q) {
+    final Color c = aligned ? const Color(0xFF4ADE80) : kGold;
+    final String t = aligned
+        ? 'أنت في اتجاه القبلة'
+        : searching
+            ? (_compassSupported ? 'جاري قراءة البوصلة...' : 'البوصلة غير مدعومة، اتبع الزاوية أدناه')
+            : 'أدر هاتفك حتى تصل الكعبة إلى الأعلى';
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
       decoration: BoxDecoration(
-        gradient: isAligned
-            ? const LinearGradient(
-                colors: [Color(0xFF16A34A), Color(0xFF15803D)])
-            : null,
-        color: isAligned ? null : const Color(0x59166534),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-            color: isAligned
-                ? const Color(0xFF22C55E)
-                : const Color(0x6622C55E),
-            width: 1.5),
-        boxShadow: isAligned
-            ? [
-                BoxShadow(
-                    color: const Color(0xFF4ADE80).withValues(alpha: 0.3),
-                    blurRadius: 20)
-              ]
-            : null,
+        color: aligned ? const Color(0x3322C55E) : const Color(0x33120D07),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: c, width: 1.3),
+        boxShadow: aligned ? const [BoxShadow(color: Color(0x6622C55E), blurRadius: 20)] : null,
       ),
-      child: isAligned
-          ? const Text('أنت في اتجاه القبلة ✓',
-              style: TextStyle(
-                  fontFamily: 'Tajawal',
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white))
-          : isSearching
-              ? const Text('جاري البحث عن اتجاه القبلة...',
-                  style: TextStyle(
-                      fontFamily: 'Tajawal',
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF4ADE80)))
-              : Column(
-                  children: [
-                    const Text('وجّه هاتفك نحو الكعبة المشرفة',
-                        style: TextStyle(
-                            fontFamily: 'Tajawal',
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF86EFAC))),
-                    const SizedBox(height: 2),
-                    Text(
-                        'القبلة على بُعد ${qiblaAngle.round()}° من الشمال',
-                        style: const TextStyle(
-                            fontFamily: 'Tajawal',
-                            fontSize: 11,
-                            color: Color(0xB34ADE80))),
-                  ],
-                ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(aligned ? Icons.check_circle_rounded : Icons.screen_rotation_alt_rounded, size: 18, color: c),
+        const SizedBox(width: 8),
+        Text(t, style: TextStyle(fontFamily: 'Tajawal', fontSize: 13.5, fontWeight: FontWeight.w800, color: c)),
+      ]),
     );
   }
 
-  Widget _compassContent(
-      double qiblaAngle,
-      double arrowAngle,
-      bool isAligned,
-      bool isSearching,
-      (double, double) coords,
-      bool usingProfileCoords,
-      Color gold,
-      Color goldLight) {
-    if (_geoLoading && _geoCoords == null) {
-      return const Padding(
-        padding: EdgeInsets.only(top: 80),
-        child: Column(
-          children: [
-            SizedBox(
-                width: 60,
-                height: 60,
-                child: CircularProgressIndicator(
-                    color: Color(0xFFC8991A), strokeWidth: 4)),
-            SizedBox(height: 24),
-            Text('جاري تحديد موقعك...',
-                style: TextStyle(
-                    fontFamily: 'Tajawal',
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFFC8991A))),
-          ],
-        ),
-      );
-    }
-
-    if (!_compassSupported) {
-      return Column(
-        children: [
-          const SizedBox(height: 40),
-          _kaaba(false),
-          const SizedBox(height: 20),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.4),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: gold.withValues(alpha: 0.3)),
-            ),
-            child: Column(
-              children: [
-                const Text('البوصلة غير مدعومة',
-                    style: TextStyle(
-                        fontFamily: 'Tajawal',
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFFE8C060))),
-                const SizedBox(height: 4),
-                const Text('اتجاه القبلة من موقعك',
-                    style: TextStyle(
-                        fontFamily: 'Tajawal',
-                        fontSize: 13,
-                        color: Color(0xFF8B9070))),
-                const SizedBox(height: 8),
-                Text('${qiblaAngle.round()}°',
-                    style: const TextStyle(
-                        fontFamily: 'Tajawal',
-                        fontSize: 44,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFFC8991A))),
-                const Text('شمالاً',
-                    style: TextStyle(
-                        fontFamily: 'Tajawal',
-                        fontSize: 13,
-                        color: Color(0xFF8B9070))),
-              ],
+  Widget _compass(double q, double? heading, bool aligned) {
+    const size = 330.0;
+    final rot = -(heading ?? 0) * math.pi / 180;
+    return Center(
+      child: SizedBox(
+        width: size,
+        height: size + 30,
+        child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
+          // glow
+          Positioned(
+            top: 30,
+            child: Container(
+              width: size,
+              height: size,
+              decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [
+                BoxShadow(color: (aligned ? const Color(0xFF22C55E) : kGoldDeep).withValues(alpha: 0.35), blurRadius: 60, spreadRadius: 4),
+              ]),
             ),
           ),
-        ],
-      );
-    }
-
-    return Column(
-      children: [
-        const SizedBox(height: 8),
-        _statusPill(isAligned, isSearching, qiblaAngle),
-        const SizedBox(height: 28),
-        SizedBox(
-          width: 300,
-          height: 340,
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.topCenter,
-            children: [
-              Positioned(
-                top: 40,
-                child: SizedBox(
-                  width: 300,
-                  height: 300,
-                  child: CustomPaint(
-                      painter: _CompassFacePainter(isAligned)),
-                ),
-              ),
-              Positioned(top: 0, child: _kaaba(isAligned)),
-              Positioned(
-                top: 40,
-                child: SizedBox(
-                  width: 300,
-                  height: 300,
-                  child: isSearching
-                      ? const _SpinningNeedle()
-                      : AnimatedRotation(
-                          turns: arrowAngle / 360,
-                          duration: const Duration(milliseconds: 150),
-                          child: Center(
-                            child: CustomPaint(
-                              size: const Size(80, 220),
-                              painter: _NeedlePainter(isAligned),
-                            ),
+          Positioned(
+            top: 30,
+            child: AnimatedRotation(
+              turns: rot / (2 * math.pi),
+              duration: const Duration(milliseconds: 160),
+              child: SizedBox(
+                width: size,
+                height: size,
+                child: Stack(alignment: Alignment.center, children: [
+                  CustomPaint(size: const Size(size, size), painter: _DialPainter(aligned)),
+                  // qibla marker: the Kaaba sits on the ring at the qibla bearing
+                  Transform.rotate(
+                    angle: q * math.pi / 180,
+                    child: SizedBox(
+                      width: size,
+                      height: size,
+                      child: Stack(alignment: Alignment.topCenter, children: [
+                        Positioned(
+                          top: 28,
+                          child: Transform.rotate(
+                            angle: -q * math.pi / 180 - rot,
+                            child: SizedBox(width: 80, height: 80, child: Image.asset('assets/images/kaaba_cut.webp', fit: BoxFit.contain)),
                           ),
                         ),
-                ),
+                      ]),
+                    ),
+                  ),
+                ]),
               ),
-            ],
+            ),
           ),
-        ),
-        const SizedBox(height: 16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.location_on,
-                size: 12, color: Color(0xFF6B5030)),
-            const SizedBox(width: 4),
-            Text(
-                'موقعك: ${coords.$1.toStringAsFixed(4)}°، ${coords.$2.toStringAsFixed(4)}°',
-                style: const TextStyle(
-                    fontFamily: 'Tajawal',
-                    fontSize: 11,
-                    color: Color(0xFF6B5030))),
-          ],
-        ),
-        if (usingProfileCoords)
-          const Padding(
-            padding: EdgeInsets.only(top: 2),
-            child: Text('(من إعدادات ملفك — يُنصح بالسماح بالموقع للدقة)',
-                style: TextStyle(
-                    fontFamily: 'Tajawal',
-                    fontSize: 11,
-                    color: Color(0x8CC8991A))),
+          // centre disc with the bearing
+          Positioned(
+            top: 30 + size / 2 - 56,
+            child: Container(
+              width: 112,
+              height: 112,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF3A2C18), Color(0xFF14100A)]),
+                border: Border.all(color: kGold, width: 1.6),
+                boxShadow: const [BoxShadow(color: Color(0x88000000), blurRadius: 14, offset: Offset(0, 6))],
+              ),
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                goldText('\u202D${_ar(q.round())}°', const TextStyle(fontFamily: 'Amiri', fontSize: 36, fontWeight: FontWeight.bold, height: 1.1)),
+                const Text('من الشمال', style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: kMuted)),
+              ]),
+            ),
           ),
-      ],
+          // fixed pointer at the top: the direction you face
+          Positioned(
+            top: 6,
+            child: Icon(Icons.arrow_drop_down_rounded, size: 44, color: aligned ? const Color(0xFF4ADE80) : kGold),
+          ),
+        ]),
+      ),
     );
   }
+
+  Widget _infoCard(double q, double km, (double, double) coords, bool usingProfile) {
+    Widget stat(String v, String l, IconData i) => Expanded(
+          child: Column(children: [
+            Icon(i, size: 20, color: kGoldDeep),
+            const SizedBox(height: 6),
+            Text(v, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 18, fontWeight: FontWeight.w900, color: kGold)),
+            const SizedBox(height: 2),
+            Text(l, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kMuted)),
+          ]),
+        );
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
+      decoration: noorCardDeco(),
+      child: Column(children: [
+        Row(children: [
+          stat('\u202D${_ar(km.round())} كم', 'المسافة إلى مكة', Icons.route_rounded),
+          Container(width: 1, height: 52, color: const Color(0x33E8C98F)),
+          stat('\u202D${_ar(q.round())}°', 'زاوية القبلة', Icons.explore_rounded),
+          Container(width: 1, height: 52, color: const Color(0x33E8C98F)),
+          stat(_heading == null ? '--' : '\u202D${_ar(_heading!.round())}°', 'اتجاهك الآن', Icons.navigation_rounded),
+        ]),
+        const SizedBox(height: 12),
+        Container(height: 1, color: const Color(0x22E8C98F)),
+        const SizedBox(height: 10),
+        Row(children: [
+          const Icon(Icons.location_on_rounded, size: 15, color: kGoldDeep),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+                'موقعك: ${_ar(coords.$1.toStringAsFixed(3))}°، ${_ar(coords.$2.toStringAsFixed(3))}°${usingProfile ? '  (من الملف الشخصي، اسمح بالموقع للدقة)' : ''}',
+                style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kMuted)),
+          ),
+        ]),
+      ]),
+    );
+  }
+
+  Widget _tips() {
+    Widget tip(IconData i, String t) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(i, size: 18, color: kGoldDeep),
+            const SizedBox(width: 10),
+            Expanded(child: Text(t, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 13, height: 1.7, color: Color(0xFFE3D3B2)))),
+          ]),
+        );
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      decoration: noorCardDeco(),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('لدقة أعلى', style: TextStyle(fontFamily: 'Amiri', fontSize: 19, fontWeight: FontWeight.bold, color: kGold)),
+        tip(Icons.gesture_rounded, 'حرّك الهاتف على شكل رقم ٨ في الهواء لمعايرة البوصلة.'),
+        tip(Icons.phone_android_rounded, 'ضع الهاتف أفقياً مستوياً أثناء القراءة.'),
+        tip(Icons.sensors_off_rounded, 'ابتعد عن المغناطيس والمعادن والأجهزة الكهربائية.'),
+      ]),
+    );
+  }
+}
+
+/// Rotating dial: ring, ticks, N/E/S/W.
+class _DialPainter extends CustomPainter {
+  final bool aligned;
+  _DialPainter(this.aligned);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height / 2);
+    final R = size.width / 2;
+    final ring = Paint()
+      ..shader = const SweepGradient(colors: [Color(0xFFE8C98F), Color(0xFF7A5A2E), Color(0xFFE8C98F), Color(0xFF7A5A2E), Color(0xFFE8C98F)])
+          .createShader(Rect.fromCircle(center: c, radius: R))
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3;
+    final face = Paint()
+      ..shader = const RadialGradient(colors: [Color(0xFF2A2013), Color(0xFF120D07)], stops: [0.5, 1])
+          .createShader(Rect.fromCircle(center: c, radius: R));
+    canvas.drawCircle(c, R - 2, face);
+    canvas.drawCircle(c, R - 2, ring);
+    canvas.drawCircle(c, R - 62, Paint()..color = const Color(0x00000000));
+    canvas.drawCircle(c, R - 62, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = const Color(0x55E8C98F));
+    for (var i = 0; i < 72; i++) {
+      final a = i * 5 * math.pi / 180;
+      final major = i % 18 == 0, mid = i % 6 == 0;
+      final len = major ? 16.0 : mid ? 11.0 : 6.0;
+      final p = Paint()
+        ..strokeWidth = major ? 2.4 : 1.2
+        ..color = major ? const Color(0xFFE8C98F) : const Color(0x88C19A6B);
+      final o = Offset(c.dx + (R - 8) * math.sin(a), c.dy - (R - 8) * math.cos(a));
+      final n = Offset(c.dx + (R - 8 - len) * math.sin(a), c.dy - (R - 8 - len) * math.cos(a));
+      canvas.drawLine(o, n, p);
+    }
+    const labels = {0: 'ش', 90: 'شرق', 180: 'ج', 270: 'غرب'};
+    labels.forEach((deg, t) {
+      final a = deg * math.pi / 180;
+      final tp = TextPainter(
+        text: TextSpan(text: t, style: TextStyle(fontFamily: 'Tajawal', fontSize: 15, fontWeight: FontWeight.w900, color: deg == 0 ? const Color(0xFFFF6B5A) : const Color(0xFFE8C98F))),
+        textDirection: TextDirection.rtl,
+      )..layout();
+      canvas.save();
+      final pos = Offset(c.dx + (R - 44) * math.sin(a), c.dy - (R - 44) * math.cos(a));
+      canvas.translate(pos.dx, pos.dy);
+      canvas.rotate(a);
+      tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+      canvas.restore();
+    });
+  }
+
+  @override
+  bool shouldRepaint(covariant _DialPainter old) => old.aligned != aligned;
 }
 
 class _SpinningNeedle extends StatefulWidget {

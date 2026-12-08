@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../clip_button.dart';
 import '../theme.dart';
+import '../ui_kit.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'story_viewer.dart';
 
 /// قصص الأنبياء — port of ProphetStories.tsx.
 class ProphetStoriesPage extends StatefulWidget {
@@ -22,6 +25,7 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
   bool _metaLoading = true;
   bool _loading = false;
   String _search = '';
+  Set<int> _read = {};
 
   @override
   void initState() {
@@ -64,10 +68,28 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
           _events = list;
           _loading = false;
         });
+        _loadRead();
+        final dv = int.tryParse(Uri.base.queryParameters['viewer'] ?? '');
+        if (dv != null) WidgetsBinding.instance.addPostFrameCallback((_) => _open(dv));
       }
     } catch (_) {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  Future<void> _loadRead() async {
+    final sp = await SharedPreferences.getInstance();
+    final id = _selected?['id'];
+    final r = <int>{};
+    for (final e in _events) {
+      if (sp.getBool('noor_story_read_${id}_${e['id']}') == true) r.add((e['id'] as num).toInt());
+    }
+    if (mounted) setState(() => _read = r);
+  }
+
+  String _img(Map<String, dynamic> e) {
+    final n = (e['id'] as num).toInt();
+    return '${e['prophet']}_${(n == 1 ? 2 : n).toString().padLeft(2, '0')}';
   }
 
   List<Color> _gradient(String css) {
@@ -80,418 +102,221 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
 
   @override
   Widget build(BuildContext context) {
-    final dark = context.isDark;
-    final bg = dark ? NoorColors.bgB : const Color(0xFFFDFBF0);
-    final cardBg = dark ? NoorColors.bgA : Colors.white;
-    final border = dark
-        ? const Color(0xFFC19A6B).withValues(alpha: 0.15)
-        : const Color(0xFFC19A6B).withValues(alpha: 0.2);
-    final textPrimary =
-        dark ? const Color(0xFFD4B483) : const Color(0xFF5D4037);
-    final textSec = dark ? const Color(0xFF8B6B3D) : const Color(0xFF9E7B4A);
-
     final q = _search.trim();
     final filtered = q.isEmpty
         ? _events
-        : _events
-            .where((e) =>
-                (e['title'] as String).contains(q) ||
-                (e['text'] as String).contains(q))
-            .toList();
+        : _events.where((e) => (e['title'] as String).contains(q) || (e['text'] as String).contains(q)).toList();
+    final sel = _selected;
 
     return Scaffold(
-      backgroundColor: noorPhotoBg(bg),
+      backgroundColor: noorPhotoBg(const Color(0xFF14100A)),
       body: SafeArea(
-        child: Column(
-          children: [
-            // Header
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFF2B2113), Color(0xFF14100A)]),
-                border: const Border(bottom: BorderSide(color: Color(0x55E8C98F)))),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => Navigator.of(context).pop(),
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFC19A6B)
-                                .withValues(alpha: 0.12),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(Icons.arrow_forward,
-                              size: 18, color: Color(0xFFC19A6B)),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('قصص الأنبياء',
-                                style: TextStyle(
-                                    fontFamily: 'Amiri',
-                                    fontSize: 26,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFFE8C98F))),
-                            Text(
-                                _metaLoading
-                                    ? 'جارٍ التحميل...'
-                                    : 'ابن كثير • تحقيق د. مصطفى عبد الواحد',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                    fontFamily: 'Tajawal',
-                                    fontSize: 11,
-                                    color: textSec)),
-                          ],
-                        ),
-                      ),
-                      const Icon(Icons.menu_book,
-                          size: 22, color: Color(0xFFC19A6B)),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    onChanged: (v) => setState(() => _search = v),
-                    style: TextStyle(
-                        fontFamily: 'Tajawal',
-                        fontSize: 14,
-                        color: textPrimary),
-                    decoration: InputDecoration(
-                      hintText: 'ابحث في القصة...',
-                      hintStyle: TextStyle(
-                          fontFamily: 'Tajawal',
-                          fontSize: 13,
-                          color: textSec),
-                      prefixIcon: const Icon(Icons.search,
-                          size: 17, color: Color(0x99C19A6B)),
-                      filled: true,
-                      fillColor: dark
-                          ? NoorColors.bgA
-                          : const Color(0xFFF5EDD8),
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 10),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide(color: border),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide(color: border),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(
-                            color: Color(0xFFC19A6B), width: 1.5),
-                      ),
+        bottom: false,
+        child: Column(children: [
+          NoorHero(
+            title: 'قصص الأنبياء',
+            subtitle: 'ابن كثير • تحقيق د. مصطفى عبد الواحد',
+            icon: Icons.auto_stories_rounded,
+            chips: _metaLoading ? const [] : ['${_ar(_prophets.length)} نبياً', 'نصوص كاملة بلا إنترنت'],
+          ),
+          if (!_metaLoading)
+            SizedBox(
+              height: 112,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+                itemCount: _prophets.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 12),
+                itemBuilder: (_, i) {
+                  final p = _prophets[i];
+                  final active = sel?['id'] == p['id'];
+                  final name = p['name'] as String;
+                  return GestureDetector(
+                    onTap: () {
+                      if (active) return;
+                      setState(() => _selected = p);
+                      _loadEvents();
+                    },
+                    child: SizedBox(
+                      width: 70,
+                      child: Column(children: [
+                        Medallion(
+                            text: name.characters.first,
+                            colors: _gradient(p['color'] as String),
+                            size: active ? 66 : 58,
+                            selected: active),
+                        const SizedBox(height: 6),
+                        Text(name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontFamily: 'Tajawal',
+                                fontSize: 12.5,
+                                fontWeight: active ? FontWeight.w800 : FontWeight.w500,
+                                color: active ? kGold : kMuted)),
+                      ]),
                     ),
-                  ),
-                ],
+                  );
+                },
               ),
             ),
-            // Prophet tabs
-            if (!_metaLoading)
-              SizedBox(
-                height: 54,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  itemCount: _prophets.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
-                  itemBuilder: (_, i) {
-                    final p = _prophets[i];
-                    final active = _selected?['id'] == p['id'];
-                    return GestureDetector(
-                      onTap: () {
-                        if (active) return;
-                        setState(() => _selected = p);
-                        _loadEvents();
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 8),
+          if (sel != null && !_loading)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: Container(
+                  height: 150,
+                  decoration: BoxDecoration(border: Border.all(color: const Color(0x66E8C98F)), borderRadius: BorderRadius.circular(24)),
+                  child: Stack(fit: StackFit.expand, children: [
+                    if (_events.length > 1)
+                      Image.asset('assets/images/stories/${_img(_events[1])}.webp', fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox()),
+                    const DecoratedBox(
                         decoration: BoxDecoration(
-                          gradient: active
-                              ? LinearGradient(
-                                  colors: _gradient(p['color'] as String),
-                                  begin: Alignment.topRight,
-                                  end: Alignment.bottomLeft)
-                              : null,
-                          color: active
-                              ? null
-                              : const Color(0xFFC19A6B)
-                                  .withValues(alpha: dark ? 0.08 : 0.1),
-                          borderRadius: BorderRadius.circular(14),
-                          border:
-                              active ? null : Border.all(color: border),
-                        ),
-                        child: Center(
-                          child: Text(p['name'] as String,
-                              style: TextStyle(
-                                  fontFamily: 'Tajawal',
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                  color: active
-                                      ? Colors.white
-                                      : (dark
-                                          ? const Color(0xFFC19A6B)
-                                          : const Color(0xFF8B6B3D)))),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            // Prophet subtitle
-            if (!_loading && _selected != null)
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(_selected!['title'] as String,
-                        style: TextStyle(
-                            fontFamily: 'Tajawal',
-                            fontSize: 11,
-                            color: textSec)),
-                    Text('ذُكر في القرآن ${_selected!['quranCount']} مرة',
-                        style: TextStyle(
-                            fontFamily: 'Tajawal',
-                            fontSize: 11,
-                            color: textSec)),
-                  ],
-                ),
-              ),
-            const SizedBox(height: 6),
-            Expanded(
-              child: _loading || _metaLoading
-                  ? Center(
-                      child: CircularProgressIndicator(
-                          color: NoorColors.primary))
-                  : filtered.isEmpty
-                      ? Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.menu_book,
-                                  size: 32, color: Color(0x80C19A6B)),
-                              const SizedBox(height: 8),
-                              Text('لا توجد نتائج',
-                                  style: TextStyle(
-                                      fontFamily: 'Tajawal',
-                                      fontSize: 13,
-                                      color: textSec)),
-                            ],
-                          ),
-                        )
-                      : ListView(
-                          padding:
-                              const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                          children: [
-                            for (final item in filtered)
-                              Padding(
-                                padding:
-                                    const EdgeInsets.only(bottom: 10),
-                                child: _eventCard(
-                                    item, cardBg, border, textPrimary, dark),
-                              ),
-                            const SizedBox(height: 12),
-                            Container(
-                              height: 1,
-                              margin: const EdgeInsets.symmetric(
-                                  vertical: 8),
+                            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x33000000), Color(0xE6120D07)]))),
+                    Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                        Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.end, children: [
+                          goldChip('${_ar(_read.length)} / ${_ar(_events.length)} مقروءة'),
+                          const SizedBox(height: 6),
+                          Text('ذُكر في القرآن ${_ar((sel['quranCount'] as num).toInt())} مرة',
+                              style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kCream)),
+                        ]),
+                        const Spacer(),
+                        Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisAlignment: MainAxisAlignment.end, children: [
+                          Text('${sel['name']}  عليه السلام',
+                              style: const TextStyle(fontFamily: 'Amiri', fontSize: 28, fontWeight: FontWeight.bold, color: kGold, shadows: [Shadow(color: Colors.black87, blurRadius: 10)])),
+                          Text(sel['title'] as String, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: kCream)),
+                          const SizedBox(height: 6),
+                          InkWell(
+                            onTap: () => _open(_events.length > 1 ? 1 : 0),
+                            borderRadius: BorderRadius.circular(18),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                               decoration: BoxDecoration(
-                                gradient: LinearGradient(colors: [
-                                  Colors.transparent,
-                                  border,
-                                  Colors.transparent,
-                                ]),
-                              ),
+                                  gradient: const LinearGradient(colors: [Color(0xFFF1D9A0), Color(0xFFB98A4E)]), borderRadius: BorderRadius.circular(18)),
+                              child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                                Icon(Icons.play_arrow_rounded, size: 18, color: Color(0xFF1A140C)),
+                                SizedBox(width: 4),
+                                Text('ابدأ القصة', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, fontWeight: FontWeight.w800, color: Color(0xFF1A140C))),
+                              ]),
                             ),
-                            Text(_dhikr,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                    fontFamily: 'Amiri',
-                                    fontSize: 14,
-                                    height: 2,
-                                    color: dark
-                                        ? const Color(0xFF8B6B3D)
-                                        : const Color(0xFFB8946A))),
-                          ],
-                        ),
+                          ),
+                        ]),
+                      ]),
+                    ),
+                  ]),
+                ),
+              ),
             ),
-          ],
-        ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: noorSearch('ابحث في القصة...', (v) => setState(() => _search = v)),
+          ),
+          Expanded(
+            child: _loading || _metaLoading
+                ? const Center(child: CircularProgressIndicator(color: kGold))
+                : filtered.isEmpty
+                    ? const Center(child: Text('لا توجد نتائج', style: TextStyle(fontFamily: 'Tajawal', color: kMuted)))
+                    : ListView(
+                        padding: const EdgeInsets.fromLTRB(14, 4, 16, 120),
+                        children: [
+                          for (var i = 0; i < filtered.length; i++)
+                            TimelineRow(
+                              first: i == 0,
+                              last: i == filtered.length - 1,
+                              badge: timelineDot(_ar(i + 1)),
+                              child: _eventCard(filtered[i]),
+                            ),
+                          const SizedBox(height: 14),
+                          const Text(_dhikr,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontFamily: 'Amiri', fontSize: 15, height: 2, color: kMuted)),
+                        ],
+                      ),
+          ),
+        ]),
       ),
     );
   }
 
-  Widget _eventCard(Map<String, dynamic> item, Color cardBg, Color border,
-      Color textPrimary, bool dark) {
+  static String _ar(int n) => n.toString().replaceAllMapped(RegExp(r'\d'), (m) => '٠١٢٣٤٥٦٧٨٩'[int.parse(m.group(0)!)]);
+
+  Widget _eventCard(Map<String, dynamic> item) {
     final text = item['text'] as String;
+    final n = (item['id'] as num).toInt();
+    final read = _read.contains(n);
     return GestureDetector(
-      onTap: () => _showEvent(item),
+      onTap: () => _open(_events.indexWhere((e) => e['id'] == item['id'])),
       child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: cardBg,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: border),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(item['title'] as String,
-                      style: TextStyle(
-                          fontFamily: 'Tajawal',
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          height: 1.4,
-                          color: textPrimary)),
-                  if (text.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Text(
-                        text.length > 120
-                            ? '${text.substring(0, 120)}...'
-                            : text,
+        height: 112,
+        decoration: noorCardDeco(radius: 20, active: read),
+        clipBehavior: Clip.antiAlias,
+        child: Row(children: [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                Text(item['title'] as String,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontFamily: 'Tajawal', fontSize: 15, fontWeight: FontWeight.w800, height: 1.4, color: kCream)),
+                if (text.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 5),
+                    child: Text(text,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontFamily: 'Tajawal',
-                            fontSize: 11,
-                            height: 1.6,
-                            color: dark
-                                ? const Color(0xFF7A6040)
-                                : const Color(0xFFA08060)),
-                      ),
-                    ),
-                ],
+                        style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12, height: 1.6, color: kMuted)),
+                  ),
+              ]),
+            ),
+          ),
+          SizedBox(
+            width: 124,
+            child: Stack(fit: StackFit.expand, children: [
+              Image.asset('assets/images/stories/${_img(item)}.webp', fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF2A2013))),
+              const DecoratedBox(
+                  decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.centerRight, end: Alignment.centerLeft, colors: [Color(0x00000000), Color(0xCC1A140C)]))),
+              Positioned(
+                bottom: 8,
+                left: 8,
+                child: Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xCC120D07), border: Border.all(color: kGold)),
+                  child: Icon(read ? Icons.check_rounded : Icons.play_arrow_rounded, size: 18, color: kGold),
+                ),
               ),
-            ),
-            const Padding(
-              padding: EdgeInsets.only(top: 4),
-              child: Icon(Icons.chevron_left,
-                  size: 16, color: Color(0x80C19A6B)),
-            ),
-          ],
-        ),
+            ]),
+          ),
+        ]),
       ),
     );
   }
 
-  void _showEvent(Map<String, dynamic> item) {
-    final dark = context.isDark;
-    final bg = dark ? NoorColors.bgA : const Color(0xFFFDFBF0);
-    final border = dark
-        ? const Color(0xFFC19A6B).withValues(alpha: 0.2)
-        : const Color(0xFFC19A6B).withValues(alpha: 0.25);
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(ctx).size.height * 0.82),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius:
-              const BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 12),
-            Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                    color: const Color(0x66C19A6B),
-                    borderRadius: BorderRadius.circular(2))),
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Container(
-                padding: const EdgeInsets.only(bottom: 10),
-                decoration: BoxDecoration(
-                    border:
-                        Border(bottom: BorderSide(color: border))),
-                child: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () => Navigator.pop(ctx),
-                      child: Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFC19A6B)
-                              .withValues(alpha: 0.12),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.close,
-                            size: 16, color: Color(0xFFC19A6B)),
-                      ),
-                    ),
-                    const Spacer(),
-                    const Icon(Icons.star,
-                        size: 13, color: Color(0xFFC19A6B)),
-                    const SizedBox(width: 4),
-                    const Text('قصص الأنبياء',
-                        style: TextStyle(
-                            fontFamily: 'Tajawal',
-                            fontSize: 12,
-                            color: Color(0xFF8B6B3D))),
-                  ],
-                ),
-              ),
-            ),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ClipButton(keys: ['audio/prophets/${item['prophet']}_${(item['id'] as num).toInt().toString().padLeft(2, '0')}.ogg'], label: 'استمع للقصة'),
-                    Text(item['title'] as String,
-                        style: TextStyle(
-                            fontFamily: 'Tajawal',
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                            height: 1.6,
-                            color: dark
-                                ? const Color(0xFFD4B483)
-                                : const Color(0xFF5D4037))),
-                    const SizedBox(height: 12),
-                    Text(item['text'] as String,
-                        style: TextStyle(
-                            fontFamily: 'Tajawal',
-                            fontSize: 14,
-                            height: 2.0,
-                            color: dark
-                                ? const Color(0xFFB0956A)
-                                : const Color(0xFF6D4C41))),
-                  ],
-                ),
-              ),
-            ),
-          ],
+  Future<void> _open(int index) async {
+    await Navigator.push(
+      context,
+      PageRouteBuilder(
+        transitionDuration: const Duration(milliseconds: 420),
+        pageBuilder: (_, a, __) => FadeTransition(
+          opacity: a,
+          child: StoryViewerPage(
+            prophetId: _selected!['id'] as String,
+            prophetName: _selected!['name'] as String,
+            events: _events,
+            start: index,
+            audioDir: 'audio/prophets',
+            audioKey: (e) => 'audio/prophets/${e['prophet']}_${(e['id'] as num).toInt().toString().padLeft(2, '0')}.ogg',
+            imageKey: _img,
+            readPrefix: 'noor_story_read_${_selected!['id']}',
+          ),
         ),
       ),
     );
+    _loadRead();
   }
+
 }
