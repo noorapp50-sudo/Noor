@@ -1001,6 +1001,9 @@ class _SurahReaderState extends State<SurahReader> {
         } catch (_) {}
       }
       setState(() => _ayahs = ayahs);
+      if (kIsWeb && Uri.base.queryParameters['tafsir'] == '1') {
+        Future.delayed(const Duration(seconds: 2), () { if (mounted) _showTafsir(widget.initialAyah); });
+      }
       if (widget.initialAyah > 1) {
         setState(() => _selected = widget.initialAyah);
         WidgetsBinding.instance.addPostFrameCallback(
