@@ -16,8 +16,9 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.noor.noor.flutter"
+        // Test builds keep the .flutter suffix; the ship build passes
+        // -PshipId=true so the APK updates the original app in place.
+        applicationId = if (project.hasProperty("shipId")) "com.noor.noor" else "com.noor.noor.flutter"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -30,13 +31,27 @@ android {
         versionName = flutter.versionName
     }
 
+    // The ship build injects the release keystore with the standard
+    // -Pandroid.injected.signing.* properties (same secrets the original
+    // app's workflow used, so the certificate matches the installed app).
+    if (project.hasProperty("android.injected.signing.store.file")) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(project.property("android.injected.signing.store.file") as String)
+                storePassword = project.property("android.injected.signing.store.password") as String
+                keyAlias = project.property("android.injected.signing.key.alias") as String
+                keyPassword = project.property("android.injected.signing.key.password") as String
+            }
+        }
+    }
+
     buildTypes {
         release {
             // R8 OOMs on the small build box; skip minification.
             isMinifyEnabled = false
             isShrinkResources = false
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (project.hasProperty("android.injected.signing.store.file"))
+                signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
     }
 }
