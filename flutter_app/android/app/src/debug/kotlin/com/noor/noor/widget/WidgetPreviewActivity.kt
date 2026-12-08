@@ -12,6 +12,10 @@ import android.widget.RemoteViews
 class WidgetPreviewActivity : Activity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
+        if (intent.getBooleanExtra("guard", false)) {
+            setContentView(layoutInflater.inflate(com.noor.noor.R.layout.overlay_prayer_guard, null))
+            return
+        }
         val p = WidgetCore.prefs(this)
         p.edit().putFloat("lat", 30.0444f).putFloat("lng", 31.2357f)
             .putString("cityName", "القاهرة").putString("hijriDate", "٢٥ جمادى الأولى ١٤٤٨").putInt("tasbih_count", 33).apply()
