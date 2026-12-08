@@ -287,8 +287,14 @@ class MainActivity : FlutterActivity() {
                     try {
                         val prefs = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
                         val out = org.json.JSONObject()
+                        // Flutter stores doubles as a prefixed string; decode
+                        // it so the dump carries plain numbers.
+                        val dprefix = "VGhpcyBpcyB0aGUgcHJlZml4IGZvciBEb3VibGUu"
                         for ((k, v) in prefs.all) {
-                            if (k.startsWith("flutter.")) out.put(k.removePrefix("flutter."), v)
+                            if (!k.startsWith("flutter.")) continue
+                            val v2 = if (v is String && v.startsWith(dprefix))
+                                (v.removePrefix(dprefix).toDoubleOrNull() ?: v) else v
+                            out.put(k.removePrefix("flutter."), v2)
                         }
                         java.io.File(getExternalFilesDir(null), "migration_dump.json").writeText(out.toString())
                         android.util.Log.i("NoorMig", "dump written at " + delay)
