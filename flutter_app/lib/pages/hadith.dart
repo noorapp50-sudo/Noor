@@ -49,7 +49,9 @@ const _kPageSize = 10;
 const _kSearchLimit = 50;
 
 final _arFmt = NumberFormat('#,###.##', 'ar_EG');
-String _arNum(num n) => _arFmt.format(n);
+// LRO..PDF keeps the grouped number in order inside RTL text (same convention
+// as the rest of the app); without it one count (4338) renders digit-flipped.
+String _arNum(num n) => '\u202D${_arFmt.format(n)}\u202C';
 
 Future<void> _shareHadith(String text, String bookName, num hadithNum) async {
   final shareText =
