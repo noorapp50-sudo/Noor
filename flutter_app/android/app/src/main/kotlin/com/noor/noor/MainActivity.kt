@@ -13,6 +13,7 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         mediaChannel(flutterEngine)
         guardChannel(flutterEngine)
+        sysChannel(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/widget")
             .setMethodCallHandler { call, result ->
                 val prefs = getSharedPreferences(
@@ -80,6 +81,51 @@ class MainActivity : FlutterActivity() {
             intent.removeExtra("preview_guard")
             window.decorView.postDelayed({ previewGuard() }, 2500)
         }
+    }
+
+    private fun sysChannel(flutterEngine: FlutterEngine) {
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/sys")
+            .setMethodCallHandler { call, result ->
+                fun open(i: android.content.Intent) {
+                    try { startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    catch (_: Exception) {
+                        try { startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            android.net.Uri.parse("package:" + packageName)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+                    }
+                }
+                when (call.method) {
+                    "batteryExempt" -> {
+                        val pm = getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+                        result.success(pm.isIgnoringBatteryOptimizations(packageName))
+                    }
+                    "requestBattery" -> {
+                        open(android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                            android.net.Uri.parse("package:" + packageName)))
+                        result.success(null)
+                    }
+                    "openAppSettings" -> {
+                        open(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            android.net.Uri.parse("package:" + packageName)))
+                        result.success(null)
+                    }
+                    "openNotifSettings" -> {
+                        open(android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName))
+                        result.success(null)
+                    }
+                    "openExactAlarm" -> {
+                        if (android.os.Build.VERSION.SDK_INT >= 31) {
+                            open(android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                android.net.Uri.parse("package:" + packageName)))
+                        } else {
+                            open(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                android.net.Uri.parse("package:" + packageName)))
+                        }
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
     }
 
     private fun guardChannel(flutterEngine: FlutterEngine) {

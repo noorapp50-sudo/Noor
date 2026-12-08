@@ -6,8 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../guard_bridge.dart';
-import '../notifications_service.dart';
-import 'adhan.dart';
+import 'notif_settings.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../ui_kit.dart';
@@ -316,35 +315,33 @@ class _NotificationsSection extends StatefulWidget {
 }
 
 class _NotificationsSectionState extends State<_NotificationsSection> {
-  static const _hours = <(String, int)>[
-    ('1م', 13), ('2م', 14), ('3م', 15), ('4م', 16), ('5م', 17),
-    ('6م', 18), ('7م', 19), ('8م', 20), ('9م', 21),
-  ];
   static const _prayers = <(String, String)>[
     ('fajr', 'الفجر'), ('dhuhr', 'الظهر'), ('asr', 'العصر'),
     ('maghrib', 'المغرب'), ('isha', 'العشاء'),
   ];
   final Map<String, bool> _prayerOn = {};
   bool _dailyOn = true;
-  int _dailyHour = 17;
 
   @override
   void initState() {
     super.initState();
+    _reload();
+  }
+
+  void _reload() {
     SharedPreferences.getInstance().then((p) {
+      if (!mounted) return;
       setState(() {
         for (final (id, _) in _prayers) {
           _prayerOn[id] = (p.getString('notif_$id') ?? 'on') == 'on';
         }
+        for (final k in ['pre20', 'pre10', 'at']) {
+          _prayerOn[k] = (p.getString('notif_$k') ?? 'on') == 'on';
+        }
+        _prayerOn['sound'] = (p.getString('adhan_sound') ?? 'on') == 'on';
         _dailyOn = (p.getString('notif_daily') ?? 'on') == 'on';
-        _dailyHour = int.tryParse(p.getString('notif_daily_hour') ?? '17') ?? 17;
       });
     });
-  }
-
-  Future<void> _set(String key, bool v) async {
-    final p = await SharedPreferences.getInstance();
-    await p.setString(key, v ? 'on' : 'off');
   }
 
   @override
@@ -374,6 +371,14 @@ class _NotificationsSectionState extends State<_NotificationsSection> {
       );
     }
 
+    final rows = <(String, bool Function(), String)>[
+      ('تذكير قبل الصلاة بـ ٢٠ دقيقة', () => _prayerOn['pre20'] ?? true, 'notif_pre20'),
+      ('تذكير قبل الصلاة بـ ١٠ دقائق', () => _prayerOn['pre10'] ?? true, 'notif_pre10'),
+      ('إشعار وقت الصلاة', () => _prayerOn['at'] ?? true, 'notif_at'),
+      ('الأذان الصوتي', () => _prayerOn['sound'] ?? true, 'adhan_sound'),
+      ('الإشعار اليومي', () => _dailyOn, 'notif_daily'),
+    ];
+    final onCount = rows.where((r) => r.$2()).length;
     return _section(
       bg: widget.sectionBg,
       border: widget.borderColor,
@@ -385,249 +390,66 @@ class _NotificationsSectionState extends State<_NotificationsSection> {
             subtitle: 'مجدولة لمدة 35 يوم — تعمل بدون نت وبدون انترنت',
             textColor: widget.textColor,
             subText: widget.subText),
-        const SizedBox(height: 16),
-        Text('اشعارات الصلاة — قبل 20 دقيقة، قبل 10 دقائق، عند الاذان',
-            style: TextStyle(
-                fontFamily: 'Tajawal',
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: widget.subText)),
-        const SizedBox(height: 8),
-        ..._prayers.map((pr) => Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: const Color(0x0FC19A6B),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: widget.borderColor),
+          ),
+          child: Row(children: [
+            Container(
+              width: 34, height: 34,
               decoration: BoxDecoration(
-                color: const Color(0x0FC19A6B),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: widget.borderColor),
+                shape: BoxShape.circle,
+                color: onCount == rows.length ? const Color(0x1A22C55E) : const Color(0x1AEFB100),
               ),
-              child: Row(children: [
-                Expanded(
-                  child: Text(pr.$2,
-                      style: TextStyle(
-                          fontFamily: 'Tajawal',
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                          color: widget.textColor)),
-                ),
-                _Toggle(
-                  on: _prayerOn[pr.$1] ?? true,
-                  onToggle: () {
-                    final next = !(_prayerOn[pr.$1] ?? true);
-                    setState(() => _prayerOn[pr.$1] = next);
-                    _set('notif_${pr.$1}', next);
-                    final g = activeSettingsState.profile?.governorate;
-                    if (g != null) {
-                      Future.delayed(const Duration(milliseconds: 300), () =>
-                          NoorNotifications.instance
-                              .reschedulePrayers(g.lat, g.lng));
-                    }
-                  },
-                ),
-              ]),
-            )),
-        const SizedBox(height: 8),
-        InkWell(
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => AdhanVoicePage(onChanged: () {
-                    final g = activeSettingsState.profile?.governorate;
-                    if (g != null) {
-                      NoorNotifications.instance
-                          .reschedulePrayers(g.lat, g.lng);
-                    }
-                  }))),
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0x0FC19A6B),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: widget.borderColor),
+              child: Icon(
+                onCount == rows.length ? Icons.check_circle_rounded : Icons.notifications_paused_rounded,
+                color: onCount == rows.length ? const Color(0xFF22C55E) : const Color(0xFFEFB100),
+                size: 18),
             ),
-            child: Row(children: [
-              Expanded(
-                  child: Text('صوت الأذان (القطامي، العفاسي، مشايخ مصر)',
-                      style: TextStyle(
-                          fontFamily: 'Tajawal',
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                          color: widget.textColor))),
-              const Icon(Icons.chevron_left, color: Color(0xFFC19A6B)),
-            ]),
-          ),
-        ),
-        const SizedBox(height: 8),
-        InkWell(
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => AdhanVoicePage(fajr: true, onChanged: () {
-                    final g = activeSettingsState.profile?.governorate;
-                    if (g != null) {
-                      NoorNotifications.instance
-                          .reschedulePrayers(g.lat, g.lng);
-                    }
-                  }))),
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0x0FC19A6B),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: widget.borderColor),
-            ),
-            child: Row(children: [
-              Expanded(
-                  child: Text('صوت أذان الفجر (فيه الصلاة خير من النوم)',
-                      style: TextStyle(
-                          fontFamily: 'Tajawal',
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                          color: widget.textColor))),
-              const Icon(Icons.chevron_left, color: Color(0xFFC19A6B)),
-            ]),
-          ),
-        ),
-        const SizedBox(height: 8),
-        InkWell(
-          onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const AdhanDiagnosticPage())),
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0x0FC19A6B),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: widget.borderColor),
-            ),
-            child: Row(children: [
-              Expanded(
-                  child: Text('لماذا لم يعمل الأذان؟ (تشخيص)',
-                      style: TextStyle(
-                          fontFamily: 'Tajawal',
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                          color: widget.textColor))),
-              const Icon(Icons.chevron_left, color: Color(0xFFC19A6B)),
-            ]),
-          ),
-        ),
-        const SizedBox(height: 8),
-        InkWell(
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => const AdhanPage(prayer: 'Maghrib', autoPlay: false))),
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0x0FC19A6B),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: widget.borderColor),
-            ),
-            child: Row(children: [
-              Expanded(
-                  child: Text('تجربة شاشة الأذان',
-                      style: TextStyle(
-                          fontFamily: 'Tajawal',
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                          color: widget.textColor))),
-              const Icon(Icons.chevron_left, color: Color(0xFFC19A6B)),
-            ]),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Row(children: [
-          Expanded(
-            child: Text('الاشعار اليومي — اية او حديث او ذكر',
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                onCount == rows.length
+                    ? 'كل الاشعارات شغالة — الصلاة، الأذان الصوتي واليومي'
+                    : '$onCount من ${rows.length} أنواع اشعارات شغالة',
                 style: TextStyle(
                     fontFamily: 'Tajawal',
-                    fontSize: 12,
+                    fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: widget.subText)),
-          ),
-          _Toggle(
-              on: _dailyOn,
-              onToggle: () {
-                setState(() => _dailyOn = !_dailyOn);
-                _set('notif_daily', _dailyOn);
-                Future.delayed(const Duration(milliseconds: 300),
-                    () => NoorNotifications.instance.rescheduleDaily());
-              }),
-        ]),
-        if (_dailyOn) ...[
-          const SizedBox(height: 8),
-          Container(
+                    color: widget.textColor)),
+            ),
+          ]),
+        ),
+        const SizedBox(height: 8),
+        InkWell(
+          onTap: () async {
+            await Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => NotifSettingsPage(state: activeSettingsState)));
+            _reload();
+          },
+          child: Container(
+            width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0x0FC19A6B),
+              gradient: const LinearGradient(
+                  colors: [Color(0xFF7B5EA7), Color(0xFF5B3E8A)]),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: widget.borderColor),
             ),
-            child: Column(children: [
-              Text('اختر الساعة التي تريد استقبال الاشعار فيها يومياً',
-                  textAlign: TextAlign.center,
+            child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(Icons.tune_rounded, color: Colors.white, size: 18),
+              SizedBox(width: 8),
+              Text('التحكم الكامل في الاشعارات والأذونات',
                   style: TextStyle(
                       fontFamily: 'Tajawal',
-                      fontSize: 12,
-                      color: widget.subText)),
-              const SizedBox(height: 10),
-              GridView.count(
-                crossAxisCount: 9,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 4,
-                crossAxisSpacing: 4,
-                childAspectRatio: 0.55,
-                children: _hours.map((h) {
-                  final sel = _dailyHour == h.$2;
-                  return InkWell(
-                    onTap: () async {
-                      setState(() => _dailyHour = h.$2);
-                      final p = await SharedPreferences.getInstance();
-                      await p.setString('notif_daily_hour', '${h.$2}');
-                      NoorNotifications.instance.rescheduleDaily();
-                    },
-                    borderRadius: BorderRadius.circular(8),
-                    child: Container(
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        gradient: sel
-                            ? const LinearGradient(colors: [
-                                Color(0xFF7B5EA7),
-                                Color(0xFF5B3E8A)
-                              ])
-                            : null,
-                        color: sel ? null : const Color(0x14C19A6B),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                            color: sel
-                                ? const Color(0xFF7B5EA7)
-                                : widget.borderColor,
-                            width: 1.5),
-                      ),
-                      child: Text(h.$1,
-                          style: TextStyle(
-                              fontFamily: 'Tajawal',
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              color: sel ? Colors.white : widget.subText)),
-                    ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'سيصلك الاشعار كل يوم الساعة ${_hours.firstWhere((h) => h.$2 == _dailyHour, orElse: () => _hours[4]).$1} بالضبط',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                    fontFamily: 'Tajawal',
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF7B5EA7)),
-              ),
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white)),
             ]),
           ),
-        ],
-        const SizedBox(height: 12),
-        Center(
-          child: Text('الاشعارات مجدولة محليا — تشتغل حتى لو التطبيق مقفول',
-              style: TextStyle(
-                  fontFamily: 'Tajawal', fontSize: 12, color: widget.subText)),
         ),
       ]),
     );

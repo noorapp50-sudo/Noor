@@ -14,6 +14,7 @@ import 'asma.dart';
 import 'hijri_calendar.dart';
 import 'worship_tools.dart';
 import 'adhan.dart';
+import 'notif_settings.dart';
 import 'sunnah.dart';
 import 'prophet_stories.dart';
 import 'islamic_history.dart';
@@ -131,6 +132,13 @@ class _MorePageState extends State<MorePage> {
         if (mounted) {
           Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => demo == 'zakat' ? const ZakatPage() : demo == 'qada' ? const QadaPage() : const ReadingPlanPage()));
+        }
+      });
+    } else if (demo == 'notifsettings') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => NotifSettingsPage(state: AppScope.of(context))));
         }
       });
     } else if (demo == 'adhanvoices' || demo == 'fajrvoices') {

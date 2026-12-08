@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:adhan/adhan.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -63,6 +64,19 @@ class NoorNotifications {
       await android.requestExactAlarmsPermission();
     } catch (_) {}
     return granted ?? false;
+  }
+
+  Future<bool> requestPermissions() => _ensurePermission();
+
+  Future<bool> exactAllowed() async {
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    if (android == null) return false;
+    try {
+      return await android.canScheduleExactNotifications() ?? false;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<bool> checkPermission() async {
@@ -222,6 +236,9 @@ class NoorNotifications {
     final prefs = await SharedPreferences.getInstance();
     final details = _details('prayers', 'إشعارات الصلاة',
         'تذكير بمواقيت الصلاة', Importance.max);
+    final pre20 = (prefs.getString('notif_pre20') ?? 'on') == 'on';
+    final pre10 = (prefs.getString('notif_pre10') ?? 'on') == 'on';
+    final atTime = (prefs.getString('notif_at') ?? 'on') == 'on';
     for (var day = 0; day < 14; day++) {
       final times = _timesForDay(lat, lng, day);
       for (final p in _prayers) {
@@ -229,41 +246,139 @@ class NoorNotifications {
         if (!enabled) continue;
         final t = times[p.$1];
         if (t == null) continue;
-        await _zoned(_prayerNotifId(day, p.$3, 0),
-            'صلاة ${p.$2} بعد 20 دقيقة ♥️',
-            t.subtract(const Duration(minutes: 20)), '/', details);
-        await _zoned(_prayerNotifId(day, p.$3, 1),
-            'صلاة ${p.$2} بعد 10 دقائق ♥️',
-            t.subtract(const Duration(minutes: 10)), '/', details);
-        final adhanOn = (prefs.getString('adhan_sound') ?? 'on') == 'on';
-        final voice = await adhanVoiceFor(p.$1);
-        await _zoned(_prayerNotifId(day, p.$3, 2),
-            'حان الآن موعد صلاة ${p.$2} — قم للصلاة ♥️', t,
-            adhanOn ? '/adhan/${p.$1}' : '/',
-            adhanOn ? adhanDetailsFor(voice) : details);
+        if (pre20) {
+          await _zoned(_prayerNotifId(day, p.$3, 0),
+              'صلاة ${p.$2} بعد 20 دقيقة ♥️',
+              t.subtract(const Duration(minutes: 20)), '/', details);
+        }
+        if (pre10) {
+          await _zoned(_prayerNotifId(day, p.$3, 1),
+              'صلاة ${p.$2} بعد 10 دقائق ♥️',
+              t.subtract(const Duration(minutes: 10)), '/', details);
+        }
+        if (atTime) {
+          final adhanOn = (prefs.getString('adhan_sound') ?? 'on') == 'on';
+          final voice = await adhanVoiceFor(p.$1);
+          await _zoned(_prayerNotifId(day, p.$3, 2),
+              'حان الآن موعد صلاة ${p.$2} — قم للصلاة ♥️', t,
+              adhanOn ? '/adhan/${p.$1}' : '/',
+              adhanOn ? adhanDetailsFor(voice) : details);
+        }
       }
     }
+  }
+
+  static const dailyCats = <(String, String, String)>[
+    ('quran', 'آيات', '/quran'),
+    ('hadith', 'أحاديث', '/hadith'),
+    ('azkar', 'أذكار وأدعية', '/azkar'),
+    ('sunnah', 'سنن وآداب', '/sunnah'),
+  ];
+
+  static const _fridayMsgs = [
+    'جمعة مباركة، لا تنس قراءة سورة الكهف والإكثار من الصلاة على النبي ﷺ',
+    'يوم الجمعة فيه ساعة إجابة، ادعُ الله بما تحب',
+    'من الجمعة إلى الجمعة، جدّد نيتك واقرأ الكهف',
+  ];
+
+  /// Deterministic, interleaved pool: categories alternate and each category is
+  /// shuffled with a fixed seed, so the order is stable across reschedules and
+  /// no message repeats until the whole pool has been used.
+  List<DailyMessage> _dailyPool(Set<String> cats) {
+    final seen = <String>{};
+    final byCat = <String, List<DailyMessage>>{};
+    for (final m in kDailyMessages) {
+      if (!seen.add(m.text)) continue;
+      final id = switch (m.route) {
+        '/quran' => 'quran',
+        '/hadith' => 'hadith',
+        '/azkar' => 'azkar',
+        '/sunnah' => 'sunnah',
+        _ => 'other',
+      };
+      if (id == 'other' || !cats.contains(id)) continue;
+      byCat.putIfAbsent(id, () => []).add(m);
+    }
+    final lists = <List<DailyMessage>>[];
+    var seed = 7;
+    for (final c in dailyCats) {
+      final l = byCat[c.$1];
+      if (l == null) continue;
+      l.shuffle(math.Random(seed++));
+      lists.add(l);
+    }
+    final out = <DailyMessage>[];
+    var i = 0;
+    while (out.length < lists.fold<int>(0, (a, l) => a + l.length)) {
+      for (final l in lists) {
+        if (i < l.length) out.add(l[i]);
+      }
+      i++;
+    }
+    return out;
+  }
+
+  /// The planned daily notifications: (time, message), up to 35 days ahead.
+  Future<List<(DateTime, DailyMessage)>> dailyPlan({int days = 35}) async {
+    final prefs = await SharedPreferences.getInstance();
+    final out = <(DateTime, DailyMessage)>[];
+    if ((prefs.getString('notif_daily') ?? 'on') != 'on') return out;
+    final hour = (int.tryParse(prefs.getString('notif_daily_hour') ?? '17') ?? 17).clamp(13, 21);
+    final count = (int.tryParse(prefs.getString('notif_daily_count') ?? '1') ?? 1).clamp(1, 3);
+    final raw = prefs.getString('notif_daily_cats');
+    final cats = (raw == null || raw.isEmpty ? dailyCats.map((c) => c.$1).toList() : raw.split(',')).toSet();
+    final pool = _dailyPool(cats);
+    if (pool.isEmpty) return out;
+    final times = switch (count) {
+      1 => [(hour, 0)],
+      2 => [(10, 0), (hour, 0)],
+      _ => [(8, 30), (12, 0), (hour, 0)],
+    };
+    final now = DateTime.now();
+    final midnight = DateTime(now.year, now.month, now.day);
+    final epochDay = midnight.millisecondsSinceEpoch ~/ 86400000;
+    for (var d = 0; d < days; d++) {
+      final day = DateTime(midnight.year, midnight.month, midnight.day + d);
+      for (var k = 0; k < times.length; k++) {
+        final at = DateTime(day.year, day.month, day.day, times[k].$1, times[k].$2);
+        if (!at.isAfter(now)) continue;
+        if (day.weekday == DateTime.friday && k == 0) {
+          out.add((at, DailyMessage(_fridayMsgs[(epochDay + d) ~/ 7 % _fridayMsgs.length], '/quran')));
+          continue;
+        }
+        out.add((at, pool[((epochDay + d) * times.length + k) % pool.length]));
+      }
+    }
+    return out;
   }
 
   Future<void> _scheduleDaily() async {
     final prefs = await SharedPreferences.getInstance();
     if ((prefs.getString('notif_daily') ?? 'on') != 'on') return;
-    final hour = (int.tryParse(
-                prefs.getString('notif_daily_hour') ?? '17') ??
-            17)
-        .clamp(13, 21);
-    final now = DateTime.now();
-    final todayMidnight = DateTime(now.year, now.month, now.day);
-    final epochDay = todayMidnight.millisecondsSinceEpoch ~/ 86400000;
     final details = _details('daily', 'الإشعار اليومي',
         'آيات وأحاديث وأذكار يومية', Importance.high);
-    for (var slot = 0; slot < 30; slot++) {
-      final at = DateTime(todayMidnight.year, todayMidnight.month,
-          todayMidnight.day + slot, hour);
-      if (!at.isAfter(now)) continue;
-      final msg = kDailyMessages[(epochDay + slot) % kDailyMessages.length];
-      await _zoned(_dailyNotifId(slot), msg.text, at, msg.route, details);
+    final plan = await dailyPlan();
+    for (var i = 0; i < plan.length; i++) {
+      await _zoned(_dailyNotifId(i), plan[i].$2.text, plan[i].$1, plan[i].$2.route, details);
     }
+  }
+
+  /// Fires a notification right now so the user can see/hear how it looks.
+  Future<void> showTest({required bool adhan}) async {
+    if (!_initialized) return;
+    if (!await checkPermission()) await _ensurePermission();
+    final prefs = await SharedPreferences.getInstance();
+    final voice = await adhanVoiceFor('Dhuhr');
+    final details = adhan && (prefs.getString('adhan_sound') ?? 'on') == 'on'
+        ? adhanDetailsFor(voice)
+        : _details('daily', 'الإشعار اليومي', 'آيات وأحاديث وأذكار يومية', Importance.high);
+    final msg = kDailyMessages[DateTime.now().second % kDailyMessages.length];
+    await _plugin.show(
+        id: 999001,
+        title: 'نُور',
+        body: adhan ? 'هكذا يظهر إشعار وقت الصلاة ♥️' : msg.text,
+        notificationDetails: details,
+        payload: adhan ? '/' : msg.route);
   }
 
   /// Full schedule: permission → cancel → reschedule prayers + daily.
