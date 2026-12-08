@@ -940,19 +940,8 @@ class _HifzTestPageState extends State<HifzTestPage> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '${_surahInfo[q.surahNum - 1].name} : ${q.verseNum}',
-                style: TextStyle(
-                    fontFamily: NoorFonts.sans,
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: const Color(0xFF2A1A08)),
-              ),
-              Text(q.verseKey,
-                  style: TextStyle(
-                      fontFamily: NoorFonts.sans,
-                      fontSize: 14,
-                      color: const Color(0xFF2A1A08))),
+              _hfChip('${_surahInfo[q.surahNum - 1].name} : ${q.verseNum}'),
+              _hfChip('\u202D${q.verseKey}\u202C'),
             ],
           ),
         ),
@@ -1088,6 +1077,21 @@ class _HifzTestPageState extends State<HifzTestPage> {
       ],
     );
   }
+
+  Widget _hfChip(String t) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1A140C),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: const Color(0x66E8C98F)),
+        ),
+        child: Text(t,
+            style: const TextStyle(
+                fontFamily: NoorFonts.sans,
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFFE8C98F))),
+      );
 
   Widget _reciterPicker(bool dark) {
     return Column(

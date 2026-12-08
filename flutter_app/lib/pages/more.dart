@@ -781,7 +781,8 @@ class _ShareChooserSheetState extends State<ShareChooserSheet> {
       _ShareOption('X (تويتر)', Colors.black, 'social_x',
           () => _open('https://twitter.com/intent/tweet?text=$encMsg&url=$encUrl')),
       _ShareOption('ماسنجر', const Color(0xFF0084FF), 'social_messenger',
-          () => _open('https://www.facebook.com/dialog/send?link=$encUrl&app_id=291494417864&redirect_uri=$encUrl')),
+          () => _open('https://www.facebook.com/dialog/send?link=$encUrl&app_id=291494417864&redirect_uri=$encUrl'),
+          gradient: const [Color(0xFF00C6FF), Color(0xFF0078FF), Color(0xFFA033FF), Color(0xFFFF5280)]),
       _ShareOption(_instaCopied ? 'تم النسخ!' : 'إنستجرام', null, 'social_instagram',
           () async {
         await Clipboard.setData(const ClipboardData(text: appUrl));
