@@ -7,6 +7,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 import '../clip_button.dart';
 import '../hadith_clips.dart';
 import '../theme.dart';
+import '../ui_kit.dart';
 import 'quran.dart' show normalizeArabic;
 
 /// الأحاديث الشريفة — port of Hadith.tsx (6 books, search, pagination).
@@ -888,50 +889,33 @@ class _BookList extends StatelessWidget {
           GestureDetector(
             onTap: () => onSelect(book),
             child: Container(
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surface,
-                borderRadius: BorderRadius.circular(16),
-                border:
-                    Border.all(color: theme.colorScheme.outlineVariant),
-              ),
-              padding: const EdgeInsets.all(16),
+              decoration: noorCardDeco(radius: 22),
+              padding: const EdgeInsets.all(14),
               child: Row(
                 children: [
-                  Icon(Icons.chevron_left,
-                      size: 20,
-                      color: theme.colorScheme.onSurface
-                          .withValues(alpha: 0.6)),
+                  const Icon(Icons.chevron_left_rounded, size: 24, color: kGoldDeep),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(book.name,
-                            style: TextStyle(
-                                fontFamily: NoorFonts.sans,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                                color: theme.colorScheme.onSurface)),
-                        const SizedBox(height: 2),
-                        Text('${_arNum(book.count)} حديث',
-                            style: TextStyle(
-                                fontFamily: NoorFonts.sans,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: book.iconBg
-                                    .withValues(alpha: 0.9))),
+                        Text(book.name, style: const TextStyle(fontFamily: 'Amiri', fontWeight: FontWeight.bold, fontSize: 21, color: kCream)),
+                        const SizedBox(height: 4),
+                        goldChip('${_arNum(book.count)} حديث'),
                       ],
                     ),
                   ),
                   Container(
-                    width: 56,
-                    height: 56,
+                    width: 62,
+                    height: 62,
                     decoration: BoxDecoration(
-                      color: book.iconBg,
-                      borderRadius: BorderRadius.circular(12),
+                      gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [book.iconBg, Color.lerp(book.iconBg, Colors.black, 0.55)!]),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: kGold, width: 1.4),
+                      boxShadow: [BoxShadow(color: book.iconBg.withValues(alpha: 0.5), blurRadius: 14)],
                     ),
                     alignment: Alignment.center,
-                    child: const _BookSvg(),
+                    child: const SizedBox(width: 32, height: 32, child: _BookSvg()),
                   ),
                 ],
               ),
@@ -1107,77 +1091,25 @@ class _HadithPageState extends State<HadithPage> {
             constraints: const BoxConstraints(maxWidth: 512),
             child: Column(
               children: [
-                // Header
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surface,
-                    border: Border(
-                        bottom: BorderSide(
-                            color: theme.colorScheme.outlineVariant)),
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          if (_selected != null) {
-                            _handleBack();
-                          } else {
-                            Navigator.of(context).maybePop();
-                          }
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.secondary,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(Icons.arrow_back,
-                              size: 20,
-                              color: theme.colorScheme.onSurface),
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _selected?.name ?? 'الأحاديث الشريفة',
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                  fontFamily: NoorFonts.sans,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 20,
-                                  color: theme.colorScheme.onSurface),
-                            ),
-                            if (_selected == null)
-                              Text('كتب الحديث الكبرى',
-                                  style: TextStyle(
-                                      fontFamily: NoorFonts.sans,
-                                      fontSize: 12,
-                                      color: theme.colorScheme.onSurface
-                                          .withValues(alpha: 0.6))),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                NoorHero(
+                  title: _selected?.name ?? 'الأحاديث الشريفة',
+                  subtitle: _selected == null ? 'كتب الحديث الكبرى' : '',
+                  icon: Icons.format_quote_rounded,
+                  onBack: () {
+                    if (_selected != null) {
+                      _handleBack();
+                    } else {
+                      Navigator.of(context).maybePop();
+                    }
+                  },
+                  bottom: _selected == null
+                      ? Row(children: [
+                          _pill('books', Icons.menu_book_rounded, 'الكتب'),
+                          const SizedBox(width: 10),
+                          _pill('search', Icons.search_rounded, 'البحث'),
+                        ])
+                      : null,
                 ),
-                // Tabs
-                if (_selected == null)
-                  Container(
-                    color: dark
-                        ? NoorColors.bgB.withValues(alpha: 0.95)
-                        : const Color(0xFFFDFBF5).withValues(alpha: 0.95),
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                    child: Row(
-                      children: [
-                        _tabBtn('books', Icons.menu_book, 'الكتب', dark),
-                        _tabBtn('search', Icons.search, 'البحث', dark),
-                      ],
-                    ),
-                  ),
                 // Content
                 Expanded(
                   child: SingleChildScrollView(
@@ -1233,6 +1165,28 @@ class _HadithPageState extends State<HadithPage> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _pill(String t, IconData icon, String label) {
+    final active = _tab == t;
+    return GestureDetector(
+      onTap: () => setState(() => _tab = t),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+        decoration: BoxDecoration(
+          gradient: active ? const LinearGradient(colors: [Color(0xFFF1D9A0), Color(0xFFB98A4E)]) : null,
+          color: active ? null : const Color(0x1FC19A6B),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: active ? Colors.transparent : const Color(0x66E8C98F)),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 17, color: active ? const Color(0xFF1A140C) : kGold),
+          const SizedBox(width: 6),
+          Text(label, style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.w800, fontSize: 13, color: active ? const Color(0xFF1A140C) : kGold)),
+        ]),
       ),
     );
   }
