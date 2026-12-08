@@ -276,7 +276,7 @@ class _IslamicHistoryPageState extends State<IslamicHistoryPage> {
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
                 if ((item['date'] as String).isNotEmpty)
-                  Text((item['date'] as String).replaceAll('العام الهجري', 'هـ').replaceAll('العام الميلادي', 'م'),
+                  Text(_fmtDate(item['date'] as String),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, fontWeight: FontWeight.w800, color: kGold)),
@@ -301,4 +301,29 @@ class _IslamicHistoryPageState extends State<IslamicHistoryPage> {
       ),
     );
   }
+}
+
+
+/// "العام الهجري :53ق ه | الشهر القمري : صفر | العام الميلادي :571" -> "53 ق.هـ · صفر · 571 م"
+String _fmtDate(String raw) {
+  String? hy, mo, gy;
+  for (final part in raw.split('|')) {
+    final i = part.indexOf(':');
+    if (i < 0) continue;
+    final k = part.substring(0, i).trim();
+    final v = part.substring(i + 1).trim();
+    if (k.contains('الهجري')) hy = v;
+    else if (k.contains('القمري')) mo = v;
+    else if (k.contains('الميلادي')) gy = v;
+  }
+  if (hy == null && gy == null) return raw;
+  final out = <String>[];
+  if (hy != null) {
+    final before = hy.contains('ق');
+    final n = hy.replaceAll(RegExp(r'[^0-9]'), '');
+    out.add(before ? '\u202D$n\u202C ق.هـ' : '\u202D$n\u202C هـ');
+  }
+  if (mo != null && mo.isNotEmpty) out.add(mo);
+  if (gy != null) out.add('\u202D${gy.replaceAll(RegExp(r'[^0-9]'), '')}\u202C م');
+  return out.join(' · ');
 }
