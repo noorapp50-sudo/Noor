@@ -286,7 +286,7 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
                   width: 30,
                   height: 30,
                   decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xCC120D07), border: Border.all(color: kGold)),
-                  child: Icon(read ? Icons.check_rounded : Icons.play_arrow_rounded, size: 18, color: kGold),
+                  child: Icon(read ? Icons.check_rounded : ((item['id'] as num).toInt() == 1 ? Icons.article_rounded : Icons.play_arrow_rounded), size: 18, color: kGold),
                 ),
               ),
             ]),
