@@ -13,6 +13,10 @@ import '../theme.dart';
 /// (`prayers`, `quranWird` keys of noor_tracker_{date}); new tasks live under
 /// `extra`.
 class HomeTracker extends StatefulWidget {
+  /// Golden tests set this so the rollover ticker does not outlive the test.
+  @visibleForTesting
+  static bool testMode = false;
+
   const HomeTracker({super.key});
   static const _morningCat = 27;
   static const _eveningCat = 9001;
@@ -81,13 +85,15 @@ class _HomeTrackerState extends State<HomeTracker> {
   void initState() {
     super.initState();
     _load();
-    _rollover = Timer.periodic(const Duration(seconds: 20), (_) {
-      final k = _todayKey();
-      if (k != _dateKey) {
-        _dateKey = k;
-      }
-      _load();
-    });
+    if (!HomeTracker.testMode) {
+      _rollover = Timer.periodic(const Duration(seconds: 20), (_) {
+        final k = _todayKey();
+        if (k != _dateKey) {
+          _dateKey = k;
+        }
+        _load();
+      });
+    }
   }
 
   @override

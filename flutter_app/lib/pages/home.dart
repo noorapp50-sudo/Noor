@@ -15,7 +15,6 @@ import '../daily_ayahs_data.dart';
 import '../app_scope.dart';
 import '../quran_meta.dart';
 import '../ui_kit.dart';
-import '../widgets/home_hero.dart';
 import 'quran.dart' show SurahReader;
 import 'hijri_calendar.dart' show HijriCalendarPage, nextHijriOccasion;
 import 'dart:convert' show jsonDecode;
@@ -23,6 +22,10 @@ import 'dart:convert' show jsonDecode;
 /// Home screen — 1:1 port of Home.tsx.
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  /// Golden tests set this so the one-second ticker does not outlive the test.
+  @visibleForTesting
+  static bool testMode = false;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -52,8 +55,12 @@ class _HomePageState extends State<HomePage> {
       final v = p.getInt(_kHijriAdjust) ?? 0;
       if (mounted && v != 0) setState(() => _hijriAdjust = v);
     });
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
-    _tick();
+    if (!HomePage.testMode) {
+      _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    }
+    // The first tick reads AppScope, which cannot be looked up while initState
+    // is still running, so it waits for the first frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _tick());
   }
 
   @override
@@ -150,6 +157,15 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  String _heroImage(Map<String, DateTime> times) {
+    final now = DateTime.now();
+    if (now.isBefore(times['fajr']!)) return 'night';
+    if (now.isBefore(times['sunrise']!)) return 'fajr';
+    if (now.isBefore(times['asr']!)) return 'noon';
+    if (now.isBefore(times['isha']!)) return 'maghrib';
+    return 'night';
+  }
+
   double _progress(Map<String, DateTime> times, DateTime nextT) {
     final now = DateTime.now();
     DateTime? prev;
@@ -165,30 +181,173 @@ class _HomePageState extends State<HomePage> {
 
   Widget _headerBanner(String hijriLabel, String gregorianLabel,
       (String, DateTime)? next, Map<String, DateTime> times) {
-    final scene = heroSceneFor(next?.$1);
-    return HomeHero(
-      hijriLabel: hijriLabel,
-      gregorianLabel: gregorianLabel,
-      hijriAdjustLabel: _hijriAdjust == 0
-          ? 'تعديل الهجري'
-          : 'تعديل الهجري ${_hijriAdjust > 0 ? '+' : ''}$_hijriAdjust',
-      onAdjustMinus: () => _changeHijriAdjust(-1),
-      onAdjustPlus: () => _changeHijriAdjust(1),
-      onPrevDay: () => setState(() => _dateOffset--),
-      onNextDay: () => setState(() => _dateOffset++),
-      showReturnToday: _dateOffset != 0,
-      onReturnToday: () => setState(() => _dateOffset = 0),
-      offsetLabel: _dateOffset > 0
-          ? 'مواقيت بعد $_dateOffset ${_dateOffset == 1 ? 'يوم' : 'أيام'}'
-          : 'مواقيت قبل ${_dateOffset.abs()} ${_dateOffset.abs() == 1 ? 'يوم' : 'أيام'}',
-      sceneAsset: scene.asset,
-      sceneGradient: scene.gradient,
-      nextName: _dateOffset == 0 ? next?.$1 : null,
-      nextTimeLabel: next == null ? null : _fmt12(next.$2),
-      countdown: _countdown,
-      progress: next == null ? 0 : _progress(times, next.$2),
+    final img = _heroImage(times);
+    return Container(
+      height: 400,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(32),
+        boxShadow: [
+          BoxShadow(
+              color: Colors.black.withValues(alpha: 0.45),
+              blurRadius: 30,
+              offset: const Offset(0, 14)),
+        ],
+        border: Border.all(color: const Color(0x33E8C98A)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(fit: StackFit.expand, children: [
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 900),
+          child: SizedBox.expand(
+            key: ValueKey(img),
+            child: Image.asset('assets/images/v2/home_$img.jpg',
+                fit: BoxFit.cover, alignment: Alignment.topCenter),
+          ),
+        ),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xB3000000), Color(0x33000000), Color(0x55000000), Color(0xB3000000), Color(0xF20A0704)],
+              stops: [0.0, 0.34, 0.5, 0.7, 1.0],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 22),
+          child: Column(children: [
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              _roundArrow(Icons.chevron_right, () => setState(() => _dateOffset--)),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+                decoration: BoxDecoration(
+                  color: const Color(0x8C140E06),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: const Color(0x4DE8C98A)),
+                ),
+                child: Column(children: [
+                Text(hijriLabel,
+                    style: const TextStyle(
+                        fontFamily: 'Tajawal',
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                        color: Colors.white,
+                        shadows: [Shadow(blurRadius: 8, color: Colors.black54)])),
+                const SizedBox(height: 2),
+                Text(gregorianLabel,
+                    style: const TextStyle(
+                        fontFamily: 'Tajawal',
+                        fontSize: 12,
+                        color: Color(0xCCFFFFFF),
+                        shadows: [Shadow(blurRadius: 8, color: Colors.black54)])),
+              ])),
+              _roundArrow(Icons.chevron_left, () => setState(() => _dateOffset++)),
+            ]),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                decoration: BoxDecoration(color: const Color(0x73140E06), borderRadius: BorderRadius.circular(16)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                _adjBtn('−', () => _changeHijriAdjust(-1)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Text(
+                      _hijriAdjust == 0 ? 'تعديل الهجري' : 'تعديل الهجري ${_hijriAdjust > 0 ? '+' : ''}$_hijriAdjust',
+                      style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: Color(0xCCFFFFFF))),
+                ),
+                _adjBtn('+', () => _changeHijriAdjust(1)),
+              ])),
+            ),
+            if (_dateOffset != 0)
+              GestureDetector(
+                onTap: () => setState(() => _dateOffset = 0),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text('العودة لليوم',
+                      style: const TextStyle(
+                          fontFamily: 'Tajawal',
+                          fontSize: 12,
+                          color: Color(0xFFE8C98A),
+                          decoration: TextDecoration.underline)),
+                ),
+              ),
+            const Spacer(),
+            if (_dateOffset == 0 && next != null) ...[
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                decoration: BoxDecoration(
+                  color: const Color(0x99140E06),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0x66E8C98A)),
+                ),
+                child: const Text('الصلاة القادمة',
+                    style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFFE8C98A))),
+              ),
+              const SizedBox(height: 10),
+              ShaderMask(
+                shaderCallback: (r) => const LinearGradient(
+                        colors: [Color(0xFFFFF1CC), Color(0xFFE8C98A), Color(0xFFC19A6B)])
+                    .createShader(r),
+                child: Padding(padding: const EdgeInsets.symmetric(vertical: 18), child: Text(next.$1,
+                    style: const TextStyle(
+                        fontFamily: 'NoorTitle',
+                        fontWeight: FontWeight.bold,
+                        fontSize: 54,
+                        height: 1.45,
+                        color: Colors.white))),
+              ),
+              Directionality(
+                textDirection: ui.TextDirection.ltr,
+                child: Text(_countdown,
+                    style: const TextStyle(
+                        fontFamily: 'NoorDisplay',
+                        fontSize: 44,
+                        height: 1.1,
+                        letterSpacing: 2,
+                        fontFeatures: [FontFeature.tabularFigures()],
+                        color: Colors.white,
+                        shadows: [Shadow(blurRadius: 14, color: Color(0x88E8C98A))])),
+              ),
+              const SizedBox(height: 8),
+              Text('الساعة ${_fmt12(next.$2)}',
+                  style: const TextStyle(
+                      fontFamily: 'Tajawal', fontSize: 14, color: Color(0xCCFFFFFF))),
+              const SizedBox(height: 16),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(99),
+                child: LinearProgressIndicator(
+                  minHeight: 5,
+                  value: _progress(times, next.$2),
+                  backgroundColor: const Color(0x33FFFFFF),
+                  valueColor: const AlwaysStoppedAnimation(Color(0xFFE8C98A)),
+                ),
+              ),
+            ] else
+              Text(
+                _dateOffset > 0
+                    ? 'مواقيت بعد $_dateOffset ${_dateOffset == 1 ? 'يوم' : 'أيام'}'
+                    : 'مواقيت قبل ${_dateOffset.abs()} ${_dateOffset.abs() == 1 ? 'يوم' : 'أيام'}',
+                style: const TextStyle(
+                    fontFamily: 'NoorTitle', fontSize: 30, color: Colors.white),
+              ),
+          ]),
+        ),
+      ]),
     );
   }
+
+  Widget _adjBtn(String t, VoidCallback onTap) => GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 24,
+          height: 24,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x33FFFFFF), border: Border.all(color: const Color(0x55E8C98A))),
+          child: Text(t, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 15, height: 1.1, color: Color(0xFFE8C98A))),
+        ),
+      );
 
   Widget _glow(double size, Color color) => Container(
         width: size,
@@ -199,6 +358,21 @@ class _HomePageState extends State<HomePage> {
           backgroundBlendMode: BlendMode.screen,
         ),
       );
+
+  Widget _roundArrow(IconData icon, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.15),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, size: 16, color: Colors.white),
+      ),
+    );
+  }
+
 
   Widget _countdownCard((String, DateTime) next) {
     final segs = _countdown.split(':');

@@ -85,6 +85,26 @@ object WidgetCore {
     const val MUTED = 0xFF8B7961.toInt()
     const val SOFT = 0xFF9C8A70.toInt()
 
+    // The widgets now sit on photographs, and a photograph picks its own ink:
+    // a pale scene takes the dark paper ink, a dark scene takes cream. This is
+    // chosen per background, never per prayer name.
+    const val INK_L = 0xFFFBF6EA.toInt()
+    const val BODY_L = 0xFFF0E6D2.toInt()
+    const val MUTED_L = 0xFFE4D5BC.toInt()
+    const val SOFT_L = 0xFFCDBCA0.toInt()
+
+    /** The scene each prayer wears on the next-prayer widget. */
+    val NEXT_BG = intArrayOf(
+        R.drawable.nw_bg_next_fajr,
+        R.drawable.nw_bg_next_dhuhr,
+        R.drawable.nw_bg_next_asr,
+        R.drawable.nw_bg_next_maghrib,
+        R.drawable.nw_bg_next_isha,
+    )
+
+    /** Which of those scenes are pale enough to need the dark ink. */
+    val NEXT_DARK_INK = booleanArrayOf(true, false, true, false, false)
+
     class Day(val times: LongArray, val next: Int, val nextAt: Long)
 
     fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -247,6 +267,7 @@ abstract class BaseWidget : AppWidgetProvider() {
 class PrayerTimesWidget : BaseWidget() {
     override fun build(c: Context, id: Int): RemoteViews {
         val rv = RemoteViews(c.packageName, R.layout.widget_times)
+        rv.setInt(R.id.root, "setBackgroundResource", R.drawable.nw_bg_times)
         rv.setOnClickPendingIntent(R.id.root, WidgetCore.openApp(c))
         val k = WidgetCore.cell(c, id).k(160, 170)
         rv.pad(c, k, 14, 11, 14, 12)
@@ -308,6 +329,21 @@ class NextPrayerWidget : BaseWidget() {
             rv.setTextViewText(R.id.cs, "--")
             return rv
         }
+        val p = day.next
+        rv.setInt(R.id.root, "setBackgroundResource", WidgetCore.NEXT_BG[p])
+        val dark = WidgetCore.NEXT_DARK_INK[p]
+        val ink = if (dark) WidgetCore.INK else WidgetCore.INK_L
+        val body = if (dark) WidgetCore.BODY else WidgetCore.BODY_L
+        val muted = if (dark) WidgetCore.MUTED else WidgetCore.MUTED_L
+        rv.setTextColor(R.id.name, ink)
+        rv.setTextColor(R.id.cap, muted)
+        rv.setTextColor(R.id.at, body)
+        rv.setTextColor(R.id.ch, ink)
+        rv.setTextColor(R.id.cm, ink)
+        rv.setTextColor(R.id.cs, ink)
+        rv.setTextColor(R.id.lh, muted)
+        rv.setTextColor(R.id.lm, muted)
+        rv.setTextColor(R.id.ls, muted)
         val (t, ap) = WidgetCore.time12(day.nextAt)
         rv.setTextViewText(R.id.name, WidgetCore.NAMES[day.next])
         rv.setTextViewText(R.id.at, "الأذان $t $ap")
@@ -346,6 +382,7 @@ class NextPrayerWidget : BaseWidget() {
 class AyahWidget : BaseWidget() {
     override fun build(c: Context, id: Int): RemoteViews {
         val rv = RemoteViews(c.packageName, R.layout.widget_ayah)
+        rv.setInt(R.id.root, "setBackgroundResource", R.drawable.nw_bg_ayah)
         rv.setOnClickPendingIntent(R.id.root, WidgetCore.openApp(c))
         val cell = WidgetCore.cell(c, id)
         val k = cell.k(250, 120)
@@ -396,6 +433,11 @@ class TasbihWidget : BaseWidget() {
 
     override fun build(c: Context, id: Int): RemoteViews {
         val rv = RemoteViews(c.packageName, R.layout.widget_tasbih)
+        // the tasbih sits on the dusk rooftop, so all of its type is cream
+        rv.setInt(R.id.root, "setBackgroundResource", R.drawable.nw_bg_tasbih)
+        rv.setTextColor(R.id.dhikr, WidgetCore.INK_L)
+        rv.setTextColor(R.id.count, WidgetCore.INK_L)
+        rv.setTextColor(R.id.target, WidgetCore.MUTED_L)
         val k = WidgetCore.cell(c, id).k(150, 190)
         rv.pad(c, k, 15, 11, 15, 12)
         rv.sp(R.id.dhikr, 15f, k); rv.sp(R.id.count, 42f, k)
