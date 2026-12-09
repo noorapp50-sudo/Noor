@@ -166,16 +166,6 @@ object WidgetCore {
         } catch (_: Exception) { Cell(0, 0) }
     }
 
-    /** This instance's card size in pixels, at the device's own density. */
-    fun px(c: Context, id: Int, defW: Int, defH: Int): IntArray {
-        val cell = cell(c, id)
-        val wDp = if (cell.wDp > 0) cell.wDp else defW
-        val hDp = if (cell.hDp > 0) cell.hDp else defH
-        val d = c.resources.displayMetrics.density
-        return intArrayOf((wDp * d).toInt().coerceIn(180, 2400),
-                          (hDp * d).toInt().coerceIn(120, 1400))
-    }
-
     fun hasLocation(c: Context) = prefs(c).contains("lat") && prefs(c).contains("lng")
 
     fun compute(c: Context, now: Long = System.currentTimeMillis()): Day? {
@@ -317,21 +307,52 @@ abstract class BaseWidget : AppWidgetProvider() {
 /** The five times, printed as a ruled table with dotted leaders. */
 class PrayerTimesWidget : BaseWidget() {
     override fun build(c: Context, id: Int): RemoteViews {
-        val px = WidgetCore.px(c, id, 250, 110)
-        val rv = RemoteViews(c.packageName, R.layout.widget_art)
+        val rv = RemoteViews(c.packageName, R.layout.widget_times)
+        rv.setInt(R.id.root, "setBackgroundResource", R.drawable.nw_bg_times)
         rv.setOnClickPendingIntent(R.id.root, WidgetCore.openApp(c))
+        val k = WidgetCore.cell(c, id).k(250, 110)
+        rv.pad(c, k, 13, 5, 13, 5)
+        // Five rows and a header in a 110dp card: the type is sized so the five
+        // line boxes, the header and the rule fit inside the card with a couple
+        // of dp to spare, because a RemoteViews layout cannot shrink to fit.
+        rv.ft(c, R.id.cap, "مَوَاقِيتُ الصَّلَاة", "font/plex_bold")
+        rv.sp(R.id.cap, 8f, k)
+        rv.sp(R.id.hijri, 7f, k)
+        val p = WidgetCore.prefs(c)
+        val names = intArrayOf(R.id.n0, R.id.n1, R.id.n2, R.id.n3, R.id.n4)
+        val ts = intArrayOf(R.id.t0, R.id.t1, R.id.t2, R.id.t3, R.id.t4)
+        val ps = intArrayOf(R.id.p0, R.id.p1, R.id.p2, R.id.p3, R.id.p4)
+        val marks = intArrayOf(R.id.k0, R.id.k1, R.id.k2, R.id.k3, R.id.k4)
+        for (i in 0..4) {
+            rv.sp(names[i], 10f, k)
+            rv.sp(ts[i], 10.5f, k)
+            rv.sp(ps[i], 7f, k)
+        }
         val day = WidgetCore.compute(c)
         if (day == null) {
-            rv.setImageViewBitmap(R.id.art, WidgetArt.placeholder(c, px[0], px[1],
-                R.drawable.nw_bg_times, "افتح نُور لتحديد موقعك", true))
+            rv.ft(c, R.id.hijri, "افتح نُور لتحديد موقعك", "font/plex_regular")
+            for (i in 0..4) {
+                rv.ft(c, names[i], WidgetCore.NAMES[i], "font/plex_bold")
+                rv.ft(c, ts[i], "--:--", "font/plex_bold")
+                rv.setViewVisibility(ps[i], View.GONE)
+                rv.setViewVisibility(marks[i], View.INVISIBLE)
+            }
             return rv
         }
-        val times = Array(5) { WidgetCore.time12(day.times[it]).first }
-        val ampm = Array(5) { WidgetCore.time12(day.times[it]).second }
-        val marks = BooleanArray(5) { it == day.next }
-        val hijri = WidgetCore.prefs(c).getString("hijriDate", null) ?: ""
-        rv.setImageViewBitmap(R.id.art, WidgetArt.times(c, px[0], px[1], WidgetCore.NAMES,
-            times, ampm, day.next, hijri, marks))
+        rv.ft(c, R.id.hijri, p.getString("hijriDate", null) ?: "", "font/plex_bold")
+        for (i in 0..4) {
+            rv.sp(names[i], 10f, k); rv.sp(ts[i], 10.5f, k); rv.sp(ps[i], 7f, k)
+            val (t, ap) = WidgetCore.time12(day.times[i])
+            val active = i == day.next
+            rv.ft(c, names[i], WidgetCore.NAMES[i], "font/plex_bold")
+            rv.ft(c, ts[i], t, "font/plex_bold")
+            rv.ft(c, ps[i], ap, "font/plex_regular")
+            rv.setTextColor(names[i], if (active) WidgetCore.INK else WidgetCore.MUTED)
+            rv.setTextColor(ts[i], if (active) WidgetCore.INK else WidgetCore.BODY)
+            rv.setTextColor(ps[i], WidgetCore.SOFT)
+            rv.setViewVisibility(ps[i], View.VISIBLE)
+            rv.setViewVisibility(marks[i], if (active) View.VISIBLE else View.INVISIBLE)
+        }
         return rv
     }
 }
@@ -344,38 +365,45 @@ class PrayerTimesWidget : BaseWidget() {
  */
 class NextPrayerWidget : BaseWidget() {
     override fun build(c: Context, id: Int): RemoteViews {
-        val px = WidgetCore.px(c, id, 110, 110)
-        val rv = RemoteViews(c.packageName, R.layout.widget_art)
+        val rv = RemoteViews(c.packageName, R.layout.widget_next)
         rv.setOnClickPendingIntent(R.id.root, WidgetCore.openApp(c))
+        val k = WidgetCore.cell(c, id).k(160, 190)
+        rv.pad(c, k, 15, 12, 15, 12)
+        rv.sp(R.id.name, 24f, k); rv.sp(R.id.at, 8f, k)
+        rv.sp(R.id.ch, 21f, k); rv.sp(R.id.cm, 21f, k); rv.sp(R.id.cs, 21f, k)
         val day = WidgetCore.compute(c)
         if (day == null) {
-            rv.setImageViewBitmap(R.id.art, WidgetArt.placeholder(c, px[0], px[1],
-                R.drawable.nw_bg_next_isha, "افتح التطبيق", false))
+            rv.ft(c, R.id.nlabel, "الصلاة القادمة", "font/plex_bold")
+        rv.ft(c, R.id.name, "نُور", "font/aref_ruqaa_bold")
+            rv.ft(c, R.id.at, "افتح التطبيق", "font/plex_bold")
+            rv.ft(c, R.id.ch, "--", "font/plex_bold")
+            rv.ft(c, R.id.cm, "--", "font/plex_bold")
+            rv.ft(c, R.id.cs, "--", "font/plex_bold")
             return rv
         }
-        rv.setImageViewBitmap(R.id.art, face(c, day, px[0], px[1]))
+        val p = day.next
+        rv.setInt(R.id.root, "setBackgroundResource", WidgetCore.NEXT_BG[p])
+        val dark = WidgetCore.NEXT_DARK_INK[p]
+        val ink = if (dark) WidgetCore.INK else WidgetCore.INK_L
+        val body = if (dark) WidgetCore.BODY else WidgetCore.BODY_L
+        val muted = if (dark) WidgetCore.MUTED else WidgetCore.MUTED_L
+        rv.setTextColor(R.id.name, ink)
+        rv.setTextColor(R.id.cap, muted)
+        rv.setTextColor(R.id.at, body)
+        rv.setTextColor(R.id.ch, ink)
+        rv.setTextColor(R.id.cm, ink)
+        rv.setTextColor(R.id.cs, ink)
+        rv.setTextColor(R.id.lh, muted)
+        rv.setTextColor(R.id.lm, muted)
+        rv.setTextColor(R.id.ls, muted)
+        val (t, ap) = WidgetCore.time12(day.nextAt)
+        rv.ft(c, R.id.name, WidgetCore.NAMES[day.next], "font/aref_ruqaa_bold")
+        rv.ft(c, R.id.at, "الأذان $t $ap", "font/plex_bold")
+        val cd = WidgetCore.countdown(day.nextAt - System.currentTimeMillis())
+        rv.ft(c, R.id.ch, Ar.two(cd.h), "font/plex_bold")
+        rv.ft(c, R.id.cm, Ar.two(cd.m), "font/plex_bold")
+        rv.ft(c, R.id.cs, Ar.two(cd.s), "font/plex_bold")
         return rv
-    }
-
-    companion object {
-        /** The whole face, redrawn for the once-a-second partial update. */
-        fun face(c: Context, day: WidgetCore.Day, w: Int, h: Int): android.graphics.Bitmap {
-            val p = day.next
-            val (t, ap) = WidgetCore.time12(day.nextAt)
-            val cd = WidgetCore.countdown(day.nextAt - System.currentTimeMillis())
-            return WidgetArt.next(c, w, h, WidgetCore.NAMES[p], cd.h, cd.m, cd.s,
-                "الأذان $t $ap", WidgetCore.NEXT_DARK_INK[p], WidgetCore.NEXT_BG[p])
-        }
-
-        fun cells(c: Context, leftMs: Long): RemoteViews {
-            val ids = AppWidgetManager.getInstance(c)
-                .getAppWidgetIds(ComponentName(c, NextPrayerWidget::class.java))
-            val px = WidgetCore.px(c, if (ids.isEmpty()) 0 else ids[0], 110, 110)
-            val rv = RemoteViews(c.packageName, R.layout.widget_art)
-            val day = WidgetCore.compute(c)
-            if (day != null) rv.setImageViewBitmap(R.id.art, face(c, day, px[0], px[1]))
-            return rv
-        }
     }
 
     override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) {
@@ -390,18 +418,45 @@ class NextPrayerWidget : BaseWidget() {
         if (left.isEmpty()) NoorTicker.stop(c)
     }
 
+    companion object {
+        /** Just the three countdown cells, for the once-a-second partial update. */
+        fun cells(c: Context, leftMs: Long): RemoteViews {
+            val cd = WidgetCore.countdown(leftMs)
+            val rv = RemoteViews(c.packageName, R.layout.widget_next)
+            rv.ft(c, R.id.ch, Ar.two(cd.h), "font/plex_bold")
+            rv.ft(c, R.id.cm, Ar.two(cd.m), "font/plex_bold")
+            rv.ft(c, R.id.cs, Ar.two(cd.s), "font/plex_bold")
+            return rv
+        }
+    }
 }
 
 class AyahWidget : BaseWidget() {
     override fun build(c: Context, id: Int): RemoteViews {
-        val px = WidgetCore.px(c, id, 250, 110)
-        val rv = RemoteViews(c.packageName, R.layout.widget_art)
+        val rv = RemoteViews(c.packageName, R.layout.widget_ayah)
+        rv.setInt(R.id.root, "setBackgroundResource", R.drawable.nw_bg_ayah)
         rv.setOnClickPendingIntent(R.id.root, WidgetCore.openApp(c))
+        val cell = WidgetCore.cell(c, id)
+        val k = cell.k(250, 120)
+        // The verse is set from its line box, not its ink: Aref Ruqaa is 1.47
+        // line boxes per point, so 17sp needs 25dp a line and three lines need
+        // 86dp inside a 66dp block, which is why the launcher cut the verse at
+        // both edges. 12.5sp puts three lines in 63dp and leaves the block air.
+        rv.pad(c, k, 16, 9, 16, 9)
+        rv.sp(R.id.ayah, 12.5f, k); rv.sp(R.id.ref, 8.5f, k)
+        rv.sp(R.id.city, 8.5f, k); rv.sp(R.id.hijri, 8.5f, k)
+        // A square card reads as a page: the verse sits centred in it. A wide
+        // card keeps the printed right-aligned column.
+        rv.setInt(R.id.ayah, "setGravity", if (cell.square) Gravity.CENTER else Gravity.START)
         val p = WidgetCore.prefs(c)
+        rv.ft(c, R.id.ayahcap, "آيَةُ اليَوم", "font/plex_bold")
+        rv.ft(c, R.id.city, p.getString("cityName", null) ?: "", "font/plex_bold")
+        rv.ft(c, R.id.hijri, p.getString("hijriDate", null) ?: "", "font/plex_bold")
         val a = WidgetCore.ayahOfToday(c)
-        rv.setImageViewBitmap(R.id.art, WidgetArt.ayah(c, px[0], px[1],
-            a?.first ?: "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ", a?.second ?: "",
-            p.getString("hijriDate", null) ?: "", p.getString("cityName", null) ?: ""))
+        if (a != null) {
+            rv.ft(c, R.id.ayah, a.first, "font/aref_ruqaa_bold")
+            rv.ft(c, R.id.ref, a.second, "font/plex_bold")
+        }
         return rv
     }
 }
@@ -434,13 +489,30 @@ class TasbihWidget : BaseWidget() {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
     override fun build(c: Context, id: Int): RemoteViews {
-        val px = WidgetCore.px(c, id, 110, 110)
-        val rv = RemoteViews(c.packageName, R.layout.widget_art_button)
+        val rv = RemoteViews(c.packageName, R.layout.widget_tasbih)
+        // the tasbih sits on the dusk rooftop, so all of its type is cream
+        rv.setInt(R.id.root, "setBackgroundResource", R.drawable.nw_bg_tasbih)
+        rv.setTextColor(R.id.dhikr, WidgetCore.INK_L)
+        rv.setTextColor(R.id.count, WidgetCore.INK_L)
+        // the target label sits on the cream plate, so it takes the dark ink;
+        // cream on cream is what left an empty white box on his phone
+        rv.setTextColor(R.id.target, WidgetCore.MUTED)
+        val k = WidgetCore.cell(c, id).k(150, 190)
+        rv.pad(c, k, 15, 11, 15, 12)
+        // 42sp needs 62dp of line and the card leaves the count 25dp, so the
+        // launcher centred a 62dp line in 25dp and drew the empty middle of it
+        rv.sp(R.id.dhikr, 12f, k); rv.sp(R.id.count, 24f, k)
+        rv.sp(R.id.target, 8f, k); rv.sp(R.id.add, 12f, k)
         val t = TasbihStore.current(c)
-        rv.setImageViewBitmap(R.id.art, WidgetArt.tasbih(c, px[0], px[1], t.text,
-            Ar.num(TasbihStore.shown(c)), "الهدف ${Ar.num(t.limit)}"))
+        rv.ft(c, R.id.add, "سبّح", "font/plex_bold")
+        rv.ft(c, R.id.dhikr, t.text, "font/aref_ruqaa_bold")
+        rv.ft(c, R.id.count, Ar.num(TasbihStore.shown(c)), "font/plex_bold")
+        rv.ft(c, R.id.target, "الهدف ${Ar.num(t.limit)}", "font/plex_bold")
         rv.setOnClickPendingIntent(R.id.add, pi(c, ACTION_ADD, 1))
-        rv.setOnClickPendingIntent(R.id.root, WidgetCore.openApp(c))
+        rv.setOnClickPendingIntent(R.id.count, pi(c, ACTION_ADD, 1))
+        rv.setOnClickPendingIntent(R.id.dhikr, pi(c, ACTION_NEXT, 3))
+        rv.setOnClickPendingIntent(R.id.next, pi(c, ACTION_NEXT, 4))
+        rv.setOnClickPendingIntent(R.id.back, pi(c, ACTION_PREV, 5))
         return rv
     }
 }
