@@ -92,31 +92,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <ImageView
-        android:layout_width="11dp"
-        android:layout_height="11dp"
-        android:layout_gravity="top|left"
-        android:layout_margin="9dp"
-        android:src="@drawable/nw_brk_ayah_tl" />
 
-    <ImageView
-        android:layout_width="11dp"
-        android:layout_height="11dp"
-        android:layout_gravity="top|right"
-        android:layout_margin="9dp"
-        android:src="@drawable/nw_brk_ayah_tr" />
 
-    <ImageView
-        android:layout_width="11dp"
-        android:layout_height="11dp"
-        android:layout_gravity="bottom|left"
-        android:layout_margin="9dp"
-        android:src="@drawable/nw_brk_ayah_bl" />
 
-    <ImageView
-        android:layout_width="11dp"
-        android:layout_height="11dp"
-        android:layout_gravity="bottom|right"
-        android:layout_margin="9dp"
-        android:src="@drawable/nw_brk_ayah_br" />
 </FrameLayout>

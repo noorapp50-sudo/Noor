@@ -106,17 +106,6 @@
                 android:textColor="#FF8B7961"
                 android:textSize="8sp" />
 
-            <ImageView
-                android:id="@+id/reset"
-                android:layout_width="13dp"
-                android:layout_height="13dp"
-                android:layout_gravity="top|left"
-                android:background="@drawable/nw_paperflat"
-                android:paddingStart="2dp"
-                android:paddingEnd="2dp"
-                android:paddingTop="2dp"
-                android:paddingBottom="2dp"
-                android:src="@drawable/nw_reset" />
         </FrameLayout>
 
         <TextView
@@ -132,31 +121,7 @@
             android:textSize="12sp" />
     </LinearLayout>
 
-    <ImageView
-        android:layout_width="9dp"
-        android:layout_height="9dp"
-        android:layout_gravity="top|left"
-        android:layout_margin="7dp"
-        android:src="@drawable/nw_brk_tl" />
 
-    <ImageView
-        android:layout_width="9dp"
-        android:layout_height="9dp"
-        android:layout_gravity="top|right"
-        android:layout_margin="7dp"
-        android:src="@drawable/nw_brk_tr" />
 
-    <ImageView
-        android:layout_width="9dp"
-        android:layout_height="9dp"
-        android:layout_gravity="bottom|left"
-        android:layout_margin="7dp"
-        android:src="@drawable/nw_brk_bl" />
 
-    <ImageView
-        android:layout_width="9dp"
-        android:layout_height="9dp"
-        android:layout_gravity="bottom|right"
-        android:layout_margin="7dp"
-        android:src="@drawable/nw_brk_br" />
 </FrameLayout>

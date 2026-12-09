@@ -189,31 +189,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <ImageView
-        android:layout_width="9dp"
-        android:layout_height="9dp"
-        android:layout_gravity="top|left"
-        android:layout_margin="7dp"
-        android:src="@drawable/nw_brk_tl" />
 
-    <ImageView
-        android:layout_width="9dp"
-        android:layout_height="9dp"
-        android:layout_gravity="top|right"
-        android:layout_margin="7dp"
-        android:src="@drawable/nw_brk_tr" />
 
-    <ImageView
-        android:layout_width="9dp"
-        android:layout_height="9dp"
-        android:layout_gravity="bottom|left"
-        android:layout_margin="7dp"
-        android:src="@drawable/nw_brk_bl" />
 
-    <ImageView
-        android:layout_width="9dp"
-        android:layout_height="9dp"
-        android:layout_gravity="bottom|right"
-        android:layout_margin="7dp"
-        android:src="@drawable/nw_brk_br" />
 </FrameLayout>

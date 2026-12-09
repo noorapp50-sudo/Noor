@@ -329,7 +329,6 @@ class TasbihWidget : BaseWidget() {
         rv.setTextViewText(R.id.target, "الهدف ${Ar.num(t.limit)}")
         rv.setOnClickPendingIntent(R.id.add, pi(c, ACTION_ADD, 1))
         rv.setOnClickPendingIntent(R.id.count, pi(c, ACTION_ADD, 1))
-        rv.setOnClickPendingIntent(R.id.reset, pi(c, ACTION_RESET, 2))
         rv.setOnClickPendingIntent(R.id.dhikr, pi(c, ACTION_NEXT, 3))
         rv.setOnClickPendingIntent(R.id.next, pi(c, ACTION_NEXT, 4))
         rv.setOnClickPendingIntent(R.id.back, pi(c, ACTION_PREV, 5))
