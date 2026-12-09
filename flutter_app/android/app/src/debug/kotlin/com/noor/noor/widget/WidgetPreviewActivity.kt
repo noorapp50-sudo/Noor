@@ -33,8 +33,8 @@ class WidgetPreviewActivity : Activity() {
         val r = object : BroadcastReceiver() {
             override fun onReceive(c: Context, i: Intent) {
                 when (i.action) {
-                    NoorTicker.ACTION_TICK -> fill(nextBox, NextPrayerWidget().build(c))
-                    TasbihWidget.ACTION_CHANGED -> fill(tasbihBox, TasbihWidget().build(c))
+                    NoorTicker.ACTION_TICK -> fill(nextBox, NextPrayerWidget().build(c, 0))
+                    TasbihWidget.ACTION_CHANGED -> fill(tasbihBox, TasbihWidget().build(c, 0))
                 }
             }
         }
@@ -78,7 +78,17 @@ class WidgetPreviewActivity : Activity() {
             .apply()
     }
 
+    /** Cell the harness draws into, in dp: phone card by default, tablet on request. */
+    private var cellW = 0
+    private var cellH = 0
+
     private fun build() {
+        cellW = intent.getIntExtra("cellW", 0)
+        cellH = intent.getIntExtra("cellH", 0)
+        if (cellW > 0 && cellH > 0) {
+            WidgetCore.DebugCell.w = cellW
+            WidgetCore.DebugCell.h = cellH
+        }
         val d = resources.displayMetrics.density
         val r = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -91,17 +101,23 @@ class WidgetPreviewActivity : Activity() {
             r.addView(box, LinearLayout.LayoutParams((wDp * d).toInt(), (hDp * d).toInt())
                 .apply { bottomMargin = 24 })
         }
-        add(AyahWidget().build(this), 340, 150)
-        add(PrayerTimesWidget().build(this), 340, 175)
-        val row = LinearLayout(this)
+        val wide = if (cellW > 0) cellW else 340
+        val tall = if (cellH > 0) cellH else 150
+        add(AyahWidget().build(this, 0), wide, tall)
+        add(PrayerTimesWidget().build(this, 0), wide, if (cellH > 0) cellH else 175)
+        val row = LinearLayout(this).apply {
+            if (cellW > 200) orientation = LinearLayout.VERTICAL
+        }
         r.addView(row)
         val nb = FrameLayout(this)
-        nb.addView(NextPrayerWidget().build(this).apply(this, nb))
-        row.addView(nb, LinearLayout.LayoutParams((160 * d).toInt(), (155 * d).toInt())
+        val side = if (cellW > 0) cellW else 160
+        val sh = if (cellH > 0) cellH else 155
+        nb.addView(NextPrayerWidget().build(this, 0).apply(this, nb))
+        row.addView(nb, LinearLayout.LayoutParams((side * d).toInt(), (sh * d).toInt())
             .apply { rightMargin = 20 })
         val tb = FrameLayout(this)
-        tb.addView(TasbihWidget().build(this).apply(this, tb))
-        row.addView(tb, LinearLayout.LayoutParams((160 * d).toInt(), (155 * d).toInt()))
+        tb.addView(TasbihWidget().build(this, 0).apply(this, tb))
+        row.addView(tb, LinearLayout.LayoutParams((side * d).toInt(), (sh * d).toInt()))
         nextBox = nb
         tasbihBox = tb
         setContentView(r)

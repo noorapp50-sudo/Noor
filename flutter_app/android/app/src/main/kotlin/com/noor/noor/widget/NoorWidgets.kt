@@ -89,12 +89,21 @@ object WidgetCore {
 
     fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+    /**
+     * Debug harness only: draw as if the card were this cell. The preview
+     * activity sets it so CI can screenshot the tablet-size layout on any AVD.
+     */
+    object DebugCell { @Volatile var w = 0; @Volatile var h = 0 }
+
     /** The cell this instance currently occupies, as the launcher reports it. */
-    fun cell(c: Context, id: Int): Cell = try {
-        val o = AppWidgetManager.getInstance(c).getAppWidgetOptions(id)
-        Cell(o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0,
-             o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0)
-    } catch (_: Exception) { Cell(0, 0) }
+    fun cell(c: Context, id: Int): Cell {
+        if (DebugCell.w > 0 && DebugCell.h > 0) return Cell(DebugCell.w, DebugCell.h)
+        return try {
+            val o = AppWidgetManager.getInstance(c).getAppWidgetOptions(id)
+            Cell(o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0,
+                 o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0)
+        } catch (_: Exception) { Cell(0, 0) }
+    }
 
     fun hasLocation(c: Context) = prefs(c).contains("lat") && prefs(c).contains("lng")
 

@@ -36,6 +36,17 @@ sleep 2
 adb exec-out screencap -p > out/tasbih_next.png
 adb shell run-as $PKGR cat shared_prefs/FlutterSharedPreferences.xml > out/prefs_after_next.xml
 
+# The same widgets at tablet cell sizes. A Pixel Tablet 2x2 card is about
+# 300dp and a 4x2 strip about 480dp wide, so these two shots show what the
+# size-aware type does on a tablet grid.
+for spec in "300 300 tablet_cells" "480 200 tablet_wide"; do
+  set -- $spec
+  adb shell am force-stop $PKGR
+  adb shell am start -n $PKGR/com.noor.noor.widget.WidgetPreviewActivity --ei cellW $1 --ei cellH $2
+  sleep 6
+  adb exec-out screencap -p > out/$3.png
+done
+
 # the app itself, reading the same store
 adb shell am force-stop $PKG; sleep 2
 adb shell am start -n $PKG/com.noor.noor.MainActivity
