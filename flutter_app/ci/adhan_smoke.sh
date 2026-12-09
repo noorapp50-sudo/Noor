@@ -5,6 +5,13 @@ mkdir -p out
 adb wait-for-device
 adb install -r flutter_app/build/app/outputs/flutter-apk/app-debug.apk || exit 1
 adb shell pm grant com.noor.noor.flutter android.permission.POST_NOTIFICATIONS || true
+# Normal launch first: the app writes prayer times, which arms the exact alarm.
+adb shell am start -n com.noor.noor.flutter/.MainActivity
+sleep 12
+adb shell dumpsys alarm > out/adhan_alarms.txt
+adb shell dumpsys alarm | grep -i -B2 -A6 "AdhanAlarmReceiver" > out/adhan_alarm_armed.txt || true
+adb shell am force-stop com.noor.noor.flutter
+sleep 2
 # Launch with the CI hook: this starts AdhanService through the same path the
 # app's test button uses.
 adb shell am start -n com.noor.noor.flutter/.MainActivity --ez noor_adhan_test true --es noor_adhan_voice qatami

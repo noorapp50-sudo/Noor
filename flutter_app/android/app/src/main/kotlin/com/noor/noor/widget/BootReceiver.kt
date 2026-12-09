@@ -13,6 +13,7 @@ class BootReceiver : BroadcastReceiver() {
             action == Intent.ACTION_MY_PACKAGE_REPLACED
         ) {
             WidgetCore.refreshAll(context)
+            com.noor.noor.AdhanAlarms.reschedule(context)
         }
     }
 }

@@ -35,6 +35,7 @@ class MainActivity : FlutterActivity() {
                         call.argument<Int>("timesDay")?.let { e.putInt("timesDay", it) }
                         (call.argument<Any>("nextAtMs") as? Number)?.let { e.putLong("nextAtMs", it.toLong()) }
                         e.apply()
+                        AdhanAlarms.reschedule(this)
                         kick()
                         result.success(null)
                     }
