@@ -68,6 +68,10 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
 
   Future<void> _reload() async {
     final p = await SharedPreferences.getInstance();
+    // The widget writes the same preferences file from outside this isolate,
+    // and SharedPreferences serves its own cached copy until it is told to
+    // reload. Without this the page shows a stale count after a widget tap.
+    await p.reload();
     if (!mounted) return;
     setState(() {
       final i = p.getInt('noor_tasbih_type_idx') ?? 0;
