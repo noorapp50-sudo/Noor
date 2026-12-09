@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../backup_io.dart';
 import '../guard_bridge.dart';
 import 'notif_settings.dart';
 import '../state.dart';
@@ -1253,22 +1254,7 @@ class _BackupSectionState extends State<_BackupSection> {
     try {
       final bytes = result.files.first.bytes;
       if (bytes == null) throw StateError('no data');
-      final map = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
-      final p = await SharedPreferences.getInstance();
-      for (final e in map.entries) {
-        final v = e.value;
-        if (v is bool) {
-          await p.setBool(e.key, v);
-        } else if (v is int) {
-          await p.setInt(e.key, v);
-        } else if (v is double) {
-          await p.setDouble(e.key, v);
-        } else if (v is String) {
-          await p.setString(e.key, v);
-        } else if (v is List) {
-          await p.setStringList(e.key, v.map((x) => '$x').toList());
-        }
-      }
+      await restoreNoorBackup(utf8.decode(bytes));
       setState(() {
         _importOk = true;
         _importMsg = 'تم استعادة البيانات';

@@ -61,16 +61,14 @@ class LegacyMigration {
       final cacheRaw = payload['cache'] as String?;
       if (cacheRaw != null && cacheRaw.isNotEmpty) {
         final cache = jsonDecode(cacheRaw) as Map<String, dynamic>;
-        await _applyCache(p, cache);
+        await applyCache(p, cache);
       }
-      final autoplay = payload['autoplay'] as String?;
-      if (autoplay != null) {
-        await p.setBool('noor_autoplay', autoplay == 'true');
-      }
-      final bgCustom = payload['bgCustom'] as String?;
-      if (bgCustom != null && bgCustom.isNotEmpty) {
-        await p.setString('app_bg_custom', bgCustom);
-      }
+      await applyLegacyScalars(p, {
+        'noor_autoplay': payload['autoplay'],
+        'app_bg_custom': payload['bgCustom'],
+        'noor_hijri_adjust': payload['hijriAdjust'],
+        'noor_hifz_reciter_id': payload['hifzReciter'],
+      });
       await p.setBool(_flag, true);
     } catch (_) {
       // Leave the flag unset so a later launch retries; application is
@@ -78,7 +76,35 @@ class LegacyMigration {
     }
   }
 
-  static Future<void> _applyCache(
+  /// Standalone noor_* localStorage keys of the original app (the rtdb cache
+  /// tree does not carry them). All values arrive as strings (localStorage),
+  /// or null when absent. Only known user settings are carried; caches,
+  /// tutorial flags and the uid are skipped on purpose.
+  static Future<void> applyLegacyScalars(
+      SharedPreferences p, Map<String, dynamic> ls) async {
+    final autoplay = ls['noor_autoplay'];
+    if (autoplay != null) {
+      await p.setBool('noor_autoplay', '$autoplay' == 'true');
+    }
+    final bgCustom = ls['app_bg_custom'];
+    if (bgCustom is String && bgCustom.isNotEmpty) {
+      await p.setString('app_bg_custom', bgCustom);
+    }
+    final hijri = ls['noor_hijri_adjust'];
+    if (hijri != null) {
+      final v = hijri is num ? hijri.toInt() : int.tryParse('$hijri');
+      if (v != null) await p.setInt('noor_hijri_adjust', v);
+    }
+    final hifzReciter = ls['noor_hifz_reciter_id'];
+    if (hifzReciter is String && hifzReciter.isNotEmpty) {
+      await p.setString('noor_hifz_reciter_id', hifzReciter);
+    }
+  }
+
+  /// Maps the original app's rtdb cache tree onto Flutter SharedPreferences.
+  /// Public: backup restore reuses the same mapping for original-app backup
+  /// files. Idempotent: every write is a plain overwrite.
+  static Future<void> applyCache(
       SharedPreferences p, Map<String, dynamic> cache) async {
     // settings/{key}
     final settings = cache['settings'];

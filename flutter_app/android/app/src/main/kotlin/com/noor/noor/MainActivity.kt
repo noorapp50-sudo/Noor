@@ -188,7 +188,9 @@ class MainActivity : FlutterActivity() {
                                 "if(val&&val.length>clen){clen=val.length;cache=val;}}}" +
                                 "var out={cache:cache," +
                                 "autoplay:localStorage.getItem('noor_autoplay')," +
-                                "bgCustom:localStorage.getItem('app_bg_custom')};" +
+                                "bgCustom:localStorage.getItem('app_bg_custom')," +
+                                "hijriAdjust:localStorage.getItem('noor_hijri_adjust')," +
+                                "hifzReciter:localStorage.getItem('noor_hifz_reciter_id')};" +
                                 "NoorMigrate.postResult(JSON.stringify(out));" +
                                 "}catch(e){NoorMigrate.postResult('');}})();", null)
                         }
