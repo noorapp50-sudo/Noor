@@ -193,13 +193,15 @@ Widget _clockRow((String, String, String) parts, double size) {
       fontWeight: FontWeight.w700,
       color: const Color(0xFFEBDCB9),
       shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 20)]);
+  // Arabic reads right to left, so the ص/م marker is emitted first and lands
+  // to the left of the number; the digits stay in LTR order inside the row.
   final runs = <Widget>[];
+  if (parts.$3.isNotEmpty) {
+    runs.add(Text(parts.$3, style: style));
+    runs.add(SizedBox(width: size * 0.22));
+  }
   for (final ch in (parts.$1 + ':' + parts.$2).split('')) {
     runs.add(Text(ch, style: style));
-  }
-  if (parts.$3.isNotEmpty) {
-    runs.add(SizedBox(width: size * 0.22));
-    runs.add(Text(parts.$3, style: style));
   }
   return Directionality(
     textDirection: TextDirection.ltr,
