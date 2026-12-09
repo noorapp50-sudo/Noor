@@ -22,7 +22,9 @@ class AdhanPage extends StatefulWidget {
   final bool autoPlay;
   /// Off in render tests, where there is no audio host to talk to.
   static bool audioEnabled = true;
-  const AdhanPage({super.key, required this.prayer, this.autoPlay = false});
+  /// Render tests pin the clock; the app leaves this null and shows the time.
+  final String? timeLabel;
+  const AdhanPage({super.key, required this.prayer, this.autoPlay = false, this.timeLabel});
   @override
   State<AdhanPage> createState() => _AdhanPageState();
 }
@@ -65,19 +67,38 @@ class _AdhanPageState extends State<AdhanPage>
   @override
   Widget build(BuildContext context) {
     final name = _ar[widget.prayer] ?? widget.prayer;
+    final size = MediaQuery.sizeOf(context);
+    final wide = size.width >= 600;
+    // one scale factor for type, spacing and the button, so the same layout
+    // reads properly on a phone and on a tablet
+    final k = wide ? 1.45 : (size.width / 411).clamp(0.85, 1.10);
+    // the button has to keep the same share of the screen it has on a phone,
+    // otherwise it looks like a toy on a tablet
+    final kb = wide ? k * 1.5 : k;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         body: Stack(fit: StackFit.expand, children: [
           Image.asset('assets/images/splash_dome.webp',
-              fit: BoxFit.cover, alignment: const Alignment(0, 0.35)),
-          Container(
-            decoration: const BoxDecoration(
+              fit: BoxFit.cover,
+              alignment: Alignment(0, wide ? 0.35 : 0.12)),
+          // scrim: keeps the photo visible in the middle, dark enough for text
+          const DecoratedBox(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  stops: [0.0, 0.38, 0.62, 1.0],
-                  colors: [Color(0xFF05060F), Color(0xDD120D1C), Color(0x55120D1C), Color(0xD90E0904)]),
+                  stops: [0.0, 0.30, 0.60, 1.0],
+                  colors: [Color(0xD9060812), Color(0x7A000000), Color(0x5C000000), Color(0xE60A0703)]),
+            ),
+          ),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                  center: Alignment(0, -0.05),
+                  radius: 0.55,
+                  colors: [Color(0x59000000), Color(0x00000000)],
+                  stops: [0.0, 1.0]),
             ),
           ),
           AnimatedBuilder(
@@ -92,30 +113,63 @@ class _AdhanPageState extends State<AdhanPage>
                     icon: const Icon(Icons.close, color: Color(0xCCE8D9B8)),
                     onPressed: () => Navigator.pop(context)),
               ),
-              const Spacer(flex: 2),
-              const Text('حان الآن موعد أذان',
+              const Spacer(flex: 3),
+              // a soft band behind the text only, so the photo stays visible
+              // above and below it while the words stay readable
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(vertical: 22 * k),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x00000000), Color(0xAB000000), Color(0xAB000000), Color(0x00000000)],
+                      stops: [0.0, 0.18, 0.82, 1.0]),
+                ),
+                child: Column(children: [
+              Text('حان الآن موعد أذان',
                   style: TextStyle(
                       fontFamily: 'Tajawal',
-                      fontSize: 18,
-                      color: Color(0xCCE8D9B8))),
-              const SizedBox(height: 6),
+                      fontSize: 18 * k,
+                      color: const Color(0xE6E8D9B8),
+                      shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 10)])),
+              SizedBox(height: 6 * k),
               Text(name,
-                  style: const TextStyle(
-                      fontFamily: 'Amiri',
-                      fontSize: 84,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFFF1D9A6),
-                      shadows: [Shadow(color: Color(0x88E0A64A), blurRadius: 32)])),
-              const SizedBox(height: 10),
-              const Text('حيّ على الصلاة، حيّ على الفلاح',
                   style: TextStyle(
-                      fontFamily: 'Amiri', fontSize: 20, color: Color(0xAAE8D9B8))),
-              const Spacer(flex: 3),
+                      fontFamily: 'Amiri',
+                      fontSize: 84 * k,
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFFF1D9A6),
+                      shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 22), Shadow(color: Color(0x88E0A64A), blurRadius: 32)])),
+              SizedBox(height: 4 * k),
+              // the prayer clock: Arabic-Indic digits, isolated LTR so the
+              // digits and the ص/م marker never swap places
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text(_clockText(widget.timeLabel),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontFamily: 'Tajawal',
+                        fontSize: 30 * k,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.5,
+                        color: const Color(0xFFE8D9B8))),
+              ),
+              SizedBox(height: 10 * k),
+              Text('حيّ على الصلاة، حيّ على الفلاح',
+                  style: TextStyle(
+                      fontFamily: 'Amiri',
+                      fontSize: 20 * k,
+                      color: const Color(0xCCE8D9B8),
+                      shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 12)])),
+                ]),
+              ),
+              const Spacer(flex: 4),
               GestureDetector(
                 onTap: _toggle,
                 child: Container(
-                  width: 78,
-                  height: 78,
+                  width: 78 * kb,
+                  height: 78 * kb,
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: LinearGradient(
@@ -129,21 +183,32 @@ class _AdhanPageState extends State<AdhanPage>
                   ),
                   child: Icon(
                       _playing ? Icons.stop_rounded : Icons.play_arrow_rounded,
-                      size: 46,
+                      size: 46 * kb,
                       color: const Color(0xFF1A1208)),
                 ),
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: 10 * k),
               Text(_playing ? 'إيقاف الأذان' : 'تشغيل الأذان',
-                  style: const TextStyle(
-                      fontFamily: 'Tajawal', fontSize: 13, color: Color(0xAAE8D9B8))),
-              const SizedBox(height: 40),
+                  style: TextStyle(
+                      fontFamily: 'Tajawal', fontSize: 13 * kb, color: const Color(0xAAE8D9B8))),
+              SizedBox(height: 40 * k),
             ]),
           ),
         ]),
       ),
     );
   }
+}
+
+String _arNum(String s) => s.replaceAllMapped(
+    RegExp(r'[0-9]'), (m) => '٠١٢٣٤٥٦٧٨٩'[int.parse(m[0]!)]);
+
+String _clockText(String? pinned) {
+  if (pinned != null) return pinned;
+  final n = DateTime.now();
+  final h12 = n.hour % 12 == 0 ? 12 : n.hour % 12;
+  final m = n.minute.toString().padLeft(2, '0');
+  return _arNum('$h12:$m') + (n.hour < 12 ? ' ص' : ' م');
 }
 
 class _RaysPainter extends CustomPainter {
@@ -285,7 +350,7 @@ class _AdhanVoicePageState extends State<AdhanVoicePage> {
             : (pr.getString('adhan_voice') ?? 'qatami');
       });
     });
-    _p?.onPlayerComplete.listen((_) {
+    _p.onPlayerComplete.listen((_) {
       if (mounted) setState(() => _playing = null);
     });
   }
