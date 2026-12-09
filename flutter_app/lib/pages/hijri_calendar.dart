@@ -38,7 +38,7 @@ const _occasions = <(int, int, String, String)>[
 }
 
 String _ad(int n) {
-  const d = '٠١٢٣٤٥٦٧٨٩';
+  final d = '٠١٢٣٤٥٦٧٨٩';
   return n.toString().split('').map((c) => d[int.parse(c)]).join();
 }
 
@@ -108,7 +108,7 @@ class _HijriCalendarPageState extends State<HijriCalendarPage> {
 
   @override
   Widget build(BuildContext context) {
-    const gold = Color(0xFFC19A6B);
+    final gold = NoorColors.accent;
     final cal = HijriCalendar();
     final len = cal.getDaysInMonth(_y, _m);
     final first = _greg(_y, _m, 1);
@@ -129,24 +129,24 @@ class _HijriCalendarPageState extends State<HijriCalendarPage> {
             decoration: BoxDecoration(
               gradient: LinearGradient(colors: [NoorColors.panel, NoorColors.panel2]),
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: const Color(0x55C19A6B)),
+              border: Border.all(color:  NoorColors.accent.withValues(alpha: 0.33)),
             ),
             child: Column(children: [
               Row(children: [
                 IconButton(
-                    icon: const Icon(Icons.chevron_right, color: gold),
+                    icon:  Icon(Icons.chevron_right, color: gold),
                     onPressed: () => _shift(-1)),
                 Expanded(
                   child: Text('$monthName ${_ad(_y)} هـ',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style:  TextStyle(
                           fontFamily: 'Amiri',
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFFE8D9B8))),
+                          color: NoorColors.mutedFg)),
                 ),
                 IconButton(
-                    icon: const Icon(Icons.chevron_left, color: gold),
+                    icon:  Icon(Icons.chevron_left, color: gold),
                     onPressed: () => _shift(1)),
               ]),
               const SizedBox(height: 6),
@@ -158,7 +158,7 @@ class _HijriCalendarPageState extends State<HijriCalendarPage> {
                               style: TextStyle(
                                   fontFamily: 'Tajawal',
                                   fontWeight: FontWeight.bold,
-                                  color: d == 'ج' ? gold : const Color(0x99C19A6B))))),
+                                  color: d == 'ج' ? gold :  NoorColors.accent.withValues(alpha: 0.6))))),
               ]),
               const SizedBox(height: 6),
               GridView.count(
@@ -174,12 +174,12 @@ class _HijriCalendarPageState extends State<HijriCalendarPage> {
             ]),
           ),
           const SizedBox(height: 18),
-          const Text('أقرب المناسبات',
+           Text('أقرب المناسبات',
               style: TextStyle(
                   fontFamily: 'Tajawal',
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFFE8D9B8))),
+                  color: NoorColors.mutedFg)),
           const SizedBox(height: 8),
           for (final u in up)
             Container(
@@ -188,42 +188,42 @@ class _HijriCalendarPageState extends State<HijriCalendarPage> {
               decoration: BoxDecoration(
                 color: NoorColors.panel,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0x33C19A6B)),
+                border: Border.all(color:  NoorColors.accent.withValues(alpha: 0.2)),
               ),
               child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(u.$1,
-                        style: const TextStyle(
+                        style:  TextStyle(
                             fontFamily: 'Tajawal',
                             fontWeight: FontWeight.bold,
                             fontSize: 15,
-                            color: Color(0xFFE8D9B8))),
+                            color: NoorColors.mutedFg)),
                     const SizedBox(height: 2),
                     Text(u.$2,
-                        style: const TextStyle(
-                            fontFamily: 'Tajawal', fontSize: 12, color: Color(0x99C19A6B))),
+                        style:  TextStyle(
+                            fontFamily: 'Tajawal', fontSize: 12, color: NoorColors.accent.withValues(alpha: 0.6))),
                   ]),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                          colors: [Color(0xFFE0BC85), Color(0xFFB08650)]),
+                      gradient:  LinearGradient(
+                          colors: [NoorColors.accentSoft, NoorColors.border]),
                       borderRadius: BorderRadius.circular(12)),
                   child: Text(u.$3 == 0 ? 'اليوم' : '${_ad(u.$3)} يوم',
-                      style: const TextStyle(
+                      style:  TextStyle(
                           fontFamily: 'Tajawal',
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1A1208))),
+                          color: NoorColors.bgA)),
                 ),
               ]),
             ),
           const SizedBox(height: 10),
-          const Text(
+           Text(
               'التواريخ محسوبة بالتقويم الهجري المحلي وقد تختلف يوماً حسب رؤية الهلال. يمكنك ضبط الفرق من الصفحة الرئيسية. الأيام البيض: ١٣ و١٤ و١٥ من كل شهر. الإثنين والخميس مظللان للصيام المستحب.',
               style: TextStyle(
-                  fontFamily: 'Tajawal', fontSize: 12, height: 1.7, color: Color(0x99C19A6B))),
+                  fontFamily: 'Tajawal', fontSize: 12, height: 1.7, color: NoorColors.accent.withValues(alpha: 0.6))),
         ]),
       ),
     );
@@ -239,9 +239,9 @@ class _HijriCalendarPageState extends State<HijriCalendarPage> {
       margin: const EdgeInsets.all(2),
       decoration: BoxDecoration(
         gradient: isToday
-            ? const LinearGradient(colors: [Color(0xFFE0BC85), Color(0xFFB08650)])
+            ?  LinearGradient(colors: [NoorColors.accentSoft, NoorColors.border])
             : null,
-        color: isToday ? null : (white ? const Color(0x22C19A6B) : (fast ? const Color(0x0DC19A6B) : null)),
+        color: isToday ? null : (white ?  NoorColors.accent.withValues(alpha: 0.13) : (fast ?  NoorColors.accent.withValues(alpha: 0.05) : null)),
         borderRadius: BorderRadius.circular(12),
         border: occ && !isToday ? Border.all(color: gold, width: 1.2) : null,
       ),
@@ -251,12 +251,12 @@ class _HijriCalendarPageState extends State<HijriCalendarPage> {
                 fontFamily: 'Tajawal',
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
-                color: isToday ? const Color(0xFF1A1208) : const Color(0xFFE8D9B8))),
+                color: isToday ?  NoorColors.bgA :  NoorColors.mutedFg)),
         Text('${g.day}',
             style: TextStyle(
                 fontFamily: 'Tajawal',
                 fontSize: 9,
-                color: isToday ? const Color(0xAA1A1208) : const Color(0x80C19A6B))),
+                color: isToday ?  Color(0xAA1A1208) :  NoorColors.accent.withValues(alpha: 0.5))),
       ]),
     );
   }

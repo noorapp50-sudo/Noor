@@ -150,7 +150,7 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
     }
   }
 
-  static const _gold = Color(0xFFE8C98A);
+  static final _gold = NoorColors.accentSoft;
 
   @override
   Widget build(BuildContext context) {
@@ -166,14 +166,14 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
       children: [
         Row(children: [
-          const Expanded(
+           Expanded(
             child: Text('السبحة',
                 style: TextStyle(fontFamily: 'NoorTitle', fontSize: 32, fontWeight: FontWeight.bold, color: _gold)),
           ),
           _roundBtn(Icon(Icons.bar_chart_rounded, size: 22, color: _showStats ? tg(0xFF163A2A) : _gold),
               _showStats ? _gold : _gold.withValues(alpha: 0.12), () => setState(() => _showStats = !_showStats)),
           const SizedBox(width: 10),
-          _roundBtn(const Icon(Icons.refresh_rounded, size: 22, color: _gold), _gold.withValues(alpha: 0.12), _confirmReset),
+          _roundBtn( Icon(Icons.refresh_rounded, size: 22, color: _gold), _gold.withValues(alpha: 0.12), _confirmReset),
         ]),
         const SizedBox(height: 14),
         SizedBox(
@@ -217,16 +217,16 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(26),
-            gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xEE2E2418), Color(0xEE1A140C)]),
+            gradient:  LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [NoorColors.card.withValues(alpha: 0.93), NoorColors.card.withValues(alpha: 0.93)]),
             border: Border.all(color: _gold.withValues(alpha: 0.4)),
           ),
           child: Column(children: [
             Text(t.text,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontFamily: 'AmiriQuran', fontSize: t.text.length > 24 ? 24 : 32, height: 1.7, color: const Color(0xFFF3E6C8))),
+                style: TextStyle(fontFamily: 'AmiriQuran', fontSize: t.text.length > 24 ? 24 : 32, height: 1.7, color:  NoorColors.fg)),
             const SizedBox(height: 6),
             Text('الهدف: ${t.limit} في كل دورة',
-                style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: Color(0xFFD9C8A4))),
+                style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: NoorColors.accentSoft)),
           ]),
         ),
         const SizedBox(height: 26),
@@ -266,8 +266,8 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
                       shape: BoxShape.circle,
                       gradient: RadialGradient(
                         colors: dark
-                            ? const [Color(0xFF3A2D1E), Color(0xFF1E1610)]
-                            : const [Color(0xFFFFF8E6), Color(0xFFF0DDB0)],
+                            ?  [NoorColors.border, NoorColors.bg]
+                            :  [NoorColors.card, NoorColors.panel],
                       ),
                       border: Border.all(color: _gold.withValues(alpha: 0.5), width: 1.5),
                     ),
@@ -302,7 +302,7 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
     const W = 300.0;
     const k = W / 784;
     const H = 935 * k;
-    const lcdInk = Color(0xFF2B2F2A);
+    final lcdInk = NoorColors.secondary;
     Widget at(double x, double y, double w, double h, Widget c) =>
         Positioned(left: x * k, top: y * k, width: w * k, height: h * k, child: c);
     return SizedBox(
@@ -328,8 +328,8 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
             padding: EdgeInsets.symmetric(horizontal: 10 * k),
             child: Column(children: [
               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                Text('x$rounds', style: const TextStyle(fontFamily: 'NoorDisplay', fontSize: 10, color: lcdInk)),
-                Text('/ $limit', style: const TextStyle(fontFamily: 'NoorDisplay', fontSize: 10, color: lcdInk)),
+                Text('x$rounds', style:  TextStyle(fontFamily: 'NoorDisplay', fontSize: 10, color: lcdInk)),
+                Text('/ $limit', style:  TextStyle(fontFamily: 'NoorDisplay', fontSize: 10, color: lcdInk)),
               ]),
               Expanded(child: CustomPaint(size: Size.infinite, painter: _SevenSeg(cur, 4, lcdInk))),
             ]),
@@ -364,7 +364,7 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
             border: Border.all(color: _gold.withValues(alpha: 0.16)),
           ),
           child: Column(children: [
-            Text(v, style: const TextStyle(fontFamily: 'NoorDisplay', fontSize: 24, color: _gold)),
+            Text(v, style:  TextStyle(fontFamily: 'NoorDisplay', fontSize: 24, color: _gold)),
             const SizedBox(height: 2),
             Text(label, style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: context.noorMutedFg)),
           ]),

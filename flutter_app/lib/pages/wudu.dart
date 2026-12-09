@@ -82,9 +82,9 @@ class _WuduPageState extends State<WuduPage> {
             'أشهد أن لا إله إلا الله وحده لا شريك له، وأشهد أن محمداً عبده ورسوله'),
   ];
 
-  static const _typeColors = <String, Color>{
+  static final _typeColors = <String, Color>{
     'فرض': Color(0xFFEF4444),
-    'سنة': Color(0xFFC19A6B),
+    'سنة': NoorColors.accent,
     'مستحب': Color(0xFF22C55E),
   };
 
@@ -94,13 +94,13 @@ class _WuduPageState extends State<WuduPage> {
   @override
   Widget build(BuildContext context) {
     final dark = context.isDark;
-    const accent = Color(0xFF60B8D4);
-    final bg = dark ? const Color(0xFF0D1117) : const Color(0xFFF0F8FF);
-    final cardBg = dark ? const Color(0xFF161B22) : Colors.white;
+    final accent = NoorColors.border;
+    final bg = dark ?  NoorColors.bg :  NoorColors.bg;
+    final cardBg = dark ?  NoorColors.card : Colors.white;
     final border =
         accent.withValues(alpha: dark ? 0.18 : 0.25);
     final textColor =
-        dark ? const Color(0xFFE0F0F8) : const Color(0xFF1A3A4A);
+        dark ?  NoorColors.fg :  NoorColors.border;
     final mutedColor = textColor.withValues(alpha: 0.5);
 
     final current = _steps[_step];
@@ -127,7 +127,7 @@ class _WuduPageState extends State<WuduPage> {
                         color: accent.withValues(alpha: 0.12),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.arrow_forward,
+                      child:  Icon(Icons.arrow_forward,
                           size: 18, color: accent),
                     ),
                   ),
@@ -155,7 +155,7 @@ class _WuduPageState extends State<WuduPage> {
                     ),
                     child: Center(
                       child: Text('${_completed.length}/$total',
-                          style: const TextStyle(
+                          style:  TextStyle(
                               fontFamily: 'Tajawal',
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
@@ -178,8 +178,8 @@ class _WuduPageState extends State<WuduPage> {
                 widthFactor: (_step + 1) / total,
                 child: Container(
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                        colors: [Color(0xFF3A8FA8), accent]),
+                    gradient:  LinearGradient(
+                        colors: [NoorColors.border, accent]),
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
@@ -201,7 +201,7 @@ class _WuduPageState extends State<WuduPage> {
                         height: 8,
                         decoration: BoxDecoration(
                           color: _completed.contains(i)
-                              ? const Color(0xFF22C55E)
+                              ?  Color(0xFF22C55E)
                               : i == _step
                                   ? accent
                                   : accent.withValues(alpha: 0.2),
@@ -236,13 +236,13 @@ class _WuduPageState extends State<WuduPage> {
                               begin: Alignment.topRight,
                               end: Alignment.bottomLeft,
                               colors: dark
-                                  ? const [
-                                      Color(0xFF1A2E3A),
-                                      Color(0xFF0D1F2A)
+                                  ?  [
+                                      NoorColors.secondary,
+                                      NoorColors.card
                                     ]
-                                  : const [
-                                      Color(0xFFDFF2FB),
-                                      Color(0xFFB8E4F5)
+                                  :  [
+                                      NoorColors.fg,
+                                      NoorColors.fg
                                     ],
                             ),
                           ),
@@ -274,12 +274,12 @@ class _WuduPageState extends State<WuduPage> {
                                   padding: const EdgeInsets.all(5),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(18),
-                                    gradient: const LinearGradient(
+                                    gradient:  LinearGradient(
                                       begin: Alignment.topCenter,
                                       end: Alignment.bottomCenter,
                                       colors: [
-                                        Color(0xFFFDF7F0),
-                                        Color(0xFFF1E3D1)
+                                        NoorColors.fg,
+                                        NoorColors.fg
                                       ],
                                     ),
                                     boxShadow: [
@@ -297,7 +297,7 @@ class _WuduPageState extends State<WuduPage> {
                                       child: ShaderMask(
                                         blendMode: BlendMode.dstIn,
                                         shaderCallback: (r) =>
-                                            const RadialGradient(
+                                             RadialGradient(
                                           radius: 0.92,
                                           colors: [
                                             Colors.white,
@@ -326,7 +326,7 @@ class _WuduPageState extends State<WuduPage> {
                                   ),
                                   child: Center(
                                     child: Text('${_step + 1}',
-                                        style: const TextStyle(
+                                        style:  TextStyle(
                                             fontFamily: 'Tajawal',
                                             fontSize: 14,
                                             fontWeight: FontWeight.w900,
@@ -462,7 +462,7 @@ class _WuduPageState extends State<WuduPage> {
                                         ),
                                         child: Center(
                                           child: Text('${i + 1}',
-                                              style: const TextStyle(
+                                              style:  TextStyle(
                                                   fontFamily: 'Tajawal',
                                                   fontSize: 11,
                                                   fontWeight:
@@ -501,7 +501,7 @@ class _WuduPageState extends State<WuduPage> {
                             color: const Color(0xFF22C55E)
                                 .withValues(alpha: 0.3)),
                       ),
-                      child: const Column(
+                      child:  Column(
                         children: [
                           Text('✅', style: TextStyle(fontSize: 24)),
                           SizedBox(height: 4),
@@ -538,9 +538,9 @@ class _WuduPageState extends State<WuduPage> {
                         decoration: BoxDecoration(
                           gradient: _completed.contains(_step)
                               ? null
-                              : const LinearGradient(colors: [
-                                  Color(0xFF60B8D4),
-                                  Color(0xFF3A8FA8)
+                              :  LinearGradient(colors: [
+                                  NoorColors.border,
+                                  NoorColors.border
                                 ]),
                           color: _completed.contains(_step)
                               ? const Color(0xFF16A34A)
@@ -552,7 +552,7 @@ class _WuduPageState extends State<WuduPage> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               if (_completed.contains(_step)) ...[
-                                const Icon(Icons.check_circle,
+                                 Icon(Icons.check_circle,
                                     size: 18, color: Colors.white),
                                 const SizedBox(width: 6),
                               ],
@@ -562,7 +562,7 @@ class _WuduPageState extends State<WuduPage> {
                                       : _step == total - 1
                                           ? 'إنهاء ✓'
                                           : 'التالي →',
-                                  style: const TextStyle(
+                                  style:  TextStyle(
                                       fontFamily: 'Tajawal',
                                       fontSize: 15,
                                       fontWeight: FontWeight.bold,
@@ -598,11 +598,11 @@ class _WuduPageState extends State<WuduPage> {
           width: 54,
           height: 54,
           decoration: BoxDecoration(
-            color: const Color(0xFF60B8D4).withValues(alpha: 0.1),
+            color:  NoorColors.border.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: border, width: 1.5),
           ),
-          child: Icon(icon, size: 22, color: const Color(0xFF60B8D4)),
+          child: Icon(icon, size: 22, color:  NoorColors.border),
         ),
       ),
     );

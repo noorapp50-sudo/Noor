@@ -41,45 +41,45 @@ class MorePage extends StatefulWidget {
 
 class _MorePageState extends State<MorePage> {
   String _q = '';
-  static const _menu = <(String, String, String, List<Color>)>[
+  static final _menu = <(String, String, String, List<Color>)>[
     // icon, label, desc, gradient
-    (NoorIcons.prayerSteps, 'تعلم الصلاة', 'خطوات الصلاة كاملة بالنص والتشكيل والشرح • 14 خطوة', [Color(0xFF2D6A4F), Color(0xFF1B4332)]),
-    (NoorIcons.wudu, 'الوضوء', 'دليل مفصل لأركان وسنن الوضوء • 10 خطوات', [Color(0xFF1E4D7B), Color(0xFF0A2D5C)]),
-    (NoorIcons.hifz, 'اختبار الحفظ', 'اختبر حفظك لكل آيات القرآن الكريم • 6236 آية', [Color(0xFF1E4D2B), Color(0xFF0D2B16)]),
-    (NoorIcons.hadith, 'الأحاديث الشريفة', 'أحاديث النبي ﷺ من كبار المصادر', [Color(0xFF2D6A4F), Color(0xFF1B4332)]),
-    (NoorIcons.scroll, 'التاريخ الإسلامي', 'من السيرة النبوية حتى الدولة العثمانية', [Color(0xFF6B3A0F), Color(0xFF3D2008)]),
-    (NoorIcons.islamicStar, 'قصص الأنبياء', 'قصص الأنبياء لابن كثير • تحقيق د. مصطفى عبد الواحد', [Color(0xFF1B4332), Color(0xFF0D2B1E)]),
-    (NoorIcons.shieldHeart, 'سنن النبي ﷺ', 'اقتداءً بهدي المصطفى في يومك', [Color(0xFF1B4332), Color(0xFF0D2B1E)]),
-    (NoorIcons.quranBook, 'الاختبارات الإسلامية', '5820 سؤال في 6 تخصصات شرعية', [Color(0xFF3A1A5C), Color(0xFF1E0D30)]),
-    (NoorIcons.qiblaCompass, 'تحديد القبلة', 'بوصلة ذكية لاتجاه الكعبة المشرفة', [Color(0xFF1E4D7B), Color(0xFF0F2D4D)]),
-    (NoorIcons.radio, 'الإذاعات الإسلامية', 'إذاعة القرآن الكريم وكبار القراء', [Color(0xFF5C3A7A), Color(0xFF3A1F52)]),
-    (NoorIcons.tv, 'القنوات الإسلامية', 'بث مباشر لقناة القرآن والسنة وغيرها', [Color(0xFF0F3D2E), Color(0xFF072218)]),
-    (NoorIcons.moon, 'التقويم الهجري', 'الشهور والمناسبات والأيام البيض', [Color(0xFF2A2A5C), Color(0xFF181832)]),
-    (NoorIcons.scroll, 'حاسبة الزكاة', 'احسب زكاة مالك بالنصاب • بلا إنترنت', [Color(0xFF6B3A0F), Color(0xFF3D2008)]),
-    (NoorIcons.prayerSteps, 'قضاء الفوائت', 'تتبّع صلواتك وصيامك الفائت وسدّده', [Color(0xFF1E4D7B), Color(0xFF0A2D5C)]),
-    (NoorIcons.quranBook, 'خطة القراءة والختمة', 'ورد يومي يوصلك لختمة القرآن في المدة التي تختارها', [Color(0xFF2D6A4F), Color(0xFF1B4332)]),
-    (NoorIcons.islamicStar, 'أسماء الله الحسنى', '99 اسماً مع معانيها وشرحها', [Color(0xFF8B6340), Color(0xFF5C3E1E)]),
-    (NoorIcons.headphones, 'القراء والاستماع', 'استمع للقرآن كاملاً بأصوات كبار القراء', [Color(0xFF1A5C5C), Color(0xFF0D3B3B)]),
-    (NoorIcons.smartReader, 'قارئ التدبر الذكي', 'تدبر القرآن كلمةً بكلمة', [Color(0xFF7A3A1E), Color(0xFF4D2310)]),
+    (NoorIcons.prayerSteps, 'تعلم الصلاة', 'خطوات الصلاة كاملة بالنص والتشكيل والشرح • 14 خطوة', [NoorColors.border, NoorColors.border]),
+    (NoorIcons.wudu, 'الوضوء', 'دليل مفصل لأركان وسنن الوضوء • 10 خطوات', [Color(0xFF1E4D7B), NoorColors.secondary]),
+    (NoorIcons.hifz, 'اختبار الحفظ', 'اختبر حفظك لكل آيات القرآن الكريم • 6236 آية', [NoorColors.border, NoorColors.bg]),
+    (NoorIcons.hadith, 'الأحاديث الشريفة', 'أحاديث النبي ﷺ من كبار المصادر', [NoorColors.border, NoorColors.border]),
+    (NoorIcons.scroll, 'التاريخ الإسلامي', 'من السيرة النبوية حتى الدولة العثمانية', [NoorColors.border, NoorColors.panel2]),
+    (NoorIcons.islamicStar, 'قصص الأنبياء', 'قصص الأنبياء لابن كثير • تحقيق د. مصطفى عبد الواحد', [NoorColors.border, NoorColors.card]),
+    (NoorIcons.shieldHeart, 'سنن النبي ﷺ', 'اقتداءً بهدي المصطفى في يومك', [NoorColors.border, NoorColors.card]),
+    (NoorIcons.quranBook, 'الاختبارات الإسلامية', '5820 سؤال في 6 تخصصات شرعية', [Color(0xFF3A1A5C), NoorColors.card]),
+    (NoorIcons.qiblaCompass, 'تحديد القبلة', 'بوصلة ذكية لاتجاه الكعبة المشرفة', [Color(0xFF1E4D7B), NoorColors.secondary]),
+    (NoorIcons.radio, 'الإذاعات الإسلامية', 'إذاعة القرآن الكريم وكبار القراء', [NoorColors.border, NoorColors.border]),
+    (NoorIcons.tv, 'القنوات الإسلامية', 'بث مباشر لقناة القرآن والسنة وغيرها', [NoorColors.secondary, NoorColors.bg]),
+    (NoorIcons.moon, 'التقويم الهجري', 'الشهور والمناسبات والأيام البيض', [NoorColors.border, NoorColors.card]),
+    (NoorIcons.scroll, 'حاسبة الزكاة', 'احسب زكاة مالك بالنصاب • بلا إنترنت', [NoorColors.border, NoorColors.panel2]),
+    (NoorIcons.prayerSteps, 'قضاء الفوائت', 'تتبّع صلواتك وصيامك الفائت وسدّده', [Color(0xFF1E4D7B), NoorColors.secondary]),
+    (NoorIcons.quranBook, 'خطة القراءة والختمة', 'ورد يومي يوصلك لختمة القرآن في المدة التي تختارها', [NoorColors.border, NoorColors.border]),
+    (NoorIcons.islamicStar, 'أسماء الله الحسنى', '99 اسماً مع معانيها وشرحها', [NoorColors.accentDeep, NoorColors.border]),
+    (NoorIcons.headphones, 'القراء والاستماع', 'استمع للقرآن كاملاً بأصوات كبار القراء', [NoorColors.border, NoorColors.secondary]),
+    (NoorIcons.smartReader, 'قارئ التدبر الذكي', 'تدبر القرآن كلمةً بكلمة', [NoorColors.border, NoorColors.panel]),
   ];
 
-  static const _features = <(String, String, List<Color>)>[
-    (NoorIcons.quranBook, 'القرآن الكريم كاملاً', [Color(0xFF2D6A4F), Color(0xFF1B4332)]),
-    (NoorIcons.headphones, 'قراء القرآن الكريم', [Color(0xFF1A5C5C), Color(0xFF0D3B3B)]),
-    (NoorIcons.duaHands, 'الأذكار والأدعية', [Color(0xFF5C3A7A), Color(0xFF3A1F52)]),
-    (NoorIcons.navTasbih, 'السبحة الإلكترونية', [Color(0xFF8B6340), Color(0xFF5C3E1E)]),
-    (NoorIcons.hadith, 'الأحاديث — ٦ كتب', [Color(0xFF2D6A4F), Color(0xFF163828)]),
-    (NoorIcons.scroll, '٣ كتب تفسير بلا إنترنت', [Color(0xFF7A5C1E), Color(0xFF4D3A10)]),
-    (NoorIcons.islamicStar, 'أسماء الله الحسنى', [Color(0xFF8B6340), Color(0xFF4D3210)]),
-    (NoorIcons.qiblaCompass, 'بوصلة القبلة', [Color(0xFF1E4D7B), Color(0xFF102840)]),
-    (NoorIcons.radio, 'الراديو والتلفزيون', [Color(0xFF5C3A7A), Color(0xFF2E1A42)]),
-    (NoorIcons.scroll, 'التاريخ الإسلامي', [Color(0xFF6B3A1E), Color(0xFF3D1E0A)]),
-    (NoorIcons.islamicStar, 'قصص الأنبياء', [Color(0xFF5C4A1E), Color(0xFF3A2E0A)]),
-    (NoorIcons.smartReader, '+٥٨٢٠ سؤال إسلامي', [Color(0xFF7A3A1E), Color(0xFF4D2310)]),
-    (NoorIcons.hifz, 'اختبار الحفظ', [Color(0xFF1E4D3A), Color(0xFF0A2820)]),
-    (NoorIcons.prayerSteps, 'تعلم الصلاة والوضوء', [Color(0xFF2D5A1E), Color(0xFF1A3810)]),
-    (NoorIcons.smartReader, 'القراءة السريعة', [Color(0xFF4A1E5C), Color(0xFF2E1038)]),
-    (NoorIcons.moon, 'وضع ليلي + خلفيات', [Color(0xFF2A2A5C), Color(0xFF181832)]),
+  static final _features = <(String, String, List<Color>)>[
+    (NoorIcons.quranBook, 'القرآن الكريم كاملاً', [NoorColors.border, NoorColors.border]),
+    (NoorIcons.headphones, 'قراء القرآن الكريم', [NoorColors.border, NoorColors.secondary]),
+    (NoorIcons.duaHands, 'الأذكار والأدعية', [NoorColors.border, NoorColors.border]),
+    (NoorIcons.navTasbih, 'السبحة الإلكترونية', [NoorColors.accentDeep, NoorColors.border]),
+    (NoorIcons.hadith, 'الأحاديث — ٦ كتب', [NoorColors.border, NoorColors.secondary]),
+    (NoorIcons.scroll, '٣ كتب تفسير بلا إنترنت', [NoorColors.border, NoorColors.border]),
+    (NoorIcons.islamicStar, 'أسماء الله الحسنى', [NoorColors.accentDeep, NoorColors.border]),
+    (NoorIcons.qiblaCompass, 'بوصلة القبلة', [Color(0xFF1E4D7B), NoorColors.secondary]),
+    (NoorIcons.radio, 'الراديو والتلفزيون', [NoorColors.border, NoorColors.border]),
+    (NoorIcons.scroll, 'التاريخ الإسلامي', [NoorColors.border, NoorColors.panel2]),
+    (NoorIcons.islamicStar, 'قصص الأنبياء', [NoorColors.border, NoorColors.panel2]),
+    (NoorIcons.smartReader, '+٥٨٢٠ سؤال إسلامي', [NoorColors.border, NoorColors.panel]),
+    (NoorIcons.hifz, 'اختبار الحفظ', [NoorColors.border, NoorColors.card]),
+    (NoorIcons.prayerSteps, 'تعلم الصلاة والوضوء', [NoorColors.border, NoorColors.card]),
+    (NoorIcons.smartReader, 'القراءة السريعة', [NoorColors.border, NoorColors.secondary]),
+    (NoorIcons.moon, 'وضع ليلي + خلفيات', [NoorColors.border, NoorColors.card]),
   ];
 
   @override
@@ -376,7 +376,7 @@ class _MorePageState extends State<MorePage> {
               color: context.noorCard,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: context.noorBorder),
-              boxShadow: const [
+              boxShadow:  [
                 BoxShadow(color: Color(0x14000000), blurRadius: 4)
               ],
             ),
@@ -416,10 +416,10 @@ class _MorePageState extends State<MorePage> {
                             height: 24,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: const Color(0x1FC19A6B),
+                              color:  NoorColors.accent.withValues(alpha: 0.12),
                             ),
-                            child: const Icon(Icons.edit,
-                                size: 12, color: Color(0xB3C19A6B)),
+                            child:  Icon(Icons.edit,
+                                size: 12, color: NoorColors.accent.withValues(alpha: 0.7)),
                           ),
                         ),
                       ]),
@@ -463,14 +463,14 @@ class _MorePageState extends State<MorePage> {
           materialIcon: Icons.share,
           label: 'الدال على الخير كفاعله',
           desc: 'أرسل التطبيق لأحبابك لكي نتشارك الأجر',
-          gradient: const [Color(0xFF10B981), Color(0xFF047857)],
+          gradient:  [NoorColors.border, NoorColors.border],
           onTap: () => _showShareSheet(context),
         ),
         _MenuCard(
           materialIcon: Icons.star,
           label: 'قيّمنا وادعمنا',
           desc: 'رأيك يساعدنا على تطوير "Noor App"',
-          gradient: const [Color(0xFFF59E0B), Color(0xFFB45309)],
+          gradient:  [Color(0xFFF59E0B), NoorColors.border],
           onTap: () => launchUrl(
               Uri.parse('https://noor-web-api-server.vercel.app/#reviews'),
               mode: LaunchMode.externalApplication),
@@ -479,7 +479,7 @@ class _MorePageState extends State<MorePage> {
           materialIcon: Icons.settings_suggest_outlined,
           label: 'الخصائص',
           desc: 'الخلفية وحجم الخط وإعدادات التطبيق',
-          gradient: const [Color(0xFF5A4A8A), Color(0xFF3A2D6A)],
+          gradient:  [NoorColors.border, NoorColors.border],
           onTap: () => Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => SettingsPage(state: AppScope.of(context)))),
         ),
@@ -649,7 +649,7 @@ class _MenuCard extends StatelessWidget {
                     colors: [NoorColors.primary.withValues(alpha: 0.28), NoorColors.primary.withValues(alpha: 0.10)],
                   ),
                   borderRadius: BorderRadius.circular(16),
-                  boxShadow: const [
+                  boxShadow:  [
                     BoxShadow(color: Color(0x14000000), blurRadius: 4)
                   ],
                 ),
@@ -690,7 +690,7 @@ class _MenuCard extends StatelessWidget {
 class _DarkModeCard extends StatelessWidget {
   final bool dark;
   final VoidCallback onToggle;
-  const _DarkModeCard({required this.dark, required this.onToggle});
+   _DarkModeCard({required this.dark, required this.onToggle});
 
   @override
   Widget build(BuildContext context) {
@@ -753,8 +753,8 @@ class _DarkModeCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14),
                   gradient: dark
-                      ? const LinearGradient(
-                          colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)])
+                      ?  LinearGradient(
+                          colors: [NoorColors.border, NoorColors.border])
                       : null,
                   color: dark ? null : const Color(0x1F000000),
                   border: dark
@@ -770,7 +770,7 @@ class _DarkModeCard extends StatelessWidget {
                     width: 22,
                     height: 22,
                     margin: const EdgeInsets.symmetric(horizontal: 3),
-                    decoration: const BoxDecoration(
+                    decoration:  BoxDecoration(
                       shape: BoxShape.circle,
                       color: Colors.white,
                       boxShadow: [
@@ -782,7 +782,7 @@ class _DarkModeCard extends StatelessWidget {
                       dark ? Icons.nightlight_round : Icons.wb_sunny,
                       size: 12,
                       color: dark
-                          ? const Color(0xFF6366F1)
+                          ?  NoorColors.border
                           : const Color(0xFFF59E0B),
                     ),
                   ),
@@ -827,17 +827,17 @@ class _ShareChooserSheetState extends State<ShareChooserSheet> {
     final encTitle = Uri.encodeComponent(appTitle);
 
     final options = <_ShareOption>[
-      _ShareOption('واتساب', const Color(0xFF25D366), 'social_whatsapp',
+      _ShareOption('واتساب',  NoorColors.mutedFg, 'social_whatsapp',
           () => _open('https://wa.me/?text=$encMsg')),
-      _ShareOption('فيسبوك', const Color(0xFF1877F2), 'social_facebook',
+      _ShareOption('فيسبوك',  NoorColors.border, 'social_facebook',
           () => _open('https://www.facebook.com/sharer/sharer.php?u=$encUrl&quote=$encMsg')),
-      _ShareOption('تيليجرام', const Color(0xFF0088CC), 'social_telegram',
+      _ShareOption('تيليجرام',  NoorColors.border, 'social_telegram',
           () => _open('https://t.me/share/url?url=$encUrl&text=$encMsg')),
       _ShareOption('X (تويتر)', Colors.black, 'social_x',
           () => _open('https://twitter.com/intent/tweet?text=$encMsg&url=$encUrl')),
-      _ShareOption('ماسنجر', const Color(0xFF0084FF), 'social_messenger',
+      _ShareOption('ماسنجر',  NoorColors.border, 'social_messenger',
           () => _open('https://www.facebook.com/dialog/send?link=$encUrl&app_id=291494417864&redirect_uri=$encUrl'),
-          gradient: const [Color(0xFF00C6FF), Color(0xFF0078FF), Color(0xFFA033FF), Color(0xFFFF5280)]),
+          gradient:  [NoorColors.mutedFg, NoorColors.border, NoorColors.border, NoorColors.border]),
       _ShareOption(_instaCopied ? 'تم النسخ!' : 'إنستجرام', null, 'social_instagram',
           () async {
         await Clipboard.setData(const ClipboardData(text: appUrl));
@@ -846,22 +846,22 @@ class _ShareChooserSheetState extends State<ShareChooserSheet> {
         if (!mounted) return;
         setState(() => _instaCopied = false);
         _open('https://www.instagram.com/');
-      }, gradient: const [
-        Color(0xFFF09433),
-        Color(0xFFE6683C),
-        Color(0xFFDC2743),
-        Color(0xFFCC2366),
-        Color(0xFFBC1888)
+      }, gradient:  [
+        NoorColors.border,
+        NoorColors.border,
+        NoorColors.border,
+        NoorColors.border,
+        NoorColors.border
       ]),
-      _ShareOption('سناب شات', const Color(0xFFFFFC00), 'social_snapchat',
+      _ShareOption('سناب شات',  NoorColors.fg, 'social_snapchat',
           () => _open('https://www.snapchat.com/scan?attachmentUrl=$encUrl'),
           darkIcon: true),
-      _ShareOption('لينكد إن', const Color(0xFF0A66C2), 'social_linkedin',
+      _ShareOption('لينكد إن',  NoorColors.border, 'social_linkedin',
           () => _open('https://www.linkedin.com/sharing/share-offsite/?url=$encUrl')),
-      _ShareOption('البريد', const Color(0xFFEA4335), null,
+      _ShareOption('البريد',  NoorColors.border, null,
           () => _open('mailto:?subject=$encTitle&body=$encMsg'),
           materialIcon: Icons.mail_outline),
-      _ShareOption('رسالة SMS', const Color(0xFF34C759), null,
+      _ShareOption('رسالة SMS',  NoorColors.border, null,
           () => _open('sms:?body=$encMsg'),
           materialIcon: Icons.message_outlined),
       _ShareOption('مشاركة', NoorColors.primary, null, () async {
@@ -972,7 +972,7 @@ class _ShareChooserSheetState extends State<ShareChooserSheet> {
                     colors: o.gradient!)
                 : null,
             borderRadius: BorderRadius.circular(16),
-            boxShadow: const [
+            boxShadow:  [
               BoxShadow(color: Color(0x14000000), blurRadius: 3)
             ],
           ),
@@ -1005,7 +1005,7 @@ class _ShareOption {
   final IconData? materialIcon;
   final List<Color>? gradient;
   final bool darkIcon, secondary, onPrimary;
-  const _ShareOption(this.label, this.color, this.asset, this.action,
+   _ShareOption(this.label, this.color, this.asset, this.action,
       {this.materialIcon,
       this.gradient,
       this.darkIcon = false,
@@ -1115,7 +1115,7 @@ class _EditNameSheetState extends State<_EditNameSheet> {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     backgroundColor: NoorColors.primary,
                     disabledBackgroundColor:
-                        const Color(0x33C19A6B),
+                         NoorColors.accent.withValues(alpha: 0.2),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12)),
                   ),
@@ -1125,7 +1125,7 @@ class _EditNameSheetState extends State<_EditNameSheet> {
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
                           color: unchanged
-                              ? const Color(0x808B5E3C)
+                              ?  Color(0x808B5E3C)
                               : Colors.white)),
                 ),
               ),
@@ -1141,8 +1141,8 @@ class _AboutCard extends StatelessWidget {
   final List<(String, String, List<Color>)> features;
   const _AboutCard({required this.features});
 
-  static const _gold = Color(0xFFE8C98F);
-  static const _goldDeep = Color(0xFFC19A6B);
+  static final _gold = NoorColors.accentSoft;
+  static final _goldDeep = NoorColors.accent;
 
   Widget _goldText(String t, TextStyle st) => goldText(t, st);
 
@@ -1152,13 +1152,13 @@ class _AboutCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(30),
       child: Container(
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient:  LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF2E2012), Color(0xFF1C140A), Color(0xFF140E07)],
+            colors: [NoorColors.panel, NoorColors.bgA, NoorColors.bgB],
           ),
           borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: const Color(0x55C19A6B)),
+          border: Border.all(color:  NoorColors.accent.withValues(alpha: 0.33)),
         ),
         child: Column(children: [
           // ── hero ──
@@ -1171,8 +1171,8 @@ class _AboutCard extends StatelessWidget {
                   padding: const EdgeInsets.all(5),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: const LinearGradient(colors: [Color(0xFFF1D79B), Color(0xFF8B5E3C)]),
-                    boxShadow: const [BoxShadow(color: Color(0x66C19A6B), blurRadius: 44, spreadRadius: 2)],
+                    gradient:  LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accentDeep]),
+                    boxShadow:  [BoxShadow(color: NoorColors.accent.withValues(alpha: 0.4), blurRadius: 44, spreadRadius: 2)],
                   ),
                   child: ClipOval(
                     child: Image.asset('assets/images/logo-full.png', width: 112, height: 112, fit: BoxFit.cover,
@@ -1186,18 +1186,18 @@ class _AboutCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
                   decoration: BoxDecoration(
-                    color: const Color(0x1FC19A6B),
+                    color:  NoorColors.accent.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0x44C19A6B)),
+                    border: Border.all(color:  NoorColors.accent.withValues(alpha: 0.27)),
                   ),
-                  child: const Text('Noor App  ·  الإصدار 3.5',
+                  child:  Text('Noor App  ·  الإصدار 3.5',
                       style: TextStyle(fontFamily: 'Tajawal', fontSize: 13.5, letterSpacing: 1.0, color: _gold)),
                 ),
                 const SizedBox(height: 18),
-                const Text(
+                 Text(
                   'رفيقك الإسلامي الشامل، صُمِّم لمساعدة المسلمين على تعزيز صلتهم بالله وإحياء سنة النبي ﷺ في حياتهم اليومية.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 15, height: 1.95, color: Color(0xFFF1E6CF)),
+                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 15, height: 1.95, color: NoorColors.fg),
                 ),
               ]),
             ),
@@ -1207,13 +1207,13 @@ class _AboutCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: Column(children: [
               Row(children: [
-                Expanded(child: Container(height: 1, color: const Color(0x33C19A6B))),
-                const Padding(
+                Expanded(child: Container(height: 1, color:  NoorColors.accent.withValues(alpha: 0.2))),
+                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 12),
                   child: Text('مميزات التطبيق',
                       style: TextStyle(fontFamily: 'Tajawal', fontSize: 15, fontWeight: FontWeight.w800, color: _gold)),
                 ),
-                Expanded(child: Container(height: 1, color: const Color(0x33C19A6B))),
+                Expanded(child: Container(height: 1, color:  NoorColors.accent.withValues(alpha: 0.2))),
               ]),
               const SizedBox(height: 14),
               GridView.count(
@@ -1229,9 +1229,9 @@ class _AboutCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(colors: [Color(0xFF2E2418), Color(0xFF1F170D)]),
+                        gradient:  LinearGradient(colors: [NoorColors.panel, NoorColors.bgA]),
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: const Color(0x55E8C98F)),
+                        border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.33)),
                       ),
                       child: Row(children: [
                         Container(
@@ -1239,8 +1239,8 @@ class _AboutCard extends StatelessWidget {
                           height: 36,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: const Color(0x26C19A6B),
-                            border: Border.all(color: const Color(0x55C19A6B)),
+                            color:  NoorColors.accent.withValues(alpha: 0.15),
+                            border: Border.all(color:  NoorColors.accent.withValues(alpha: 0.33)),
                           ),
                           child: Center(child: NoorIcon(f.$1, size: 16, color: _gold)),
                         ),
@@ -1249,7 +1249,7 @@ class _AboutCard extends StatelessWidget {
                           child: Text(f.$2,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontFamily: 'Tajawal', fontSize: 13, height: 1.3, fontWeight: FontWeight.w700, color: Color(0xFFF1E6CF))),
+                              style:  TextStyle(fontFamily: 'Tajawal', fontSize: 13, height: 1.3, fontWeight: FontWeight.w700, color: NoorColors.fg)),
                         ),
                       ]),
                     ),
@@ -1265,16 +1265,16 @@ class _AboutCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: const Color(0x14000000),
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: const Color(0x2EC19A6B)),
+              border: Border.all(color:  NoorColors.accent.withValues(alpha: 0.18)),
             ),
             child: Column(children: [
-              const Text('تصميم وتطوير',
-                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, color: Color(0xFFD9C8A4))),
+               Text('تصميم وتطوير',
+                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, color: NoorColors.accentSoft)),
               const SizedBox(height: 2),
               _goldText('سيف كامل',
                   const TextStyle(fontFamily: 'Amiri', fontSize: 30, fontWeight: FontWeight.w900, height: 1.25)),
-              const Text('مطوّر تطبيق نُور',
-                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: Color(0xFFD9C8A4))),
+               Text('مطوّر تطبيق نُور',
+                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: NoorColors.accentSoft)),
               const SizedBox(height: 14),
               InkWell(
                 borderRadius: BorderRadius.circular(20),
@@ -1284,9 +1284,9 @@ class _AboutCard extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0x66C19A6B)),
+                    border: Border.all(color:  NoorColors.accent.withValues(alpha: 0.4)),
                   ),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: const [
+                  child: Row(mainAxisSize: MainAxisSize.min, children:  [
                     Icon(Icons.shield_outlined, size: 15, color: _goldDeep),
                     SizedBox(width: 6),
                     Text('سياسة الخصوصية',
@@ -1295,8 +1295,8 @@ class _AboutCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              const Text('جميع الحقوق محفوظة © 2026',
-                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: Color(0xFFB8A57F))),
+               Text('جميع الحقوق محفوظة © 2026',
+                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: NoorColors.accent)),
             ]),
           ),
         ]),
@@ -1309,13 +1309,13 @@ class _AboutPattern extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final glow = Paint()
-      ..shader = const RadialGradient(colors: [Color(0x33C19A6B), Color(0x00C19A6B)])
+      ..shader =  RadialGradient(colors: [NoorColors.accent.withValues(alpha: 0.2), Color(0x00C19A6B)])
           .createShader(Rect.fromCircle(center: Offset(size.width / 2, 110), radius: 190));
     canvas.drawRect(Offset.zero & size, glow);
     final p = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8
-      ..color = const Color(0x14E8C98F);
+      ..color =  NoorColors.accentSoft.withValues(alpha: 0.08);
     const step = 46.0;
     for (double y = 0; y < size.height; y += step) {
       for (double x = ((y / step).round().isEven ? 0 : step / 2); x < size.width + step; x += step) {

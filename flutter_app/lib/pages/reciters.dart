@@ -111,15 +111,15 @@ class _IslamicDiscPainter extends CustomPainter {
     final s = size.width / 200;
     canvas.save();
     canvas.scale(s);
-    const gold = Color(0xFFC19A6B);
-    const c = Offset(100, 100);
+    final gold = NoorColors.accent;
+    final c = Offset(100, 100);
 
     // Background radial gradient
     final bgPaint = Paint()
-      ..shader = const RadialGradient(
+      ..shader =  RadialGradient(
         center: Alignment(0, -0.3),
         radius: 0.65,
-        colors: [Color(0xFF2E2008), Color(0xFF0F0A03)],
+        colors: [NoorColors.panel2, NoorColors.bgB],
       ).createShader(const Rect.fromLTWH(0, 0, 200, 200));
     canvas.drawCircle(c, 100, bgPaint);
 
@@ -227,7 +227,7 @@ class _IslamicDiscPainter extends CustomPainter {
                 fontFamily: NoorFonts.serif,
                 fontSize: fs,
                 fontWeight: FontWeight.bold,
-                color: const Color(0xFFD4B483))),
+                color:  NoorColors.accentSoft)),
         textDirection: TextDirection.rtl,
       )..layout();
       tp.paint(canvas, c - Offset(tp.width / 2, tp.height / 2));
@@ -640,7 +640,7 @@ class _RecitersPageState extends State<RecitersPage>
                                                         Alignment.center,
                                                     child: Text(
                                                         '${fs.surahNum}',
-                                                        style: const TextStyle(
+                                                        style:  TextStyle(
                                                             fontFamily:
                                                                 NoorFonts
                                                                     .sans,
@@ -695,7 +695,7 @@ class _RecitersPageState extends State<RecitersPage>
                                                   .remove(fs.surahNum));
                                               _saveFavSurahs();
                                             },
-                                            icon: const Icon(
+                                            icon:  Icon(
                                                 Icons.favorite,
                                                 color:
                                                     Color(0xFFEF4444)),
@@ -904,16 +904,16 @@ class _RecitersPageState extends State<RecitersPage>
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       gradient: playingThis
-                                          ? const LinearGradient(colors: [
-                                              Color(0xFFF1D9A0),
-                                              Color(0xFFC19A6B)
+                                          ?  LinearGradient(colors: [
+                                              NoorColors.accentSoft,
+                                              NoorColors.accent
                                             ])
-                                          : const LinearGradient(colors: [
-                                              Color(0xFF3A2D1B),
-                                              Color(0xFF241B10)
+                                          :  LinearGradient(colors: [
+                                              NoorColors.border,
+                                              NoorColors.panel2
                                             ]),
                                       border: Border.all(
-                                          color: const Color(0x80E8C98F)),
+                                          color:  NoorColors.accentSoft.withValues(alpha: 0.5)),
                                     ),
                                     alignment: Alignment.center,
                                     child: Text('$num',
@@ -922,8 +922,8 @@ class _RecitersPageState extends State<RecitersPage>
                                             fontWeight: FontWeight.bold,
                                             fontSize: 14,
                                             color: playingThis
-                                                ? const Color(0xFF2A1A08)
-                                                : const Color(0xFFE8C98F))),
+                                                ?  NoorColors.panel2
+                                                :  NoorColors.accentSoft)),
                                   ),
                                   const SizedBox(width: 14),
                                   Expanded(
@@ -937,21 +937,21 @@ class _RecitersPageState extends State<RecitersPage>
                                                 fontWeight: FontWeight.bold,
                                                 fontSize: 19,
                                                 color: playingThis
-                                                    ? const Color(0xFFE8C98F)
-                                                    : const Color(0xFFF6EBD3))),
+                                                    ?  NoorColors.accentSoft
+                                                    :  NoorColors.fg)),
                                         Text('${kSurahs[num - 1].ayahs} آية',
-                                            style: const TextStyle(
+                                            style:  TextStyle(
                                                 fontFamily: NoorFonts.sans,
                                                 fontSize: 12.5,
-                                                color: Color(0xFFD9C8A4))),
+                                                color: NoorColors.accentSoft)),
                                       ],
                                     ),
                                   ),
                                   if (playingThis && _isPlaying)
-                                    const _PlayingBars()
+                                     _PlayingBars()
                                   else
-                                    const Icon(Icons.play_circle_outline_rounded,
-                                        size: 26, color: Color(0xFFC19A6B)),
+                                     Icon(Icons.play_circle_outline_rounded,
+                                        size: 26, color: NoorColors.accent),
                                 ],
                               ),
                             ),
@@ -974,18 +974,18 @@ class _RecitersPageState extends State<RecitersPage>
   Widget _buildPlayer(BuildContext context) {
     final isDark = context.isDark;
     final playerTextMain =
-        isDark ? const Color(0xFFE8D9B8) : const Color(0xFF2D1F08);
+        isDark ?  NoorColors.mutedFg :  NoorColors.panel2;
     final playerTextSub = isDark
-        ? const Color(0xFFC19A6B).withValues(alpha: 0.7)
-        : const Color(0xFF78501E).withValues(alpha: 0.85);
+        ?  NoorColors.accent.withValues(alpha: 0.7)
+        :  NoorColors.border.withValues(alpha: 0.85);
     final playerTextTime = isDark
-        ? const Color(0xFFC19A6B).withValues(alpha: 0.5)
-        : const Color(0xFF78501E).withValues(alpha: 0.55);
-    final playerBtn = const Color(0xFFC19A6B)
+        ?  NoorColors.accent.withValues(alpha: 0.5)
+        :  NoorColors.border.withValues(alpha: 0.55);
+    final playerBtn =  NoorColors.accent
         .withValues(alpha: isDark ? 0.12 : 0.2);
     final playerBtnBorder =
-        const Color(0xFFC19A6B).withValues(alpha: isDark ? 0.2 : 0.35);
-    final playerTrack = const Color(0xFFC19A6B)
+         NoorColors.accent.withValues(alpha: isDark ? 0.2 : 0.35);
+    final playerTrack =  NoorColors.accent
         .withValues(alpha: isDark ? 0.15 : 0.25);
 
     final progress = _duration.inMilliseconds > 0
@@ -1023,15 +1023,15 @@ class _RecitersPageState extends State<RecitersPage>
             begin: const Alignment(0.4, -1),
             end: const Alignment(-0.4, 1),
             colors: isDark
-                ? const [
-                    Color(0xFF0D0B07),
-                    Color(0xFF1A1308),
-                    Color(0xFF0D0B07)
+                ?  [
+                    NoorColors.bgB,
+                    NoorColors.bgA,
+                    NoorColors.bgB
                   ]
-                : const [
-                    Color(0xFFF5EDE0),
-                    Color(0xFFEDE0CC),
-                    Color(0xFFF5EDE0)
+                :  [
+                    NoorColors.panel,
+                    NoorColors.bg,
+                    NoorColors.bg
                   ],
             stops: const [0.0, 0.5, 1.0],
           ),
@@ -1050,8 +1050,8 @@ class _RecitersPageState extends State<RecitersPage>
                           MainAxisAlignment.spaceBetween,
                       children: [
                         playerBtnW(
-                            const Icon(Icons.arrow_back,
-                                size: 20, color: Color(0xFFC19A6B)),
+                             Icon(Icons.arrow_back,
+                                size: 20, color: NoorColors.accent),
                             () => setState(
                                 () => _phase = _Phase.surahs),
                             size: 40),
@@ -1062,8 +1062,8 @@ class _RecitersPageState extends State<RecitersPage>
                                 fontWeight: FontWeight.bold,
                                 color: playerTextSub)),
                         playerBtnW(
-                            const Icon(Icons.close,
-                                size: 20, color: Color(0xFFC19A6B)), () async {
+                             Icon(Icons.close,
+                                size: 20, color: NoorColors.accent), () async {
                           await _audio.stop();
                           if (mounted) {
                             setState(() => _phase = _Phase.reciters);
@@ -1084,14 +1084,14 @@ class _RecitersPageState extends State<RecitersPage>
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                  color: const Color(0xFFC19A6B)
+                                  color:  NoorColors.accent
                                       .withValues(
                                           alpha: isDark ? 0.35 : 0.25),
                                   blurRadius: 50,
                                   offset: const Offset(0, 8)),
                             ],
                             border: Border.all(
-                                color: const Color(0xFFC19A6B)
+                                color:  NoorColors.accent
                                     .withValues(
                                         alpha: isDark ? 0.2 : 0.3),
                                 width: 2),
@@ -1130,15 +1130,15 @@ class _RecitersPageState extends State<RecitersPage>
                                         : Icons.favorite_border,
                                     size: 20,
                                     color: favSurah
-                                        ? const Color(0xFFEF4444)
-                                        : const Color(0xFFC19A6B)),
+                                        ?  Color(0xFFEF4444)
+                                        :  NoorColors.accent),
                                 _toggleFavSurah,
                                 size: 42,
                               ),
                             const SizedBox(width: 12),
                             playerBtnW(
                               _downloading
-                                  ? const SizedBox(
+                                  ?  SizedBox(
                                       width: 20,
                                       height: 20,
                                       child:
@@ -1146,9 +1146,9 @@ class _RecitersPageState extends State<RecitersPage>
                                               strokeWidth: 2,
                                               color: Color(
                                                   0xFFC19A6B)))
-                                  : const Icon(Icons.download,
+                                  :  Icon(Icons.download,
                                       size: 20,
-                                      color: Color(0xFFC19A6B)),
+                                      color: NoorColors.accent),
                               _downloading ? null : _download,
                               size: 42,
                             ),
@@ -1170,8 +1170,8 @@ class _RecitersPageState extends State<RecitersPage>
                                     minHeight: 6,
                                     backgroundColor: playerTrack,
                                     valueColor:
-                                        const AlwaysStoppedAnimation(
-                                            Color(0xFFC19A6B)),
+                                         AlwaysStoppedAnimation(
+                                            NoorColors.accent),
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -1285,9 +1285,9 @@ class _RecitersPageState extends State<RecitersPage>
                           children: [
                             // previous surah
                             playerBtnW(
-                              const Icon(Icons.skip_next,
+                               Icon(Icons.skip_next,
                                   size: 24,
-                                  color: Color(0xFFC19A6B)),
+                                  color: NoorColors.accent),
                               _surahNum != null && _surahNum! > 1
                                   ? () => _play(_surahNum! - 1)
                                   : null,
@@ -1299,12 +1299,12 @@ class _RecitersPageState extends State<RecitersPage>
                                 height: 80,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  gradient: const LinearGradient(
+                                  gradient:  LinearGradient(
                                       begin: Alignment.topLeft,
                                       end: Alignment.bottomRight,
                                       colors: [
-                                        Color(0xFFC19A6B),
-                                        Color(0xFF7A5020)
+                                        NoorColors.accent,
+                                        NoorColors.border
                                       ]),
                                   boxShadow: [
                                     BoxShadow(
@@ -1317,7 +1317,7 @@ class _RecitersPageState extends State<RecitersPage>
                                 ),
                                 alignment: Alignment.center,
                                 child: _isLoadingAudio
-                                    ? const SizedBox(
+                                    ?  SizedBox(
                                         width: 28,
                                         height: 28,
                                         child:
@@ -1335,9 +1335,9 @@ class _RecitersPageState extends State<RecitersPage>
                             ),
                             // next surah
                             playerBtnW(
-                              const Icon(Icons.skip_previous,
+                               Icon(Icons.skip_previous,
                                   size: 24,
-                                  color: Color(0xFFC19A6B)),
+                                  color: NoorColors.accent),
                               _surahNum != null &&
                                       _surahNum! < 114
                                   ? () => _play(_surahNum! + 1)
@@ -1355,14 +1355,14 @@ class _RecitersPageState extends State<RecitersPage>
                                     vertical: 8),
                             decoration: BoxDecoration(
                               color: _autoPlay
-                                  ? const Color(0xFFC19A6B)
+                                  ?  NoorColors.accent
                                       .withValues(alpha: 0.18)
                                   : playerBtn,
                               borderRadius:
                                   BorderRadius.circular(999),
                               border: Border.all(
                                   color: _autoPlay
-                                      ? const Color(0xFFC19A6B)
+                                      ?  NoorColors.accent
                                           .withValues(
                                               alpha: 0.5)
                                       : playerBtnBorder),

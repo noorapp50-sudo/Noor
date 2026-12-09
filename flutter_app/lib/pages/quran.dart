@@ -95,7 +95,7 @@ Widget searchSnippet(String raw, String nq, Color color) {
   final spans = <InlineSpan>[
     if (pre) const TextSpan(text: '… '),
     TextSpan(text: text.substring(from, st)),
-    TextSpan(text: text.substring(st, en), style: const TextStyle(color: Color(0xFFE8C98F), fontWeight: FontWeight.w900, backgroundColor: Color(0x33C19A6B))),
+    TextSpan(text: text.substring(st, en), style:  TextStyle(color: NoorColors.accentSoft, fontWeight: FontWeight.w900, backgroundColor: NoorColors.accent.withValues(alpha: 0.2))),
     TextSpan(text: text.substring(en, to)),
     if (post) const TextSpan(text: ' …'),
   ];
@@ -468,7 +468,7 @@ class _QuranPageState extends State<QuranPage> {
                   fontFamily: 'Tajawal',
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: active ? const Color(0xFF1A140C) : context.noorMutedFg)),
+                  color: active ?  NoorColors.bgA : context.noorMutedFg)),
         ),
       ),
     );
@@ -1412,12 +1412,12 @@ class _SurahReaderState extends State<SurahReader> {
                 color: NoorColors.primary,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Text('انتقال',
+              child:  Text('انتقال',
                   style: TextStyle(
                       fontFamily: 'Tajawal',
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1A140C))),
+                      color: NoorColors.bgA)),
             ),
           ),
         ],

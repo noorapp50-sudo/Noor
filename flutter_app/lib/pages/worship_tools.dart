@@ -4,16 +4,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../theme.dart';
 import '../ui_kit.dart';
 
-const _gold = Color(0xFFC19A6B);
-const _cream = Color(0xFFE8D9B8);
+final _gold = NoorColors.accent;
+final _cream = NoorColors.mutedFg;
 
 String _arDigits(String s) {
-  const d = '٠١٢٣٤٥٦٧٨٩';
+  final d = '٠١٢٣٤٥٦٧٨٩';
   return s.replaceAllMapped(RegExp(r'\d'), (m) => d[int.parse(m[0]!)]);
 }
 
 double _num(String s) {
-  const d = '٠١٢٣٤٥٦٧٨٩';
+  final d = '٠١٢٣٤٥٦٧٨٩';
   var t = s.trim();
   for (var i = 0; i < 10; i++) {
     t = t.replaceAll(d[i], '$i');
@@ -33,13 +33,13 @@ Widget _panel(Widget child, {EdgeInsets? padding}) => Container(
       padding: padding ?? const EdgeInsets.all(14),
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient:  LinearGradient(
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
-            colors: [Color(0xFF2E2418), Color(0xFF1A140C)]),
+            colors: [NoorColors.panel, NoorColors.bgA]),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0x40E8C98F)),
-        boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 16, offset: Offset(0, 7))],
+        border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.25)),
+        boxShadow:  [BoxShadow(color: Color(0x55000000), blurRadius: 16, offset: Offset(0, 7))],
       ),
       child: child,
     );
@@ -55,8 +55,8 @@ class ZakatPage extends StatefulWidget {
 }
 
 class _ZakatPageState extends State<ZakatPage> {
-  static const _keys = ['cash', 'gold', 'goldPrice', 'silver', 'silverPrice', 'trade', 'owedToMe', 'debts'];
-  static const _labels = {
+  static final _keys = ['cash', 'gold', 'goldPrice', 'silver', 'silverPrice', 'trade', 'owedToMe', 'debts'];
+  static final _labels = {
     'cash': 'النقد والمدخرات (في اليد والبنك)',
     'gold': 'وزن الذهب (جرام)',
     'goldPrice': 'سعر جرام الذهب عيار 24 اليوم',
@@ -123,7 +123,7 @@ class _ZakatPageState extends State<ZakatPage> {
             Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Row(children: [
-                    const Text('عيار الذهب', style: TextStyle(fontFamily: 'Tajawal', color: _cream, fontSize: 13)),
+                     Text('عيار الذهب', style: TextStyle(fontFamily: 'Tajawal', color: _cream, fontSize: 13)),
                     const SizedBox(width: 12),
                     for (final kk in [24, 22, 21, 18])
                       Padding(
@@ -132,9 +132,9 @@ class _ZakatPageState extends State<ZakatPage> {
                           label: Text(_arDigits('$kk'), style: const TextStyle(fontFamily: 'Tajawal')),
                           selected: _karat == kk,
                           selectedColor: _gold,
-                          side: const BorderSide(color: Color(0x66C19A6B)),
-                          backgroundColor: const Color(0x14C19A6B),
-                          checkmarkColor: const Color(0xFF1A140C),
+                          side:  BorderSide(color: NoorColors.accent.withValues(alpha: 0.4)),
+                          backgroundColor:  NoorColors.accent.withValues(alpha: 0.08),
+                          checkmarkColor:  NoorColors.bgA,
                           onSelected: (_) {
                             setState(() => _karat = kk);
                             _save();
@@ -150,16 +150,16 @@ class _ZakatPageState extends State<ZakatPage> {
           _head('التجارة والديون'),
           _panel(Column(children: [_field('trade'), _field('owedToMe'), _field('debts')])),
           _panel(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('حساب النصاب بـ', style: TextStyle(fontFamily: 'Tajawal', color: _cream, fontWeight: FontWeight.bold)),
+             Text('حساب النصاب بـ', style: TextStyle(fontFamily: 'Tajawal', color: _cream, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             Row(children: [
               ChoiceChip(
                 label: const Text('الذهب (85 جرام)', style: TextStyle(fontFamily: 'Tajawal')),
                 selected: _byGold,
                 selectedColor: _gold,
-                          side: const BorderSide(color: Color(0x66C19A6B)),
-                          backgroundColor: const Color(0x14C19A6B),
-                          checkmarkColor: const Color(0xFF1A140C),
+                          side:  BorderSide(color: NoorColors.accent.withValues(alpha: 0.4)),
+                          backgroundColor:  NoorColors.accent.withValues(alpha: 0.08),
+                          checkmarkColor:  NoorColors.bgA,
                 onSelected: (_) {
                   setState(() => _byGold = true);
                   _save();
@@ -170,9 +170,9 @@ class _ZakatPageState extends State<ZakatPage> {
                 label: const Text('الفضة (595 جرام)', style: TextStyle(fontFamily: 'Tajawal')),
                 selected: !_byGold,
                 selectedColor: _gold,
-                          side: const BorderSide(color: Color(0x66C19A6B)),
-                          backgroundColor: const Color(0x14C19A6B),
-                          checkmarkColor: const Color(0xFF1A140C),
+                          side:  BorderSide(color: NoorColors.accent.withValues(alpha: 0.4)),
+                          backgroundColor:  NoorColors.accent.withValues(alpha: 0.08),
+                          checkmarkColor:  NoorColors.bgA,
                 onSelected: (_) {
                   setState(() => _byGold = false);
                   _save();
@@ -188,7 +188,7 @@ class _ZakatPageState extends State<ZakatPage> {
             _row('الديون عليك', _fmt(v('debts'))),
             _row('الصافي', _fmt(net)),
             _row('النصاب', priceKnown ? _fmt(nisab) : 'اكتب سعر ${_byGold ? 'الذهب' : 'الفضة'}'),
-            const Divider(color: Color(0x33C19A6B), height: 22),
+             Divider(color: NoorColors.accent.withValues(alpha: 0.2), height: 22),
             Text(
                 !priceKnown
                     ? 'اكتب سعر الجرام لحساب النصاب'
@@ -211,14 +211,14 @@ class _ZakatPageState extends State<ZakatPage> {
 
   Widget _head(String t) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 6, 4, 8),
-        child: Text(t, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFFE8C98F))),
+        child: Text(t, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 14, fontWeight: FontWeight.w800, color: NoorColors.accentSoft)),
       );
 
   Widget _row(String a, String b) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 5),
         child: Row(children: [
-          Expanded(child: Text(a, style: const TextStyle(fontFamily: 'Tajawal', color: _cream, fontSize: 14))),
-          Text(b, style: const TextStyle(fontFamily: 'Tajawal', color: _gold, fontSize: 16, fontWeight: FontWeight.bold)),
+          Expanded(child: Text(a, style:  TextStyle(fontFamily: 'Tajawal', color: _cream, fontSize: 14))),
+          Text(b, style:  TextStyle(fontFamily: 'Tajawal', color: _gold, fontSize: 16, fontWeight: FontWeight.bold)),
         ]),
       );
 
@@ -232,14 +232,14 @@ class _ZakatPageState extends State<ZakatPage> {
             setState(() {});
             _save();
           },
-          style: const TextStyle(fontFamily: 'Tajawal', color: _cream),
+          style:  TextStyle(fontFamily: 'Tajawal', color: _cream),
           decoration: InputDecoration(
             labelText: _labels[k],
             labelStyle: TextStyle(fontFamily: 'Tajawal', fontSize: 13, color: context.noorMutedFg),
             filled: true,
-            fillColor: const Color(0x14C19A6B),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0x33C19A6B))),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: _gold)),
+            fillColor:  NoorColors.accent.withValues(alpha: 0.08),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide:  BorderSide(color: NoorColors.accent.withValues(alpha: 0.2))),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide:  BorderSide(color: _gold)),
           ),
         ),
       );
@@ -254,7 +254,7 @@ class QadaPage extends StatefulWidget {
 }
 
 class _QadaPageState extends State<QadaPage> {
-  static const _items = [
+  static final _items = [
     ('fajr', 'الفجر'),
     ('dhuhr', 'الظهر'),
     ('asr', 'العصر'),
@@ -293,19 +293,19 @@ class _QadaPageState extends State<QadaPage> {
         textDirection: TextDirection.rtl,
         child: AlertDialog(
           backgroundColor: NoorColors.panel,
-          title: Text('كم فاتك من $label؟', style: const TextStyle(fontFamily: 'Tajawal', color: _cream, fontSize: 16)),
+          title: Text('كم فاتك من $label؟', style:  TextStyle(fontFamily: 'Tajawal', color: _cream, fontSize: 16)),
           content: TextField(
             controller: c,
             autofocus: true,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            style: const TextStyle(fontFamily: 'Tajawal', color: _cream),
+            style:  TextStyle(fontFamily: 'Tajawal', color: _cream),
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء', style: TextStyle(fontFamily: 'Tajawal'))),
             TextButton(
                 onPressed: () => Navigator.pop(ctx, int.tryParse(c.text) ?? 0),
-                child: const Text('حفظ', style: TextStyle(fontFamily: 'Tajawal', color: _gold))),
+                child:  Text('حفظ', style: TextStyle(fontFamily: 'Tajawal', color: _gold))),
           ],
         ),
       ),
@@ -333,7 +333,7 @@ class _QadaPageState extends State<QadaPage> {
                 style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, color: context.noorMutedFg)),
             if (remaining > 0)
               Text(_arDigits('$remaining'),
-                  style: const TextStyle(fontFamily: 'Amiri', fontSize: 40, fontWeight: FontWeight.bold, color: _gold)),
+                  style:  TextStyle(fontFamily: 'Amiri', fontSize: 40, fontWeight: FontWeight.bold, color: _gold)),
             const SizedBox(height: 4),
             Text('سجّل عدد ما فاتك لكل صلاة، ثم اضغط "قضيت" مع كل فرض تقضيه.',
                 textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: context.noorMutedFg)),
@@ -351,10 +351,10 @@ class _QadaPageState extends State<QadaPage> {
     final isFast = k == 'fast';
     return _panel(Column(children: [
       Row(children: [
-        Expanded(child: Text(label, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 17, fontWeight: FontWeight.bold, color: _cream))),
+        Expanded(child: Text(label, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 17, fontWeight: FontWeight.bold, color: _cream))),
         if (total > 0) ...[
           Text(_arDigits('$left'),
-              style: const TextStyle(fontFamily: 'Amiri', fontSize: 26, fontWeight: FontWeight.bold, color: _gold)),
+              style:  TextStyle(fontFamily: 'Amiri', fontSize: 26, fontWeight: FontWeight.bold, color: _gold)),
           const SizedBox(width: 6),
           Text('متبقي من ${_arDigits('$total')}',
               style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: context.noorMutedFg)),
@@ -363,7 +363,7 @@ class _QadaPageState extends State<QadaPage> {
             tooltip: 'تعديل العدد',
             visualDensity: VisualDensity.compact,
             onPressed: () => _setTotal(k, label),
-            icon: const Icon(Icons.edit_rounded, size: 18, color: _gold),
+            icon:  Icon(Icons.edit_rounded, size: 18, color: _gold),
           ),
         ],
       ]),
@@ -373,7 +373,7 @@ class _QadaPageState extends State<QadaPage> {
           width: double.infinity,
           child: OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-                foregroundColor: _gold, side: const BorderSide(color: Color(0x88C19A6B)), padding: const EdgeInsets.symmetric(vertical: 12)),
+                foregroundColor: _gold, side:  BorderSide(color: NoorColors.accent.withValues(alpha: 0.53)), padding: const EdgeInsets.symmetric(vertical: 12)),
             onPressed: () => _setTotal(k, label),
             icon: const Icon(Icons.add_rounded, size: 18),
             label: Text(isFast ? 'سجّل أيام الصيام الفائتة' : 'سجّل عدد الفوائت', style: const TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
@@ -383,13 +383,13 @@ class _QadaPageState extends State<QadaPage> {
         const SizedBox(height: 10),
         ClipRRect(
           borderRadius: BorderRadius.circular(4),
-          child: LinearProgressIndicator(value: prog, minHeight: 6, backgroundColor: const Color(0x22C19A6B), color: _gold),
+          child: LinearProgressIndicator(value: prog, minHeight: 6, backgroundColor:  NoorColors.accent.withValues(alpha: 0.13), color: _gold),
         ),
         const SizedBox(height: 12),
         Row(children: [
           Expanded(
             child: FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor: const Color(0xFF1A140C), padding: const EdgeInsets.symmetric(vertical: 12)),
+              style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor:  NoorColors.bgA, padding: const EdgeInsets.symmetric(vertical: 12)),
               onPressed: left <= 0
                   ? null
                   : () {
@@ -408,7 +408,7 @@ class _QadaPageState extends State<QadaPage> {
                     setState(() => _done[k] = _done[k]! - 1);
                     _save(k);
                   },
-            icon: const Icon(Icons.undo_rounded, color: _gold),
+            icon:  Icon(Icons.undo_rounded, color: _gold),
           ),
         ]),
       ],
@@ -494,10 +494,10 @@ class _ReadingPlanPageState extends State<ReadingPlanPage> {
                     width: 130,
                     height: 130,
                     child: CircularProgressIndicator(
-                        value: pct, strokeWidth: 9, backgroundColor: const Color(0x22C19A6B), color: _gold)),
+                        value: pct, strokeWidth: 9, backgroundColor:  NoorColors.accent.withValues(alpha: 0.13), color: _gold)),
                 Column(mainAxisSize: MainAxisSize.min, children: [
                   Text('${_arDigits('${(pct * 100).round()}')}٪',
-                      style: const TextStyle(fontFamily: 'Amiri', fontSize: 30, fontWeight: FontWeight.bold, color: _gold)),
+                      style:  TextStyle(fontFamily: 'Amiri', fontSize: 30, fontWeight: FontWeight.bold, color: _gold)),
                   Text('${_arDigits('$_read')} من ${_arDigits('$_total')} صفحة',
                       style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: context.noorMutedFg)),
                 ]),
@@ -508,7 +508,7 @@ class _ReadingPlanPageState extends State<ReadingPlanPage> {
                 left == 0
                     ? 'ما شاء الله، ختمت القرآن. تقبّل الله منك'
                     : 'ورد اليوم: ${_arDigits('$todayTarget')} صفحة تقريباً',
-                style: const TextStyle(fontFamily: 'Tajawal', fontSize: 17, fontWeight: FontWeight.bold, color: _cream)),
+                style:  TextStyle(fontFamily: 'Tajawal', fontSize: 17, fontWeight: FontWeight.bold, color: _cream)),
             if (started && left > 0)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
@@ -518,7 +518,7 @@ class _ReadingPlanPageState extends State<ReadingPlanPage> {
               ),
           ])),
           _panel(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('أنهي الختمة في', style: TextStyle(fontFamily: 'Tajawal', color: _cream, fontWeight: FontWeight.bold)),
+             Text('أنهي الختمة في', style: TextStyle(fontFamily: 'Tajawal', color: _cream, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (final d in _options)
@@ -526,9 +526,9 @@ class _ReadingPlanPageState extends State<ReadingPlanPage> {
                   label: Text('${_arDigits('$d')} يوم', style: const TextStyle(fontFamily: 'Tajawal')),
                   selected: _days == d,
                   selectedColor: _gold,
-                          side: const BorderSide(color: Color(0x66C19A6B)),
-                          backgroundColor: const Color(0x14C19A6B),
-                          checkmarkColor: const Color(0xFF1A140C),
+                          side:  BorderSide(color: NoorColors.accent.withValues(alpha: 0.4)),
+                          backgroundColor:  NoorColors.accent.withValues(alpha: 0.08),
+                          checkmarkColor:  NoorColors.bgA,
                   onSelected: (_) {
                     setState(() => _days = d);
                     _save();
@@ -546,7 +546,7 @@ class _ReadingPlanPageState extends State<ReadingPlanPage> {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: FilledButton(
-                      style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor: const Color(0xFF1A140C)),
+                      style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor:  NoorColors.bgA),
                       onPressed: left == 0 ? null : () => _add(n),
                       child: Text('${_arDigits('$n')} صفحة', style: const TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
                     ),
@@ -558,7 +558,7 @@ class _ReadingPlanPageState extends State<ReadingPlanPage> {
               Expanded(
                 child: OutlinedButton(
                   onPressed: _read == 0 ? null : () => _add(-1),
-                  child: const Text('تراجع صفحة', style: TextStyle(fontFamily: 'Tajawal', color: _gold)),
+                  child:  Text('تراجع صفحة', style: TextStyle(fontFamily: 'Tajawal', color: _gold)),
                 ),
               ),
               const SizedBox(width: 8),
@@ -571,7 +571,7 @@ class _ReadingPlanPageState extends State<ReadingPlanPage> {
                     });
                     _save();
                   },
-                  child: const Text('ابدأ ختمة جديدة', style: TextStyle(fontFamily: 'Tajawal', color: _gold)),
+                  child:  Text('ابدأ ختمة جديدة', style: TextStyle(fontFamily: 'Tajawal', color: _gold)),
                 ),
               ),
             ]),

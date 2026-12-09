@@ -198,7 +198,7 @@ class _HomePageState extends State<HomePage> {
       // shape: no inset, no gap and no hairline seam along the border.
       foregroundDecoration: BoxDecoration(
         borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: const Color(0x33E8C98A)),
+        border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.2)),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(fit: StackFit.expand, children: [
@@ -210,7 +210,7 @@ class _HomePageState extends State<HomePage> {
                 fit: BoxFit.cover, alignment: Alignment.topCenter),
           ),
         ),
-        const DecoratedBox(
+         DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
@@ -218,7 +218,7 @@ class _HomePageState extends State<HomePage> {
               // The bottom stops stay translucent enough that the photograph
               // itself reaches the card's bottom edge instead of flattening
               // into a black strip above it.
-              colors: [Color(0xB3000000), Color(0x33000000), Color(0x55000000), Color(0x99000000), Color(0xC40A0704)],
+              colors: [Color(0xB3000000), Color(0x33000000), Color(0x55000000), Color(0x99000000), NoorColors.card.withValues(alpha: 0.77)],
               stops: [0.0, 0.34, 0.5, 0.7, 1.0],
             ),
           ),
@@ -233,11 +233,11 @@ class _HomePageState extends State<HomePage> {
                 decoration: BoxDecoration(
                   color: const Color(0x8C140E06),
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0x4DE8C98A)),
+                  border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.3)),
                 ),
                 child: Column(children: [
                 Text(hijriLabel,
-                    style: const TextStyle(
+                    style:  TextStyle(
                         fontFamily: 'Tajawal',
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
@@ -245,7 +245,7 @@ class _HomePageState extends State<HomePage> {
                         shadows: [Shadow(blurRadius: 8, color: Colors.black54)])),
                 const SizedBox(height: 2),
                 Text(gregorianLabel,
-                    style: const TextStyle(
+                    style:  TextStyle(
                         fontFamily: 'Tajawal',
                         fontSize: 12,
                         color: Color(0xCCFFFFFF),
@@ -264,7 +264,7 @@ class _HomePageState extends State<HomePage> {
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Text(
                       _hijriAdjust == 0 ? 'تعديل الهجري' : 'تعديل الهجري ${_hijriAdjust > 0 ? '+' : ''}$_hijriAdjust',
-                      style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: Color(0xCCFFFFFF))),
+                      style:  TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: Color(0xCCFFFFFF))),
                 ),
                 _adjBtn('+', () => _changeHijriAdjust(1)),
               ])),
@@ -275,10 +275,10 @@ class _HomePageState extends State<HomePage> {
                 child: Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Text('العودة لليوم',
-                      style: const TextStyle(
+                      style:  TextStyle(
                           fontFamily: 'Tajawal',
                           fontSize: 12,
-                          color: Color(0xFFE8C98A),
+                          color: NoorColors.accentSoft,
                           decoration: TextDecoration.underline)),
                 ),
               ),
@@ -289,18 +289,18 @@ class _HomePageState extends State<HomePage> {
                 decoration: BoxDecoration(
                   color: const Color(0x99140E06),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0x66E8C98A)),
+                  border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.4)),
                 ),
-                child: const Text('الصلاة القادمة',
-                    style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFFE8C98A))),
+                child:  Text('الصلاة القادمة',
+                    style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, fontWeight: FontWeight.bold, color: NoorColors.accentSoft)),
               ),
               const SizedBox(height: 10),
               ShaderMask(
-                shaderCallback: (r) => const LinearGradient(
-                        colors: [Color(0xFFFFF1CC), Color(0xFFE8C98A), Color(0xFFC19A6B)])
+                shaderCallback: (r) =>  LinearGradient(
+                        colors: [NoorColors.fg, NoorColors.accentSoft, NoorColors.accent])
                     .createShader(r),
                 child: Padding(padding: const EdgeInsets.symmetric(vertical: 18), child: Text(next.$1,
-                    style: const TextStyle(
+                    style:  TextStyle(
                         fontFamily: 'NoorTitle',
                         fontWeight: FontWeight.bold,
                         fontSize: 54,
@@ -310,18 +310,18 @@ class _HomePageState extends State<HomePage> {
               Directionality(
                 textDirection: ui.TextDirection.ltr,
                 child: Text(_countdown,
-                    style: const TextStyle(
+                    style:  TextStyle(
                         fontFamily: 'NoorDisplay',
                         fontSize: 44,
                         height: 1.1,
                         letterSpacing: 2,
                         fontFeatures: [FontFeature.tabularFigures()],
                         color: Colors.white,
-                        shadows: [Shadow(blurRadius: 14, color: Color(0x88E8C98A))])),
+                        shadows: [Shadow(blurRadius: 14, color: NoorColors.accentSoft.withValues(alpha: 0.53))])),
               ),
               const SizedBox(height: 8),
               Text('الساعة ${_fmt12(next.$2)}',
-                  style: const TextStyle(
+                  style:  TextStyle(
                       fontFamily: 'Tajawal', fontSize: 14, color: Color(0xCCFFFFFF))),
               const SizedBox(height: 16),
               ClipRRect(
@@ -330,7 +330,7 @@ class _HomePageState extends State<HomePage> {
                   minHeight: 5,
                   value: _progress(times, next.$2),
                   backgroundColor: const Color(0x33FFFFFF),
-                  valueColor: const AlwaysStoppedAnimation(Color(0xFFE8C98A)),
+                  valueColor:  AlwaysStoppedAnimation(NoorColors.accentSoft),
                 ),
               ),
             ] else
@@ -338,7 +338,7 @@ class _HomePageState extends State<HomePage> {
                 _dateOffset > 0
                     ? 'مواقيت بعد $_dateOffset ${_dateOffset == 1 ? 'يوم' : 'أيام'}'
                     : 'مواقيت قبل ${_dateOffset.abs()} ${_dateOffset.abs() == 1 ? 'يوم' : 'أيام'}',
-                style: const TextStyle(
+                style:  TextStyle(
                     fontFamily: 'NoorTitle', fontSize: 30, color: Colors.white),
               ),
           ]),
@@ -353,8 +353,8 @@ class _HomePageState extends State<HomePage> {
           width: 24,
           height: 24,
           alignment: Alignment.center,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x33FFFFFF), border: Border.all(color: const Color(0x55E8C98A))),
-          child: Text(t, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 15, height: 1.1, color: Color(0xFFE8C98A))),
+          decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x33FFFFFF), border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.33))),
+          child: Text(t, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 15, height: 1.1, color: NoorColors.accentSoft)),
         ),
       );
 
@@ -395,7 +395,7 @@ class _HomePageState extends State<HomePage> {
       ),
       child: Column(
         children: [
-          const Text('الصلاة القادمة',
+           Text('الصلاة القادمة',
               style: TextStyle(
                   fontFamily: 'Tajawal',
                   fontSize: 12,
@@ -403,7 +403,7 @@ class _HomePageState extends State<HomePage> {
                   color: Color(0x99FFFFFF))),
           const SizedBox(height: 4),
           Text(next.$1,
-              style: const TextStyle(
+              style:  TextStyle(
                   fontFamily: 'Amiri',
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
@@ -426,7 +426,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                     child: Text(segs[i],
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style:  TextStyle(
                             fontFamily: 'Tajawal',
                             fontSize: 30,
                             fontWeight: FontWeight.bold,
@@ -434,7 +434,7 @@ class _HomePageState extends State<HomePage> {
                             color: Colors.white)),
                   ),
                   if (i < segs.length - 1)
-                    const Padding(
+                     Padding(
                       padding: EdgeInsets.only(bottom: 4, left: 4, right: 4),
                       child: Text(':',
                           style: TextStyle(
@@ -448,7 +448,7 @@ class _HomePageState extends State<HomePage> {
           ),
           const SizedBox(height: 4),
           Text(_fmt12(next.$2),
-              style: const TextStyle(
+              style:  TextStyle(
                   fontFamily: 'Tajawal',
                   fontSize: 12,
                   color: Color(0x99FFFFFF))),
@@ -522,7 +522,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _prayerRow(String name, DateTime t, bool isNext, bool passed, bool last) {
-    final gold = const Color(0xFFE8C98A);
+    final gold =  NoorColors.accentSoft;
     final fg = context.noorFg;
     return Container(
       margin: EdgeInsets.only(bottom: last ? 0 : 8),
@@ -570,7 +570,7 @@ class _HomePageState extends State<HomePage> {
             margin: const EdgeInsetsDirectional.only(end: 10),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(color: gold.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(99)),
-            child: const Text('القادمة', style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: Color(0xFFE8C98A))),
+            child:  Text('القادمة', style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: NoorColors.accentSoft)),
           ),
         Text(_fmt12(t),
             style: TextStyle(
@@ -662,7 +662,7 @@ class _HomePageState extends State<HomePage> {
             color: context.isDark ? NoorColors.bgDark : NoorColors.bgLight,
             borderRadius:
                 const BorderRadius.vertical(top: Radius.circular(24)),
-            border: Border.all(color: const Color(0x33C19A6B)),
+            border: Border.all(color:  NoorColors.accent.withValues(alpha: 0.2)),
           ),
           child: SafeArea(
             child: Column(
@@ -756,7 +756,7 @@ class _HomePageState extends State<HomePage> {
                                       fontSize: 10,
                                       fontWeight: FontWeight.bold,
                                       color: active
-                                          ? const Color(0xFF8B6340)
+                                          ?  NoorColors.accentDeep
                                           : context.noorFg)),
                             ],
                           ),
@@ -790,11 +790,11 @@ class DailyAyahCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ayah = _today();
     final isDark = context.isDark;
-    final titleColor = isDark ? NoorColors.primary : const Color(0xFF7A4F1E);
-    final badgeColor = isDark ? const Color(0xFFE8C98A) : const Color(0xFF8B5E2A);
+    final titleColor = isDark ? NoorColors.primary :  NoorColors.border;
+    final badgeColor = isDark ?  NoorColors.accentSoft :  NoorColors.accentDeep;
     final ayahColor = isDark
-        ? const Color(0xEEFFF8E6)
-        : const Color(0xE6190F05);
+        ?  NoorColors.accentSoft.withValues(alpha: 0.93)
+        :  NoorColors.card.withValues(alpha: 0.9);
 
     return Container(
       decoration: BoxDecoration(
@@ -802,8 +802,8 @@ class DailyAyahCard extends StatelessWidget {
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
           colors: isDark
-              ? const [Color(0xF21E1405), Color(0xE6322008)]
-              : const [Color(0xFAFFF8EB), Color(0xF2F4EAD2)],
+              ?  [NoorColors.card.withValues(alpha: 0.95), NoorColors.card.withValues(alpha: 0.9)]
+              :  [NoorColors.accentSoft.withValues(alpha: 0.98), NoorColors.accentSoft.withValues(alpha: 0.95)],
         ),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
@@ -959,7 +959,7 @@ class _ContinueReadingCardState extends State<ContinueReadingCard> {
             builder: (ctx) => AppScope(
               state: state,
               child: Scaffold(
-                backgroundColor: noorPhotoBg(const Color(0xFF14100A)),
+                backgroundColor: noorPhotoBg( NoorColors.bgA),
                 body: SafeArea(
                   bottom: false,
                   child: SurahReader(
@@ -980,24 +980,24 @@ class _ContinueReadingCardState extends State<ContinueReadingCard> {
             Container(
               width: 46,
               height: 46,
-              decoration: const BoxDecoration(
+              decoration:  BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(colors: [Color(0xFFF1D9A0), Color(0xFFC19A6B)]),
+                gradient: LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent]),
               ),
-              child: const Icon(Icons.menu_book_rounded, color: Color(0xFF2A1A08)),
+              child:  Icon(Icons.menu_book_rounded, color: NoorColors.onAccent),
             ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('تابع قراءتك',
+                 Text('تابع قراءتك',
                     style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: kMuted)),
                 const SizedBox(height: 2),
                 Text('سورة ${meta.name} · الآية ${_ar(_a!)}',
-                    style: const TextStyle(
+                    style:  TextStyle(
                         fontFamily: 'Tajawal', fontSize: 16, fontWeight: FontWeight.w800, color: kCream)),
               ]),
             ),
-            const Icon(Icons.chevron_left_rounded, color: kGold, size: 28),
+             Icon(Icons.chevron_left_rounded, color: kGold, size: 28),
           ]),
         ),
       ),
@@ -1040,24 +1040,24 @@ class _NextOccasionCardState extends State<NextOccasionCard> {
             Container(
               width: 46,
               height: 46,
-              decoration: const BoxDecoration(
+              decoration:  BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(colors: [Color(0xFFF1D9A0), Color(0xFFC19A6B)]),
+                gradient: LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent]),
               ),
-              child: const Icon(Icons.event_rounded, color: Color(0xFF2A1A08)),
+              child:  Icon(Icons.event_rounded, color: NoorColors.onAccent),
             ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('المناسبة القادمة · $when',
-                    style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: kMuted)),
+                    style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: kMuted)),
                 const SizedBox(height: 2),
                 Text(o.$1,
-                    style: const TextStyle(
+                    style:  TextStyle(
                         fontFamily: 'Tajawal', fontSize: 16, fontWeight: FontWeight.w800, color: kCream)),
               ]),
             ),
-            const Icon(Icons.chevron_left_rounded, color: kGold, size: 28),
+             Icon(Icons.chevron_left_rounded, color: kGold, size: 28),
           ]),
         ),
       ),
@@ -1098,19 +1098,19 @@ class _DailyHadithCardState extends State<DailyHadithCard> {
         decoration: noorCardDeco(),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            const Icon(Icons.format_quote_rounded, color: kGold, size: 20),
+             Icon(Icons.format_quote_rounded, color: kGold, size: 20),
             const SizedBox(width: 6),
-            const Text('حديث اليوم', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, fontWeight: FontWeight.bold, color: kGold)),
+             Text('حديث اليوم', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, fontWeight: FontWeight.bold, color: kGold)),
             const Spacer(),
-            Text(h['b'] as String, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kMuted)),
+            Text(h['b'] as String, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kMuted)),
           ]),
           const SizedBox(height: 10),
-          const Text('عن النبي ﷺ', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: kMuted)),
+           Text('عن النبي ﷺ', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: kMuted)),
           const SizedBox(height: 4),
           Text(h['t'] as String,
               textAlign: TextAlign.center,
               textDirection: ui.TextDirection.rtl,
-              style: const TextStyle(fontFamily: 'Scheherazade New', fontSize: 20, height: 1.9, color: kCream)),
+              style:  TextStyle(fontFamily: 'Scheherazade New', fontSize: 20, height: 1.9, color: kCream)),
         ]),
       ),
     );
@@ -1165,7 +1165,7 @@ class _DayContextCardState extends State<DayContextCard> {
                   builder: (ctx) => AppScope(
                     state: state,
                     child: Scaffold(
-                      backgroundColor: noorPhotoBg(const Color(0xFF14100A)),
+                      backgroundColor: noorPhotoBg( NoorColors.bgA),
                       body: SafeArea(
                         bottom: false,
                         child: SurahReader(surah: meta, initialAyah: 1, onBack: () => Navigator.of(ctx).pop()),
@@ -1179,25 +1179,25 @@ class _DayContextCardState extends State<DayContextCard> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
-            gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF3A2C14), Color(0xFF1A140C)]),
+            gradient:  LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [NoorColors.panel, NoorColors.bgA]),
             border: Border.all(color: kGold.withValues(alpha: 0.55)),
           ),
           child: Row(children: [
             Container(
               width: 46,
               height: 46,
-              decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [Color(0xFFF1D9A0), Color(0xFFC19A6B)])),
-              child: Icon(friday ? Icons.menu_book_rounded : Icons.nights_stay_rounded, color: const Color(0xFF2A1A08)),
+              decoration:  BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent])),
+              child: Icon(friday ? Icons.menu_book_rounded : Icons.nights_stay_rounded, color:  NoorColors.panel2),
             ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 16, fontWeight: FontWeight.w800, color: kCream)),
+                Text(title, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 16, fontWeight: FontWeight.w800, color: kCream)),
                 const SizedBox(height: 2),
-                Text(friday ? sub : '$sub · اليوم ${_hDay.toString().split('').map((c) => '٠١٢٣٤٥٦٧٨٩'[int.parse(c)]).join()}', style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: kMuted)),
+                Text(friday ? sub : '$sub · اليوم ${_hDay.toString().split('').map((c) => '٠١٢٣٤٥٦٧٨٩'[int.parse(c)]).join()}', style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: kMuted)),
               ]),
             ),
-            if (friday) const Icon(Icons.chevron_left_rounded, color: kGold, size: 28),
+            if (friday)  Icon(Icons.chevron_left_rounded, color: kGold, size: 28),
           ]),
         ),
       ),

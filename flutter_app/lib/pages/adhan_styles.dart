@@ -1,3 +1,4 @@
+import '../theme.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
@@ -19,7 +20,7 @@ class _Spec {
   /// sage, so its label takes a dark olive ink, not the lifted bone).
   final Color? labelInk;
 
-  const _Spec({
+   _Spec({
     required this.bg,
     required this.ink,
     required this.accent,
@@ -88,12 +89,12 @@ class AdhanStyle extends StatelessWidget {
     'Isha': 'العشاء',
   };
 
-  static const List<_Spec> _specs = [
+  static  List<_Spec> _specs = [
     // 01 فجر — misty first light over the Nile
     _Spec(
       bg: 'assets/images/adhan/p15_01.webp',
-      ink: Color(0xFFF7F0E6),
-      accent: Color(0xFFE0B49B),
+      ink: NoorColors.fg,
+      accent: NoorColors.accentSoft,
       scrim: [Color(0x59140E14), Color(0xA60F0C14), Color(0x8C140E14)],
       stops: [0.0, 0.42, 1.0],
       nameSize: 88,
@@ -101,8 +102,8 @@ class AdhanStyle extends StatelessWidget {
     // 02 ندى — wet marble, silver dawn
     _Spec(
       bg: 'assets/images/adhan/p15_02.webp',
-      ink: Color(0xFFF4F7FA),
-      accent: Color(0xFFAEC3D6),
+      ink: NoorColors.fg,
+      accent: NoorColors.mutedFg,
       scrim: [Color(0x66090D16), Color(0xB3090D16), Color(0x99090D16)],
       stops: [0.0, 0.45, 1.0],
       nameSize: 86,
@@ -112,8 +113,8 @@ class AdhanStyle extends StatelessWidget {
     // 03 صبح — deep pre-dawn blue, city silhouette
     _Spec(
       bg: 'assets/images/adhan/p15_03.webp',
-      ink: Color(0xFFF6F1E7),
-      accent: Color(0xFFEDD6A4),
+      ink: NoorColors.fg,
+      accent: NoorColors.accentSoft,
       scrim: [Color(0x40080C1E), Color(0x8C080C1E), Color(0x99080C1E)],
       stops: [0.0, 0.45, 1.0],
       nameSize: 90,
@@ -121,9 +122,9 @@ class AdhanStyle extends StatelessWidget {
     // 04 ظهيرة — white marble at high noon
     _Spec(
       bg: 'assets/images/adhan/p15_04.webp',
-      ink: Color(0xFF2A2018),
-      accent: Color(0xFF8C3A24),
-      scrim: [Color(0x40EFE6D6), Color(0x8CEFE6D6), Color(0x66E7DCC8)],
+      ink: NoorColors.panel,
+      accent: NoorColors.border,
+      scrim: [NoorColors.accentSoft.withValues(alpha: 0.25), NoorColors.accentSoft.withValues(alpha: 0.55), NoorColors.accentSoft.withValues(alpha: 0.4)],
       stops: [0.0, 0.45, 1.0],
       nameSize: 92,
       label: 'أَذَانُ',
@@ -132,19 +133,19 @@ class AdhanStyle extends StatelessWidget {
     // 05 زيتون — olive tree on a white wall
     _Spec(
       bg: 'assets/images/adhan/p15_05.webp',
-      ink: Color(0xFF262A1C),
-      accent: Color(0xFF5E6B3A),
-      scrim: [Color(0x33F3EDDD), Color(0x80F3EDDD), Color(0x59E8DFC9)],
+      ink: NoorColors.secondary,
+      accent: NoorColors.border,
+      scrim: [NoorColors.accentSoft.withValues(alpha: 0.2), NoorColors.accentSoft.withValues(alpha: 0.5), NoorColors.accentSoft.withValues(alpha: 0.35)],
       stops: [0.0, 0.45, 1.0],
       nameSize: 90,
       label: 'أَذَانُ',
-      labelInk: Color(0xFF2A3320),
+      labelInk: NoorColors.secondary,
     ),
     // 06
     _Spec(
       bg: 'assets/images/adhan/p15_06.webp',
-      ink: Color(0xFFF7EFE2),
-      accent: Color(0xFFEDD6A4),
+      ink: NoorColors.fg,
+      accent: NoorColors.accentSoft,
       scrim: [Color(0x8C0F0A06), Color(0xB80F0A06), Color(0x8C0F0A06)],
       stops: [0.0, 0.42, 1.0],
       nameSize: 90,
@@ -153,8 +154,8 @@ class AdhanStyle extends StatelessWidget {
     // 07
     _Spec(
       bg: 'assets/images/adhan/p15_07.webp',
-      ink: Color(0xFFFBF0DF),
-      accent: Color(0xFFF5DCAE),
+      ink: NoorColors.fg,
+      accent: NoorColors.fg,
       scrim: [Color(0x7A2A1608), Color(0xA62A1608), Color(0x992A1608)],
       stops: [0.0, 0.40, 1.0],
       nameSize: 92,
@@ -162,8 +163,8 @@ class AdhanStyle extends StatelessWidget {
     // 08
     _Spec(
       bg: 'assets/images/adhan/p15_08.webp',
-      ink: Color(0xFFF7EBD8),
-      accent: Color(0xFFF3E0BA),
+      ink: NoorColors.fg,
+      accent: NoorColors.fg,
       scrim: [Color(0x8C140C04), Color(0xBB140C04), Color(0x8C140C04)],
       stops: [0.0, 0.45, 1.0],
       nameSize: 88,
@@ -171,9 +172,9 @@ class AdhanStyle extends StatelessWidget {
     // 09
     _Spec(
       bg: 'assets/images/adhan/p15_09.webp',
-      ink: Color(0xFF3A2A16),
-      accent: Color(0xFF5C3517),
-      scrim: [Color(0x33F6EBD6), Color(0x8CF6EBD6), Color(0x59EADCC0)],
+      ink: NoorColors.panel,
+      accent: NoorColors.border,
+      scrim: [NoorColors.accentSoft.withValues(alpha: 0.2), NoorColors.accentSoft.withValues(alpha: 0.55), NoorColors.accentSoft.withValues(alpha: 0.35)],
       stops: [0.0, 0.45, 1.0],
       nameSize: 92,
       label: 'أَذَانُ',
@@ -181,8 +182,8 @@ class AdhanStyle extends StatelessWidget {
     // 10
     _Spec(
       bg: 'assets/images/adhan/p15_10.webp',
-      ink: Color(0xFFFDF2E4),
-      accent: Color(0xFFF6D9B4),
+      ink: NoorColors.fg,
+      accent: NoorColors.fg,
       scrim: [Color(0x7A0F0610), Color(0xAA0F0610), Color(0x990F0610)],
       stops: [0.0, 0.42, 1.0],
       nameSize: 90,
@@ -190,8 +191,8 @@ class AdhanStyle extends StatelessWidget {
     // 11
     _Spec(
       bg: 'assets/images/adhan/p15_11.webp',
-      ink: Color(0xFFF3EADB),
-      accent: Color(0xFFE8B96B),
+      ink: NoorColors.fg,
+      accent: NoorColors.mutedFg,
       scrim: [Color(0x8C07101C), Color(0xB307101C), Color(0x8C07101C)],
       stops: [0.0, 0.45, 1.0],
       nameSize: 90,
@@ -199,8 +200,8 @@ class AdhanStyle extends StatelessWidget {
     // 12
     _Spec(
       bg: 'assets/images/adhan/p15_12.webp',
-      ink: Color(0xFFF6EDDF),
-      accent: Color(0xFFF0C070),
+      ink: NoorColors.fg,
+      accent: NoorColors.accentSoft,
       scrim: [Color(0x590A0603), Color(0x990A0603), Color(0x660A0603)],
       stops: [0.0, 0.42, 1.0],
       nameSize: 90,
@@ -208,8 +209,8 @@ class AdhanStyle extends StatelessWidget {
     // 13
     _Spec(
       bg: 'assets/images/adhan/p15_13.webp',
-      ink: Color(0xFFF5EFE6),
-      accent: Color(0xFFCFD8E8),
+      ink: NoorColors.fg,
+      accent: NoorColors.mutedFg,
       scrim: [Color(0x66040A14), Color(0x99040A14), Color(0x73040A14)],
       stops: [0.0, 0.45, 1.0],
       nameSize: 94,
@@ -217,8 +218,8 @@ class AdhanStyle extends StatelessWidget {
     // 14
     _Spec(
       bg: 'assets/images/adhan/p15_14.webp',
-      ink: Color(0xFFF8EFE0),
-      accent: Color(0xFFF0C070),
+      ink: NoorColors.fg,
+      accent: NoorColors.accentSoft,
       scrim: [Color(0x800A0704), Color(0xB80A0704), Color(0x8C0A0704)],
       stops: [0.0, 0.45, 1.0],
       nameSize: 90,
@@ -226,8 +227,8 @@ class AdhanStyle extends StatelessWidget {
     // 15
     _Spec(
       bg: 'assets/images/adhan/p15_15.webp',
-      ink: Color(0xFFF7F2E8),
-      accent: Color(0xFFE0B267),
+      ink: NoorColors.fg,
+      accent: NoorColors.mutedFg,
       scrim: [Color(0x66000000), Color(0xA6000000), Color(0x73000000)],
       stops: [0.0, 0.45, 1.0],
       nameSize: 96,
@@ -304,7 +305,7 @@ class AdhanStyle extends StatelessWidget {
                       height: 1.28,
                       fontWeight: FontWeight.w400,
                       color: _s.ink,
-                      shadows: const [
+                      shadows:  [
                         Shadow(color: Color(0x99000000), blurRadius: 24)
                       ]))),
               SizedBox(height: 28 * k),
@@ -324,7 +325,7 @@ class AdhanStyle extends StatelessWidget {
   Color get _labelColor => _s.labelInk != null
       ? _s.labelInk!.withValues(alpha: 0.95)
       : _s.liftLabel
-      ? Color.lerp(_s.accent, const Color(0xFFFFF3E0), 0.45)!
+      ? Color.lerp(_s.accent,  NoorColors.fg, 0.45)!
       : _s.accent.withValues(alpha: 0.95);
 
   Widget _labelText(double k) => Text(_s.label,
@@ -340,7 +341,7 @@ class AdhanStyle extends StatelessWidget {
           shadows: [
             Shadow(
                 color: _labelColor.computeLuminance() < 0.4
-                    ? const Color(0xCCFFF8EC)
+                    ?  NoorColors.accentSoft.withValues(alpha: 0.8)
                     : const Color(0xCC000000),
                 blurRadius: 18)
           ]));
@@ -435,7 +436,7 @@ class AdhanStyle extends StatelessWidget {
       fontWeight: FontWeight.w700,
       letterSpacing: 1,
       color: _s.ink,
-      shadows: const [Shadow(color: Color(0x99000000), blurRadius: 16)],
+      shadows:  [Shadow(color: Color(0x99000000), blurRadius: 16)],
     );
     final runs = <Widget>[];
     if (suffix.isNotEmpty) {

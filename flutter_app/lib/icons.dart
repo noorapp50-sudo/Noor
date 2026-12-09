@@ -8,7 +8,7 @@ class NoorIcon extends StatelessWidget {
   final String asset; // e.g. 'noor_tasbih' or 'nav_home'
   final double size;
   final Color color;
-  const NoorIcon(this.asset, {super.key, this.size = 24, required this.color});
+   NoorIcon(this.asset, {super.key, this.size = 24, required this.color});
 
   @override
   Widget build(BuildContext context) {

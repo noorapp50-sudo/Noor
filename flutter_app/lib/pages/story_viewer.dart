@@ -1,3 +1,4 @@
+import '../theme.dart';
 import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
@@ -115,7 +116,7 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
   Widget build(BuildContext context) {
     final ev = widget.events;
     return Scaffold(
-      backgroundColor: const Color(0xFF0E0A06),
+      backgroundColor:  NoorColors.bgB,
       body: Stack(children: [
         PageView.builder(
           controller: _pc,
@@ -169,7 +170,7 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
         child: Container(
           width: 42,
           height: 42,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x99120D07), border: Border.all(color: const Color(0x66E8C98F))),
+          decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x99120D07), border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.4))),
           child: Icon(i, size: 20, color: kGold),
         ),
       );
@@ -180,21 +181,21 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [Color(0xF02E2418), Color(0xF01A140C)]),
+        gradient:  LinearGradient(colors: [NoorColors.card.withValues(alpha: 0.94), NoorColors.card.withValues(alpha: 0.94)]),
         borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: const Color(0x66E8C98F)),
-        boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 20, offset: Offset(0, 8))],
+        border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.4)),
+        boxShadow:  [BoxShadow(color: Color(0x99000000), blurRadius: 20, offset: Offset(0, 8))],
       ),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         if (_hasAudio)
           Row(children: [
-            Text(_fmt(_pos), style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: kMuted)),
+            Text(_fmt(_pos), style:  TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: kMuted)),
             Expanded(
               child: SliderTheme(
                 data: SliderTheme.of(context).copyWith(
                     trackHeight: 3,
                     activeTrackColor: kGold,
-                    inactiveTrackColor: const Color(0x33E8C98F),
+                    inactiveTrackColor:  NoorColors.accentSoft.withValues(alpha: 0.2),
                     thumbColor: kGold,
                     thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
                     overlayShape: SliderComponentShape.noOverlay),
@@ -206,7 +207,7 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
               ),
             ),
             Text(_fmt(_dur - _pos < Duration.zero ? Duration.zero : _dur - _pos),
-                style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: kMuted)),
+                style:  TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: kMuted)),
           ]),
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           _chipBtn(_auto ? 'تتابع تلقائي' : 'يدوي', Icons.playlist_play_rounded, _auto, () => setState(() => _auto = !_auto)),
@@ -221,10 +222,10 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
                 height: 58,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(colors: _hasAudio ? const [Color(0xFFF1D9A0), Color(0xFFB98A4E)] : const [Color(0xFF4A3F2E), Color(0xFF3A3122)]),
-                  boxShadow: const [BoxShadow(color: Color(0x66C19A6B), blurRadius: 14)],
+                  gradient: LinearGradient(colors: _hasAudio ?  [NoorColors.accentSoft, NoorColors.border] :  [NoorColors.border, NoorColors.border]),
+                  boxShadow:  [BoxShadow(color: NoorColors.accent.withValues(alpha: 0.4), blurRadius: 14)],
                 ),
-                child: Icon(_playing ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 34, color: const Color(0xFF1A140C)),
+                child: Icon(_playing ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 34, color:  NoorColors.bgA),
               ),
             ),
             IconButton(
@@ -246,14 +247,14 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
           decoration: BoxDecoration(
-            color: on ? const Color(0x33E8C98F) : const Color(0x1AC19A6B),
+            color: on ?  NoorColors.accentSoft.withValues(alpha: 0.2) :  NoorColors.accent.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: on ? kGold : const Color(0x55E8C98F)),
+            border: Border.all(color: on ? kGold :  NoorColors.accentSoft.withValues(alpha: 0.33)),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(i, size: 16, color: kGold),
             const SizedBox(width: 4),
-            Text(t, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, fontWeight: FontWeight.w700, color: kGold)),
+            Text(t, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, fontWeight: FontWeight.w700, color: kGold)),
           ]),
         ),
       );
@@ -279,10 +280,10 @@ class _StoryPage extends StatelessWidget {
           Image.asset('$imageDir/$image.webp',
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => Container(
-                  decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF3A2C18), Color(0xFF0E0A06)])))),
-          const DecoratedBox(
+                  decoration:  BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [NoorColors.secondary, NoorColors.bgB])))),
+           DecoratedBox(
               decoration: BoxDecoration(
-                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [0, 0.35, 1], colors: [Color(0x99000000), Color(0x00000000), Color(0xFF0E0A06)]))),
+                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [0, 0.35, 1], colors: [Color(0x99000000), Color(0x00000000), NoorColors.bgB]))),
           Positioned(
             right: 20,
             left: 20,
@@ -295,7 +296,7 @@ class _StoryPage extends StatelessWidget {
               ]),
               const SizedBox(height: 8),
               goldText(item['title'] as String,
-                  const TextStyle(fontFamily: 'Amiri', fontSize: 30, fontWeight: FontWeight.bold, height: 1.5, shadows: [Shadow(color: Colors.black87, blurRadius: 12)])),
+                   TextStyle(fontFamily: 'Amiri', fontSize: 30, fontWeight: FontWeight.bold, height: 1.5, shadows: [Shadow(color: Colors.black87, blurRadius: 12)])),
             ]),
           ),
         ]),
@@ -307,7 +308,7 @@ class _StoryPage extends StatelessWidget {
           for (final p in paras)
             Padding(
               padding: const EdgeInsets.only(bottom: 14),
-              child: Text(p, style: TextStyle(fontFamily: 'Tajawal', fontSize: font, height: 2.0, color: const Color(0xFFE8DBBF))),
+              child: Text(p, style: TextStyle(fontFamily: 'Tajawal', fontSize: font, height: 2.0, color:  NoorColors.mutedFg)),
             ),
         ]),
       ),

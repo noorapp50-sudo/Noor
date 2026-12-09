@@ -30,7 +30,7 @@ class _NowPlayingPageState extends State<NowPlayingPage>
 
   @override
   Widget build(BuildContext context) {
-    const gold = Color(0xFFC19A6B);
+    final gold = NoorColors.accent;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -40,7 +40,7 @@ class _NowPlayingPageState extends State<NowPlayingPage>
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [NoorColors.bgB, NoorColors.bgA, const Color(0xFF0E0904)],
+              colors: [NoorColors.bgB, NoorColors.bgA,  NoorColors.bgC],
             ),
           ),
           child: SafeArea(
@@ -59,18 +59,18 @@ class _NowPlayingPageState extends State<NowPlayingPage>
                       child: Row(
                         children: [
                           IconButton(
-                              icon: const Icon(Icons.keyboard_arrow_down,
+                              icon:  Icon(Icons.keyboard_arrow_down,
                                   color: gold, size: 32),
                               onPressed: () => Navigator.pop(context)),
-                          const Expanded(
+                           Expanded(
                               child: Text('يتم التشغيل الآن',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                       fontFamily: 'Tajawal',
-                                      color: Color(0x99C19A6B),
+                                      color: NoorColors.accent.withValues(alpha: 0.6),
                                       fontSize: 14))),
                           IconButton(
-                              icon: const Icon(Icons.people_alt_outlined,
+                              icon:  Icon(Icons.people_alt_outlined,
                                   color: gold),
                               onPressed: () => Navigator.of(context).push(
                                   MaterialPageRoute(
@@ -87,17 +87,17 @@ class _NowPlayingPageState extends State<NowPlayingPage>
                     ),
                     const SizedBox(height: 28),
                     Text(a.surahNum == null ? '' : 'سورة ${a.surahName}',
-                        style: const TextStyle(
+                        style:  TextStyle(
                             fontFamily: 'Amiri',
                             fontSize: 34,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFFE8D9B8))),
+                            color: NoorColors.mutedFg)),
                     const SizedBox(height: 6),
                     Text(a.reciterName,
-                        style: const TextStyle(
+                        style:  TextStyle(
                             fontFamily: 'Tajawal',
                             fontSize: 16,
-                            color: Color(0xCCC19A6B))),
+                            color: NoorColors.accent.withValues(alpha: 0.8))),
                     const SizedBox(height: 24),
                     LayoutBuilder(builder: (ctx, box) {
                       void seek(double dx) {
@@ -121,11 +121,11 @@ class _NowPlayingPageState extends State<NowPlayingPage>
                       padding: const EdgeInsets.symmetric(horizontal: 28),
                       child: Row(children: [
                         Text(_t(a.position),
-                            style: const TextStyle(
+                            style:  TextStyle(
                                 fontFamily: 'Tajawal', color: gold)),
                         const Spacer(),
                         Text(_t(a.duration),
-                            style: const TextStyle(
+                            style:  TextStyle(
                                 fontFamily: 'Tajawal', color: gold)),
                       ]),
                     ),
@@ -144,21 +144,21 @@ class _NowPlayingPageState extends State<NowPlayingPage>
                           child: Container(
                             width: 76,
                             height: 76,
-                            decoration: const BoxDecoration(
+                            decoration:  BoxDecoration(
                               shape: BoxShape.circle,
                               gradient: LinearGradient(
                                   begin: Alignment.topRight,
                                   end: Alignment.bottomLeft,
-                                  colors: [Color(0xFFE0BC85), Color(0xFF7A5020)]),
+                                  colors: [NoorColors.accentSoft, NoorColors.border]),
                               boxShadow: [
                                 BoxShadow(
-                                    color: Color(0x66C19A6B),
+                                    color: NoorColors.accent.withValues(alpha: 0.4),
                                     blurRadius: 24,
                                     offset: Offset(0, 6))
                               ],
                             ),
                             child: a.isLoading
-                                ? const Padding(
+                                ?  Padding(
                                     padding: EdgeInsets.all(24),
                                     child: CircularProgressIndicator(
                                         strokeWidth: 3, color: Colors.white))
@@ -167,7 +167,7 @@ class _NowPlayingPageState extends State<NowPlayingPage>
                                         ? Icons.pause_rounded
                                         : Icons.play_arrow_rounded,
                                     size: 44,
-                                    color: const Color(0xFF1A1208)),
+                                    color:  NoorColors.bgA),
                           ),
                         ),
                         const SizedBox(width: 18),
@@ -182,7 +182,7 @@ class _NowPlayingPageState extends State<NowPlayingPage>
                     TextButton.icon(
                       onPressed: a.toggleAutoPlay,
                       icon: Icon(Icons.repeat_rounded,
-                          color: a.autoPlay ? gold : const Color(0x55C19A6B),
+                          color: a.autoPlay ? gold :  NoorColors.accent.withValues(alpha: 0.33),
                           size: 20),
                       label: Text('تشغيل السورة التالية تلقائيا',
                           style: TextStyle(
@@ -190,7 +190,7 @@ class _NowPlayingPageState extends State<NowPlayingPage>
                               fontSize: 13,
                               color: a.autoPlay
                                   ? gold
-                                  : const Color(0x55C19A6B))),
+                                  :  NoorColors.accent.withValues(alpha: 0.33))),
                     ),
                     const SizedBox(height: 18),
                   ],
@@ -218,8 +218,8 @@ class _MedallionPainter extends CustomPainter {
         r,
         Paint()
           ..shader = RadialGradient(colors: [
-            const Color(0x55C19A6B),
-            const Color(0x00C19A6B)
+             NoorColors.accent.withValues(alpha: 0.33),
+             Color(0x00C19A6B)
           ]).createShader(Rect.fromCircle(center: c, radius: r)));
     // pulsing rings
     for (var i = 0; i < 3; i++) {
@@ -251,7 +251,7 @@ class _MedallionPainter extends CustomPainter {
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.6
-            ..color = const Color(0xFFC19A6B));
+            ..color =  NoorColors.accent);
     }
     canvas.restore();
     // core disc
@@ -259,19 +259,19 @@ class _MedallionPainter extends CustomPainter {
         c,
         r * 0.30,
         Paint()
-          ..shader = const LinearGradient(
+          ..shader =  LinearGradient(
                   begin: Alignment.topRight,
                   end: Alignment.bottomLeft,
-                  colors: [Color(0xFFE0BC85), Color(0xFF7A5020)])
+                  colors: [NoorColors.accentSoft, NoorColors.border])
               .createShader(Rect.fromCircle(center: c, radius: r * 0.3)));
     final tp = TextPainter(
-        text: const TextSpan(
+        text:  TextSpan(
             text: 'نور',
             style: TextStyle(
                 fontFamily: 'Amiri',
                 fontSize: 40,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF1A1208))),
+                color: NoorColors.bgA)),
         textDirection: TextDirection.rtl)
       ..layout();
     tp.paint(canvas, c - Offset(tp.width / 2, tp.height / 2));
@@ -304,7 +304,7 @@ class _WavePainter extends CustomPainter {
               Rect.fromCenter(center: Offset(x, s.height / 2), width: w * 0.55, height: h),
               const Radius.circular(3)),
           Paint()
-            ..color = played ? const Color(0xFFE0BC85) : const Color(0x44C19A6B));
+            ..color = played ?  NoorColors.accentSoft :  NoorColors.accent.withValues(alpha: 0.27));
     }
   }
 

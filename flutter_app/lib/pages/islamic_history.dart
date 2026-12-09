@@ -22,21 +22,21 @@ class _EraCfg {
 }
 
 class _IslamicHistoryPageState extends State<IslamicHistoryPage> {
-  static const _eras = <_EraCfg>[
+  static final _eras = <_EraCfg>[
     _EraCfg('seerah', 'السيرة النبوية', 'من المولد الشريف حتى الوفاة الشريفة',
-        [Color(0xFF1B4332), Color(0xFF0D2B1E)], 1, 142),
+        [NoorColors.border, NoorColors.card], 1, 142),
     _EraCfg('rashidun', 'الخلفاء الراشدون', 'من 11 إلى 40 هـ',
-        [Color(0xFF1E3A6E), Color(0xFF0F2040)], 1, 118),
+        [NoorColors.border, NoorColors.secondary], 1, 118),
     _EraCfg('umayyad', 'الدولة الأموية', 'من 41 إلى 132 هـ',
-        [Color(0xFF6B3A0F), Color(0xFF3D2008)], 1, 217),
+        [NoorColors.border, NoorColors.panel2], 1, 217),
     _EraCfg('abbasid', 'الدولة العباسية', 'من 132 إلى 656 هـ',
-        [Color(0xFF3A1A5C), Color(0xFF1E0D30)], 4, 1932),
+        [Color(0xFF3A1A5C), NoorColors.card], 4, 1932),
     _EraCfg('ayyubid', 'الدولة الأيوبية', 'من 567 إلى 648 هـ',
-        [Color(0xFF5C2A0F), Color(0xFF2E1408)], 1, 207),
+        [NoorColors.border, NoorColors.panel2], 1, 207),
     _EraCfg('mamluk', 'دولة المماليك', 'من 648 إلى 923 هـ',
-        [Color(0xFF4A3010), Color(0xFF241608)], 2, 870),
+        [NoorColors.border, NoorColors.panel2], 2, 870),
     _EraCfg('ottoman', 'الدولة العثمانية', 'من 699 إلى 1342 هـ',
-        [Color(0xFF0F3D2E), Color(0xFF072218)], 3, 1489),
+        [NoorColors.secondary, NoorColors.bg], 3, 1489),
   ];
   static const _pageSize = 50;
   static const _dhikr =
@@ -172,7 +172,7 @@ class _IslamicHistoryPageState extends State<IslamicHistoryPage> {
     final remaining = hasMoreInMemory ? filtered.length - visible.length : (hasMoreChunks ? _era.total - _items.length : 0);
 
     return Scaffold(
-      backgroundColor: noorPhotoBg(const Color(0xFF14100A)),
+      backgroundColor: noorPhotoBg( NoorColors.bgA),
       body: SafeArea(
         bottom: false,
         // One continuous page: the eras carousel, the era line and the search
@@ -209,14 +209,14 @@ class _IslamicHistoryPageState extends State<IslamicHistoryPage> {
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(kEraCardRadius),
-                        boxShadow: [if (active) const BoxShadow(color: Color(0x66C19A6B), blurRadius: 16)],
+                        boxShadow: [if (active)  BoxShadow(color: NoorColors.accent.withValues(alpha: 0.4), blurRadius: 16)],
                       ),
                       // The border rides on top of the clipped image at the same
                       // radius, so the picture edge and the card edge are one line.
                       foregroundDecoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(kEraCardRadius),
                         border: Border.all(
-                            color: active ? kGold : const Color(0x55E8C98F),
+                            color: active ? kGold :  NoorColors.accentSoft.withValues(alpha: 0.33),
                             width: kEraCardBorder),
                       ),
                       child: Stack(fit: StackFit.expand, children: [
@@ -247,7 +247,7 @@ class _IslamicHistoryPageState extends State<IslamicHistoryPage> {
                                         height: 1.2,
                                         color: active ? kGold : kCream)),
                                 Text('${_ar(e.total)} حدث',
-                                    style: const TextStyle(fontFamily: 'Tajawal', fontSize: 10.5, color: kMuted)),
+                                    style:  TextStyle(fontFamily: 'Tajawal', fontSize: 10.5, color: kMuted)),
                               ]),
                         ),
                       ]),
@@ -259,17 +259,17 @@ class _IslamicHistoryPageState extends State<IslamicHistoryPage> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
               child: Row(children: [
-                Expanded(child: Text(_era.sub, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: kMuted))),
+                Expanded(child: Text(_era.sub, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: kMuted))),
                 goldChip(_loading ? '...' : '${_ar(filtered.length)} محمّل'),
               ]),
             ),
             Padding(padding: const EdgeInsets.fromLTRB(16, 6, 16, 8), child: noorSearch('ابحث في ${_era.label}...', (v) => setState(() { _search = v; _page = 1; }))),
             if (_loading)
-              const Padding(
+               Padding(
                   padding: EdgeInsets.symmetric(vertical: 60),
                   child: Center(child: CircularProgressIndicator(color: kGold)))
             else if (filtered.isEmpty)
-              const Padding(
+               Padding(
                   padding: EdgeInsets.symmetric(vertical: 60),
                   child: Center(
                       child: Text('لا توجد نتائج',
@@ -300,15 +300,15 @@ class _IslamicHistoryPageState extends State<IslamicHistoryPage> {
                                   }
                                 },
                           style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: kGoldDeep),
+                              side:  BorderSide(color: kGoldDeep),
                               shape: const StadiumBorder()),
                           child: Text(_loadingMore ? 'جارٍ التحميل...' : 'عرض المزيد (${_ar(remaining)})',
-                              style: const TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, color: kGold)),
+                              style:  TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, color: kGold)),
                         ),
                       ),
                     ),
                   const SizedBox(height: 14),
-                  const Text(_dhikr,
+                   Text(_dhikr,
                       textAlign: TextAlign.center,
                       style: TextStyle(fontFamily: 'Amiri', fontSize: 15, height: 2, color: kMuted)),
                 ]),
@@ -338,22 +338,22 @@ class _IslamicHistoryPageState extends State<IslamicHistoryPage> {
                   Text(_fmtDate(item['date'] as String),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, fontWeight: FontWeight.w800, color: kGold)),
+                      style:  TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, fontWeight: FontWeight.w800, color: kGold)),
                 const SizedBox(height: 5),
                 Text(item['title'] as String,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontFamily: 'Tajawal', fontSize: 14.5, fontWeight: FontWeight.w800, height: 1.4, color: kCream)),
-                Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kMuted)),
+                    style:  TextStyle(fontFamily: 'Tajawal', fontSize: 14.5, fontWeight: FontWeight.w800, height: 1.4, color: kCream)),
+                Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kMuted)),
               ]),
             ),
           ),
           SizedBox(
             width: 104,
             child: Stack(fit: StackFit.expand, children: [
-              Image.asset('assets/images/history/${_img(item)}.webp', fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF2A2013))),
-              const DecoratedBox(
-                  decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.centerRight, end: Alignment.centerLeft, colors: [Color(0x00000000), Color(0xCC1A140C)]))),
+              Image.asset('assets/images/history/${_img(item)}.webp', fit: BoxFit.cover, errorBuilder: (_, __, ___) =>  ColoredBox(color: NoorColors.panel)),
+               DecoratedBox(
+                  decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.centerRight, end: Alignment.centerLeft, colors: [Color(0x00000000), NoorColors.card.withValues(alpha: 0.8)]))),
             ]),
           ),
         ]),

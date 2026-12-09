@@ -166,19 +166,19 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
   @override
   Widget build(BuildContext context) {
     final dark = context.isDark;
-    final pageBg = dark ? const Color(0xFF0A0805) : const Color(0xFFFDFBF5);
+    final pageBg = dark ?  NoorColors.bgC :  NoorColors.bg;
     final headerBg =
-        dark ? NoorColors.bgB : const Color(0xFFF7EDD6);
-    final headerBorder = const Color(0xFFC19A6B)
+        dark ? NoorColors.bgB :  NoorColors.bg;
+    final headerBorder =  NoorColors.accent
         .withValues(alpha: dark ? 0.15 : 0.3);
     final text =
-        dark ? const Color(0xFFE8D9B8) : NoorColors.panel;
+        dark ?  NoorColors.mutedFg : NoorColors.panel;
     final textSec = dark
-        ? const Color(0xFFE8D9B8).withValues(alpha: 0.4)
+        ?  NoorColors.mutedFg.withValues(alpha: 0.4)
         : NoorColors.panel.withValues(alpha: 0.4);
     final btnBg =
-        const Color(0xFFC19A6B).withValues(alpha: dark ? 0.1 : 0.12);
-    final btnBorder = const Color(0xFFC19A6B)
+         NoorColors.accent.withValues(alpha: dark ? 0.1 : 0.12);
+    final btnBorder =  NoorColors.accent
         .withValues(alpha: dark ? 0.2 : 0.35);
 
     if (_phase == 'select') {
@@ -212,28 +212,28 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
                     margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFC19A6B)
+                      color:  NoorColors.accent
                           .withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                          color: const Color(0xFFC19A6B)
+                          color:  NoorColors.accent
                               .withValues(alpha: 0.35)),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.bookmark,
-                            size: 20, color: Color(0xFFC19A6B)),
+                         Icon(Icons.bookmark,
+                            size: 20, color: NoorColors.accent),
                         const SizedBox(width: 12),
                         Column(
                           crossAxisAlignment:
                               CrossAxisAlignment.start,
                           children: [
-                            const Text('متابعة من آخر توقف',
+                             Text('متابعة من آخر توقف',
                                 style: TextStyle(
                                     fontFamily: NoorFonts.sans,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 14,
-                                    color: Color(0xFFC19A6B))),
+                                    color: NoorColors.accent)),
                             Text(
                                 'سورة ${_savedProgress!.surahName} - الكلمة ${_savedProgress!.wordIndex + 1}',
                                 style: TextStyle(
@@ -250,11 +250,11 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
                 child: ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    const Text('اختر سورة للبدء:',
+                     Text('اختر سورة للبدء:',
                         style: TextStyle(
                             fontFamily: NoorFonts.sans,
                             fontSize: 14,
-                            color: Color(0xFFE8C98F))),
+                            color: NoorColors.accentSoft)),
                     const SizedBox(height: 12),
                     for (var num = 1; num <= 114; num++) ...[
                       GestureDetector(
@@ -271,8 +271,8 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
                                 color: _selectedSurah == num
-                                    ? const Color(0xFFE8C98F)
-                                    : const Color(0xFFC19A6B)
+                                    ?  NoorColors.accentSoft
+                                    :  NoorColors.accent
                                         .withValues(alpha: 0.25)),
                           ),
                           child: Row(
@@ -281,19 +281,19 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
                                 width: 32,
                                 height: 32,
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFC19A6B)
+                                  color:  NoorColors.accent
                                       .withValues(alpha: 0.2),
                                   shape: BoxShape.circle,
                                 ),
                                 alignment: Alignment.center,
                                 child: Text('$num',
-                                    style: const TextStyle(
+                                    style:  TextStyle(
                                         fontFamily: NoorFonts.sans,
                                         fontSize: 12,
                                         fontWeight:
                                             FontWeight.bold,
                                         color:
-                                            Color(0xFFC19A6B))),
+                                            NoorColors.accent)),
                               ),
                               const SizedBox(width: 16),
                               Text(kSurahs[num - 1].name,
@@ -355,7 +355,7 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
                 child: Icon(
                     bookmarked ? Icons.bookmark : Icons.bookmark_border,
                     size: 24,
-                    color: const Color(0xFFE8C98F)),
+                    color:  NoorColors.accentSoft),
               ),
             ),
             // Word display
@@ -375,7 +375,7 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
                           style: TextStyle(
                               fontFamily: NoorFonts.serif,
                               fontSize: 24,
-                              color: const Color(0xFFF1E6CF))),
+                              color:  NoorColors.fg)),
                     ),
                   ),
                   SizedBox(
@@ -388,22 +388,22 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
                                 fontFamily: NoorFonts.quran,
                                 fontSize: 60,
                                 height: 1.2,
-                                color: const Color(0xFFE8C98F),
+                                color:  NoorColors.accentSoft,
                                 shadows: dark || true
-                                    ? const [
+                                    ?  [
                                         Shadow(
                                             color:
-                                                Color(0x99C19A6B),
+                                                NoorColors.accent.withValues(alpha: 0.6),
                                             blurRadius: 40),
                                         Shadow(
                                             color:
-                                                Color(0x4DC19A6B),
+                                                NoorColors.accent.withValues(alpha: 0.3),
                                             blurRadius: 80),
                                       ]
-                                    : const [
+                                    :  [
                                         Shadow(
                                             color:
-                                                Color(0x4DC19A6B),
+                                                NoorColors.accent.withValues(alpha: 0.3),
                                             blurRadius: 20),
                                       ],
                               ))
@@ -422,7 +422,7 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
                           style: TextStyle(
                               fontFamily: NoorFonts.serif,
                               fontSize: 24,
-                              color: const Color(0xFFF1E6CF))),
+                              color:  NoorColors.fg)),
                     ),
                   ),
                 ],
@@ -433,18 +433,18 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
             Container(
               padding: const EdgeInsets.symmetric(
                   horizontal: 16, vertical: 12),
-              decoration: const BoxDecoration(
-                color: Color(0xFF1A140C),
-                border: Border(top: BorderSide(color: Color(0x40E8C98F))),
+              decoration:  BoxDecoration(
+                color: NoorColors.bgA,
+                border: Border(top: BorderSide(color: NoorColors.accentSoft.withValues(alpha: 0.25))),
               ),
               child: Row(
                 children: [
                   _stat('الكلمة',
-                      '\u202D${_wordIndex + 1} / ${_words.length}\u202C', const Color(0xFFF1E6CF), const Color(0xFFC19A6B)),
+                      '\u202D${_wordIndex + 1} / ${_words.length}\u202C',  NoorColors.fg,  NoorColors.accent),
                   _stat('باقي للسورة', _fmtTime(minsToFinishSurah),
-                      const Color(0xFFE8C98F), const Color(0xFFC19A6B)),
+                       NoorColors.accentSoft,  NoorColors.accent),
                   _stat('باقي للختمة', _fmtTime(minsToFinishQuran),
-                      const Color(0xFFF1E6CF), const Color(0xFFC19A6B)),
+                       NoorColors.fg,  NoorColors.accent),
                 ],
               ),
             ),
@@ -454,7 +454,7 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
               child: Stack(
                 children: [
                   Container(
-                      color: const Color(0xFFC19A6B)
+                      color:  NoorColors.accent
                           .withValues(alpha: dark ? 0.1 : 0.15)),
                   Align(
                     alignment: Alignment.centerRight,
@@ -464,10 +464,10 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
                           : (_wordIndex / _words.length)
                               .clamp(0.0, 1.0),
                       child: Container(
-                        decoration: const BoxDecoration(
+                        decoration:  BoxDecoration(
                           gradient: LinearGradient(colors: [
-                            Color(0xFFC19A6B),
-                            Color(0xFF8A6A3A)
+                            NoorColors.accent,
+                            NoorColors.accentDeep
                           ]),
                         ),
                       ),
@@ -478,7 +478,7 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
             ),
             // WPM slider + controls
             Container(
-              color: const Color(0xFF1A140C),
+              color:  NoorColors.bgA,
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: Column(
                 children: [
@@ -488,14 +488,14 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
                           style: TextStyle(
                               fontFamily: NoorFonts.sans,
                               fontSize: 12,
-                              color: const Color(0xFFC19A6B))),
+                              color:  NoorColors.accent)),
                       Expanded(
                         child: Slider(
                           value: _wpm.toDouble(),
                           min: 20,
                           max: 500,
                           divisions: 48,
-                          activeColor: const Color(0xFFC19A6B),
+                          activeColor:  NoorColors.accent,
                           onChanged: (v) => _setWpm(v.round()),
                         ),
                       ),
@@ -503,20 +503,20 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
                           style: TextStyle(
                               fontFamily: NoorFonts.sans,
                               fontSize: 12,
-                              color: const Color(0xFFC19A6B))),
+                              color:  NoorColors.accent)),
                     ],
                   ),
                   Text('$_wpm كلمة/دقيقة',
-                      style: const TextStyle(
+                      style:  TextStyle(
                           fontFamily: NoorFonts.sans,
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
-                          color: Color(0xFFC19A6B))),
+                          color: NoorColors.accent)),
                 ],
               ),
             ),
             Container(
-              color: const Color(0xFF1A140C),
+              color:  NoorColors.bgA,
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -545,16 +545,16 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
                       height: 64,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: const LinearGradient(
+                        gradient:  LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                             colors: [
-                              Color(0xFFC19A6B),
-                              Color(0xFF7A5020)
+                              NoorColors.accent,
+                              NoorColors.border
                             ]),
                         boxShadow: [
                           BoxShadow(
-                              color: const Color(0xFFC19A6B)
+                              color:  NoorColors.accent
                                   .withValues(alpha: 0.4),
                               blurRadius: 20,
                               offset: const Offset(0, 4)),
@@ -631,7 +631,7 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
             color: bg,
             shape: BoxShape.circle,
             border: Border.all(color: border)),
-        child: Icon(icon, size: 20, color: const Color(0xFFC19A6B)),
+        child: Icon(icon, size: 20, color:  NoorColors.accent),
       ),
     );
   }

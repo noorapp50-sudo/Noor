@@ -1,3 +1,4 @@
+import 'theme.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -68,15 +69,15 @@ class _ClipButtonState extends State<ClipButton> {
   @override
   Widget build(BuildContext context) {
     if (_have.isEmpty) return const SizedBox.shrink();
-    const gold = Color(0xFFC19A6B);
+    final gold = NoorColors.accent;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: OutlinedButton.icon(
         onPressed: _toggle,
         icon: Icon(_playing ? Icons.stop_rounded : Icons.volume_up_rounded, color: gold),
         label: Text(_playing ? 'إيقاف' : widget.label,
-            style: const TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, color: gold)),
-        style: OutlinedButton.styleFrom(side: const BorderSide(color: gold), shape: const StadiumBorder()),
+            style:  TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, color: gold)),
+        style: OutlinedButton.styleFrom(side:  BorderSide(color: gold), shape: const StadiumBorder()),
       ),
     );
   }

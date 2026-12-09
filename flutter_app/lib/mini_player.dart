@@ -36,9 +36,9 @@ class MiniPlayerBar extends StatelessWidget {
               child: Container(
                 height: 54,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1B1409),
+                  color:  NoorColors.bgA,
                   borderRadius: BorderRadius.circular(27),
-                  border: Border.all(color: const Color(0x33C19A6B)),
+                  border: Border.all(color:  NoorColors.accent.withValues(alpha: 0.2)),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Stack(children: [
@@ -50,7 +50,7 @@ class MiniPlayerBar extends StatelessWidget {
                         alignment: Alignment.centerRight,
                         child: FractionallySizedBox(
                           widthFactor: progress,
-                          child: Container(height: 2, color: const Color(0xFFC19A6B)),
+                          child: Container(height: 2, color:  NoorColors.accent),
                         ),
                       ),
                     ),
@@ -65,12 +65,12 @@ class MiniPlayerBar extends StatelessWidget {
                           child: Container(
                             width: 40,
                             height: 40,
-                            decoration: const BoxDecoration(
+                            decoration:  BoxDecoration(
                               shape: BoxShape.circle,
-                              gradient: LinearGradient(colors: [Color(0xFFD7B27E), Color(0xFF8A6330)]),
+                              gradient: LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accentDeep]),
                             ),
                             child: audio.isLoading
-                                ? const Padding(
+                                ?  Padding(
                                     padding: EdgeInsets.all(11),
                                     child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                                 : Icon(audio.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
@@ -86,23 +86,23 @@ class MiniPlayerBar extends StatelessWidget {
                               Text('سورة ${audio.surahName}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style:  TextStyle(
                                       fontFamily: 'Tajawal',
                                       fontSize: 14,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xFFF0E3C4))),
+                                      color: NoorColors.fg)),
                               Text(audio.reciterName,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: Color(0x99C19A6B))),
+                                  style:  TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: NoorColors.accent.withValues(alpha: 0.6))),
                             ],
                           ),
                         ),
                         Text(_fmtTime(audio.position),
-                            style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: Color(0x99C19A6B))),
+                            style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: NoorColors.accent.withValues(alpha: 0.6))),
                         IconButton(
                           visualDensity: VisualDensity.compact,
-                          icon: const Icon(Icons.close_rounded, size: 20, color: Color(0xAAC19A6B)),
+                          icon:  Icon(Icons.close_rounded, size: 20, color: NoorColors.accent.withValues(alpha: 0.67)),
                           onPressed: () => audio.stop(),
                         ),
                       ]),

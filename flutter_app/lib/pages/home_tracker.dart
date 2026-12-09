@@ -33,7 +33,7 @@ class _Task {
   const _Task(this.id, this.title, this.desc, this.icon, {this.goal = 1, this.tab = -1});
 }
 
-const _gold = Color(0xFFE8C98A);
+final _gold = NoorColors.accentSoft;
 const _green = Color(0xFF4ADE80);
 
 const _prayers = <(String, String)>[
@@ -270,7 +270,7 @@ class _HomeTrackerState extends State<HomeTracker> {
         const SizedBox(width: 18),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('مهام اليوم',
+             Text('مهام اليوم',
                 style: TextStyle(fontFamily: 'NoorTitle', fontWeight: FontWeight.bold, fontSize: 26, color: _gold)),
             const SizedBox(height: 2),
             Text('$done من $total مهمة',
@@ -293,7 +293,7 @@ class _HomeTrackerState extends State<HomeTracker> {
           Text(sub, style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: context.noorMutedFg)),
         ]),
       ),
-      Text(trailing, style: const TextStyle(fontFamily: 'NoorDisplay', fontSize: 17, color: _gold)),
+      Text(trailing, style:  TextStyle(fontFamily: 'NoorDisplay', fontSize: 17, color: _gold)),
     ]);
   }
 
@@ -320,12 +320,12 @@ class _HomeTrackerState extends State<HomeTracker> {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: (_prayerDone[p.$1] ?? false)
-                          ? const LinearGradient(colors: [Color(0xFFF4DDA8), Color(0xFFC19A6B)])
+                          ?  LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent])
                           : null,
                       border: Border.all(color: _gold.withValues(alpha: (_prayerDone[p.$1] ?? false) ? 0 : 0.35), width: 1.5),
                     ),
                     child: (_prayerDone[p.$1] ?? false)
-                        ? Icon(Icons.check_rounded, color: NoorColors.panel2, size: 26)
+                        ? Icon(Icons.check_rounded, color: NoorColors.onAccent, size: 26)
                         : Icon(Icons.circle_outlined, color: _gold.withValues(alpha: 0.25), size: 22),
                   ),
                   const SizedBox(height: 8),
@@ -408,7 +408,7 @@ class _HomeTrackerState extends State<HomeTracker> {
           ),
           const SizedBox(width: 10),
           if (isCounter && !done)
-            Text('$v/${t.goal}', style: const TextStyle(fontFamily: 'NoorDisplay', fontSize: 15, color: _gold))
+            Text('$v/${t.goal}', style:  TextStyle(fontFamily: 'NoorDisplay', fontSize: 15, color: _gold))
           else if (auto && !done)
             Icon(Icons.arrow_back_ios_new_rounded, size: 15, color: context.noorMutedFg)
           else
@@ -421,7 +421,7 @@ class _HomeTrackerState extends State<HomeTracker> {
                 color: done ? _green : Colors.transparent,
                 border: Border.all(color: done ? _green : _gold.withValues(alpha: 0.4), width: 1.8),
               ),
-              child: done ? const Icon(Icons.check_rounded, size: 18, color: Color(0xFF0A2012)) : null,
+              child: done ?  Icon(Icons.check_rounded, size: 18, color: NoorColors.bg) : null,
             ),
         ]),
       ),

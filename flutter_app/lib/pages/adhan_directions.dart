@@ -1,3 +1,4 @@
+import '../theme.dart';
 import 'package:flutter/material.dart';
 
 /// Three visual directions for the adhan screen.
@@ -53,7 +54,7 @@ class AdhanDirection extends StatelessWidget {
                     shape: const CircleBorder(),
                     child: IconButton(
                         iconSize: 24 * k,
-                        icon: const Icon(Icons.close, color: Color(0xE6FFFFFF)),
+                        icon:  Icon(Icons.close, color: Color(0xE6FFFFFF)),
                         onPressed: onClose ?? () => Navigator.pop(context)),
                   ),
                 ),
@@ -100,13 +101,13 @@ class AdhanDirection extends StatelessWidget {
   Widget _scrim() {
     switch (dir) {
       case 1:
-        return const DecoratedBox(
+        return  DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 stops: [0.0, 0.30, 0.62, 1.0],
-                colors: [Color(0x59100A04), Color(0x33000000), Color(0x730D0703), Color(0xF00D0703)]),
+                colors: [Color(0x59100A04), Color(0x33000000), Color(0x730D0703), NoorColors.card.withValues(alpha: 0.94)]),
           ),
         );
       case 2:
@@ -119,13 +120,13 @@ class AdhanDirection extends StatelessWidget {
           ),
         );
       default:
-        return const DecoratedBox(
+        return  DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 stops: [0.0, 0.40, 1.0],
-                colors: [Color(0xE60A0F1A), Color(0x59000000), Color(0xD90A0F1A)]),
+                colors: [NoorColors.card.withValues(alpha: 0.9), Color(0x59000000), NoorColors.card.withValues(alpha: 0.85)]),
           ),
         );
     }
@@ -139,7 +140,7 @@ class AdhanDirection extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment(-1.6 + 3.2 * p, -1),
             end: Alignment(-0.6 + 3.2 * p, 1),
-            colors: const [Color(0x00FFE7B8), Color(0x1AFFDFA8), Color(0x00FFE7B8)],
+            colors:  [Color(0x00FFE7B8), NoorColors.accentSoft.withValues(alpha: 0.1), Color(0x00FFE7B8)],
           ),
         ),
       ),
@@ -162,8 +163,8 @@ class AdhanDirection extends StatelessWidget {
                 fontFamily: 'NoorDisplay',
                 fontSize: 82 * k,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFFF0D9A8),
-                shadows: const [
+                color:  NoorColors.mutedFg,
+                shadows:  [
                   Shadow(color: Color(0x99000000), blurRadius: 24),
                 ]));
       case 2:
@@ -171,10 +172,10 @@ class AdhanDirection extends StatelessWidget {
             style: TextStyle(
                 fontFamily: 'NoorTitle',
                 fontSize: 96 * k,
-                color: const Color(0xFFF7E9CB),
-                shadows: const [
+                color:  NoorColors.fg,
+                shadows:  [
                   Shadow(color: Color(0xCC000000), blurRadius: 26),
-                  Shadow(color: Color(0x44FFD79A), blurRadius: 56),
+                  Shadow(color: NoorColors.accentSoft.withValues(alpha: 0.27), blurRadius: 56),
                 ]));
       default:
         return Text(name,
@@ -183,7 +184,7 @@ class AdhanDirection extends StatelessWidget {
                 fontSize: 104 * k,
                 letterSpacing: 2,
                 color: const Color(0xFFFFFFFF),
-                shadows: const [
+                shadows:  [
                   Shadow(color: Color(0xB3000000), blurRadius: 30),
                 ]));
     }
@@ -192,7 +193,7 @@ class AdhanDirection extends StatelessWidget {
   Widget _rule(double p, double k) => Container(
         width: 130 * k * p,
         height: 2,
-        color: const Color(0xFFC9A46B),
+        color:  NoorColors.accent,
       );
 
   Widget _clockBlock(double k) {
@@ -202,7 +203,7 @@ class AdhanDirection extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 20 * k, vertical: 8 * k),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: const Color(0x66C9A46B)),
+        border: Border.all(color:  NoorColors.accent.withValues(alpha: 0.4)),
         color: const Color(0x22000000),
       ),
       child: clock,
@@ -221,8 +222,8 @@ class AdhanDirection extends StatelessWidget {
         fontSize: (dir == 1 ? 38 : 28) * k,
         fontWeight: dir == 0 ? FontWeight.w300 : FontWeight.w700,
         letterSpacing: dir == 0 ? 6 : 1,
-        color: const Color(0xFFF3EAD8),
-        shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 18)]);
+        color:  NoorColors.fg,
+        shadows:  [Shadow(color: Color(0xCC000000), blurRadius: 18)]);
     final runs = <Widget>[];
     // Arabic reads right to left, so the ص/م marker is the leftmost glyph and
     // the number sits to its right

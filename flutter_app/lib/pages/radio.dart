@@ -60,9 +60,9 @@ class _WoodPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const tile = 60.0;
-    final linePaint = Paint()..color = const Color(0xFF8B5E2A);
+    final linePaint = Paint()..color =  NoorColors.accentDeep;
     final knotPaint = Paint()
-      ..color = const Color(0xFF7A4F1E)
+      ..color =  NoorColors.border
       ..style = PaintingStyle.stroke;
     for (var x = 0.0; x < size.width; x += tile) {
       for (var y = 0.0; y < size.height; y += tile) {
@@ -101,15 +101,15 @@ class _IslamicPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     const tile = 80.0;
     final starPaint = Paint()
-      ..color = const Color(0xFFC8991A)
+      ..color =  NoorColors.accent2
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.7;
     final circlePaint = Paint()
-      ..color = const Color(0xFFC8991A)
+      ..color =  NoorColors.accent2
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.4;
     final dotPaint = Paint()
-      ..color = const Color(0xFFC8991A).withValues(alpha: 0.3);
+      ..color =  NoorColors.accent2.withValues(alpha: 0.3);
     final star = Path()
       ..moveTo(40, 4)..lineTo(44, 20)..lineTo(60, 16)..lineTo(56, 32)
       ..lineTo(72, 36)..lineTo(56, 40)..lineTo(60, 56)..lineTo(44, 52)
@@ -154,14 +154,14 @@ class _FrequencyDisplay extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: isDark
-              ? const [Color(0xFF0A1F0A), Color(0xFF0D2A0D)]
-              : const [Color(0xFF0D2A0D), Color(0xFF0A1F0A)],
+              ?  [NoorColors.bg, NoorColors.bg]
+              :  [NoorColors.bg, NoorColors.bg],
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-            color: isDark ? const Color(0xFF2A4A1A) : const Color(0xFF1A3A10),
+            color: isDark ?  NoorColors.border :  NoorColors.card,
             width: 2),
-        boxShadow: const [
+        boxShadow:  [
           BoxShadow(
               color: Color(0x99000000),
               offset: Offset(0, 2),
@@ -176,7 +176,7 @@ class _FrequencyDisplay extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: RadialGradient(
                   colors: [
-                    const Color(0xFF50C850).withValues(alpha: 0.06),
+                     NoorColors.border.withValues(alpha: 0.06),
                     Colors.transparent,
                   ],
                   radius: 0.9,
@@ -212,9 +212,9 @@ class _FrequencyDisplay extends StatelessWidget {
                           decoration: BoxDecoration(
                             gradient: LinearGradient(colors: [
                               Colors.transparent,
-                              const Color(0xFF2A5A2A),
+                               NoorColors.border,
                               green.withValues(alpha: 0.33),
-                              const Color(0xFF2A5A2A),
+                               NoorColors.border,
                               Colors.transparent,
                             ]),
                           ),
@@ -230,7 +230,7 @@ class _FrequencyDisplay extends StatelessWidget {
                               Container(
                                   width: 1,
                                   height: 6,
-                                  color: const Color(0xFF3A7A3A)
+                                  color:  NoorColors.border
                                       .withValues(alpha: 0.7)),
                               const SizedBox(height: 2),
                               Text('${freqs[i]}',
@@ -252,7 +252,7 @@ class _FrequencyDisplay extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: const Color(0xFFF59E0B),
                               borderRadius: BorderRadius.circular(1),
-                              boxShadow: const [
+                              boxShadow:  [
                                 BoxShadow(
                                     color: Color(0xFFF59E0B), blurRadius: 4)
                               ],
@@ -272,10 +272,10 @@ class _FrequencyDisplay extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: activeId != null
-                          ? const Color(0xFF4ADE80)
-                          : const Color(0xFF1A4A1A),
+                          ?  Color(0xFF4ADE80)
+                          :  NoorColors.secondary,
                       boxShadow: activeId != null
-                          ? const [
+                          ?  [
                               BoxShadow(
                                   color: Color(0xFF4ADE80), blurRadius: 6)
                             ]
@@ -291,8 +291,8 @@ class _FrequencyDisplay extends StatelessWidget {
                         fontSize: 8,
                         letterSpacing: 1,
                         color: activeId != null
-                            ? const Color(0xFF4ADE80)
-                            : const Color(0xFF2A4A2A)),
+                            ?  Color(0xFF4ADE80)
+                            :  NoorColors.border),
                   ),
                 ],
               ),
@@ -402,11 +402,11 @@ class _VinylDiscState extends State<_VinylDisc>
           Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: const LinearGradient(
+              gradient:  LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0xFF1A0A00), Color(0xFF2D1500)]),
-              border: Border.all(color: const Color(0xFF4A2A00)),
+                  colors: [NoorColors.bgA, NoorColors.panel2]),
+              border: Border.all(color:  NoorColors.panel2),
             ),
           ),
           for (final inset in [10.0, 6.0, 2.0])
@@ -417,7 +417,7 @@ class _VinylDiscState extends State<_VinylDisc>
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                        color: const Color(0xFFFFC864)
+                        color:  NoorColors.mutedFg
                             .withValues(alpha: 0.12)),
                   ),
                 ),
@@ -428,12 +428,12 @@ class _VinylDiscState extends State<_VinylDisc>
             height: 22,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: const LinearGradient(
+              gradient:  LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0xFF8B4513), Color(0xFFD2691E)]),
+                  colors: [NoorColors.border, NoorColors.border]),
               border: Border.all(
-                  color: const Color(0xFFFFC864).withValues(alpha: 0.3)),
+                  color:  NoorColors.mutedFg.withValues(alpha: 0.3)),
             ),
             alignment: Alignment.center,
             child: Container(
@@ -441,8 +441,8 @@ class _VinylDiscState extends State<_VinylDisc>
               height: 10,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF1A0A00),
-                border: Border.all(color: const Color(0xFF4A2A00)),
+                color:  NoorColors.bgA,
+                border: Border.all(color:  NoorColors.panel2),
               ),
             ),
           ),
@@ -465,17 +465,17 @@ class _VintageBtn extends StatelessWidget {
     Widget child;
     switch (status) {
       case _Status.loading:
-        child = const SizedBox(
+        child =  SizedBox(
             width: 16,
             height: 16,
             child: CircularProgressIndicator(
                 strokeWidth: 2, color: Color(0xFFFCD34D)));
       case _Status.error:
-        child = const Icon(Icons.refresh, size: 16, color: Color(0xFFFCD34D));
+        child =  Icon(Icons.refresh, size: 16, color: Color(0xFFFCD34D));
       case _Status.playing:
-        child = const Icon(Icons.pause, size: 16, color: Color(0xFFFCD34D));
+        child =  Icon(Icons.pause, size: 16, color: Color(0xFFFCD34D));
       default:
-        child = const Padding(
+        child =  Padding(
             padding: EdgeInsets.only(left: 2),
             child:
                 Icon(Icons.play_arrow, size: 16, color: Color(0xFFFCD34D)));
@@ -488,22 +488,22 @@ class _VintageBtn extends StatelessWidget {
         gradient: RadialGradient(
           center: const Alignment(-0.3, -0.3),
           colors: isActive
-              ? const [Color(0xFF8B4513), Color(0xFF5C2C00)]
-              : const [Color(0xFFC8860A), Color(0xFF8B5E00)],
+              ?  [NoorColors.border, NoorColors.panel2]
+              :  [NoorColors.accent2, NoorColors.border],
         ),
         border: Border.all(
             color: isActive
-                ? const Color(0xFF3A1A00)
-                : const Color(0xFF6B4500)),
+                ?  NoorColors.panel2
+                :  NoorColors.border),
         boxShadow: isActive
-            ? const [
+            ?  [
                 BoxShadow(
                     color: Color(0x80000000),
                     offset: Offset(2, 2),
                     blurRadius: 6,
                     spreadRadius: -3),
               ]
-            : const [
+            :  [
                 BoxShadow(
                     color: Color(0x66000000),
                     offset: Offset(3, 3),
@@ -597,7 +597,7 @@ class _RadioPageState extends State<RadioPage> {
                 ? 'تعذّر الاتصال، جرّب محطة أخرى'
                 : 'بث مباشر الآن';
     return Scaffold(
-      backgroundColor: noorPhotoBg(const Color(0xFF14100A)),
+      backgroundColor: noorPhotoBg( NoorColors.bgA),
       body: SafeArea(
         bottom: false,
         child: Column(children: [
@@ -622,18 +622,18 @@ class _RadioPageState extends State<RadioPage> {
                       height: 62,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: const LinearGradient(
+                        gradient:  LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
-                            colors: [Color(0xFFF1D9A0), Color(0xFFC19A6B)]),
-                        boxShadow: const [
-                          BoxShadow(color: Color(0x66C19A6B), blurRadius: 16)
+                            colors: [NoorColors.accentSoft, NoorColors.accent]),
+                        boxShadow:  [
+                          BoxShadow(color: NoorColors.accent.withValues(alpha: 0.4), blurRadius: 16)
                         ],
                       ),
                       child: Icon(
                           playing ? Icons.graphic_eq_rounded : Icons.radio_rounded,
                           size: 30,
-                          color: const Color(0xFF2A1A08)),
+                          color:  NoorColors.panel2),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -643,11 +643,11 @@ class _RadioPageState extends State<RadioPage> {
                             Text(active?.name ?? 'لا توجد محطة قيد التشغيل',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style:  TextStyle(
                                     fontFamily: 'Tajawal',
                                     fontSize: 17,
                                     fontWeight: FontWeight.w800,
-                                    color: Color(0xFFF6EBD3))),
+                                    color: NoorColors.fg)),
                             const SizedBox(height: 4),
                             Row(children: [
                               Container(
@@ -656,18 +656,18 @@ class _RadioPageState extends State<RadioPage> {
                                 decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     color: playing
-                                        ? const Color(0xFF22C55E)
+                                        ?  Color(0xFF22C55E)
                                         : _status == _Status.error
-                                            ? const Color(0xFFEF4444)
-                                            : const Color(0xFF8A7A5A)),
+                                            ?  Color(0xFFEF4444)
+                                            :  NoorColors.accentDeep),
                               ),
                               const SizedBox(width: 6),
                               Flexible(
                                 child: Text(statusText,
-                                    style: const TextStyle(
+                                    style:  TextStyle(
                                         fontFamily: 'Tajawal',
                                         fontSize: 13,
-                                        color: Color(0xFFD9C8A4))),
+                                        color: NoorColors.accentSoft)),
                               ),
                             ]),
                           ]),
@@ -693,31 +693,31 @@ class _RadioPageState extends State<RadioPage> {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               gradient: isActive
-                                  ? const LinearGradient(colors: [
-                                      Color(0xFFF1D9A0),
-                                      Color(0xFFC19A6B)
+                                  ?  LinearGradient(colors: [
+                                      NoorColors.accentSoft,
+                                      NoorColors.accent
                                     ])
-                                  : const LinearGradient(colors: [
-                                      Color(0xFF3A2D1B),
-                                      Color(0xFF241B10)
+                                  :  LinearGradient(colors: [
+                                      NoorColors.border,
+                                      NoorColors.panel2
                                     ]),
                               border: Border.all(
-                                  color: const Color(0x80E8C98F), width: 1.2),
+                                  color:  NoorColors.accentSoft.withValues(alpha: 0.5), width: 1.2),
                             ),
                             child: isLoading
-                                ? const Padding(
+                                ?  Padding(
                                     padding: EdgeInsets.all(16),
                                     child: CircularProgressIndicator(
                                         strokeWidth: 2.5,
-                                        color: Color(0xFF2A1A08)))
+                                        color: NoorColors.onAccent))
                                 : Icon(
                                     isPlaying
                                         ? Icons.stop_rounded
                                         : Icons.play_arrow_rounded,
                                     size: 30,
                                     color: isActive
-                                        ? const Color(0xFF2A1A08)
-                                        : const Color(0xFFE8C98F)),
+                                        ?  NoorColors.panel2
+                                        :  NoorColors.accentSoft),
                           ),
                           const SizedBox(width: 14),
                           Expanded(
@@ -730,14 +730,14 @@ class _RadioPageState extends State<RadioPage> {
                                           fontSize: 16.5,
                                           fontWeight: FontWeight.w800,
                                           color: isActive
-                                              ? const Color(0xFFE8C98F)
-                                              : const Color(0xFFF6EBD3))),
+                                              ?  NoorColors.accentSoft
+                                              :  NoorColors.fg)),
                                   const SizedBox(height: 3),
                                   Text(st.subtitle,
-                                      style: const TextStyle(
+                                      style:  TextStyle(
                                           fontFamily: 'Tajawal',
                                           fontSize: 13,
-                                          color: Color(0xFFD9C8A4))),
+                                          color: NoorColors.accentSoft)),
                                 ]),
                           ),
                           if (isPlaying) const _AnalogEq(),

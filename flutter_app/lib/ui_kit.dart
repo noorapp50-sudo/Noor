@@ -2,10 +2,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'theme.dart';
 
-const kGold = Color(0xFFE8C98F);
-const kGoldDeep = Color(0xFFC19A6B);
-const kCream = Color(0xFFF3E6C8);
-const kMuted = Color(0xFFB59B73);
+// Theme-aware inks: gold reads as pale cream on the dark themes and as deep
+// gold on the light ones, so the same pages stay legible in every theme.
+Color get kGold =>
+    NoorTheme.current.dark ? NoorColors.accentSoft : NoorColors.accentDeep;
+Color get kGoldDeep => NoorColors.accentDeep;
+Color get kCream => NoorColors.fg;
+Color get kMuted => NoorColors.mutedFg;
 
 /// One card rule for the era/prophet carousels: every card in a row uses this
 /// radius, this border width and this gap, so the picture edge, the card edge
@@ -17,7 +20,8 @@ const double kEraCardGap = 10;
 /// Paints soft concentric 8-point star outlines, used as hero ornament.
 class StarRingsPainter extends CustomPainter {
   final Color color;
-  const StarRingsPainter({this.color = const Color(0x33E8C98F)});
+  StarRingsPainter({Color? color})
+      : color = color ?? NoorColors.accentSoft.withValues(alpha: 0.2);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -51,8 +55,8 @@ Widget goldText(String s, TextStyle st) {
     style: st.copyWith(
       color: null,
       foreground: Paint()
-        ..shader = const LinearGradient(
-                colors: [Color(0xFFFBE9B7), Color(0xFFE8C98F), Color(0xFFB98A4E)],
+        ..shader =  LinearGradient(
+                colors: [NoorColors.fg, NoorColors.accentSoft, NoorColors.border],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter)
             .createShader(Rect.fromLTWH(0, -h * 0.2, 400, h)),
@@ -88,12 +92,12 @@ class NoorHero extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: noorPhotoActive
-              ? const [Color(0xCC2B2113), Color(0xB3120D07)]
-              : const [Color(0xFF2B2113), Color(0xFF120D07)],
+              ?  [NoorColors.card.withValues(alpha: 0.8), Color(0xB3120D07)]
+              :  [NoorColors.panel, NoorColors.bgB],
         ),
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(30)),
-        border: const Border(bottom: BorderSide(color: Color(0x66E8C98F))),
-        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 18, offset: Offset(0, 8))],
+        border:  Border(bottom: BorderSide(color: NoorColors.accentSoft.withValues(alpha: 0.4))),
+        boxShadow:  [BoxShadow(color: Color(0x66000000), blurRadius: 18, offset: Offset(0, 8))],
       ),
       child: ClipRRect(
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(30)),
@@ -101,7 +105,7 @@ class NoorHero extends StatelessWidget {
           Positioned(
             left: -70,
             top: -70,
-            child: SizedBox(width: 260, height: 260, child: CustomPaint(painter: const StarRingsPainter())),
+            child: SizedBox(width: 260, height: 260, child: CustomPaint(painter: StarRingsPainter())),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
@@ -115,10 +119,10 @@ class NoorHero extends StatelessWidget {
                     height: 40,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: const Color(0x1FC19A6B),
-                      border: Border.all(color: const Color(0x66E8C98F)),
+                      color:  NoorColors.accent.withValues(alpha: 0.12),
+                      border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.4)),
                     ),
-                    child: const Icon(Icons.arrow_forward_rounded, size: 21, color: kGold),
+                    child:  Icon(Icons.arrow_forward_rounded, size: 21, color: kGold),
                   ),
                 ),
                 const Spacer(),
@@ -133,12 +137,12 @@ class NoorHero extends StatelessWidget {
                     margin: const EdgeInsetsDirectional.only(end: 14),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: const LinearGradient(
+                      gradient:  LinearGradient(
                           begin: Alignment.topRight,
                           end: Alignment.bottomLeft,
-                          colors: [Color(0xFF3A2C18), Color(0xFF1B140B)]),
+                          colors: [NoorColors.secondary, NoorColors.bgA]),
                       border: Border.all(color: kGold, width: 1.4),
-                      boxShadow: const [BoxShadow(color: Color(0x55C19A6B), blurRadius: 18)],
+                      boxShadow:  [BoxShadow(color: NoorColors.accent.withValues(alpha: 0.33), blurRadius: 18)],
                     ),
                     child: Icon(icon, color: kGold, size: 26),
                   ),
@@ -150,7 +154,7 @@ class NoorHero extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
                         child: Text(subtitle,
-                            style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: kMuted)),
+                            style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: kMuted)),
                       ),
                   ]),
                 ),
@@ -171,22 +175,22 @@ class NoorHero extends StatelessWidget {
 Widget goldChip(String s) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       decoration: BoxDecoration(
-        color: const Color(0x1FC19A6B),
+        color:  NoorColors.accent.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0x55E8C98F)),
+        border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.33)),
       ),
-      child: Text(s, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12, fontWeight: FontWeight.w700, color: kGold)),
+      child: Text(s, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12, fontWeight: FontWeight.w700, color: kGold)),
     );
 
 /// Standard card surface: gradient, gold edge, depth.
 BoxDecoration noorCardDeco({bool active = false, double radius = 22}) => BoxDecoration(
-      gradient: const LinearGradient(
-          begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF2E2418), Color(0xFF1A140C)]),
+      gradient:  LinearGradient(
+          begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [NoorColors.panel, NoorColors.bgA]),
       borderRadius: BorderRadius.circular(radius),
-      border: Border.all(color: active ? kGold : const Color(0x40E8C98F), width: active ? 1.6 : 1),
+      border: Border.all(color: active ? kGold :  NoorColors.accentSoft.withValues(alpha: 0.25), width: active ? 1.6 : 1),
       boxShadow: [
-        const BoxShadow(color: Color(0x55000000), blurRadius: 14, offset: Offset(0, 6)),
-        if (active) const BoxShadow(color: Color(0x44C19A6B), blurRadius: 18),
+         BoxShadow(color: Color(0x55000000), blurRadius: 14, offset: Offset(0, 6)),
+        if (active)  BoxShadow(color: NoorColors.accent.withValues(alpha: 0.27), blurRadius: 18),
       ],
     );
 
@@ -208,10 +212,10 @@ class Medallion extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: colors),
-        border: Border.all(color: selected ? kGold : const Color(0x66E8C98F), width: selected ? 2.4 : 1.2),
+        border: Border.all(color: selected ? kGold :  NoorColors.accentSoft.withValues(alpha: 0.4), width: selected ? 2.4 : 1.2),
         boxShadow: [
           if (selected) BoxShadow(color: colors.first.withValues(alpha: 0.7), blurRadius: 18, spreadRadius: 1),
-          const BoxShadow(color: Color(0x55000000), blurRadius: 8, offset: Offset(0, 4)),
+           BoxShadow(color: Color(0x55000000), blurRadius: 8, offset: Offset(0, 4)),
         ],
       ),
       child: Center(
@@ -238,9 +242,9 @@ class TimelineRow extends StatelessWidget {
         SizedBox(
           width: 46,
           child: Column(children: [
-            Expanded(flex: 0, child: Container(width: 2, height: 10, color: first ? Colors.transparent : const Color(0x55E8C98F))),
+            Expanded(flex: 0, child: Container(width: 2, height: 10, color: first ? Colors.transparent :  NoorColors.accentSoft.withValues(alpha: 0.33))),
             badge,
-            Expanded(child: Container(width: 2, color: last ? Colors.transparent : const Color(0x55E8C98F))),
+            Expanded(child: Container(width: 2, color: last ? Colors.transparent :  NoorColors.accentSoft.withValues(alpha: 0.33))),
           ]),
         ),
         Expanded(child: Padding(padding: const EdgeInsets.only(bottom: 12), child: child)),
@@ -255,26 +259,26 @@ Widget timelineDot(String s) => Container(
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: const LinearGradient(colors: [Color(0xFF3A2C18), Color(0xFF1B140B)]),
+        gradient:  LinearGradient(colors: [NoorColors.secondary, NoorColors.bgA]),
         border: Border.all(color: kGold, width: 1.3),
       ),
-      child: Text(s, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, fontWeight: FontWeight.w800, color: kGold)),
+      child: Text(s, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, fontWeight: FontWeight.w800, color: kGold)),
     );
 
 /// Search field in the app style.
 Widget noorSearch(String hint, ValueChanged<String> onChanged) => TextField(
       onChanged: onChanged,
-      style: const TextStyle(fontFamily: 'Tajawal', fontSize: 14, color: kCream),
+      style:  TextStyle(fontFamily: 'Tajawal', fontSize: 14, color: kCream),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(fontFamily: 'Tajawal', fontSize: 13.5, color: kMuted),
-        prefixIcon: const Icon(Icons.search_rounded, size: 20, color: kGoldDeep),
+        hintStyle:  TextStyle(fontFamily: 'Tajawal', fontSize: 13.5, color: kMuted),
+        prefixIcon:  Icon(Icons.search_rounded, size: 20, color: kGoldDeep),
         filled: true,
         fillColor: const Color(0x99120D07),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: const BorderSide(color: Color(0x40E8C98F))),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: const BorderSide(color: Color(0x40E8C98F))),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: const BorderSide(color: kGold, width: 1.5)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide:  BorderSide(color: NoorColors.accentSoft.withValues(alpha: 0.25))),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide:  BorderSide(color: NoorColors.accentSoft.withValues(alpha: 0.25))),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide:  BorderSide(color: kGold, width: 1.5)),
       ),
     );
 

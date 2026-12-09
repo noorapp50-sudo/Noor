@@ -1,3 +1,4 @@
+import 'theme.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -66,11 +67,11 @@ class _SplashScreenState extends State<SplashScreen>
           child: Opacity(
           opacity: 1 - _out.value,
           child: Container(
-            decoration: const BoxDecoration(
+            decoration:  BoxDecoration(
               gradient: RadialGradient(
                 center: Alignment(0, -0.1),
                 radius: 1.1,
-                colors: [Color(0xFF2A1D10), Color(0xFF0A0704)],
+                colors: [NoorColors.panel2, NoorColors.bgC],
               ),
             ),
             child: Stack(fit: StackFit.expand, children: [
@@ -79,12 +80,12 @@ class _SplashScreenState extends State<SplashScreen>
                 child: Image.asset('assets/images/bg/bg9.webp',
                     fit: BoxFit.cover, alignment: Alignment.topCenter),
               ),
-              const DecoratedBox(
+               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Color(0x1A000000), Color(0x33100A04), Color(0xA0100A04), Color(0xF0100A04)],
+                    colors: [Color(0x1A000000), Color(0x33100A04), Color(0xA0100A04), NoorColors.card.withValues(alpha: 0.94)],
                     stops: [0.0, 0.4, 0.7, 1.0],
                   ),
                 ),
@@ -110,10 +111,10 @@ class _SplashScreenState extends State<SplashScreen>
                   child: Container(
                     width: 360 + 40 * p,
                     height: 360 + 40 * p,
-                    decoration: const BoxDecoration(
+                    decoration:  BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: RadialGradient(colors: [
-                        Color(0x99E8C98A),
+                        NoorColors.accentSoft.withValues(alpha: 0.6),
                         Color(0x00C19A6B),
                       ]),
                     ),
@@ -143,22 +144,22 @@ class _SplashScreenState extends State<SplashScreen>
                     child: Column(children: [
                       const SizedBox(height: 4),
                       Row(mainAxisSize: MainAxisSize.min, children: [
-                        Container(width: 48 * textT, height: 1, color: const Color(0x99C19A6B)),
+                        Container(width: 48 * textT, height: 1, color:  NoorColors.accent.withValues(alpha: 0.6)),
                         const SizedBox(width: 10),
-                        const Icon(Icons.star_rounded, size: 12, color: Color(0xFFC19A6B)),
+                         Icon(Icons.star_rounded, size: 12, color: NoorColors.accent),
                         const SizedBox(width: 10),
-                        Container(width: 48 * textT, height: 1, color: const Color(0x99C19A6B)),
+                        Container(width: 48 * textT, height: 1, color:  NoorColors.accent.withValues(alpha: 0.6)),
                       ]),
                       const SizedBox(height: 14),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
-                        decoration: BoxDecoration(color: const Color(0xB3120D07), borderRadius: BorderRadius.circular(99), border: Border.all(color: const Color(0x66C19A6B))),
-                        child: const Text('رفيقك اليومي مع القرآن والذكر والصلاة',
+                        decoration: BoxDecoration(color: const Color(0xB3120D07), borderRadius: BorderRadius.circular(99), border: Border.all(color:  NoorColors.accent.withValues(alpha: 0.4))),
+                        child:  Text('رفيقك اليومي مع القرآن والذكر والصلاة',
                             style: TextStyle(
                                 fontFamily: 'Tajawal',
                                 fontSize: 16.5,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFFF4E6C8))),
+                                color: NoorColors.fg)),
                       ),
                     ]),
                   ),
@@ -181,7 +182,7 @@ class _StarPattern extends CustomPainter {
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
-      ..color = const Color(0x33C19A6B);
+      ..color =  NoorColors.accent.withValues(alpha: 0.2);
     const cell = 92.0;
     final cx = sz.width / 2, cy = sz.height / 2;
     final maxR = math.sqrt(cx * cx + cy * cy);

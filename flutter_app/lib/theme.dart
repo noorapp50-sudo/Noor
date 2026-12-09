@@ -26,11 +26,11 @@ class ThemeSpec {
 class NoorTheme {
   static const green = ThemeSpec(
     id: 'green', nameAr: 'أخضر وذهبي', dark: true,
-    bg: Color(0xFF0B1F17), fg: Color(0xFFFDFBF2), card: Color(0xFF12291F), secondary: Color(0xFF163326),
-    mutedFg: Color(0xFF9FB3A5), border: Color(0xFF264A38),
-    accent: Color(0xFFC19A6B), accentSoft: Color(0xFFE8C98A), accentDeep: Color(0xFF8B6B3D), accent2: Color(0xFFC8991A),
-    bgA: Color(0xFF0F2A1F), bgB: Color(0xFF0A1F16), panel: Color(0xFF143025), panel2: Color(0xFF163A2A), bgC: Color(0xFF06150E), hue: -1, sat: 1,
-    onAccent: Color(0xFF0A1F16), images: 'green', tasbih: 'green',
+    bg: Color(0xFF0A2018), fg: Color(0xFFF7F4E8), card: Color(0xFF102A20), secondary: Color(0xFF143328),
+    mutedFg: Color(0xFF9DBFA9), border: Color(0xFF2A5C44),
+    accent: Color(0xFFCBA45E), accentSoft: Color(0xFFE9CE93), accentDeep: Color(0xFF96723F), accent2: Color(0xFFC8991A),
+    bgA: Color(0xFF0E2C20), bgB: Color(0xFF081A13), panel: Color(0xFF123226), panel2: Color(0xFF16412F), bgC: Color(0xFF05110C), hue: -1, sat: 1,
+    onAccent: Color(0xFF07170F), images: 'green', tasbih: 'green',
     paper: Color(0xFF0F2A1F), paperInk: Color(0xFFF1E6C8));
   static const brown = ThemeSpec(
     id: 'brown', nameAr: 'بني', dark: true,
@@ -43,17 +43,17 @@ class NoorTheme {
   static const beige = ThemeSpec(
     id: 'beige', nameAr: 'بيج', dark: false,
     bg: Color(0xFFFDFBF2), fg: Color(0xFF2A1E18), card: Color(0xFFFFFFFF), secondary: Color(0xFFEBE6E0),
-    mutedFg: Color(0xFF756357), border: Color(0xFFE0DBD1),
-    accent: Color(0xFFC29B6B), accentSoft: Color(0xFFB98650), accentDeep: Color(0xFF8B6B3D), accent2: Color(0xFFC8991A),
-    bgA: Color(0xFF1A1208), bgB: Color(0xFF0F0C07), bgC: Color(0xFF0B0806), panel: Color(0xFF2C1E16), panel2: Color(0xFF2A1D0C), hue: 32, sat: 0.55,
+    mutedFg: Color(0xFF6B5748), border: Color(0xFFCBB18A),
+    accent: Color(0xFFB0803F), accentSoft: Color(0xFFC79A5C), accentDeep: Color(0xFF8B6B3D), accent2: Color(0xFFB8893A),
+    bgA: Color(0xFFFBF5EA), bgB: Color(0xFFF6EEDF), bgC: Color(0xFFF0E5D2), panel: Color(0xFFF8F2E6), panel2: Color(0xFFF2E9D8), hue: 32, sat: 0.55,
     onAccent: Color(0xFFFFFFFF), images: 'beige', tasbih: 'beige',
     paper: Color(0xFFFDFBF2), paperInk: Color(0xFF2A1E12));
   static const white = ThemeSpec(
     id: 'white', nameAr: 'أبيض', dark: false,
     bg: Color(0xFFFFFFFF), fg: Color(0xFF14231C), card: Color(0xFFF6F8F7), secondary: Color(0xFFEAF0EC),
-    mutedFg: Color(0xFF5F6F66), border: Color(0xFFDCE4DF),
+    mutedFg: Color(0xFF4F6157), border: Color(0xFFB4C6BB),
     accent: Color(0xFF1F7A56), accentSoft: Color(0xFF2E9A6E), accentDeep: Color(0xFF145C40), accent2: Color(0xFFB8893A),
-    bgA: Color(0xFF14523B), bgB: Color(0xFF0D3A29), bgC: Color(0xFF0A2A1E), hue: -1, sat: 1, panel: Color(0xFF1F6E4F), panel2: Color(0xFF175A40),
+    bgA: Color(0xFFF7FAF8), bgB: Color(0xFFF1F7F3), bgC: Color(0xFFEBF3EE), hue: -1, sat: 1, panel: Color(0xFFF3F8F5), panel2: Color(0xFFEAF2ED),
     onAccent: Color(0xFFFFFFFF), images: 'white', tasbih: 'white',
     paper: Color(0xFFFFFFFF), paperInk: Color(0xFF111111));
   static const gray = ThemeSpec(
@@ -79,6 +79,13 @@ class NoorColors {
   static Color get mutedLight => _t.secondary;
   static Color get mutedFgLight => _t.mutedFg;
   static Color get borderLight => _t.border;
+  // Short aliases: the theme tokens the pages read directly.
+  static Color get bg => _t.bg;
+  static Color get fg => _t.fg;
+  static Color get card => _t.card;
+  static Color get secondary => _t.secondary;
+  static Color get mutedFg => _t.mutedFg;
+  static Color get border => _t.border;
   static const destructiveLight = Color(0xFFEF4343);
   static Color get bgDark => _t.bg;
   static Color get fgDark => _t.fg;

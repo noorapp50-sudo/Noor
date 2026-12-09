@@ -110,7 +110,7 @@ class _QiblaPageState extends State<QiblaPage> {
     final km = _distanceKm(coords.$1, coords.$2);
 
     return Scaffold(
-      backgroundColor: noorPhotoBg(const Color(0xFF0E0A06)),
+      backgroundColor: noorPhotoBg( NoorColors.bgB),
       body: Column(children: [
         SafeArea(
           bottom: false,
@@ -125,15 +125,15 @@ class _QiblaPageState extends State<QiblaPage> {
                     child: Container(
                       width: 40,
                       height: 40,
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x1FC19A6B), border: Border.all(color: const Color(0x66E8C98F))),
-                      child: const Icon(Icons.my_location_rounded, size: 20, color: kGold),
+                      decoration: BoxDecoration(shape: BoxShape.circle, color:  NoorColors.accent.withValues(alpha: 0.12), border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.4))),
+                      child:  Icon(Icons.my_location_rounded, size: 20, color: kGold),
                     ))
                 : null,
           ),
         ),
         Expanded(
           child: _geoLoading && _geoCoords == null
-              ? const Center(child: CircularProgressIndicator(color: kGold))
+              ?  Center(child: CircularProgressIndicator(color: kGold))
               : ListView(
                   padding: const EdgeInsets.fromLTRB(16, 18, 16, 40),
                   children: [
@@ -152,7 +152,7 @@ class _QiblaPageState extends State<QiblaPage> {
   }
 
   Widget _status(bool aligned, bool searching, double q) {
-    final Color c = aligned ? const Color(0xFF4ADE80) : kGold;
+    final Color c = aligned ?  Color(0xFF4ADE80) : kGold;
     final String t = aligned
         ? 'أنت في اتجاه القبلة'
         : searching
@@ -165,7 +165,7 @@ class _QiblaPageState extends State<QiblaPage> {
         color: aligned ? const Color(0x3322C55E) : const Color(0x33120D07),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: c, width: 1.3),
-        boxShadow: aligned ? const [BoxShadow(color: Color(0x6622C55E), blurRadius: 20)] : null,
+        boxShadow: aligned ?  [BoxShadow(color: Color(0x6622C55E), blurRadius: 20)] : null,
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(aligned ? Icons.check_circle_rounded : Icons.screen_rotation_alt_rounded, size: 18, color: c),
@@ -190,7 +190,7 @@ class _QiblaPageState extends State<QiblaPage> {
               width: size,
               height: size,
               decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [
-                BoxShadow(color: (aligned ? const Color(0xFF22C55E) : kGoldDeep).withValues(alpha: 0.35), blurRadius: 60, spreadRadius: 4),
+                BoxShadow(color: (aligned ?  Color(0xFF22C55E) : kGoldDeep).withValues(alpha: 0.35), blurRadius: 60, spreadRadius: 4),
               ]),
             ),
           ),
@@ -233,20 +233,20 @@ class _QiblaPageState extends State<QiblaPage> {
               height: 112,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF3A2C18), Color(0xFF14100A)]),
+                gradient:  LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [NoorColors.secondary, NoorColors.bgA]),
                 border: Border.all(color: kGold, width: 1.6),
-                boxShadow: const [BoxShadow(color: Color(0x88000000), blurRadius: 14, offset: Offset(0, 6))],
+                boxShadow:  [BoxShadow(color: Color(0x88000000), blurRadius: 14, offset: Offset(0, 6))],
               ),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                 goldText('\u202D${_ar(q.round())}°', const TextStyle(fontFamily: 'Amiri', fontSize: 36, fontWeight: FontWeight.bold, height: 1.1)),
-                const Text('من الشمال', style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: kMuted)),
+                 Text('من الشمال', style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: kMuted)),
               ]),
             ),
           ),
           // fixed pointer at the top: the direction you face
           Positioned(
             top: 6,
-            child: Icon(Icons.arrow_drop_down_rounded, size: 44, color: aligned ? const Color(0xFF4ADE80) : kGold),
+            child: Icon(Icons.arrow_drop_down_rounded, size: 44, color: aligned ?  Color(0xFF4ADE80) : kGold),
           ),
         ]),
       ),
@@ -258,9 +258,9 @@ class _QiblaPageState extends State<QiblaPage> {
           child: Column(children: [
             Icon(i, size: 20, color: kGoldDeep),
             const SizedBox(height: 6),
-            Text(v, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 18, fontWeight: FontWeight.w900, color: kGold)),
+            Text(v, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 18, fontWeight: FontWeight.w900, color: kGold)),
             const SizedBox(height: 2),
-            Text(l, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kMuted)),
+            Text(l, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kMuted)),
           ]),
         );
     return Container(
@@ -269,21 +269,21 @@ class _QiblaPageState extends State<QiblaPage> {
       child: Column(children: [
         Row(children: [
           stat('${_ar(km.round())} كم', 'المسافة إلى مكة', Icons.route_rounded),
-          Container(width: 1, height: 52, color: const Color(0x33E8C98F)),
+          Container(width: 1, height: 52, color:  NoorColors.accentSoft.withValues(alpha: 0.2)),
           stat('\u202D${_ar(q.round())}°', 'زاوية القبلة', Icons.explore_rounded),
-          Container(width: 1, height: 52, color: const Color(0x33E8C98F)),
+          Container(width: 1, height: 52, color:  NoorColors.accentSoft.withValues(alpha: 0.2)),
           stat(_heading == null ? '--' : '\u202D${_ar(_heading!.round())}°', 'اتجاهك الآن', Icons.navigation_rounded),
         ]),
         const SizedBox(height: 12),
-        Container(height: 1, color: const Color(0x22E8C98F)),
+        Container(height: 1, color:  NoorColors.accentSoft.withValues(alpha: 0.13)),
         const SizedBox(height: 10),
         Row(children: [
-          const Icon(Icons.location_on_rounded, size: 15, color: kGoldDeep),
+           Icon(Icons.location_on_rounded, size: 15, color: kGoldDeep),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
                 'موقعك: ${_ar(coords.$1.toStringAsFixed(3))}°، ${_ar(coords.$2.toStringAsFixed(3))}°${usingProfile ? '  (من الملف الشخصي، اسمح بالموقع للدقة)' : ''}',
-                style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kMuted)),
+                style:  TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kMuted)),
           ),
         ]),
       ]),
@@ -296,14 +296,14 @@ class _QiblaPageState extends State<QiblaPage> {
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(i, size: 18, color: kGoldDeep),
             const SizedBox(width: 10),
-            Expanded(child: Text(t, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 13, height: 1.7, color: Color(0xFFE3D3B2)))),
+            Expanded(child: Text(t, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 13, height: 1.7, color: NoorColors.mutedFg))),
           ]),
         );
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       decoration: noorCardDeco(),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('لدقة أعلى', style: TextStyle(fontFamily: 'Amiri', fontSize: 19, fontWeight: FontWeight.bold, color: kGold)),
+         Text('لدقة أعلى', style: TextStyle(fontFamily: 'Amiri', fontSize: 19, fontWeight: FontWeight.bold, color: kGold)),
         tip(Icons.gesture_rounded, 'حرّك الهاتف على شكل رقم ٨ في الهواء لمعايرة البوصلة.'),
         tip(Icons.phone_android_rounded, 'ضع الهاتف أفقياً مستوياً أثناء القراءة.'),
         tip(Icons.sensors_off_rounded, 'ابتعد عن المغناطيس والمعادن والأجهزة الكهربائية.'),
@@ -322,24 +322,24 @@ class _DialPainter extends CustomPainter {
     final c = Offset(size.width / 2, size.height / 2);
     final R = size.width / 2;
     final ring = Paint()
-      ..shader = const SweepGradient(colors: [Color(0xFFE8C98F), Color(0xFF7A5A2E), Color(0xFFE8C98F), Color(0xFF7A5A2E), Color(0xFFE8C98F)])
+      ..shader =  SweepGradient(colors: [NoorColors.accentSoft, NoorColors.accentDeep, NoorColors.accentSoft, NoorColors.accentDeep, NoorColors.accentSoft])
           .createShader(Rect.fromCircle(center: c, radius: R))
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3;
     final face = Paint()
-      ..shader = const RadialGradient(colors: [Color(0xFF2A2013), Color(0xFF120D07)], stops: [0.5, 1])
+      ..shader =  RadialGradient(colors: [NoorColors.panel, NoorColors.bgB], stops: [0.5, 1])
           .createShader(Rect.fromCircle(center: c, radius: R));
     canvas.drawCircle(c, R - 2, face);
     canvas.drawCircle(c, R - 2, ring);
     canvas.drawCircle(c, R - 62, Paint()..color = const Color(0x00000000));
-    canvas.drawCircle(c, R - 62, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = const Color(0x55E8C98F));
+    canvas.drawCircle(c, R - 62, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color =  NoorColors.accentSoft.withValues(alpha: 0.33));
     for (var i = 0; i < 72; i++) {
       final a = i * 5 * math.pi / 180;
       final major = i % 18 == 0, mid = i % 6 == 0;
       final len = major ? 16.0 : mid ? 11.0 : 6.0;
       final p = Paint()
         ..strokeWidth = major ? 2.4 : 1.2
-        ..color = major ? const Color(0xFFE8C98F) : const Color(0x88C19A6B);
+        ..color = major ?  NoorColors.accentSoft :  NoorColors.accent.withValues(alpha: 0.53);
       final o = Offset(c.dx + (R - 8) * math.sin(a), c.dy - (R - 8) * math.cos(a));
       final n = Offset(c.dx + (R - 8 - len) * math.sin(a), c.dy - (R - 8 - len) * math.cos(a));
       canvas.drawLine(o, n, p);
@@ -348,7 +348,7 @@ class _DialPainter extends CustomPainter {
     labels.forEach((deg, t) {
       final a = deg * math.pi / 180;
       final tp = TextPainter(
-        text: TextSpan(text: t, style: TextStyle(fontFamily: 'Tajawal', fontSize: 15, fontWeight: FontWeight.w900, color: deg == 0 ? const Color(0xFFFF6B5A) : const Color(0xFFE8C98F))),
+        text: TextSpan(text: t, style: TextStyle(fontFamily: 'Tajawal', fontSize: 15, fontWeight: FontWeight.w900, color: deg == 0 ?  NoorColors.border :  NoorColors.accentSoft)),
         textDirection: TextDirection.rtl,
       )..layout();
       canvas.save();
@@ -426,17 +426,17 @@ class _CompassFacePainter extends CustomPainter {
     const cx = 150.0, cy = 150.0;
     const outerR = 144.0, decorBandR = 132.0, tickOuterR = 124.0, labelR = 110.0;
     Offset c = Offset(cx * s, cy * s);
-    const gold = Color(0xFFC8991A);
+    final gold = NoorColors.accent2;
 
     // Background
     final bgPaint = Paint()
       ..shader = RadialGradient(
         center: const Alignment(0, -0.16),
         radius: 0.65,
-        colors: const [
-          Color(0xFF1D2E1A),
-          Color(0xFF111C0F),
-          Color(0xFF080E07)
+        colors:  [
+          NoorColors.card,
+          NoorColors.bg,
+          NoorColors.bgC
         ],
         stops: const [0, 0.6, 1],
       ).createShader(Rect.fromCircle(center: c, radius: outerR * s));
@@ -447,7 +447,7 @@ class _CompassFacePainter extends CustomPainter {
         c,
         outerR * s,
         Paint()
-          ..color = const Color(0xFFB8860B).withValues(alpha: 0.22)
+          ..color =  NoorColors.accent2.withValues(alpha: 0.22)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 24 * s);
     canvas.drawCircle(
@@ -468,7 +468,7 @@ class _CompassFacePainter extends CustomPainter {
         c,
         decorBandR * s,
         Paint()
-          ..color = const Color(0xFFE8C060).withValues(alpha: 0.35)
+          ..color =  NoorColors.mutedFg.withValues(alpha: 0.35)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 0.6 * s);
 
@@ -488,7 +488,7 @@ class _CompassFacePainter extends CustomPainter {
         canvas.restore();
       } else {
         canvas.drawCircle(Offset(x * s, y * s), 2.8 * s,
-            Paint()..color = const Color(0xFF8B6010).withValues(alpha: 0.7));
+            Paint()..color =  NoorColors.border.withValues(alpha: 0.7));
       }
     }
     for (var i = 0; i < 24; i++) {
@@ -515,10 +515,10 @@ class _CompassFacePainter extends CustomPainter {
               (cy - innerR * math.cos(rad)) * s),
           Paint()
             ..color = isMajor
-                ? const Color(0xFFD4A820)
+                ?  NoorColors.accent2
                 : isMed
-                    ? const Color(0xFF9A7828).withValues(alpha: 0.75)
-                    : const Color(0xFF5A4010).withValues(alpha: 0.4)
+                    ?  NoorColors.accentDeep.withValues(alpha: 0.75)
+                    :  NoorColors.border.withValues(alpha: 0.4)
             ..strokeWidth =
                 (isMajor ? 2.4 : isMed ? 1.3 : 0.7) * s);
     }
@@ -547,7 +547,7 @@ class _CompassFacePainter extends CustomPainter {
     // Inner circle
     final innerPaint = Paint()
       ..shader = RadialGradient(
-        colors: const [Color(0xFF1E2E1B), Color(0xFF0E1A0C)],
+        colors:  [NoorColors.card, NoorColors.bg],
       ).createShader(Rect.fromCircle(center: c, radius: 98 * s));
     canvas.drawCircle(c, 98 * s, innerPaint);
     canvas.drawCircle(
@@ -561,7 +561,7 @@ class _CompassFacePainter extends CustomPainter {
         c,
         96 * s,
         Paint()
-          ..color = const Color(0xFFE8C060).withValues(alpha: 0.2)
+          ..color =  NoorColors.mutedFg.withValues(alpha: 0.2)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 0.4 * s);
 
@@ -578,12 +578,12 @@ class _CompassFacePainter extends CustomPainter {
             ..strokeWidth = sw * s);
     }
 
-    star(88, 24, 4, 0, const Color(0xFF2B4228),
-        const Color(0xFF9A7820), 1, 0.95);
-    star(62, 20, 4, 45, const Color(0xFF223520),
-        const Color(0xFF7A5810), 0.8, 0.85);
-    star(44, 15, 8, 22.5, const Color(0xFF1B2A18),
-        const Color(0xFF5A4010), 0.6, 0.7);
+    star(88, 24, 4, 0,  NoorColors.border,
+         NoorColors.border, 1, 0.95);
+    star(62, 20, 4, 45,  NoorColors.secondary,
+         NoorColors.border, 0.8, 0.85);
+    star(44, 15, 8, 22.5,  NoorColors.card,
+         NoorColors.border, 0.6, 0.7);
 
     // Cardinal labels ش ق ج غ
     void label(String t, double dx, double dy, Color color, double fs,
@@ -603,7 +603,7 @@ class _CompassFacePainter extends CustomPainter {
     }
 
     label('ش', 0, -68,
-        isAligned ? const Color(0xFF4ADE80) : const Color(0xFFE8C060), 11, 1);
+        isAligned ?  Color(0xFF4ADE80) :  NoorColors.mutedFg, 11, 1);
     label('ق', 68, 0, gold, 9);
     label('ج', 0, 68, gold, 9);
     label('غ', -68, 0, gold, 9);
@@ -613,7 +613,7 @@ class _CompassFacePainter extends CustomPainter {
         c,
         25 * s,
         Paint()
-          ..color = const Color(0xFF141E12).withValues(alpha: 0.8));
+          ..color =  NoorColors.bg.withValues(alpha: 0.8));
     canvas.drawCircle(
         c,
         25 * s,
@@ -625,10 +625,10 @@ class _CompassFacePainter extends CustomPainter {
         c,
         19 * s,
         Paint()
-          ..color = const Color(0xFF0E160C).withValues(alpha: 0.7));
+          ..color =  NoorColors.bgB.withValues(alpha: 0.7));
     canvas.drawPath(
         _starPath(cx * s, cy * s, 15 * s, 7 * s, 8),
-        Paint()..color = const Color(0xFF1D2E1A).withValues(alpha: 0.6));
+        Paint()..color =  NoorColors.card.withValues(alpha: 0.6));
 
     // Aligned glow rings
     if (isAligned) {
@@ -684,17 +684,17 @@ class _NeedlePainter extends CustomPainter {
             end: Alignment.bottomCenter,
             colors: [
               const Color(0xFF22C55E).withValues(alpha: 0.5),
-              const Color(0xFF166534).withValues(alpha: 0.4),
+               NoorColors.border.withValues(alpha: 0.4),
             ],
           ).createShader(Rect.fromLTWH(0, 110 * sy, size.width, 106 * sy)));
     // North half
     canvas.drawPath(
         poly([(40, 4), (58, 106), (40, 112), (22, 106)]),
         Paint()
-          ..shader = const LinearGradient(
+          ..shader =  LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFA7F3D0), Color(0xF24ADE80), Color(0x9922C55E)],
+            colors: [NoorColors.accentSoft, Color(0xF24ADE80), Color(0x9922C55E)],
             stops: [0, 0.4, 1],
           ).createShader(Rect.fromLTWH(0, 0, size.width, 112 * sy))
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3));
@@ -708,7 +708,7 @@ class _NeedlePainter extends CustomPainter {
         Paint()..color = northColor.withValues(alpha: 0.55));
     // Hub
     canvas.drawCircle(o(40, 110), 6 * sx,
-        Paint()..color = const Color(0xFF0D150D).withValues(alpha: 0.9));
+        Paint()..color =  NoorColors.bgB.withValues(alpha: 0.9));
     canvas.drawCircle(
         o(40, 110),
         6 * sx,

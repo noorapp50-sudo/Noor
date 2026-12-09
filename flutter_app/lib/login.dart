@@ -1,14 +1,15 @@
+import 'theme.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'state.dart';
 
-const _ink = Color(0xFF3D2007);
-const _brown = Color(0xFF7A4F28);
+final _ink = NoorColors.panel2;
+final _brown = NoorColors.border;
 const _line = Color(0x338B6340);
-const _goldBtn = LinearGradient(
+final _goldBtn = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFFF1D9A0), Color(0xFFD4AA7D), Color(0xFFB8894F)],
+  colors: [NoorColors.accentSoft, NoorColors.border, NoorColors.border],
 );
 
 /// Onboarding: step 1 name + gender, step 2 governorate.
@@ -54,11 +55,11 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       body: Container(
-        decoration: const BoxDecoration(
+        decoration:  BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment(-0.6, -1),
             end: Alignment(0.6, 1),
-            colors: [Color(0xFFF8EDD8), Color(0xFFEAD9B5), Color(0xFFF5ECD0)],
+            colors: [NoorColors.fg, NoorColors.mutedFg, NoorColors.fg],
             stops: [0.0, 0.5, 1.0],
           ),
         ),
@@ -77,8 +78,8 @@ class _LoginScreenState extends State<LoginScreen> {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           gradient: RadialGradient(colors: [
-            const Color(0xFFFFF6DC).withValues(alpha: 0.95),
-            const Color(0xFFEBD3A0).withValues(alpha: 0.35),
+             NoorColors.fg.withValues(alpha: 0.95),
+             NoorColors.accentSoft.withValues(alpha: 0.35),
             const Color(0x00EBD3A0),
           ], stops: const [0.0, 0.62, 1.0]),
         ),
@@ -87,12 +88,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _title() => Column(children: [
         ShaderMask(
-          shaderCallback: (r) => const LinearGradient(
+          shaderCallback: (r) =>  LinearGradient(
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
-            colors: [Color(0xFFC9A064), Color(0xFFA07840), Color(0xFF8A6330)],
+            colors: [NoorColors.accent, NoorColors.accentDeep, NoorColors.accentDeep],
           ).createShader(r),
-          child: const Padding(
+          child:  Padding(
             padding: EdgeInsets.symmetric(vertical: 14, horizontal: 8),
             child: Text('نُور',
                 style: TextStyle(
@@ -102,8 +103,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     color: Colors.white)),
           ),
         ),
-        const Text('رفيقك الإسلامي الشامل',
-            style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, letterSpacing: 2, color: Color(0xFF9B7043))),
+         Text('رفيقك الإسلامي الشامل',
+            style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, letterSpacing: 2, color: NoorColors.accentDeep)),
       ]);
 
   Widget _dots(int active) => Row(
@@ -117,7 +118,7 @@ class _LoginScreenState extends State<LoginScreen> {
               height: 8,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
-                color: i == active ? const Color(0xFFC19A6B) : const Color(0x338B6340),
+                color: i == active ?  NoorColors.accent : const Color(0x338B6340),
               ),
             ),
         ],
@@ -136,15 +137,15 @@ class _LoginScreenState extends State<LoginScreen> {
           decoration: BoxDecoration(
             gradient: _goldBtn,
             borderRadius: BorderRadius.circular(16),
-            boxShadow: const [BoxShadow(color: Color(0x59C19A6B), blurRadius: 22, offset: Offset(0, 6))],
+            boxShadow:  [BoxShadow(color: NoorColors.accent.withValues(alpha: 0.35), blurRadius: 22, offset: Offset(0, 6))],
           ),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             Text(label,
-                style: const TextStyle(
-                    fontFamily: 'Tajawal', fontWeight: FontWeight.w800, fontSize: 17, color: Color(0xFF2A1A08))),
+                style:  TextStyle(
+                    fontFamily: 'Tajawal', fontWeight: FontWeight.w800, fontSize: 17, color: NoorColors.onAccent)),
             if (icon != null) ...[
               const SizedBox(width: 8),
-              Icon(icon, size: 20, color: const Color(0xFF2A1A08)),
+              Icon(icon, size: 20, color:  NoorColors.panel2),
             ],
           ]),
         ),
@@ -180,13 +181,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 color: Colors.white.withValues(alpha: 0.82),
                 borderRadius: BorderRadius.circular(26),
                 border: Border.all(color: _line, width: 1.5),
-                boxShadow: const [BoxShadow(color: Color(0x1F5D3010), blurRadius: 24, offset: Offset(0, 8))],
+                boxShadow:  [BoxShadow(color: Color(0x1F5D3010), blurRadius: 24, offset: Offset(0, 8))],
               ),
               child: Column(children: [
-                const Text('أهلاً بك في نور',
+                 Text('أهلاً بك في نور',
                     style: TextStyle(fontFamily: 'Tajawal', fontSize: 21, fontWeight: FontWeight.w800, color: _ink)),
                 const SizedBox(height: 4),
-                const Text('عرّفنا بنفسك عشان نجهّز تطبيقك',
+                 Text('عرّفنا بنفسك عشان نجهّز تطبيقك',
                     style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, color: _brown)),
                 const SizedBox(height: 18),
                 Row(children: [
@@ -221,15 +222,15 @@ class _LoginScreenState extends State<LoginScreen> {
         padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
         decoration: BoxDecoration(
           gradient: sel
-              ? const LinearGradient(
+              ?  LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0xFFF6E3B4), Color(0xFFD9B27C)])
+                  colors: [NoorColors.fg, NoorColors.accentSoft])
               : null,
           color: sel ? null : Colors.white.withValues(alpha: 0.7),
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: sel ? const Color(0xFFB8894F) : _line, width: sel ? 2 : 1.5),
-          boxShadow: sel ? const [BoxShadow(color: Color(0x40C19A6B), blurRadius: 14, offset: Offset(0, 4))] : null,
+          border: Border.all(color: sel ?  NoorColors.border : _line, width: sel ? 2 : 1.5),
+          boxShadow: sel ?  [BoxShadow(color: NoorColors.accent.withValues(alpha: 0.25), blurRadius: 14, offset: Offset(0, 4))] : null,
         ),
         child: Column(children: [
           SizedBox(
@@ -246,7 +247,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   fontFamily: 'Tajawal',
                   fontWeight: FontWeight.w800,
                   fontSize: 16,
-                  color: sel ? const Color(0xFF2A1A08) : _brown)),
+                  color: sel ?  NoorColors.panel2 : _brown)),
         ]),
       ),
     );
@@ -254,18 +255,18 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _nameField() => Container(
         decoration: BoxDecoration(
-          color: const Color(0xFFFFFCF4),
+          color:  NoorColors.fg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xB3C19A6B), width: 1.5),
+          border: Border.all(color:  NoorColors.accent.withValues(alpha: 0.7), width: 1.5),
         ),
         child: Row(children: [
           const SizedBox(width: 14),
-          const Icon(Icons.person_outline_rounded, color: Color(0xFFC19A6B), size: 22),
+           Icon(Icons.person_outline_rounded, color: NoorColors.accent, size: 22),
           Expanded(
             child: TextField(
               controller: _nameCtrl,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontFamily: 'Tajawal', fontSize: 17, fontWeight: FontWeight.w600, color: _ink),
+              style:  TextStyle(fontFamily: 'Tajawal', fontSize: 17, fontWeight: FontWeight.w600, color: _ink),
               decoration: InputDecoration(
                 hintText: 'اكتب اسمك',
                 hintStyle: TextStyle(fontFamily: 'Tajawal', color: _brown.withValues(alpha: 0.5)),
@@ -292,7 +293,7 @@ class _LoginScreenState extends State<LoginScreen> {
         child: Row(children: [
           IconButton(
             onPressed: () => setState(() => _step = 'name'),
-            icon: const Icon(Icons.arrow_forward_rounded, color: _brown),
+            icon:  Icon(Icons.arrow_forward_rounded, color: _brown),
           ),
           Expanded(child: _dots(1)),
           const SizedBox(width: 48),
@@ -304,25 +305,25 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
       const SizedBox(height: 4),
       Text(n.isEmpty ? 'اختار محافظتك' : 'أهلاً يا $n',
-          style: const TextStyle(fontFamily: 'Tajawal', fontSize: 20, fontWeight: FontWeight.w800, color: _ink)),
+          style:  TextStyle(fontFamily: 'Tajawal', fontSize: 20, fontWeight: FontWeight.w800, color: _ink)),
       const SizedBox(height: 2),
-      const Text('اختار محافظتك عشان نحسب مواقيت الصلاة صح',
+       Text('اختار محافظتك عشان نحسب مواقيت الصلاة صح',
           style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, color: _brown)),
       Padding(
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 8),
         child: Container(
           decoration: BoxDecoration(
-            color: const Color(0xFFFFFCF4),
+            color:  NoorColors.fg,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: _line, width: 1.5),
           ),
           child: TextField(
             onChanged: (v) => setState(() => _q = v.trim()),
-            style: const TextStyle(fontFamily: 'Tajawal', fontSize: 15, color: _ink),
+            style:  TextStyle(fontFamily: 'Tajawal', fontSize: 15, color: _ink),
             decoration: InputDecoration(
               hintText: 'ابحث عن محافظتك',
               hintStyle: TextStyle(fontFamily: 'Tajawal', color: _brown.withValues(alpha: 0.5)),
-              prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFFC19A6B)),
+              prefixIcon:  Icon(Icons.search_rounded, color: NoorColors.accent),
               border: InputBorder.none,
               contentPadding: const EdgeInsets.symmetric(vertical: 13),
             ),
@@ -331,7 +332,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
       Expanded(
         child: list.isEmpty
-            ? const Center(
+            ?  Center(
                 child: Text('مفيش محافظة بالاسم ده', style: TextStyle(fontFamily: 'Tajawal', color: _brown)))
             : GridView.builder(
                 padding: const EdgeInsets.fromLTRB(18, 4, 18, 20),
@@ -349,10 +350,10 @@ class _LoginScreenState extends State<LoginScreen> {
       onTap: () => _finish(gov),
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFFFFFCF4),
+          color:  NoorColors.fg,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: _line, width: 1.5),
-          boxShadow: const [BoxShadow(color: Color(0x1A5D3010), blurRadius: 10, offset: Offset(0, 3))],
+          boxShadow:  [BoxShadow(color: Color(0x1A5D3010), blurRadius: 10, offset: Offset(0, 3))],
         ),
         padding: const EdgeInsets.fromLTRB(7, 7, 7, 6),
         child: Column(children: [
@@ -361,13 +362,13 @@ class _LoginScreenState extends State<LoginScreen> {
               width: double.infinity,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(11),
-                border: Border.all(color: const Color(0x66C19A6B), width: 1),
+                border: Border.all(color:  NoorColors.accent.withValues(alpha: 0.4), width: 1),
                 color: const Color(0x148B6340),
               ),
               clipBehavior: Clip.antiAlias,
               child: Image.asset(gov.flag,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const Icon(Icons.location_city_rounded, color: _brown)),
+                  errorBuilder: (_, __, ___) =>  Icon(Icons.location_city_rounded, color: _brown)),
             ),
           ),
           const SizedBox(height: 6),
@@ -375,7 +376,7 @@ class _LoginScreenState extends State<LoginScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, fontWeight: FontWeight.w800, color: _ink)),
+              style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, fontWeight: FontWeight.w800, color: _ink)),
         ]),
       ),
     );

@@ -118,7 +118,7 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
         .allMatches(css)
         .map((e) => Color(0xFF000000 + int.parse(e.group(1)!, radix: 16)))
         .toList();
-    return m.length >= 2 ? m : [const Color(0xFF1B4332), const Color(0xFF0D2B1E)];
+    return m.length >= 2 ? m : [ NoorColors.border,  NoorColors.card];
   }
 
   @override
@@ -130,7 +130,7 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
     final sel = _selected;
 
     return Scaffold(
-      backgroundColor: noorPhotoBg(const Color(0xFF14100A)),
+      backgroundColor: noorPhotoBg( NoorColors.bgA),
       body: SafeArea(
         bottom: false,
         // Same rule as التاريخ الإسلامي: one continuous page, the prophet row
@@ -169,12 +169,12 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
                         clipBehavior: Clip.antiAlias,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(kEraCardRadius),
-                          boxShadow: [if (active) const BoxShadow(color: Color(0x66C19A6B), blurRadius: 16)],
+                          boxShadow: [if (active)  BoxShadow(color: NoorColors.accent.withValues(alpha: 0.4), blurRadius: 16)],
                         ),
                         foregroundDecoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(kEraCardRadius),
                           border: Border.all(
-                              color: active ? kGold : const Color(0x55E8C98F),
+                              color: active ? kGold :  NoorColors.accentSoft.withValues(alpha: 0.33),
                               width: kEraCardBorder),
                         ),
                         child: Stack(fit: StackFit.expand, children: [
@@ -212,7 +212,7 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
                                   Text(p['title'] as String,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style:  TextStyle(
                                           fontFamily: 'Tajawal', fontSize: 10.5, color: kMuted)),
                                 ]),
                           ),
@@ -230,19 +230,19 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
                   child: Container(
                     height: 150,
                     decoration: BoxDecoration(
-                        border: Border.all(color: const Color(0x66E8C98F)),
+                        border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.4)),
                         borderRadius: BorderRadius.circular(kEraCardRadius + 6)),
                     child: Stack(fit: StackFit.expand, children: [
                       if (_events.length > 1)
                         Image.asset('assets/images/stories/${_img(_events[1])}.webp',
                             fit: BoxFit.cover,
                             errorBuilder: (_, __, ___) => const SizedBox()),
-                      const DecoratedBox(
+                       DecoratedBox(
                           decoration: BoxDecoration(
                               gradient: LinearGradient(
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
-                                  colors: [Color(0x33000000), Color(0xE6120D07)]))),
+                                  colors: [Color(0x33000000), NoorColors.card.withValues(alpha: 0.9)]))),
                       Padding(
                         padding: const EdgeInsets.all(14),
                         child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -253,7 +253,7 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
                                 goldChip('${_ar(_read.length)} / ${_ar(_events.length)} مقروءة'),
                                 const SizedBox(height: 6),
                                 Text('ذُكر في القرآن ${_ar((sel['quranCount'] as num).toInt())} مرة',
-                                    style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kCream)),
+                                    style:  TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kCream)),
                               ]),
                           const Spacer(),
                           Column(
@@ -261,14 +261,14 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
                                 Text('${sel['name']}  عليه السلام',
-                                    style: const TextStyle(
+                                    style:  TextStyle(
                                         fontFamily: 'Amiri',
                                         fontSize: 28,
                                         fontWeight: FontWeight.bold,
                                         color: kGold,
                                         shadows: [Shadow(color: Colors.black87, blurRadius: 10)])),
                                 Text(sel['title'] as String,
-                                    style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: kCream)),
+                                    style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: kCream)),
                                 const SizedBox(height: 6),
                                 InkWell(
                                   onTap: () => _open(_events.length > 1 ? 1 : 0),
@@ -276,18 +276,18 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                                     decoration: BoxDecoration(
-                                        gradient: const LinearGradient(
-                                            colors: [Color(0xFFF1D9A0), Color(0xFFB98A4E)]),
+                                        gradient:  LinearGradient(
+                                            colors: [NoorColors.accentSoft, NoorColors.border]),
                                         borderRadius: BorderRadius.circular(18)),
-                                    child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                                      Icon(Icons.play_arrow_rounded, size: 18, color: Color(0xFF1A140C)),
+                                    child:  Row(mainAxisSize: MainAxisSize.min, children: [
+                                      Icon(Icons.play_arrow_rounded, size: 18, color: NoorColors.bgA),
                                       SizedBox(width: 4),
                                       Text('ابدأ القصة',
                                           style: TextStyle(
                                               fontFamily: 'Tajawal',
                                               fontSize: 12.5,
                                               fontWeight: FontWeight.w800,
-                                              color: Color(0xFF1A140C))),
+                                              color: NoorColors.bgA)),
                                     ]),
                                   ),
                                 ),
@@ -303,11 +303,11 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
               child: noorSearch('ابحث في القصة...', (v) => setState(() => _search = v)),
             ),
             if (_loading || _metaLoading)
-              const Padding(
+               Padding(
                   padding: EdgeInsets.symmetric(vertical: 60),
                   child: Center(child: CircularProgressIndicator(color: kGold)))
             else if (filtered.isEmpty)
-              const Padding(
+               Padding(
                   padding: EdgeInsets.symmetric(vertical: 60),
                   child: Center(
                       child: Text('لا توجد نتائج',
@@ -324,7 +324,7 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
                       child: _eventCard(filtered[i]),
                     ),
                   const SizedBox(height: 14),
-                  const Text(_dhikr,
+                   Text(_dhikr,
                       textAlign: TextAlign.center,
                       style: TextStyle(fontFamily: 'Amiri', fontSize: 15, height: 2, color: kMuted)),
                 ]),
@@ -354,14 +354,14 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
                 Text(item['title'] as String,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontFamily: 'Tajawal', fontSize: 15, fontWeight: FontWeight.w800, height: 1.4, color: kCream)),
+                    style:  TextStyle(fontFamily: 'Tajawal', fontSize: 15, fontWeight: FontWeight.w800, height: 1.4, color: kCream)),
                 if (text.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 5),
                     child: Text(text,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12, height: 1.6, color: kMuted)),
+                        style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12, height: 1.6, color: kMuted)),
                   ),
               ]),
             ),
@@ -369,16 +369,16 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
           SizedBox(
             width: 124,
             child: Stack(fit: StackFit.expand, children: [
-              Image.asset('assets/images/stories/${_img(item)}.webp', fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF2A2013))),
-              const DecoratedBox(
-                  decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.centerRight, end: Alignment.centerLeft, colors: [Color(0x00000000), Color(0xCC1A140C)]))),
+              Image.asset('assets/images/stories/${_img(item)}.webp', fit: BoxFit.cover, errorBuilder: (_, __, ___) =>  ColoredBox(color: NoorColors.panel)),
+               DecoratedBox(
+                  decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.centerRight, end: Alignment.centerLeft, colors: [Color(0x00000000), NoorColors.card.withValues(alpha: 0.8)]))),
               Positioned(
                 bottom: 8,
                 left: 8,
                 child: Container(
                   width: 30,
                   height: 30,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xCC120D07), border: Border.all(color: kGold)),
+                  decoration: BoxDecoration(shape: BoxShape.circle, color:  NoorColors.card.withValues(alpha: 0.8), border: Border.all(color: kGold)),
                   child: Icon(read ? Icons.check_rounded : ((item['id'] as num).toInt() == 1 ? Icons.article_rounded : Icons.play_arrow_rounded), size: 18, color: kGold),
                 ),
               ),

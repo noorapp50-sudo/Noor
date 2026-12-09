@@ -14,7 +14,7 @@ class _Step {
   final String? note;
   final int? repetitions;
   final Color color;
-  const _Step(this.title, this.position, this.arabic, this.transliteration,
+   _Step(this.title, this.position, this.arabic, this.transliteration,
       this.meaning, this.img, this.color,
       {this.note, this.repetitions});
 }
@@ -24,7 +24,7 @@ class _Prayer {
   final int rakaas;
   final Color color;
   final Widget Function(double size) icon;
-  const _Prayer(this.name, this.rakaas, this.color, this.icon);
+   _Prayer(this.name, this.rakaas, this.color, this.icon);
 }
 
 Widget _prayIcon(_PrayerGlyph g, double size) => CustomPaint(
@@ -217,9 +217,9 @@ class _HandsPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / 80;
-    final skin = Paint()..color = const Color(0xFFE8C9A0);
+    final skin = Paint()..color =  NoorColors.accentSoft;
     final outline = Paint()
-      ..color = const Color(0xFFC8A070)
+      ..color =  NoorColors.accent
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5 * s;
     Rect rc(double x, double y, double w, double h) =>
@@ -243,7 +243,7 @@ class _HandsPainter extends CustomPainter {
       canvas.drawPath(
           thumb,
           Paint()
-            ..color = const Color(0xFFC8A070)
+            ..color =  NoorColors.accent
             ..style = PaintingStyle.stroke
             ..strokeWidth = 4 * s
             ..strokeCap = StrokeCap.round);
@@ -255,7 +255,7 @@ class _HandsPainter extends CustomPainter {
         canvas.drawPath(
             p,
             Paint()
-              ..color = const Color(0xFFC8A070)
+              ..color =  NoorColors.accent
               ..style = PaintingStyle.stroke
               ..strokeWidth = 3 * s
               ..strokeCap = StrokeCap.round);
@@ -265,14 +265,14 @@ class _HandsPainter extends CustomPainter {
           Offset(28 * s, 38 * s),
           Offset(14 * s, 18 * s),
           Paint()
-            ..color = const Color(0xFFE8C9A0)
+            ..color =  NoorColors.accentSoft
             ..strokeWidth = 9 * s
             ..strokeCap = StrokeCap.round);
       canvas.drawLine(
           Offset(28 * s, 38 * s),
           Offset(14 * s, 18 * s),
           Paint()
-            ..color = const Color(0xFFC8A070)
+            ..color =  NoorColors.accent
             ..strokeWidth = 1.5 * s
             ..strokeCap = StrokeCap.round);
       canvas.drawCircle(Offset(13 * s, 17 * s), 4.5 * s, skin);
@@ -291,7 +291,7 @@ class _HandsPainter extends CustomPainter {
       canvas.drawPath(
           thumb,
           Paint()
-            ..color = const Color(0xFFC8A070)
+            ..color =  NoorColors.accent
             ..style = PaintingStyle.stroke
             ..strokeWidth = 4 * s
             ..strokeCap = StrokeCap.round);
@@ -303,10 +303,10 @@ class _HandsPainter extends CustomPainter {
 }
 
 class _LearnPrayerPageState extends State<LearnPrayerPage> {
-  static const _steps = <_Step>[
+  static final _steps = <_Step>[
     _Step('النية', 'قيام', 'نويتُ أن أصلي', 'Nawaytu an uṣallī',
         'أنوي الصلاة بقلبك — ولا تُلفظ النية',
-        'assets/images/prayer/step-01-niyyah.webp', Color(0xFF2D6A4F),
+        'assets/images/prayer/step-01-niyyah.webp', NoorColors.border,
         note: 'النية محلها القلب فقط، ولا يشترط التلفظ بها'),
     _Step('تكبيرة الإحرام', 'قيام — يرفع يديه', 'اللَّهُ أَكْبَرُ',
         'Allāhu Akbar', 'الله أكبر',
@@ -318,7 +318,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
         'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، وَتَبَارَكَ اسْمُكَ، وَتَعَالَى جَدُّكَ، وَلَا إِلَهَ غَيْرُكَ',
         'Subḥānaka Allāhumma wa biḥamdik, wa tabāraka ismuk, wa taʿālā jadduk, wa lā ilāha ghayruk',
         'سبحانك اللهم وبحمدك، وتبارك اسمك، وتعالى جدك، ولا إله غيرك',
-        'assets/images/prayer/step-03-istiftah.webp', Color(0xFF4A2A7A),
+        'assets/images/prayer/step-03-istiftah.webp', NoorColors.border,
         note: 'دعاء مستحب في أول كل صلاة — يُقرأ في السر'),
     _Step(
         'التعوذ والبسملة',
@@ -326,7 +326,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
         'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ ۝ بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
         'Aʿūdhu billāhi min ash-shayṭān ir-rajīm · Bismillāh ir-Raḥmān ir-Raḥīm',
         'أعوذ بالله من الشيطان الرجيم — بسم الله الرحمن الرحيم',
-        'assets/images/prayer/step-04-basmala.webp', Color(0xFF7A3A1E),
+        'assets/images/prayer/step-04-basmala.webp', NoorColors.border,
         note: 'يُقرأ سراً في الصلاة الجهرية وسراً في السرية'),
     _Step(
         'قراءة الفاتحة',
@@ -334,7 +334,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
         'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ ۝ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ۝ مَٰلِكِ يَوْمِ ٱلدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ ۝ صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ',
         'Al-ḥamdu lillāhi rabb il-ʿālamīn...',
         'سورة الفاتحة كاملة — ركن من أركان الصلاة',
-        'assets/images/prayer/step-05-fatiha.webp', Color(0xFF2D6A4F),
+        'assets/images/prayer/step-05-fatiha.webp', NoorColors.border,
         note: 'لا صلاة لمن لم يقرأ بفاتحة الكتاب — ثم يقول: آمين'),
     _Step(
         'قراءة سورة قصيرة',
@@ -342,11 +342,11 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
         'قُلْ هُوَ ٱللَّهُ أَحَدٌ ۝ ٱللَّهُ ٱلصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌ',
         'Qul huwa Allāhu aḥad...',
         'سورة الإخلاص — مثال على السورة القصيرة',
-        'assets/images/prayer/step-06-surah.webp', Color(0xFF5C3A7A),
+        'assets/images/prayer/step-06-surah.webp', NoorColors.border,
         note: 'في الركعة الأولى والثانية فقط — يمكن قراءة أي سورة'),
     _Step('الركوع', 'ركوع — ركن', 'سُبْحَانَ رَبِّيَ الْعَظِيمِ',
         'Subḥāna Rabbiya al-ʿAẓīm', 'سبحان ربي العظيم',
-        'assets/images/prayer/step-07-ruku.webp', Color(0xFF1A5C5C),
+        'assets/images/prayer/step-07-ruku.webp', NoorColors.border,
         note: 'يكبّر عند الانحناء، ويضع يديه على ركبتيه، وتستوي ظهره',
         repetitions: 3),
     _Step(
@@ -355,7 +355,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
         'سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ ۝ رَبَّنَا وَلَكَ الْحَمْدُ، حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ',
         'Samiʿa Allāhu liman ḥamidah · Rabbanā wa laka al-ḥamd',
         'سمع الله لمن حمده — ربنا ولك الحمد',
-        'assets/images/prayer/step-08-itidal.webp', Color(0xFF6B3A0F),
+        'assets/images/prayer/step-08-itidal.webp', NoorColors.border,
         note: 'يرفع من الركوع قائلاً «سمع الله لمن حمده» ثم يكمل الدعاء'),
     _Step('السجدة الأولى', 'سجود — ركن', 'سُبْحَانَ رَبِّيَ الْأَعْلَى',
         'Subḥāna Rabbiya al-Aʿlā', 'سبحان ربي الأعلى',
@@ -364,7 +364,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
         repetitions: 3),
     _Step('الجلوس بين السجدتين', 'جلوس', 'رَبِّ اغْفِرْ لِي، رَبِّ اغْفِرْ لِي',
         'Rabb ighfir lī, Rabb ighfir lī', 'ربِّ اغفر لي',
-        'assets/images/prayer/step-10-julus.webp', Color(0xFF7A3A1E),
+        'assets/images/prayer/step-10-julus.webp', NoorColors.border,
         note: 'يجلس مفترشاً بين السجدتين ثم يسجد مرة ثانية'),
     _Step('السجدة الثانية', 'سجود — ركن', 'سُبْحَانَ رَبِّيَ الْأَعْلَى',
         'Subḥāna Rabbiya al-Aʿlā', 'سبحان ربي الأعلى',
@@ -377,7 +377,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
         'التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',
         'At-taḥiyyātu lillāh waṣ-ṣalawātu waṭ-ṭayyibāt...',
         'التحيات لله — يُرفع السبّابة عند الشهادة',
-        'assets/images/prayer/step-12-tashahhud.webp', Color(0xFF1E4D2B),
+        'assets/images/prayer/step-12-tashahhud.webp', NoorColors.border,
         note: 'في آخر ركعة يجلس جلسةً للتشهد ثم يُكمل الصلاة الإبراهيمية'),
     _Step(
         'الصلاة الإبراهيمية',
@@ -385,24 +385,24 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
         'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ',
         'Allāhumma ṣalli ʿalā Muḥammad wa ʿalā āli Muḥammad...',
         'اللهم صلِّ على محمد وعلى آل محمد',
-        'assets/images/prayer/step-13-salawat.webp', Color(0xFF0F3D2E),
+        'assets/images/prayer/step-13-salawat.webp', NoorColors.secondary,
         note: 'ثم يتعوذ ويدعو بما شاء قبل التسليم'),
     _Step('التسليم', 'جلوس — ركن', 'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ',
         'As-salāmu ʿalaykum wa raḥmatullāh', 'السلام عليكم ورحمة الله',
-        'assets/images/prayer/step-14-tasleem.webp', Color(0xFF4A1E2A),
+        'assets/images/prayer/step-14-tasleem.webp', NoorColors.border,
         note: 'يلتفت يميناً ثم يساراً — وبهذا تنتهي الصلاة'),
   ];
 
   late final List<_Prayer> _prayers = [
-    _Prayer('الفجر', 2, const Color(0xFF1E3A5C),
+    _Prayer('الفجر', 2,  NoorColors.border,
         (sz) => _prayIcon(_PrayerGlyph.fajr, sz)),
-    _Prayer('الظهر', 4, const Color(0xFF8B6340),
+    _Prayer('الظهر', 4,  NoorColors.accentDeep,
         (sz) => _prayIcon(_PrayerGlyph.duhr, sz)),
-    _Prayer('العصر', 4, const Color(0xFF7A3A1E),
+    _Prayer('العصر', 4,  NoorColors.border,
         (sz) => _prayIcon(_PrayerGlyph.asr, sz)),
-    _Prayer('المغرب', 3, const Color(0xFF5C2D6E),
+    _Prayer('المغرب', 3,  NoorColors.border,
         (sz) => _prayIcon(_PrayerGlyph.maghrib, sz)),
-    _Prayer('العشاء', 4, const Color(0xFF0F2D4D),
+    _Prayer('العشاء', 4,  NoorColors.secondary,
         (sz) => _prayIcon(_PrayerGlyph.isha, sz)),
   ];
 
@@ -423,13 +423,13 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
   @override
   Widget build(BuildContext context) {
     final dark = context.isDark;
-    final bg = dark ? NoorColors.bgB : const Color(0xFFFDFAF5);
+    final bg = dark ? NoorColors.bgB :  NoorColors.bg;
     final cardBg = dark ? NoorColors.bgA : Colors.white;
     final border = dark
-        ? const Color(0xFFC19A6B).withValues(alpha: 0.2)
-        : const Color(0xFFC19A6B).withValues(alpha: 0.25);
+        ?  NoorColors.accent.withValues(alpha: 0.2)
+        :  NoorColors.accent.withValues(alpha: 0.25);
     final textColor =
-        dark ? const Color(0xFFE8D8B0) : const Color(0xFF3D2A0E);
+        dark ?  NoorColors.mutedFg :  NoorColors.panel;
     final mutedColor = textColor.withValues(alpha: dark ? 0.5 : 0.45);
 
     return Scaffold(
@@ -458,11 +458,11 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFC19A6B).withValues(alpha: 0.12),
+                    color:  NoorColors.accent.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.arrow_forward,
-                      size: 18, color: Color(0xFFC19A6B)),
+                  child:  Icon(Icons.arrow_forward,
+                      size: 18, color: NoorColors.accent),
                 ),
               ),
               const SizedBox(width: 12),
@@ -484,8 +484,8 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                 padding: const EdgeInsets.all(20),
                 margin: const EdgeInsets.only(bottom: 20),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                      colors: [Color(0xFF2D6A4F), Color(0xFF1B4332)],
+                  gradient:  LinearGradient(
+                      colors: [NoorColors.border, NoorColors.border],
                       begin: Alignment.topRight,
                       end: Alignment.bottomLeft),
                   borderRadius: BorderRadius.circular(24),
@@ -496,7 +496,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                     CustomPaint(
                         size: const Size(44, 44), painter: _MosquePainter()),
                     const SizedBox(width: 14),
-                    const Expanded(
+                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -563,20 +563,20 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                                   CrossAxisAlignment.start,
                               children: [
                                 Text('صلاة ${_prayers[i].name}',
-                                    style: const TextStyle(
+                                    style:  TextStyle(
                                         fontFamily: 'Tajawal',
                                         fontSize: 17,
                                         fontWeight: FontWeight.w900,
                                         color: Colors.white)),
                                 Text('${_prayers[i].rakaas} ركعات',
-                                    style: const TextStyle(
+                                    style:  TextStyle(
                                         fontFamily: 'Tajawal',
                                         fontSize: 12,
                                         color: Color(0xA6FFFFFF))),
                               ],
                             ),
                           ),
-                          const Icon(Icons.chevron_left,
+                           Icon(Icons.chevron_left,
                               size: 20, color: Color(0x80FFFFFF)),
                         ],
                       ),
@@ -634,16 +634,16 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 8, vertical: 2),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFC19A6B)
+                              color:  NoorColors.accent
                                   .withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
                                 _steps[i].position.split(' — ')[0],
-                                style: const TextStyle(
+                                style:  TextStyle(
                                     fontFamily: 'Tajawal',
                                     fontSize: 10,
-                                    color: Color(0xFFC19A6B))),
+                                    color: NoorColors.accent)),
                           ),
                         ],
                       ),
@@ -676,11 +676,11 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFC19A6B).withValues(alpha: 0.12),
+                    color:  NoorColors.accent.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.arrow_forward,
-                      size: 18, color: Color(0xFFC19A6B)),
+                  child:  Icon(Icons.arrow_forward,
+                      size: 18, color: NoorColors.accent),
                 ),
               ),
               Column(
@@ -716,15 +716,15 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFC19A6B).withValues(alpha: 0.12),
+                  color:  NoorColors.accent.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text('${prayer.rakaas} ركعات',
-                    style: const TextStyle(
+                    style:  TextStyle(
                         fontFamily: 'Tajawal',
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFFC19A6B))),
+                        color: NoorColors.accent)),
               ),
             ],
           ),
@@ -734,7 +734,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
           margin: const EdgeInsets.symmetric(horizontal: 16),
           height: 6,
           decoration: BoxDecoration(
-            color: const Color(0xFFC19A6B).withValues(alpha: 0.12),
+            color:  NoorColors.accent.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(3),
           ),
           child: FractionallySizedBox(
@@ -743,7 +743,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
             child: Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                    colors: [const Color(0xFFC19A6B), current.color]),
+                    colors: [ NoorColors.accent, current.color]),
                 borderRadius: BorderRadius.circular(3),
               ),
             ),
@@ -766,10 +766,10 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                     height: 7,
                     decoration: BoxDecoration(
                       color: i == _step
-                          ? const Color(0xFFC19A6B)
+                          ?  NoorColors.accent
                           : i < _step
                               ? _steps[i].color
-                              : const Color(0xFFC19A6B)
+                              :  NoorColors.accent
                                   .withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(4),
                     ),
@@ -808,7 +808,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                                 ]
                               : [
                                   current.color.withValues(alpha: 0.13),
-                                  const Color(0xFFFDFAF5)
+                                   NoorColors.fg
                                 ],
                         ),
                       ),
@@ -853,7 +853,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                               ),
                               child: Center(
                                 child: Text('${_step + 1}',
-                                    style: const TextStyle(
+                                    style:  TextStyle(
                                         fontFamily: 'Tajawal',
                                         fontSize: 14,
                                         fontWeight: FontWeight.w900,
@@ -874,7 +874,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                               ),
                               child: Text(
                                   current.position.split(' — ')[0],
-                                  style: const TextStyle(
+                                  style:  TextStyle(
                                       fontFamily: 'Tajawal',
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
@@ -902,7 +902,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                           if (current.position.contains('ركن'))
                             _tag('ركن', const Color(0xFFEF4444)),
                           if (current.position.contains('سنة'))
-                            _tag('سنة', const Color(0xFFC19A6B)),
+                            _tag('سنة',  NoorColors.accent),
                         ],
                       ),
                     ),
@@ -912,7 +912,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                       margin: const EdgeInsets.fromLTRB(20, 10, 20, 10),
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFC19A6B)
+                        color:  NoorColors.accent
                             .withValues(alpha: 0.07),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: border),
@@ -925,11 +925,11 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                                   const EdgeInsets.only(bottom: 6),
                               child: Text(
                                   '× ${current.repetitions} مرات',
-                                  style: const TextStyle(
+                                  style:  TextStyle(
                                       fontFamily: 'Tajawal',
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xFFC19A6B))),
+                                      color: NoorColors.accent)),
                             ),
                           Text(current.arabic,
                               textAlign: TextAlign.center,
@@ -966,19 +966,19 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                             const EdgeInsets.fromLTRB(20, 0, 20, 16),
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFC19A6B)
+                          color:  NoorColors.accent
                               .withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                              color: const Color(0xFFC19A6B)
+                              color:  NoorColors.accent
                                   .withValues(alpha: 0.18)),
                         ),
                         child: Row(
                           crossAxisAlignment:
                               CrossAxisAlignment.start,
                           children: [
-                            const Icon(Icons.info_outline,
-                                size: 16, color: Color(0xFFC19A6B)),
+                             Icon(Icons.info_outline,
+                                size: 16, color: NoorColors.accent),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(current.note!,
@@ -1019,7 +1019,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                     decoration: BoxDecoration(
                       gradient: LinearGradient(colors: [
                         current.color,
-                        const Color(0xFFC19A6B)
+                         NoorColors.accent
                       ]),
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -1028,7 +1028,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                           _step == total - 1
                               ? 'انتهت الصلاة ✓'
                               : 'التالي — ${_steps[_step + 1].title} →',
-                          style: const TextStyle(
+                          style:  TextStyle(
                               fontFamily: 'Tajawal',
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
@@ -1056,14 +1056,14 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
         const SizedBox(height: 4),
         Text(label,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style:  TextStyle(
                 fontFamily: 'Tajawal',
                 fontSize: 10,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF1E4D2B))),
+                color: NoorColors.border)),
         Text(sub,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style:  TextStyle(
                 fontFamily: 'Tajawal',
                 fontSize: 9,
                 color: Color(0x991E4D2B))),
@@ -1098,11 +1098,11 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
           width: 54,
           height: 54,
           decoration: BoxDecoration(
-            color: const Color(0xFFC19A6B).withValues(alpha: 0.1),
+            color:  NoorColors.accent.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: border, width: 1.5),
           ),
-          child: Icon(icon, size: 22, color: const Color(0xFFC19A6B)),
+          child: Icon(icon, size: 22, color:  NoorColors.accent),
         ),
       ),
     );

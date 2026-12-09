@@ -13,15 +13,15 @@ class _Channel {
   const _Channel(this.id, this.name, this.url, this.description, this.grad);
 }
 
-const _channels = <_Channel>[
+final _channels = <_Channel>[
   _Channel(1, 'قناة القرآن الكريم',
       'https://win.holol.com/live/quran/playlist.m3u8',
       'البث الحي لتلاوة القرآن الكريم على مدار اليوم',
-      [Color(0xFF1B4332), Color(0xFF0D2B1E)]),
+      [NoorColors.border, NoorColors.card]),
   _Channel(2, 'قناة السنة النبوية',
       'https://win.holol.com/live/sunnah/playlist.m3u8',
       'البث الحي للمحاضرات والدروس من السنة النبوية الشريفة',
-      [Color(0xFF3A1A5C), Color(0xFF1E0D30)]),
+      [Color(0xFF3A1A5C), NoorColors.card]),
 ];
 
 const _dhikr =
@@ -42,14 +42,14 @@ class TvPage extends StatelessWidget {
       });
     }
     final dark = context.isDark;
-    final bg = dark ? NoorColors.bgB : const Color(0xFFFDFBF0);
+    final bg = dark ? NoorColors.bgB :  NoorColors.bg;
     final cardBg = dark ? NoorColors.bgA : Colors.white;
     final border =
-        const Color(0xFFC19A6B).withValues(alpha: dark ? 0.15 : 0.2);
+         NoorColors.accent.withValues(alpha: dark ? 0.15 : 0.2);
     final textPrimary =
-        dark ? const Color(0xFFD4B483) : const Color(0xFF5D4037);
+        dark ?  NoorColors.accentSoft :  NoorColors.border;
     final textSec =
-        dark ? const Color(0xFF8B6B3D) : const Color(0xFF9E7B4A);
+        dark ?  NoorColors.accentDeep :  NoorColors.accentDeep;
 
     return Scaffold(
       backgroundColor: noorPhotoBg(bg),
@@ -75,8 +75,8 @@ class TvPage extends StatelessWidget {
                         decoration: noorCardDeco(radius: 16),
                         child: Row(
                           children: [
-                            const Icon(Icons.wifi,
-                                size: 16, color: Color(0xFFC19A6B)),
+                             Icon(Icons.wifi,
+                                size: 16, color: NoorColors.accent),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
@@ -115,7 +115,7 @@ class TvPage extends StatelessWidget {
                                     borderRadius:
                                         BorderRadius.circular(16),
                                   ),
-                                  child: const Icon(Icons.tv,
+                                  child:  Icon(Icons.tv,
                                       size: 22, color: Colors.white),
                                 ),
                                 const SizedBox(width: 16),
@@ -144,7 +144,7 @@ class TvPage extends StatelessWidget {
                                               fontSize: 12,
                                               color: textSec)),
                                       const SizedBox(height: 6),
-                                      const Row(
+                                       Row(
                                         children: [
                                           _PulseDot(),
                                           SizedBox(width: 6),
@@ -166,13 +166,13 @@ class TvPage extends StatelessWidget {
                                   width: 36,
                                   height: 36,
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFC19A6B)
+                                    color:  NoorColors.accent
                                         .withValues(alpha: 0.12),
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const Icon(Icons.play_arrow,
+                                  child:  Icon(Icons.play_arrow,
                                       size: 16,
-                                      color: Color(0xFFC19A6B)),
+                                      color: NoorColors.accent),
                                 ),
                               ],
                             ),
@@ -199,8 +199,8 @@ class TvPage extends StatelessWidget {
                               fontSize: 14,
                               height: 2.2,
                               color: dark
-                                  ? const Color(0xFF8B6B3D)
-                                  : const Color(0xFFB8946A))),
+                                  ?  NoorColors.accentDeep
+                                  :  NoorColors.accent)),
                       const SizedBox(height: 16),
                     ],
                   ),
@@ -239,7 +239,7 @@ class _PulseDotState extends State<_PulseDot>
       child: Container(
           width: 6,
           height: 6,
-          decoration: const BoxDecoration(
+          decoration:  BoxDecoration(
               color: Color(0xFFEF4444), shape: BoxShape.circle)),
     );
   }
@@ -295,7 +295,7 @@ class _VideoPlayerPageState extends State<_VideoPlayerPage> {
   @override
   Widget build(BuildContext context) {
     final dark = context.isDark;
-    final bg = dark ? NoorColors.bgB : const Color(0xFF0A0A0A);
+    final bg = dark ? NoorColors.bgB :  NoorColors.bgC;
     return Scaffold(
       backgroundColor: noorPhotoBg(bg),
       body: SafeArea(
@@ -317,7 +317,7 @@ class _VideoPlayerPageState extends State<_VideoPlayerPage> {
                   _ctrl?.setVolume(_muted ? 0 : 1);
                 },
                 child: Icon(_muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
-                    size: 24, color: const Color(0xFFE8C98F)),
+                    size: 24, color:  NoorColors.accentSoft),
               ),
             ),
             Expanded(
@@ -357,15 +357,15 @@ class _VideoPlayerPageState extends State<_VideoPlayerPage> {
                                 end: Alignment.bottomRight),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.tv,
+                          child:  Icon(Icons.tv,
                               size: 26, color: Colors.white),
                         ),
-                        const SizedBox(
+                         SizedBox(
                             width: 32,
                             height: 32,
                             child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Color(0xFFC19A6B))),
+                                color: NoorColors.accent)),
                         const SizedBox(height: 12),
                         Text('جارٍ تحميل البث...',
                             style: TextStyle(
@@ -392,11 +392,11 @@ class _VideoPlayerPageState extends State<_VideoPlayerPage> {
                                   .withValues(alpha: 0.15),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.wifi_off,
+                            child:  Icon(Icons.wifi_off,
                                 size: 28,
-                                color: Color(0xFFF87171)),
+                                color: NoorColors.border),
                           ),
-                          const Text('تعذّر تشغيل البث',
+                           Text('تعذّر تشغيل البث',
                               style: TextStyle(
                                   fontFamily: NoorFonts.sans,
                                   fontWeight: FontWeight.bold,
@@ -419,22 +419,22 @@ class _VideoPlayerPageState extends State<_VideoPlayerPage> {
                                       horizontal: 24,
                                       vertical: 12),
                               decoration: BoxDecoration(
-                                gradient: const LinearGradient(
+                                gradient:  LinearGradient(
                                     colors: [
-                                      Color(0xFFF1D9A0),
-                                      Color(0xFFC19A6B)
+                                      NoorColors.accentSoft,
+                                      NoorColors.accent
                                     ],
                                     begin: Alignment.topCenter,
                                     end: Alignment.bottomCenter),
                                 borderRadius:
                                     BorderRadius.circular(22),
                               ),
-                              child: const Text('إعادة المحاولة',
+                              child:  Text('إعادة المحاولة',
                                   style: TextStyle(
                                       fontFamily: NoorFonts.sans,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 15,
-                                      color: Color(0xFF2A1A08))),
+                                      color: NoorColors.onAccent)),
                             ),
                           ),
                         ],
@@ -457,10 +457,10 @@ class _VideoPlayerPageState extends State<_VideoPlayerPage> {
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: const Color(0xFFC19A6B).withValues(alpha: 0.15),
+          color:  NoorColors.accent.withValues(alpha: 0.15),
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, size: 18, color: const Color(0xFFC19A6B)),
+        child: Icon(icon, size: 18, color:  NoorColors.accent),
       ),
     );
   }

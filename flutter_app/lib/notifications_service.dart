@@ -1,3 +1,4 @@
+import 'theme.dart';
 import 'dart:math' as math;
 import 'prayer_clock.dart';
 import 'package:flutter/material.dart';
@@ -140,7 +141,7 @@ class NoorNotifications {
         importance: Importance.max,
         priority: Priority.max,
         icon: 'ic_stat_noor',
-        color: const Color(0xFFC19A6B),
+        color:  NoorColors.accent,
         playSound: true,
         sound: RawResourceAndroidNotificationSound('adhan_$voice'),
         enableVibration: true,
@@ -195,7 +196,7 @@ class NoorNotifications {
           importance: Importance.high,
           priority: Priority.high,
           icon: 'ic_stat_noor',
-          color: const Color(0xFFC19A6B),
+          color:  NoorColors.accent,
           playSound: false,
           enableVibration: false,
           ongoing: true,
@@ -213,7 +214,7 @@ class NoorNotifications {
         importance: importance,
         priority: Priority.high,
         icon: 'ic_stat_noor',
-        color: const Color(0xFFC19A6B),
+        color:  NoorColors.accent,
         enableVibration: true,
       ),
     );

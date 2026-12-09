@@ -159,21 +159,21 @@ class _RankingsPageState extends State<RankingsPage> {
   int _dayScore(String dateKey) => _scores[dateKey] ?? 0;
 
   Color _cellColor(int score, bool isToday) {
-    if (isToday && score == 0) return const Color(0x24C5A059);
-    if (score == 0) return const Color(0x0FC5A059);
-    if (score <= 2) return const Color(0xFF6B4A20);
-    if (score <= 4) return const Color(0xFFA0702E);
-    if (score <= 6) return const Color(0xFFC5922A);
-    if (score <= 7) return const Color(0xFFC5B060);
-    return const Color(0xFFC5A059);
+    if (isToday && score == 0) return  NoorColors.accent.withValues(alpha: 0.14);
+    if (score == 0) return  NoorColors.accent.withValues(alpha: 0.06);
+    if (score <= 2) return  NoorColors.border;
+    if (score <= 4) return  NoorColors.accentDeep;
+    if (score <= 6) return  NoorColors.accent2;
+    if (score <= 7) return  NoorColors.accent;
+    return  NoorColors.accent;
   }
 
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final gold = isDark ? const Color(0xFFE8C98A) : const Color(0xFF7A4F1E);
+    final gold = isDark ?  NoorColors.accentSoft :  NoorColors.accentDeep;
     final subText =
-        isDark ? Color(0x8CE8D9B8) : Color(0xFF8B5E3C);
+        isDark ? NoorColors.accentSoft.withValues(alpha: 0.55) : NoorColors.accentDeep;
     final cardBg = NoorColors.primary.withValues(alpha: isDark ? 0.06 : 0.08);
     final cardBorder =
         NoorColors.primary.withValues(alpha: isDark ? 0.2 : 0.3);
@@ -191,7 +191,7 @@ class _RankingsPageState extends State<RankingsPage> {
     // cards carry the contrast instead.
     final wash = isDark
         ? [NoorColors.bgA, NoorColors.bgC, NoorColors.bgC]
-        : const [Color(0xFFFAF4EA), Color(0xFFF0E4CF), Color(0xFFE6D5B5)];
+        :  [NoorColors.panel, NoorColors.bg, NoorColors.bg];
     return Container(
       decoration: BoxDecoration(
         gradient: RadialGradient(
@@ -275,8 +275,8 @@ class _RankingsPageState extends State<RankingsPage> {
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.emoji_events,
-                                size: 18, color: Color(0xFFFFD700)),
+                             Icon(Icons.emoji_events,
+                                size: 18, color: NoorColors.mutedFg),
                             const SizedBox(width: 8),
                             Text('أكثر تسبيح',
                                 style: TextStyle(
@@ -471,14 +471,14 @@ class _RankingsPageState extends State<RankingsPage> {
                 child: Container(
                   height: 6,
                   alignment: Alignment.centerLeft,
-                  color: const Color(0x1FC19A6B),
+                  color:  NoorColors.accent.withValues(alpha: 0.12),
                   child: FractionallySizedBox(
                     widthFactor:
                         maxCnt > 0 ? (_totals[e.key]! / maxCnt).clamp(0.0, 1.0) : 0,
                     child: Container(
-                        decoration: const BoxDecoration(
+                        decoration:  BoxDecoration(
                             gradient: LinearGradient(
-                                colors: [Color(0xFFC19A6B), Color(0xFFA07840)]))),
+                                colors: [NoorColors.accent, NoorColors.accentDeep]))),
                   ),
                 ),
               ),
@@ -538,11 +538,11 @@ class _RankingsPageState extends State<RankingsPage> {
             borderRadius: BorderRadius.circular(3),
             border: Border.all(
                 color: isToday
-                    ? const Color(0xFFC5A059)
-                    : const Color(0x14C5A059),
+                    ?  NoorColors.accent
+                    :  NoorColors.accent.withValues(alpha: 0.08),
                 width: isToday ? 1.5 : 1),
             boxShadow: score == 8 && !future
-                ? const [BoxShadow(color: Color(0xB3C5A059), blurRadius: 5)]
+                ?  [BoxShadow(color: NoorColors.accent.withValues(alpha: 0.7), blurRadius: 5)]
                 : null,
           ),
         );
@@ -567,13 +567,13 @@ class _RankingsPageState extends State<RankingsPage> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: _showAll ? const Color(0x33C5A059) : const Color(0x14C5A059),
+                color: _showAll ?  NoorColors.accent.withValues(alpha: 0.2) :  NoorColors.accent.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(99),
-                border: Border.all(color: const Color(0x40C5A059)),
+                border: Border.all(color:  NoorColors.accent.withValues(alpha: 0.25)),
               ),
               child: Text(_showAll ? 'آخر 13 أسبوع' : 'كل الأيام',
-                  style: const TextStyle(
-                      fontFamily: 'Tajawal', fontSize: 12, color: Color(0xFFC5A059))),
+                  style:  TextStyle(
+                      fontFamily: 'Tajawal', fontSize: 12, color: NoorColors.accent)),
             ),
           ),
         ]),

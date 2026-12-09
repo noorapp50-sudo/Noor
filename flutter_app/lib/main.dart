@@ -39,7 +39,7 @@ class _NoorAppState extends State<NoorApp> {
     LegacyMigration.registerControl();
     LegacyMigration.run().then((_) => _state.load()).then((_) async {
       if (mounted) setState(() {});
-      if (const bool.fromEnvironment('SMOKE')) {
+      if ( bool.fromEnvironment('SMOKE')) {
         // CI smoke test only: seed a profile and start recitation so the
         // media session can be checked on the emulator.
         if (_state.profile == null) {
@@ -58,7 +58,7 @@ class _NoorAppState extends State<NoorApp> {
       if (g != null) {
         await NoorNotifications.instance.init(_onNotificationRoute);
         // the prayer-time alarm opens this screen from the background
-        const MethodChannel('noor/open_adhan').setMethodCallHandler((c) async {
+         MethodChannel('noor/open_adhan').setMethodCallHandler((c) async {
           final p = c.arguments as String?;
           if (p != null && p.isNotEmpty) _onNotificationRoute('/adhan/$p');
         });
@@ -148,7 +148,7 @@ class _NoorAppState extends State<NoorApp> {
           home: Stack(
             children: [
               if (!_state.loaded)
-                const _LoadingScreen()
+                 _LoadingScreen()
               else if (_state.profile == null)
                 AppScope(state: _state, child: LoginScreen(state: _state))
               else
@@ -169,11 +169,11 @@ class _LoadingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration:  BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment(-0.5, -1),
           end: Alignment(0.5, 1),
-          colors: [Color(0xFFF8EDD8), Color(0xFFEAD9B5), Color(0xFFF5ECD0)],
+          colors: [NoorColors.fg, NoorColors.mutedFg, NoorColors.fg],
         ),
       ),
       child: Center(
@@ -185,25 +185,25 @@ class _LoadingScreen extends StatelessWidget {
               height: 80,
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
+                gradient:  LinearGradient(
                   begin: Alignment.topRight,
                   end: Alignment.bottomLeft,
-                  colors: [Color(0xFFF5E6CC), Color(0xFFE8D4A8)],
+                  colors: [NoorColors.fg, NoorColors.accentSoft],
                 ),
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: const Color(0x80C19A6B), width: 1.5),
-                boxShadow: const [
-                  BoxShadow(color: Color(0x66C19A6B), blurRadius: 32),
+                border: Border.all(color:  NoorColors.accent.withValues(alpha: 0.5), width: 1.5),
+                boxShadow:  [
+                  BoxShadow(color: NoorColors.accent.withValues(alpha: 0.4), blurRadius: 32),
                 ],
               ),
               child: Image.asset('assets/images/logo.png'),
             ),
             const SizedBox(height: 16),
             ShaderMask(
-              shaderCallback: (r) => const LinearGradient(
-                colors: [Color(0xFFE8C98A), Color(0xFFC19A6B), Color(0xFFA07840)],
+              shaderCallback: (r) =>  LinearGradient(
+                colors: [NoorColors.accentSoft, NoorColors.accent, NoorColors.accentDeep],
               ).createShader(r),
-              child: const Padding(padding: const EdgeInsets.symmetric(vertical: 18), child: Text('نُور',
+              child:  Padding(padding: const EdgeInsets.symmetric(vertical: 18), child: Text('نُور',
                   style: TextStyle(
                       fontFamily: 'Amiri',
                       fontSize: 30,
@@ -211,12 +211,12 @@ class _LoadingScreen extends StatelessWidget {
                       color: Colors.white))),
             ),
             const SizedBox(height: 8),
-            const SizedBox(
+             SizedBox(
               width: 32,
               height: 32,
               child: CircularProgressIndicator(
                 strokeWidth: 3,
-                color: Color(0xFFC19A6B),
+                color: NoorColors.accent,
               ),
             ),
           ],

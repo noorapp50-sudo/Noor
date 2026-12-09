@@ -164,12 +164,12 @@ class _MushafReaderState extends State<MushafReader> {
 
   // ----- paper theme
   Color get _paperColor => switch (_paper) {
-        _Paper.cream => const Color(0xFFFBF3DF),
+        _Paper.cream =>  NoorColors.fg,
         _Paper.white => const Color(0xFFFFFFFF),
-        _Paper.night => const Color(0xFF16110E),
+        _Paper.night =>  NoorColors.bg,
       };
-  Color get _ink => _paper == _Paper.night ? const Color(0xFFEADFC8) : const Color(0xFF1B1209);
-  Color get _frame => _paper == _Paper.night ? const Color(0xFF8C6D3F) : const Color(0xFFB08A4C);
+  Color get _ink => _paper == _Paper.night ?  NoorColors.fg :  NoorColors.bgA;
+  Color get _frame => _paper == _Paper.night ?  NoorColors.accentDeep :  NoorColors.border;
 
   // ----- audio
   List<(int, int)> _ayahsOfPage(int page) {
@@ -296,13 +296,13 @@ class _MushafReaderState extends State<MushafReader> {
         decoration: BoxDecoration(
           color: context.noorCard,
           borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: const Color(0x33E8C98A)),
+          border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.2)),
         ),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(width: 40, height: 4, decoration: BoxDecoration(color: context.noorBorder, borderRadius: BorderRadius.circular(9))),
           const SizedBox(height: 14),
           Text('${kSurahs[s - 1].name} • الآية ${_ar(a)}',
-              style: const TextStyle(fontFamily: 'NoorTitle', fontSize: 22, color: Color(0xFFE8C98A), fontWeight: FontWeight.bold)),
+              style:  TextStyle(fontFamily: 'NoorTitle', fontSize: 22, color: NoorColors.accentSoft, fontWeight: FontWeight.bold)),
           const SizedBox(height: 14),
           GridView.count(
             crossAxisCount: 3,
@@ -351,12 +351,12 @@ class _MushafReaderState extends State<MushafReader> {
         borderRadius: BorderRadius.circular(18),
         child: Container(
           decoration: BoxDecoration(
-            color: const Color(0xFFE8C98A).withValues(alpha: 0.08),
+            color:  NoorColors.accentSoft.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0x26E8C98A)),
+            border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.15)),
           ),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(i, color: const Color(0xFFE8C98A), size: 26),
+            Icon(i, color:  NoorColors.accentSoft, size: 26),
             const SizedBox(height: 6),
             Text(t, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12.5)),
           ]),
@@ -374,15 +374,15 @@ class _MushafReaderState extends State<MushafReader> {
           decoration: BoxDecoration(
             color: context.noorCard,
             borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: const Color(0x33E8C98A)),
+            border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.2)),
           ),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('إعدادات المصحف', style: TextStyle(fontFamily: 'NoorTitle', fontSize: 22, color: Color(0xFFE8C98A), fontWeight: FontWeight.bold)),
+             Text('إعدادات المصحف', style: TextStyle(fontFamily: 'NoorTitle', fontSize: 22, color: NoorColors.accentSoft, fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
             const Text('لون الورق', style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             Row(children: [
-              for (final e in [(_Paper.cream, 'كريمي', const Color(0xFFFBF3DF)), (_Paper.white, 'أبيض', Colors.white), (_Paper.night, 'ليلي', const Color(0xFF16110E))])
+              for (final e in [(_Paper.cream, 'كريمي',  NoorColors.fg), (_Paper.white, 'أبيض', Colors.white), (_Paper.night, 'ليلي',  NoorColors.bg)])
                 Expanded(
                   child: GestureDetector(
                     onTap: () async {
@@ -396,7 +396,7 @@ class _MushafReaderState extends State<MushafReader> {
                       decoration: BoxDecoration(
                         color: e.$3,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: _paper == e.$1 ? const Color(0xFFE8C98A) : Colors.grey.withValues(alpha: 0.4), width: _paper == e.$1 ? 2.5 : 1),
+                        border: Border.all(color: _paper == e.$1 ?  NoorColors.accentSoft : Colors.grey.withValues(alpha: 0.4), width: _paper == e.$1 ? 2.5 : 1),
                       ),
                       child: Center(child: Text(e.$2, style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, color: e.$1 == _Paper.night ? Colors.white : Colors.black87))),
                     ),
@@ -409,7 +409,7 @@ class _MushafReaderState extends State<MushafReader> {
               value: _fontAdj,
               min: 0.85,
               max: 1.15,
-              activeColor: const Color(0xFFE8C98A),
+              activeColor:  NoorColors.accentSoft,
               onChanged: (v) {
                 setState(() => _fontAdj = v);
                 set(() {});
@@ -447,7 +447,7 @@ class _MushafReaderState extends State<MushafReader> {
   @override
   Widget build(BuildContext context) {
     if (_pages == null) {
-      return const Center(child: CircularProgressIndicator(color: Color(0xFFE8C98A)));
+      return  Center(child: CircularProgressIndicator(color: NoorColors.accentSoft));
     }
     final bg = _paper == _Paper.night ? NoorColors.bgC : NoorColors.bgB;
     return Material(
@@ -487,7 +487,7 @@ class _MushafReaderState extends State<MushafReader> {
               child: FutureBuilder<void>(
                 future: QcfFonts.ensure(i + 1),
                 builder: (ctx, snap) => (!QcfFonts.isReady(i + 1) && snap.connectionState != ConnectionState.done)
-                    ? const SizedBox.expand()
+                    ?  SizedBox.expand()
                     : RepaintBoundary(child: _MushafPage(
                 page: i + 1,
                 lines: _pages![i],
@@ -533,7 +533,7 @@ class _MushafReaderState extends State<MushafReader> {
           height: 42,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: gold ? const Color(0xFFE8C98A) : Colors.white.withValues(alpha: 0.1),
+            color: gold ?  NoorColors.accentSoft : Colors.white.withValues(alpha: 0.1),
           ),
           child: Icon(i, size: 22, color: gold ? NoorColors.panel2 : Colors.white),
         ),
@@ -554,9 +554,9 @@ class _MushafReaderState extends State<MushafReader> {
         }),
         Expanded(
           child: Column(children: [
-            Text('سورة $sn', style: const TextStyle(fontFamily: 'NoorTitle', fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFFE8C98A))),
+            Text('سورة $sn', style:  TextStyle(fontFamily: 'NoorTitle', fontSize: 22, fontWeight: FontWeight.bold, color: NoorColors.accentSoft)),
             Text('الجزء ${_ar(juzOfPage(_page))}  •  صفحة ${_ar(_page)}',
-                style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: Colors.white70)),
+                style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: Colors.white70)),
           ]),
         ),
         _circle(Icons.tune_rounded, _settings),
@@ -574,14 +574,14 @@ class _MushafReaderState extends State<MushafReader> {
         Directionality(
           textDirection: TextDirection.rtl,
           child: Row(children: [
-            Text(_ar(1), style: const TextStyle(color: Colors.white54, fontSize: 11)),
+            Text(_ar(1), style:  TextStyle(color: Colors.white54, fontSize: 11)),
             Expanded(
               child: SliderTheme(
                 data: SliderTheme.of(context).copyWith(
                   trackHeight: 3,
-                  activeTrackColor: const Color(0xFFE8C98A),
+                  activeTrackColor:  NoorColors.accentSoft,
                   inactiveTrackColor: Colors.white24,
-                  thumbColor: const Color(0xFFE8C98A),
+                  thumbColor:  NoorColors.accentSoft,
                   overlayShape: SliderComponentShape.noOverlay,
                 ),
                 child: Slider(
@@ -592,7 +592,7 @@ class _MushafReaderState extends State<MushafReader> {
                 ),
               ),
             ),
-            Text(_ar(604), style: const TextStyle(color: Colors.white54, fontSize: 11)),
+            Text(_ar(604), style:  TextStyle(color: Colors.white54, fontSize: 11)),
           ]),
         ),
         const SizedBox(height: 8),
@@ -615,8 +615,8 @@ class _MushafReaderState extends State<MushafReader> {
         child: Container(
           width: 62,
           height: 62,
-          decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [Color(0xFFF4DDA8), Color(0xFFC19A6B)])),
-          child: Icon(_playing ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 34, color: NoorColors.panel2),
+          decoration:  BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent])),
+          child: Icon(_playing ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 34, color: NoorColors.onAccent),
         ),
       );
 
@@ -628,7 +628,7 @@ class _MushafReaderState extends State<MushafReader> {
           child: Column(children: [
             Icon(i, color: Colors.white, size: 24),
             const SizedBox(height: 3),
-            Text(t, style: const TextStyle(fontFamily: 'Tajawal', color: Colors.white70, fontSize: 11.5)),
+            Text(t, style:  TextStyle(fontFamily: 'Tajawal', color: Colors.white70, fontSize: 11.5)),
           ]),
         ),
       );
@@ -644,7 +644,7 @@ class _MushafPage extends StatelessWidget {
   final (int, int)? selected, highlight, lastRead;
   final Set<String> marks;
   final void Function(int, int) onAyah;
-  const _MushafPage({
+   _MushafPage({
     required this.page,
     required this.lines,
     required this.paper,
@@ -723,7 +723,7 @@ class _MushafPage extends StatelessWidget {
       decoration: BoxDecoration(
         color: paper,
         borderRadius: BorderRadius.circular(10),
-        boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 18)],
+        boxShadow:  [BoxShadow(color: Colors.black54, blurRadius: 18)],
       ),
       child: CustomPaint(
         painter: _FramePainter(frame),
@@ -856,7 +856,7 @@ class _MushafPage extends StatelessWidget {
       Widget cell;
       if (it.end && (mark || isLast)) {
         cell = DecoratedBox(
-          decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFFE8C98A).withValues(alpha: 0.35)),
+          decoration: BoxDecoration(shape: BoxShape.circle, color:  NoorColors.accentSoft.withValues(alpha: 0.35)),
           child: Text(it.text, style: _style(size)),
         );
       } else {
@@ -867,7 +867,7 @@ class _MushafPage extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         child: Container(
           decoration: BoxDecoration(
-            color: isSel ? const Color(0xFFE8C98A).withValues(alpha: dark ? 0.22 : 0.38) : (isHl ? const Color(0xFF4ADE80).withValues(alpha: 0.2) : null),
+            color: isSel ?  NoorColors.accentSoft.withValues(alpha: dark ? 0.22 : 0.38) : (isHl ? const Color(0xFF4ADE80).withValues(alpha: 0.2) : null),
             borderRadius: BorderRadius.circular(5),
           ),
           child: cell,

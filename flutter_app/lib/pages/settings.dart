@@ -71,18 +71,18 @@ class _SettingsPageState extends State<SettingsPage> {
     final hasBg = state.hasBg;
     final sectionBg = hasBg
         ? (dark
-            ? const Color(0xE00A0804)
-            : const Color(0xEBFDFBF5))
-        : (dark ? const Color(0x0AFFFFFF) : const Color(0x0FC19A6B));
+            ?  NoorColors.card.withValues(alpha: 0.88)
+            :  NoorColors.accentSoft.withValues(alpha: 0.92))
+        : (dark ?  Color(0x0AFFFFFF) :  NoorColors.accent.withValues(alpha: 0.06));
     final borderColor =
-        dark ? const Color(0x33C19A6B) : const Color(0x4DC19A6B);
-    final textColor = dark ? const Color(0xFFE8D9B8) : NoorColors.panel;
+        dark ?  NoorColors.accent.withValues(alpha: 0.2) :  NoorColors.accent.withValues(alpha: 0.3);
+    final textColor = dark ?  NoorColors.mutedFg : NoorColors.panel;
     final subText =
-        dark ? const Color(0x8CE8D9B8) : const Color(0xFF8B5E3C);
+        dark ?  NoorColors.accentSoft.withValues(alpha: 0.55) :  NoorColors.accentDeep;
 
     return Scaffold(
       backgroundColor:
-          hasBg ? Colors.transparent : (dark ? NoorColors.bgB : const Color(0xFFFDFBF5)),
+          hasBg ? Colors.transparent : (dark ? NoorColors.bgB :  NoorColors.bg),
       body: SafeArea(
         child: Column(children: [
           NoorHero(
@@ -103,7 +103,13 @@ class _SettingsPageState extends State<SettingsPage> {
                     textColor: textColor,
                     subText: subText),
                 const SizedBox(height: 20),
-                _group('المظهر', 'حجم الخط والشفافية والخلفية', Icons.palette_rounded),
+                _group('المظهر', 'الثيم والخط والشفافية والخلفية', Icons.palette_rounded),
+                _ThemeSection(
+                    sectionBg: sectionBg,
+                    borderColor: borderColor,
+                    textColor: textColor,
+                    subText: subText),
+                const SizedBox(height: 20),
                 _FontSection(
                     sectionBg: sectionBg,
                     borderColor: borderColor,
@@ -132,7 +138,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0x0FC19A6B),
+                    color:  NoorColors.accent.withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: borderColor),
                   ),
@@ -160,26 +166,26 @@ Widget _group(String title, String sub, IconData icon) => Padding(
           height: 34,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: const LinearGradient(colors: [Color(0xFFF1D9A0), Color(0xFFC19A6B)]),
-            boxShadow: const [BoxShadow(color: Color(0x55C19A6B), blurRadius: 10)],
+            gradient:  LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent]),
+            boxShadow:  [BoxShadow(color: NoorColors.accent.withValues(alpha: 0.33), blurRadius: 10)],
           ),
-          child: Icon(icon, size: 18, color: const Color(0xFF2A1A08)),
+          child: Icon(icon, size: 18, color:  NoorColors.panel2),
         ),
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title,
-                style: const TextStyle(
+                style:  TextStyle(
                     fontFamily: 'Tajawal',
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFFE8C98F),
+                    color: NoorColors.accentSoft,
                     shadows: [Shadow(color: Color(0xCC000000), blurRadius: 8)])),
             Text(sub,
-                style: const TextStyle(
+                style:  TextStyle(
                     fontFamily: 'Tajawal',
                     fontSize: 12,
-                    color: Color(0xFFF1E6CF),
+                    color: NoorColors.fg,
                     shadows: [Shadow(color: Color(0xCC000000), blurRadius: 8)])),
           ]),
         ),
@@ -191,7 +197,7 @@ class _SectionHeader extends StatelessWidget {
   final List<Color> gradient;
   final String title, subtitle;
   final Color textColor, subText;
-  const _SectionHeader(
+   _SectionHeader(
       {required this.icon,
       required this.gradient,
       required this.title,
@@ -211,7 +217,7 @@ class _SectionHeader extends StatelessWidget {
               end: Alignment.bottomLeft,
               colors: gradient),
           shape: BoxShape.circle,
-          border: Border.all(color: const Color(0xFFE8C98F), width: 1.4),
+          border: Border.all(color:  NoorColors.accentSoft, width: 1.4),
           boxShadow: [BoxShadow(color: gradient.first.withOpacity(0.45), blurRadius: 14)],
         ),
         child: Icon(icon, size: 20, color: Colors.white),
@@ -223,7 +229,7 @@ class _SectionHeader extends StatelessWidget {
                 fontFamily: 'Tajawal',
                 fontWeight: FontWeight.bold,
                 fontSize: 17,
-                color: const Color(0xFFF3E6C8))),
+                color:  NoorColors.fg)),
         const SizedBox(height: 2),
         Text(subtitle,
             style: TextStyle(
@@ -235,22 +241,22 @@ class _SectionHeader extends StatelessWidget {
 
 Widget _section(
     {required Color bg, required Color border, required Widget child}) {
-  final dark = bg.alpha < 0xF0 && bg != const Color(0x0FC19A6B) ? true : bg.computeLuminance() < 0.5;
+  final dark = bg.alpha < 0xF0 && bg !=  NoorColors.accent.withValues(alpha: 0.06) ? true : bg.computeLuminance() < 0.5;
   return Container(
     padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
       gradient: dark
-          ? const LinearGradient(
+          ?  LinearGradient(
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
-              colors: [Color(0xFF2A2218), Color(0xFF1A140C)])
+              colors: [NoorColors.panel, NoorColors.bgA])
           : null,
       color: dark ? null : bg,
       borderRadius: BorderRadius.circular(24),
-      border: Border.all(color: const Color(0x40E8C98F)),
-      boxShadow: const [
+      border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.25)),
+      boxShadow:  [
         BoxShadow(color: Color(0x55000000), blurRadius: 18, offset: Offset(0, 8)),
-        BoxShadow(color: Color(0x10E8C98F), blurRadius: 0, spreadRadius: 0),
+        BoxShadow(color: NoorColors.accentSoft.withValues(alpha: 0.06), blurRadius: 0, spreadRadius: 0),
       ],
     ),
     child: child,
@@ -273,8 +279,8 @@ class _Toggle extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           gradient: on
-              ? const LinearGradient(
-                  colors: [Color(0xFF7B5EA7), Color(0xFF5B3E8A)])
+              ?  LinearGradient(
+                  colors: [Color(0xFF7B5EA7), NoorColors.border])
               : null,
           color: on ? null : const Color(0x40969696),
         ),
@@ -285,7 +291,7 @@ class _Toggle extends StatelessWidget {
             width: 20,
             height: 20,
             margin: const EdgeInsets.symmetric(horizontal: 2),
-            decoration: const BoxDecoration(
+            decoration:  BoxDecoration(
                 shape: BoxShape.circle,
                 color: Colors.white,
                 boxShadow: [BoxShadow(color: Color(0x33000000), blurRadius: 2)]),
@@ -299,7 +305,7 @@ class _Toggle extends StatelessWidget {
 /// الاشعارات — prayer + daily toggles (persisted; native scheduling lands with APK).
 class _NotificationsSection extends StatefulWidget {
   final Color sectionBg, borderColor, textColor, subText;
-  const _NotificationsSection(
+   _NotificationsSection(
       {required this.sectionBg,
       required this.borderColor,
       required this.textColor,
@@ -348,7 +354,7 @@ class _NotificationsSectionState extends State<_NotificationsSection> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _SectionHeader(
               icon: Icons.notifications_outlined,
-              gradient: const [Color(0xFF7B5EA7), Color(0xFF5B3E8A)],
+              gradient:  [Color(0xFF7B5EA7), NoorColors.border],
               title: 'الاشعارات',
               subtitle: 'متاحة على تطبيق الاندرويد فقط',
               textColor: widget.textColor,
@@ -379,7 +385,7 @@ class _NotificationsSectionState extends State<_NotificationsSection> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _SectionHeader(
             icon: Icons.notifications_outlined,
-            gradient: const [Color(0xFF7B5EA7), Color(0xFF5B3E8A)],
+            gradient:  [Color(0xFF7B5EA7), NoorColors.border],
             title: 'الاشعارات',
             subtitle: 'مجدولة لمدة 35 يوم — تعمل بدون نت وبدون انترنت',
             textColor: widget.textColor,
@@ -388,7 +394,7 @@ class _NotificationsSectionState extends State<_NotificationsSection> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0x0FC19A6B),
+            color:  NoorColors.accent.withValues(alpha: 0.06),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: widget.borderColor),
           ),
@@ -401,7 +407,7 @@ class _NotificationsSectionState extends State<_NotificationsSection> {
               ),
               child: Icon(
                 onCount == rows.length ? Icons.check_circle_rounded : Icons.notifications_paused_rounded,
-                color: onCount == rows.length ? const Color(0xFF22C55E) : const Color(0xFFEFB100),
+                color: onCount == rows.length ?  Color(0xFF22C55E) :  NoorColors.mutedFg,
                 size: 18),
             ),
             const SizedBox(width: 10),
@@ -429,11 +435,11 @@ class _NotificationsSectionState extends State<_NotificationsSection> {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                  colors: [Color(0xFF7B5EA7), Color(0xFF5B3E8A)]),
+              gradient:  LinearGradient(
+                  colors: [Color(0xFF7B5EA7), NoorColors.border]),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            child:  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(Icons.tune_rounded, color: Colors.white, size: 18),
               SizedBox(width: 8),
               Text('التحكم الكامل في الاشعارات والأذونات',
@@ -452,7 +458,7 @@ class _NotificationsSectionState extends State<_NotificationsSection> {
 
 class _FontSection extends StatelessWidget {
   final Color sectionBg, borderColor, textColor, subText;
-  const _FontSection(
+   _FontSection(
       {required this.sectionBg,
       required this.borderColor,
       required this.textColor,
@@ -471,7 +477,7 @@ class _FontSection extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _SectionHeader(
             icon: Icons.text_fields,
-            gradient: const [Color(0xFFC19A6B), Color(0xFF8B5E3C)],
+            gradient:  [NoorColors.accent, NoorColors.accentDeep],
             title: 'حجم الخط',
             subtitle: 'اضبط حجم النصوص في التطبيق',
             textColor: textColor,
@@ -490,8 +496,8 @@ class _FontSection extends StatelessWidget {
           Expanded(
             child: SliderTheme(
               data: SliderTheme.of(context).copyWith(
-                activeTrackColor: const Color(0xFFC19A6B),
-                thumbColor: const Color(0xFFC19A6B),
+                activeTrackColor:  NoorColors.accent,
+                thumbColor:  NoorColors.accent,
                 trackHeight: 4,
               ),
               child: Slider(
@@ -525,8 +531,8 @@ class _FontSection extends StatelessWidget {
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
                     color: state.fontScale == _values[i]
-                        ? const Color(0xFFC19A6B)
-                        : const Color(0x1AC19A6B),
+                        ?  NoorColors.accent
+                        :  NoorColors.accent.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(_labels[i],
@@ -548,7 +554,7 @@ class _FontSection extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0x14C19A6B),
+            color:  NoorColors.accent.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: borderColor),
           ),
@@ -573,7 +579,7 @@ class _FontSection extends StatelessWidget {
 
 class _OpacitySection extends StatelessWidget {
   final Color sectionBg, borderColor, textColor, subText;
-  const _OpacitySection(
+   _OpacitySection(
       {required this.sectionBg,
       required this.borderColor,
       required this.textColor,
@@ -589,7 +595,7 @@ class _OpacitySection extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _SectionHeader(
             icon: Icons.layers_outlined,
-            gradient: const [Color(0xFF7B5EA7), Color(0xFF5B3E8A)],
+            gradient:  [Color(0xFF7B5EA7), NoorColors.border],
             title: 'شفافية الخانات',
             subtitle: 'اضبط مستوى شفافية خانات التطبيق',
             textColor: textColor,
@@ -677,7 +683,7 @@ class _OpacitySection extends StatelessWidget {
 
 class _BackgroundSection extends StatelessWidget {
   final Color sectionBg, borderColor, textColor, subText;
-  const _BackgroundSection(
+   _BackgroundSection(
       {required this.sectionBg,
       required this.borderColor,
       required this.textColor,
@@ -705,7 +711,7 @@ class _BackgroundSection extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _SectionHeader(
             icon: Icons.image_outlined,
-            gradient: const [Color(0xFF4A6FA5), Color(0xFF2D4A7A)],
+            gradient:  [NoorColors.border, NoorColors.border],
             title: 'خلفية التطبيق',
             subtitle: 'اختر خلفية تملأ شاشة التطبيق',
             textColor: textColor,
@@ -719,12 +725,12 @@ class _BackgroundSection extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
               color: state.bgType == 'none'
-                  ? const Color(0x26C19A6B)
-                  : const Color(0x0DC19A6B),
+                  ?  NoorColors.accent.withValues(alpha: 0.15)
+                  :  NoorColors.accent.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                   color: state.bgType == 'none'
-                      ? const Color(0xFFC19A6B)
+                      ?  NoorColors.accent
                       : borderColor,
                   width: 1.5),
             ),
@@ -734,13 +740,13 @@ class _BackgroundSection extends StatelessWidget {
                 height: 48,
                 decoration: BoxDecoration(
                   color: dark
-                      ? const Color(0xFF1C1408)
-                      : const Color(0xFFF7EDD6),
+                      ?  NoorColors.bgA
+                      :  NoorColors.panel,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: borderColor),
                 ),
-                child: const Icon(Icons.close,
-                    size: 20, color: Color(0xFFC19A6B)),
+                child:  Icon(Icons.close,
+                    size: 20, color: NoorColors.accent),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -791,7 +797,7 @@ class _BackgroundSection extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                       color: selected
-                          ? const Color(0xFFC19A6B)
+                          ?  NoorColors.accent
                           : Colors.transparent,
                       width: 2.5),
                 ),
@@ -815,7 +821,7 @@ class _BackgroundSection extends StatelessWidget {
                       left: 0,
                       child: Text(bg.$2,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style:  TextStyle(
                               fontFamily: 'Tajawal',
                               fontSize: 10,
                               height: 1.2,
@@ -854,10 +860,10 @@ class _BackgroundSection extends StatelessWidget {
                   child: TextButton(
                     onPressed: () => _pickCustom(context),
                     style: TextButton.styleFrom(
-                        backgroundColor: const Color(0xCCC19A6B),
+                        backgroundColor:  NoorColors.accent.withValues(alpha: 0.8),
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 6)),
-                    child: const Text('تغيير الصورة',
+                    child:  Text('تغيير الصورة',
                         style: TextStyle(
                             fontFamily: 'Tajawal',
                             fontSize: 12,
@@ -882,7 +888,7 @@ class _BackgroundSection extends StatelessWidget {
                         border:
                             Border.all(color: const Color(0x33FFFFFF)),
                       ),
-                      child: const Icon(Icons.close,
+                      child:  Icon(Icons.close,
                           size: 14, color: Colors.white),
                     ),
                   ),
@@ -899,7 +905,7 @@ class _BackgroundSection extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0x0DC19A6B),
+                color:  NoorColors.accent.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                     color: borderColor,
@@ -911,11 +917,11 @@ class _BackgroundSection extends StatelessWidget {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: const Color(0x1AC19A6B),
+                    color:  NoorColors.accent.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.upload_outlined,
-                      size: 20, color: Color(0xFFC19A6B)),
+                  child:  Icon(Icons.upload_outlined,
+                      size: 20, color: NoorColors.accent),
                 ),
                 const SizedBox(width: 12),
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -946,9 +952,9 @@ class _CheckDot extends StatelessWidget {
     return Container(
       width: 20,
       height: 20,
-      decoration: const BoxDecoration(
-          shape: BoxShape.circle, color: Color(0xFFC19A6B)),
-      child: const Icon(Icons.check, size: 12, color: Colors.white),
+      decoration:  BoxDecoration(
+          shape: BoxShape.circle, color: NoorColors.accent),
+      child:  Icon(Icons.check, size: 12, color: Colors.white),
     );
   }
 }
@@ -956,7 +962,7 @@ class _CheckDot extends StatelessWidget {
 /// النسخة الاحتياطية — export/import of all SharedPreferences as JSON.
 class _BackupSection extends StatefulWidget {
   final Color sectionBg, borderColor, textColor, subText;
-  const _BackupSection(
+   _BackupSection(
       {required this.sectionBg,
       required this.borderColor,
       required this.textColor,
@@ -985,7 +991,7 @@ class _BackupSectionState extends State<_BackupSection> {
     });
     try {
       final p = await SharedPreferences.getInstance();
-      final json = const JsonEncoder.withIndent('  ').convert(_dump(p));
+      final json =  JsonEncoder.withIndent('  ').convert(_dump(p));
       final fileName =
           'noor-backup-${DateTime.now().toIso8601String().split('T').first}.json';
       final bytes = utf8.encode(json);
@@ -1039,7 +1045,7 @@ class _BackupSectionState extends State<_BackupSection> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _SectionHeader(
             icon: Icons.sd_storage_outlined,
-            gradient: const [Color(0xFFC19A6B), Color(0xFF8B5E3C)],
+            gradient:  [NoorColors.accent, NoorColors.accentDeep],
             title: 'النسخة الاحتياطية',
             subtitle: 'صدّر أو استعِد بياناتك على جهازك',
             textColor: widget.textColor,
@@ -1088,10 +1094,10 @@ class _BackupSectionState extends State<_BackupSection> {
     bool okColor = true,
   }) {
     final accent = failed
-        ? const Color(0xFFEF4444)
+        ?  Color(0xFFEF4444)
         : done
-            ? const Color(0xFF22C55E)
-            : const Color(0xFFC19A6B);
+            ?  Color(0xFF22C55E)
+            :  NoorColors.accent;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
@@ -1099,17 +1105,17 @@ class _BackupSectionState extends State<_BackupSection> {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: failed
-              ? const Color(0x14EF4444)
+              ?  Color(0x14EF4444)
               : done
-                  ? const Color(0x1A22C55E)
-                  : const Color(0x14C19A6B),
+                  ?  Color(0x1A22C55E)
+                  :  NoorColors.accent.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
               color: failed
-                  ? const Color(0x40EF4444)
+                  ?  Color(0x40EF4444)
                   : done
-                      ? const Color(0x5922C55E)
-                      : const Color(0x40C19A6B),
+                      ?  Color(0x5922C55E)
+                      :  NoorColors.accent.withValues(alpha: 0.25),
               width: 1.5),
         ),
         child: Row(children: [
@@ -1121,10 +1127,10 @@ class _BackupSectionState extends State<_BackupSection> {
               borderRadius: BorderRadius.circular(12),
             ),
             child: loading
-                ? const Padding(
+                ?  Padding(
                     padding: EdgeInsets.all(10),
                     child: CircularProgressIndicator(
-                        strokeWidth: 2, color: Color(0xFFC19A6B)))
+                        strokeWidth: 2, color: NoorColors.accent))
                 : Icon(icon, size: 20, color: accent),
           ),
           const SizedBox(width: 12),
@@ -1147,6 +1153,91 @@ class _BackupSectionState extends State<_BackupSection> {
           ),
         ]),
       ),
+    );
+  }
+}
+
+/// Three palettes: the light one, the dark one, and the deep Islamic green.
+class _ThemeSection extends StatelessWidget {
+  final Color sectionBg, borderColor, textColor, subText;
+  _ThemeSection(
+      {required this.sectionBg,
+      required this.borderColor,
+      required this.textColor,
+      required this.subText});
+
+  static const _entries = [
+    ('beige', 'فاتح', Icons.light_mode_rounded),
+    ('brown', 'غامق', Icons.dark_mode_rounded),
+    ('green', 'أخضر إسلامي', Icons.mosque_rounded),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final state = activeSettingsState;
+    return _section(
+      bg: sectionBg,
+      border: borderColor,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        _SectionHeader(
+            icon: Icons.palette_rounded,
+            gradient: [NoorColors.accent, NoorColors.accentDeep],
+            title: 'ثيم التطبيق',
+            subtitle: 'فاتح، غامق، أو أخضر إسلامي',
+            textColor: textColor,
+            subText: subText),
+        const SizedBox(height: 14),
+        Row(children: [
+          for (final e in _entries) ...[
+            Expanded(
+              child: InkWell(
+                onTap: () => state.setTheme(e.$1),
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  decoration: BoxDecoration(
+                    color: state.themeId == e.$1
+                        ? NoorColors.accent.withValues(alpha: 0.18)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                        color: state.themeId == e.$1
+                            ? NoorColors.accent
+                            : borderColor,
+                        width: state.themeId == e.$1 ? 1.6 : 1),
+                  ),
+                  child: Column(children: [
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: NoorTheme.byId(e.$1).bg,
+                        border: Border.all(
+                            color: NoorTheme.byId(e.$1).accent, width: 1.4),
+                      ),
+                      child: Icon(e.$3,
+                          size: 17, color: NoorTheme.byId(e.$1).accent),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(e.$2,
+                        style: TextStyle(
+                            fontFamily: 'Tajawal',
+                            fontSize: 11.5,
+                            fontWeight: state.themeId == e.$1
+                                ? FontWeight.w800
+                                : FontWeight.w500,
+                            color: state.themeId == e.$1
+                                ? NoorColors.accent
+                                : subText)),
+                  ]),
+                ),
+              ),
+            ),
+            if (e != _entries.last) const SizedBox(width: 8),
+          ],
+        ]),
+      ]),
     );
   }
 }

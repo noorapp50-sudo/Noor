@@ -13,7 +13,7 @@ String _todayKey() {
   return '${n.year}-${n.month.toString().padLeft(2, '0')}-${n.day.toString().padLeft(2, '0')}';
 }
 
-const _gold = Color(0xFFE8C98A);
+final _gold = NoorColors.accentSoft;
 const _green = Color(0xFF4ADE80);
 
 class _Section {
@@ -115,7 +115,7 @@ class _AzkarPageState extends State<AzkarPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 110),
       children: [
-        const Text('الأذكار', style: TextStyle(fontFamily: 'NoorTitle', fontSize: 34, fontWeight: FontWeight.bold, color: _gold)),
+         Text('الأذكار', style: TextStyle(fontFamily: 'NoorTitle', fontSize: 34, fontWeight: FontWeight.bold, color: _gold)),
         Text('من حصن المسلم، وتتجدد كل يوم تلقائيًا', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: context.noorMutedFg)),
         const SizedBox(height: 14),
         TextField(
@@ -124,13 +124,13 @@ class _AzkarPageState extends State<AzkarPage> {
           decoration: InputDecoration(
             hintText: 'ابحث في الأذكار والأدعية',
             hintStyle: TextStyle(fontFamily: 'Tajawal', color: context.noorMutedFg),
-            prefixIcon: const Icon(Icons.search_rounded, color: _gold),
+            prefixIcon:  Icon(Icons.search_rounded, color: _gold),
             filled: true,
             fillColor: context.noorCard,
             contentPadding: const EdgeInsets.symmetric(vertical: 14),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: _gold.withValues(alpha: 0.2))),
             enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: _gold.withValues(alpha: 0.2))),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: const BorderSide(color: _gold)),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide:  BorderSide(color: _gold)),
           ),
         ),
         const SizedBox(height: 16),
@@ -230,7 +230,7 @@ class _AzkarPageState extends State<AzkarPage> {
                   margin: const EdgeInsetsDirectional.only(end: 8),
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(color: _green.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(99)),
-                  child: Text('$done ✓', style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: _green)),
+                  child: Text('$done ✓', style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: _green)),
                 ),
               AnimatedRotation(turns: open ? 0.5 : 0, duration: const Duration(milliseconds: 250), child: Icon(Icons.keyboard_arrow_down_rounded, color: context.noorMutedFg)),
             ]),
@@ -315,8 +315,8 @@ class _ItemsView extends StatelessWidget {
             child: Container(
               width: 42,
               height: 42,
-              decoration: const BoxDecoration(color: Color(0xE61A140C), shape: BoxShape.circle),
-              child: const Icon(Icons.arrow_forward_rounded, color: _gold, size: 22),
+              decoration:  BoxDecoration(color: NoorColors.card.withValues(alpha: 0.9), shape: BoxShape.circle),
+              child:  Icon(Icons.arrow_forward_rounded, color: _gold, size: 22),
             ),
           ),
           const Spacer(),
@@ -324,8 +324,8 @@ class _ItemsView extends StatelessWidget {
             onTap: onReset,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(color: const Color(0xE61A140C), borderRadius: BorderRadius.circular(99)),
-              child: const Row(children: [
+              decoration: BoxDecoration(color:  NoorColors.card.withValues(alpha: 0.9), borderRadius: BorderRadius.circular(99)),
+              child:  Row(children: [
                 Icon(Icons.refresh_rounded, color: _gold, size: 18),
                 SizedBox(width: 6),
                 Text('إعادة', style: TextStyle(fontFamily: 'Tajawal', color: _gold, fontSize: 13)),
@@ -338,7 +338,7 @@ class _ItemsView extends StatelessWidget {
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(26),
-            gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2E2418), Color(0xFF1A140C)]),
+            gradient:  LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [NoorColors.panel, NoorColors.bgA]),
             border: Border.all(color: _gold.withValues(alpha: 0.4)),
           ),
           child: Row(children: [
@@ -347,15 +347,15 @@ class _ItemsView extends StatelessWidget {
               height: 68,
               child: CustomPaint(
                 painter: _Ring(pct, allDone ? _green : _gold, 6),
-                child: Center(child: allDone ? const Icon(Icons.check_rounded, color: _green, size: 30) : Text('$totalDone/${items.length}', style: const TextStyle(fontFamily: 'NoorDisplay', fontSize: 15, color: Color(0xFFF3E6C8)))),
+                child: Center(child: allDone ?  Icon(Icons.check_rounded, color: _green, size: 30) : Text('$totalDone/${items.length}', style:  TextStyle(fontFamily: 'NoorDisplay', fontSize: 15, color: NoorColors.fg))),
               ),
             ),
             const SizedBox(width: 16),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(category.title, style: const TextStyle(fontFamily: 'NoorTitle', fontSize: 22, fontWeight: FontWeight.bold, color: _gold, height: 1.4)),
-                Text(allDone ? 'أتممتها، تقبّل الله منك' : 'اضغط على الدائرة مع كل مرة', style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: Color(0xFFD9C8A4))),
-                Text('المصدر: حصن المسلم، سعيد بن علي القحطاني', style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: Color(0xFFB9A883))),
+                Text(category.title, style:  TextStyle(fontFamily: 'NoorTitle', fontSize: 22, fontWeight: FontWeight.bold, color: _gold, height: 1.4)),
+                Text(allDone ? 'أتممتها، تقبّل الله منك' : 'اضغط على الدائرة مع كل مرة', style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: NoorColors.accentSoft)),
+                Text('المصدر: حصن المسلم، سعيد بن علي القحطاني', style:  TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: NoorColors.accent)),
               ]),
             ),
           ]),
@@ -383,7 +383,7 @@ class _ItemsView extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
             decoration: BoxDecoration(color: _gold.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(99)),
-            child: Text('${idx + 1}', style: const TextStyle(fontFamily: 'NoorDisplay', fontSize: 13, color: _gold)),
+            child: Text('${idx + 1}', style:  TextStyle(fontFamily: 'NoorDisplay', fontSize: 13, color: _gold)),
           ),
           const Spacer(),
           if (!single) Text('${item.count} مرات', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: context.noorMutedFg)),
@@ -408,13 +408,13 @@ class _ItemsView extends StatelessWidget {
                     height: 62,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: done ? null : const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFFF4DDA8), Color(0xFFC19A6B)]),
+                      gradient: done ? null :  LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [NoorColors.accentSoft, NoorColors.accent]),
                       color: done ? _green : null,
                     ),
                     child: Center(
                       child: done
-                          ? const Icon(Icons.check_rounded, color: Color(0xFF0A2012), size: 30)
-                          : Text('${item.count - cur}', style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 24, color: NoorColors.panel2)),
+                          ?  Icon(Icons.check_rounded, color: NoorColors.bg, size: 30)
+                          : Text('${item.count - cur}', style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 24, color: NoorColors.onAccent)),
                     ),
                   ),
                 ),
@@ -482,7 +482,7 @@ class _DuaAudioState extends State<_DuaAudio> {
       child: TextButton.icon(
         onPressed: _toggle,
         icon: Icon(_playing ? Icons.stop_rounded : Icons.volume_up_rounded, color: _gold, size: 20),
-        label: Text(_playing ? 'إيقاف' : 'استمع', style: const TextStyle(fontFamily: 'Tajawal', color: _gold, fontWeight: FontWeight.bold)),
+        label: Text(_playing ? 'إيقاف' : 'استمع', style:  TextStyle(fontFamily: 'Tajawal', color: _gold, fontWeight: FontWeight.bold)),
       ),
     );
   }

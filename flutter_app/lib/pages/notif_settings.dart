@@ -117,7 +117,7 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: noorPhotoBg(const Color(0xFF14100A)),
+        backgroundColor: noorPhotoBg( NoorColors.bgA),
         body: SafeArea(
           bottom: false,
           child: Column(children: [
@@ -129,7 +129,7 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
             ),
             Expanded(
               child: !_loaded
-                  ? const Center(child: CircularProgressIndicator(color: kGold))
+                  ?  Center(child: CircularProgressIndicator(color: kGold))
                   : ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
                       _permissions(),
                       const SizedBox(height: 16),
@@ -157,14 +157,14 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
           Container(
             width: 36,
             height: 36,
-            decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [Color(0xFFF1D9A0), Color(0xFFC19A6B)])),
-            child: Icon(icon, size: 19, color: const Color(0xFF2A1A08)),
+            decoration:  BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent])),
+            child: Icon(icon, size: 19, color:  NoorColors.panel2),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 16, fontWeight: FontWeight.w800, color: kCream)),
-              if (sub != null) Text(sub, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kMuted)),
+              Text(title, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 16, fontWeight: FontWeight.w800, color: kCream)),
+              if (sub != null) Text(sub, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kMuted)),
             ]),
           ),
         ]),
@@ -185,8 +185,8 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(label, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 14.5, fontWeight: FontWeight.w700, color: kCream)),
-                if (sub.isNotEmpty) Text(sub, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kMuted, height: 1.4)),
+                Text(label, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 14.5, fontWeight: FontWeight.w700, color: kCream)),
+                if (sub.isNotEmpty) Text(sub, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kMuted, height: 1.4)),
               ]),
             ),
             const SizedBox(width: 10),
@@ -197,10 +197,10 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
     );
   }
 
-  Widget _divider() => Container(height: 1, color: const Color(0x1AE8C98F));
+  Widget _divider() => Container(height: 1, color:  NoorColors.accentSoft.withValues(alpha: 0.1));
 
   Widget _permRow(String label, String hint, bool ok, String btn, VoidCallback onTap, {bool optional = false}) {
-    final c = ok ? const Color(0xFF4ADE80) : (optional ? kMuted : const Color(0xFFF87171));
+    final c = ok ?  Color(0xFF4ADE80) : (optional ? kMuted :  NoorColors.border);
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
@@ -214,8 +214,8 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(label, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 14, fontWeight: FontWeight.w700, color: kCream)),
-            Text(ok ? 'مفعّل' : hint, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kMuted, height: 1.4)),
+            Text(label, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 14, fontWeight: FontWeight.w700, color: kCream)),
+            Text(ok ? 'مفعّل' : hint, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kMuted, height: 1.4)),
           ]),
         ),
         if (!ok) ...[
@@ -226,9 +226,9 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(99),
-                gradient: const LinearGradient(colors: [Color(0xFFF1D9A0), Color(0xFFC19A6B)]),
+                gradient:  LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent]),
               ),
-              child: Text(btn, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, fontWeight: FontWeight.w800, color: Color(0xFF2A1A08))),
+              child: Text(btn, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, fontWeight: FontWeight.w800, color: NoorColors.onAccent)),
             ),
           ),
         ],
@@ -266,7 +266,7 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
           ]),
         ),
         if (allOk)
-          const Padding(
+           Padding(
             padding: EdgeInsets.only(bottom: 8),
             child: Text('كل الأذونات الأساسية تمام', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: Color(0xFF4ADE80))),
           ),
@@ -279,11 +279,11 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-          decoration: BoxDecoration(color: const Color(0x14E8C98F), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0x40E8C98F))),
+          decoration: BoxDecoration(color:  NoorColors.accentSoft.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(12), border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.25))),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(i, size: 16, color: kGold),
             const SizedBox(width: 6),
-            Flexible(child: Text(t, textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kCream))),
+            Flexible(child: Text(t, textAlign: TextAlign.center, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kCream))),
           ]),
         ),
       );
@@ -301,7 +301,7 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
         _divider(),
         _switchRow('صوت الأذان', _v('notif_at') ? 'الأذان يتسمع مع إشعار الوقت' : 'فعّل إشعار وقت الصلاة الأول', _v('adhan_sound') && _v('notif_at'), () => _toggle('adhan_sound'), enabled: _v('notif_at')),
         _divider(),
-        const Padding(
+         Padding(
           padding: EdgeInsets.only(top: 10, bottom: 6),
           child: Text('الصلوات اللي توصلك إشعاراتها', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, fontWeight: FontWeight.w700, color: kGold)),
         ),
@@ -325,11 +325,11 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(99),
-            gradient: on ? const LinearGradient(colors: [Color(0xFFF1D9A0), Color(0xFFC19A6B)]) : null,
-            color: on ? null : const Color(0x14E8C98F),
-            border: Border.all(color: on ? kGold : const Color(0x40E8C98F)),
+            gradient: on ?  LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent]) : null,
+            color: on ? null :  NoorColors.accentSoft.withValues(alpha: 0.08),
+            border: Border.all(color: on ? kGold :  NoorColors.accentSoft.withValues(alpha: 0.25)),
           ),
-          child: Text(t, style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, fontWeight: FontWeight.w800, color: on ? const Color(0xFF2A1A08) : kCream)),
+          child: Text(t, style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, fontWeight: FontWeight.w800, color: on ?  NoorColors.panel2 : kCream)),
         ),
       );
 
@@ -343,11 +343,11 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(t, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 14, fontWeight: FontWeight.w700, color: kCream)),
-                Text(sub, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kMuted)),
+                Text(t, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 14, fontWeight: FontWeight.w700, color: kCream)),
+                Text(sub, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kMuted)),
               ]),
             ),
-            const Icon(Icons.chevron_left_rounded, color: kGold),
+             Icon(Icons.chevron_left_rounded, color: kGold),
           ]),
         ),
       );
@@ -364,7 +364,7 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
         }),
         if (on) ...[
           _divider(),
-          const Padding(
+           Padding(
             padding: EdgeInsets.only(top: 10, bottom: 6),
             child: Text('كام إشعار في اليوم', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, fontWeight: FontWeight.w700, color: kGold)),
           ),
@@ -383,7 +383,7 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
               if (n != 3) const SizedBox(width: 8),
             ],
           ]),
-          const Padding(
+           Padding(
             padding: EdgeInsets.only(top: 14, bottom: 6),
             child: Text('الساعة', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, fontWeight: FontWeight.w700, color: kGold)),
           ),
@@ -399,9 +399,9 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(_count == 2 ? 'مع إشعار ثابت الساعة ١٠ ص' : 'مع إشعارين ثابتين الساعة ٨:٣٠ ص و١٢ ظ',
-                  style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kMuted)),
+                  style:  TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kMuted)),
             ),
-          const Padding(
+           Padding(
             padding: EdgeInsets.only(top: 14, bottom: 6),
             child: Text('نوع المحتوى', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, fontWeight: FontWeight.w700, color: kGold)),
           ),
@@ -432,11 +432,11 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          gradient: on ? const LinearGradient(colors: [Color(0xFFF1D9A0), Color(0xFFC19A6B)]) : null,
-          color: on ? null : const Color(0x14E8C98F),
-          border: Border.all(color: on ? kGold : const Color(0x40E8C98F)),
+          gradient: on ?  LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent]) : null,
+          color: on ? null :  NoorColors.accentSoft.withValues(alpha: 0.08),
+          border: Border.all(color: on ? kGold :  NoorColors.accentSoft.withValues(alpha: 0.25)),
         ),
-        child: Text(t, style: TextStyle(fontFamily: 'Tajawal', fontSize: 13.5, fontWeight: FontWeight.w800, color: on ? const Color(0xFF2A1A08) : kCream)),
+        child: Text(t, style: TextStyle(fontFamily: 'Tajawal', fontSize: 13.5, fontWeight: FontWeight.w800, color: on ?  NoorColors.panel2 : kCream)),
       );
 
   Widget _toolsPanel() {
@@ -476,7 +476,7 @@ class _GoldSwitch extends StatelessWidget {
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(99),
-        gradient: on ? const LinearGradient(colors: [Color(0xFFF1D9A0), Color(0xFFC19A6B)]) : null,
+        gradient: on ?  LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent]) : null,
         color: on ? null : const Color(0x33FFFFFF),
       ),
       child: AnimatedAlign(
@@ -485,7 +485,7 @@ class _GoldSwitch extends StatelessWidget {
         child: Container(
           width: 22,
           height: 22,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: on ? const Color(0xFF2A1A08) : const Color(0xFFB9A883)),
+          decoration: BoxDecoration(shape: BoxShape.circle, color: on ?  NoorColors.panel2 :  NoorColors.accent),
         ),
       ),
     );
