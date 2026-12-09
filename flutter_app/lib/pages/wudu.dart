@@ -264,9 +264,54 @@ class _WuduPageState extends State<WuduPage> {
                                   ),
                                 ),
                               ),
+                              // the step pictures are full scenes shot on a cream
+                              // background, so they get a matching cream frame
+                              // with soft edges instead of a bright rectangle on
+                              // the card
                               Center(
-                                child: Image.asset(current.img,
-                                    height: 190, fit: BoxFit.contain),
+                                child: Container(
+                                  height: 200,
+                                  padding: const EdgeInsets.all(5),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(18),
+                                    gradient: const LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Color(0xFFFDF7F0),
+                                        Color(0xFFF1E3D1)
+                                      ],
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                          color: Colors.black
+                                              .withValues(alpha: 0.18),
+                                          blurRadius: 14,
+                                          offset: const Offset(0, 4)),
+                                    ],
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(14),
+                                    child: AspectRatio(
+                                      aspectRatio: 1086 / 1448,
+                                      child: ShaderMask(
+                                        blendMode: BlendMode.dstIn,
+                                        shaderCallback: (r) =>
+                                            const RadialGradient(
+                                          radius: 0.92,
+                                          colors: [
+                                            Colors.white,
+                                            Colors.white,
+                                            Color(0x00FFFFFF)
+                                          ],
+                                          stops: [0.0, 0.80, 1.0],
+                                        ).createShader(r),
+                                        child: Image.asset(current.img,
+                                            fit: BoxFit.cover),
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               ),
                               Positioned(
                                 top: 12,
