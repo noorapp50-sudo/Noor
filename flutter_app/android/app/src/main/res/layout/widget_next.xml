@@ -64,7 +64,7 @@
                     android:paddingBottom="2dp">
 
                     <TextView
-                        android:id="@+id/ch"
+                        android:id="@+id/cs"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/plex_bold"
@@ -78,17 +78,17 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/plex_regular"
                         android:includeFontPadding="false"
-                        android:text="ساعة"
+                        android:text="ثانية"
                         android:textColor="#FF9C8A70"
                         android:textSize="7sp" />
                 </LinearLayout>
 
-                <ImageView
+<ImageView
                     android:layout_width="1dp"
                     android:layout_height="match_parent"
                     android:background="#291E1710" />
 
-                <LinearLayout
+<LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -117,12 +117,12 @@
                         android:textSize="7sp" />
                 </LinearLayout>
 
-                <ImageView
+<ImageView
                     android:layout_width="1dp"
                     android:layout_height="match_parent"
                     android:background="#291E1710" />
 
-                <LinearLayout
+<LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -132,7 +132,7 @@
                     android:paddingBottom="2dp">
 
                     <TextView
-                        android:id="@+id/cs"
+                        android:id="@+id/ch"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/plex_bold"
@@ -146,7 +146,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/plex_regular"
                         android:includeFontPadding="false"
-                        android:text="ثانية"
+                        android:text="ساعة"
                         android:textColor="#FF9C8A70"
                         android:textSize="7sp" />
                 </LinearLayout>
