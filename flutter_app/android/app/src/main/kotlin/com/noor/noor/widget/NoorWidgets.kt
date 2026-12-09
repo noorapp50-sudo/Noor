@@ -299,36 +299,11 @@ object WidgetCore {
     fun toArabic(n: Int): String = Ar.num(n)
 }
 
-/** Draw a card; if the drawing throws, say so on a plain card instead of
- *  letting the host show its "problem loading widget" box. */
-private fun safeArt(c: Context, w: Int, h: Int, plate: Int, dark: Boolean,
-                    block: () -> android.graphics.Bitmap): android.graphics.Bitmap =
-    try {
-        block()
-    } catch (t: Throwable) {
-        val why = (t.javaClass.simpleName + ": " + (t.message ?: "")).take(48)
-        try {
-            WidgetCore.prefs(c).edit().putString("lastError", android.util.Log.getStackTraceString(t)).apply()
-        } catch (_: Throwable) {}
-        WidgetArt.placeholder(c, w, h, plate, why, dark)
-    }
-
 abstract class BaseWidget : AppWidgetProvider() {
     /** One RemoteViews per instance, because each instance has its own cell size. */
     abstract fun build(c: Context, id: Int): RemoteViews
     override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) {
-        for (id in ids) {
-            val rv = try {
-                build(c, id)
-            } catch (t: Throwable) {
-                val px = WidgetCore.px(c, id, 250, 110)
-                RemoteViews(c.packageName, R.layout.widget_art).apply {
-                    setImageViewBitmap(R.id.art, WidgetArt.placeholder(c, px[0], px[1],
-                        R.drawable.nw_bg_times, t.javaClass.simpleName, true))
-                }
-            }
-            m.updateAppWidget(id, rv)
-        }
+        for (id in ids) m.updateAppWidget(id, build(c, id))
         WidgetCore.scheduleNext(c)
     }
     /** The user resized the card: redraw at the new size. */
@@ -355,8 +330,8 @@ class PrayerTimesWidget : BaseWidget() {
         val ampm = Array(5) { WidgetCore.time12(day.times[it]).second }
         val marks = BooleanArray(5) { it == day.next }
         val hijri = WidgetCore.prefs(c).getString("hijriDate", null) ?: ""
-        rv.setImageViewBitmap(R.id.art, safeArt(c, px[0], px[1], R.drawable.nw_bg_times, true) { WidgetArt.times(c, px[0], px[1], WidgetCore.NAMES,
-            times, ampm, day.next, hijri, marks) })
+        rv.setImageViewBitmap(R.id.art, WidgetArt.times(c, px[0], px[1], WidgetCore.NAMES,
+            times, ampm, day.next, hijri, marks))
         return rv
     }
 }
@@ -378,7 +353,7 @@ class NextPrayerWidget : BaseWidget() {
                 R.drawable.nw_bg_next_isha, "افتح التطبيق", false))
             return rv
         }
-        rv.setImageViewBitmap(R.id.art, safeArt(c, px[0], px[1], WidgetCore.NEXT_BG[day.next], WidgetCore.NEXT_DARK_INK[day.next]) { face(c, day, px[0], px[1]) })
+        rv.setImageViewBitmap(R.id.art, face(c, day, px[0], px[1]))
         return rv
     }
 
@@ -398,7 +373,7 @@ class NextPrayerWidget : BaseWidget() {
             val px = WidgetCore.px(c, if (ids.isEmpty()) 0 else ids[0], 110, 110)
             val rv = RemoteViews(c.packageName, R.layout.widget_art)
             val day = WidgetCore.compute(c)
-            if (day != null) rv.setImageViewBitmap(R.id.art, safeArt(c, px[0], px[1], WidgetCore.NEXT_BG[day.next], WidgetCore.NEXT_DARK_INK[day.next]) { face(c, day, px[0], px[1]) })
+            if (day != null) rv.setImageViewBitmap(R.id.art, face(c, day, px[0], px[1]))
             return rv
         }
     }
@@ -424,9 +399,9 @@ class AyahWidget : BaseWidget() {
         rv.setOnClickPendingIntent(R.id.root, WidgetCore.openApp(c))
         val p = WidgetCore.prefs(c)
         val a = WidgetCore.ayahOfToday(c)
-        rv.setImageViewBitmap(R.id.art, safeArt(c, px[0], px[1], R.drawable.nw_bg_ayah, true) { WidgetArt.ayah(c, px[0], px[1],
+        rv.setImageViewBitmap(R.id.art, WidgetArt.ayah(c, px[0], px[1],
             a?.first ?: "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ", a?.second ?: "",
-            p.getString("hijriDate", null) ?: "", p.getString("cityName", null) ?: "") })
+            p.getString("hijriDate", null) ?: "", p.getString("cityName", null) ?: ""))
         return rv
     }
 }
@@ -462,8 +437,8 @@ class TasbihWidget : BaseWidget() {
         val px = WidgetCore.px(c, id, 110, 110)
         val rv = RemoteViews(c.packageName, R.layout.widget_art_button)
         val t = TasbihStore.current(c)
-        rv.setImageViewBitmap(R.id.art, safeArt(c, px[0], px[1], R.drawable.nw_bg_tasbih, false) { WidgetArt.tasbih(c, px[0], px[1], t.text,
-            Ar.num(TasbihStore.shown(c)), "الهدف ${Ar.num(t.limit)}") })
+        rv.setImageViewBitmap(R.id.art, WidgetArt.tasbih(c, px[0], px[1], t.text,
+            Ar.num(TasbihStore.shown(c)), "الهدف ${Ar.num(t.limit)}"))
         rv.setOnClickPendingIntent(R.id.add, pi(c, ACTION_ADD, 1))
         rv.setOnClickPendingIntent(R.id.root, WidgetCore.openApp(c))
         return rv
