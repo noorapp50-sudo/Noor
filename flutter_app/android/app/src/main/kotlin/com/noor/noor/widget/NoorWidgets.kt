@@ -10,6 +10,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.util.JsonReader
+import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
 import android.widget.RemoteViews
 import com.batoulapps.adhan.CalculationMethod
@@ -37,6 +39,40 @@ object Ar {
     fun two(n: Int): String = digits(if (n < 10) "0$n" else n.toString())
 }
 
+/**
+ * What the launcher reports for one widget instance, in dp.
+ *
+ * A widget is a fixed set of RemoteViews: nothing inside it re-flows or re-sizes
+ * by itself, so the type has to be re-applied on every draw from the cell size
+ * Android reports for that instance. [k] is the factor every text size and
+ * padding is multiplied by: 1.0 on the phone card the design was drawn for, up
+ * to [MAX] on a tablet card, and it is driven by whichever side is tighter so a
+ * wide card cannot push its rows out of the bottom.
+ */
+class Cell(val wDp: Int, val hDp: Int) {
+    val known get() = wDp > 0 && hDp > 0
+    val square get() = known && hDp > 0 && (wDp.toFloat() / hDp) in 0.8f..1.25f
+
+    fun k(baseW: Int = 160, baseH: Int = 160): Float {
+        if (!known) return 1f
+        val f = minOf(wDp / baseW.toFloat(), hDp / baseH.toFloat())
+        return f.coerceIn(1f, MAX)
+    }
+
+    companion object { const val MAX = 2.1f }
+}
+
+private fun RemoteViews.sp(id: Int, base: Float, k: Float) =
+    setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, base * k)
+
+private fun Context.dp(v: Int): Int =
+    (v * resources.displayMetrics.density + 0.5f).toInt()
+
+/** Padding of the inner page, in the same proportion as its type. */
+private fun RemoteViews.pad(c: Context, k: Float, l: Int, t: Int, r: Int, b: Int) =
+    setViewPadding(R.id.page, c.dp((l * k).toInt()), c.dp((t * k).toInt()),
+        c.dp((r * k).toInt()), c.dp((b * k).toInt()))
+
 /** Shared logic for the four Noor home-screen widgets. */
 object WidgetCore {
     const val PREFS = "NoorWidget"
@@ -52,6 +88,13 @@ object WidgetCore {
     class Day(val times: LongArray, val next: Int, val nextAt: Long)
 
     fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    /** The cell this instance currently occupies, as the launcher reports it. */
+    fun cell(c: Context, id: Int): Cell = try {
+        val o = AppWidgetManager.getInstance(c).getAppWidgetOptions(id)
+        Cell(o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0,
+             o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0)
+    } catch (_: Exception) { Cell(0, 0) }
 
     fun hasLocation(c: Context) = prefs(c).contains("lat") && prefs(c).contains("lng")
 
@@ -177,20 +220,28 @@ object WidgetCore {
 }
 
 abstract class BaseWidget : AppWidgetProvider() {
-    abstract fun build(c: Context): RemoteViews
+    /** One RemoteViews per instance, because each instance has its own cell size. */
+    abstract fun build(c: Context, id: Int): RemoteViews
     override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) {
-        val rv = build(c)
-        for (id in ids) m.updateAppWidget(id, rv)
+        for (id in ids) m.updateAppWidget(id, build(c, id))
         WidgetCore.scheduleNext(c)
+    }
+    /** The user resized the card: redraw at the new size. */
+    override fun onAppWidgetOptionsChanged(
+        c: Context, m: AppWidgetManager, id: Int, options: android.os.Bundle) {
+        m.updateAppWidget(id, build(c, id))
     }
     override fun onEnabled(c: Context) { WidgetCore.scheduleNext(c) }
 }
 
 /** The five times, printed as a ruled table with dotted leaders. */
 class PrayerTimesWidget : BaseWidget() {
-    override fun build(c: Context): RemoteViews {
+    override fun build(c: Context, id: Int): RemoteViews {
         val rv = RemoteViews(c.packageName, R.layout.widget_times)
         rv.setOnClickPendingIntent(R.id.root, WidgetCore.openApp(c))
+        val k = WidgetCore.cell(c, id).k(160, 170)
+        rv.pad(c, k, 14, 11, 14, 12)
+        rv.sp(R.id.hijri, 9f, k)
         val p = WidgetCore.prefs(c)
         val names = intArrayOf(R.id.n0, R.id.n1, R.id.n2, R.id.n3, R.id.n4)
         val ts = intArrayOf(R.id.t0, R.id.t1, R.id.t2, R.id.t3, R.id.t4)
@@ -209,6 +260,7 @@ class PrayerTimesWidget : BaseWidget() {
         }
         rv.setTextViewText(R.id.hijri, p.getString("hijriDate", null) ?: "")
         for (i in 0..4) {
+            rv.sp(names[i], 11.5f, k); rv.sp(ts[i], 13f, k); rv.sp(ps[i], 8.5f, k)
             val (t, ap) = WidgetCore.time12(day.times[i])
             val active = i == day.next
             rv.setTextViewText(names[i], WidgetCore.NAMES[i])
@@ -231,9 +283,13 @@ class PrayerTimesWidget : BaseWidget() {
  * into three labelled cells.
  */
 class NextPrayerWidget : BaseWidget() {
-    override fun build(c: Context): RemoteViews {
+    override fun build(c: Context, id: Int): RemoteViews {
         val rv = RemoteViews(c.packageName, R.layout.widget_next)
         rv.setOnClickPendingIntent(R.id.root, WidgetCore.openApp(c))
+        val k = WidgetCore.cell(c, id).k(160, 150)
+        rv.pad(c, k, 15, 12, 15, 12)
+        rv.sp(R.id.name, 24f, k); rv.sp(R.id.at, 8f, k)
+        rv.sp(R.id.ch, 21f, k); rv.sp(R.id.cm, 21f, k); rv.sp(R.id.cs, 21f, k)
         val day = WidgetCore.compute(c)
         if (day == null) {
             rv.setTextViewText(R.id.name, "نُور")
@@ -279,9 +335,17 @@ class NextPrayerWidget : BaseWidget() {
 }
 
 class AyahWidget : BaseWidget() {
-    override fun build(c: Context): RemoteViews {
+    override fun build(c: Context, id: Int): RemoteViews {
         val rv = RemoteViews(c.packageName, R.layout.widget_ayah)
         rv.setOnClickPendingIntent(R.id.root, WidgetCore.openApp(c))
+        val cell = WidgetCore.cell(c, id)
+        val k = cell.k(250, 120)
+        rv.pad(c, k, 16, 13, 16, 12)
+        rv.sp(R.id.ayah, 17f, k); rv.sp(R.id.ref, 9f, k)
+        rv.sp(R.id.city, 9f, k); rv.sp(R.id.hijri, 9f, k)
+        // A square card reads as a page: the verse sits centred in it. A wide
+        // card keeps the printed right-aligned column.
+        rv.setInt(R.id.ayah, "setGravity", if (cell.square) Gravity.CENTER else Gravity.START)
         val p = WidgetCore.prefs(c)
         rv.setTextViewText(R.id.city, p.getString("cityName", null) ?: "")
         rv.setTextViewText(R.id.hijri, p.getString("hijriDate", null) ?: "")
@@ -321,8 +385,12 @@ class TasbihWidget : BaseWidget() {
         Intent(c, TasbihWidget::class.java).setAction(action),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
-    override fun build(c: Context): RemoteViews {
+    override fun build(c: Context, id: Int): RemoteViews {
         val rv = RemoteViews(c.packageName, R.layout.widget_tasbih)
+        val k = WidgetCore.cell(c, id).k(150, 150)
+        rv.pad(c, k, 15, 11, 15, 12)
+        rv.sp(R.id.dhikr, 15f, k); rv.sp(R.id.count, 42f, k)
+        rv.sp(R.id.target, 8f, k); rv.sp(R.id.add, 12f, k)
         val t = TasbihStore.current(c)
         rv.setTextViewText(R.id.dhikr, t.text)
         rv.setTextViewText(R.id.count, Ar.num(TasbihStore.shown(c)))
