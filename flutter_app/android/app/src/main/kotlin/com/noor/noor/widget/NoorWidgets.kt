@@ -311,7 +311,7 @@ class PrayerTimesWidget : BaseWidget() {
         rv.setInt(R.id.root, "setBackgroundResource", R.drawable.nw_bg_times)
         rv.setOnClickPendingIntent(R.id.root, WidgetCore.openApp(c))
         val k = WidgetCore.cell(c, id).k(250, 110)
-        rv.pad(c, k, 13, 5, 13, 5)
+        rv.pad(c, k, 13, 5, 13, 8)
         // Five rows and a header in a 110dp card: the type is sized so the five
         // line boxes, the header and the rule fit inside the card with a couple
         // of dp to spare, because a RemoteViews layout cannot shrink to fit.
@@ -442,7 +442,7 @@ class AyahWidget : BaseWidget() {
         // line boxes per point, so 17sp needs 25dp a line and three lines need
         // 86dp inside a 66dp block, which is why the launcher cut the verse at
         // both edges. 12.5sp puts three lines in 63dp and leaves the block air.
-        rv.pad(c, k, 16, 9, 16, 9)
+        rv.pad(c, k, 20, 13, 20, 13)
         rv.sp(R.id.ayah, 12.5f, k); rv.sp(R.id.ref, 8.5f, k)
         rv.sp(R.id.city, 8.5f, k); rv.sp(R.id.hijri, 8.5f, k)
         // A square card reads as a page: the verse sits centred in it. A wide
