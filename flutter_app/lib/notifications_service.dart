@@ -323,17 +323,30 @@ class NoorNotifications {
     final prefs = await SharedPreferences.getInstance();
     final out = <(DateTime, DailyMessage)>[];
     if ((prefs.getString('notif_daily') ?? 'on') != 'on') return out;
-    final hour = (int.tryParse(prefs.getString('notif_daily_hour') ?? '17') ?? 17).clamp(13, 21);
+    final hour = (int.tryParse(prefs.getString('notif_daily_hour') ?? '17') ?? 17).clamp(0, 23);
     final count = (int.tryParse(prefs.getString('notif_daily_count') ?? '1') ?? 1).clamp(1, 3);
     final raw = prefs.getString('notif_daily_cats');
     final cats = (raw == null || raw.isEmpty ? dailyCats.map((c) => c.$1).toList() : raw.split(',')).toSet();
     final pool = _dailyPool(cats);
     if (pool.isEmpty) return out;
-    final times = switch (count) {
-      1 => [(hour, 0)],
-      2 => [(10, 0), (hour, 0)],
-      _ => [(8, 30), (12, 0), (hour, 0)],
+    final fixed = switch (count) {
+      1 => <(int, int)>[],
+      2 => <(int, int)>[(10, 0)],
+      _ => <(int, int)>[(8, 30), (12, 0)],
     };
+    // Any hour of the day is allowed, so the chosen hour can land on a fixed
+    // slot (10:00 with two a day, 08:30/12:00 with three). Nudge the later copy
+    // by 5 minutes rather than firing two notifications at the same instant.
+    final seen = <int>{};
+    final times = <(int, int)>[];
+    for (final slot in [...fixed, (hour, 0)]) {
+      var mins = slot.$1 * 60 + slot.$2;
+      while (seen.contains(mins) && mins < 23 * 60 + 55) {
+        mins += 5;
+      }
+      seen.add(mins);
+      times.add((mins ~/ 60, mins % 60));
+    }
     final now = DateTime.now();
     final midnight = DateTime(now.year, now.month, now.day);
     final epochDay = midnight.millisecondsSinceEpoch ~/ 86400000;

@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart' hide TextDirection;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../guard_bridge.dart';
 import '../notifications_service.dart';
@@ -17,9 +16,12 @@ const _prayerList = <(String, String)>[
   ('maghrib', 'المغرب'),
   ('isha', 'العشاء'),
 ];
+/// Every hour of the day, midnight to midnight (١٢ص … ١١ص, ١٢م … ١١م).
 const _hours = <(String, int)>[
-  ('1م', 13), ('2م', 14), ('3م', 15), ('4م', 16), ('5م', 17),
-  ('6م', 18), ('7م', 19), ('8م', 20), ('9م', 21),
+  ('١٢ص', 0), ('١ص', 1), ('٢ص', 2), ('٣ص', 3), ('٤ص', 4), ('٥ص', 5),
+  ('٦ص', 6), ('٧ص', 7), ('٨ص', 8), ('٩ص', 9), ('١٠ص', 10), ('١١ص', 11),
+  ('١٢م', 12), ('١م', 13), ('٢م', 14), ('٣م', 15), ('٤م', 16), ('٥م', 17),
+  ('٦م', 18), ('٧م', 19), ('٨م', 20), ('٩م', 21), ('١٠م', 22), ('١١م', 23),
 ];
 
 /// Notifications + Android permissions in one place: every notification type
@@ -38,7 +40,6 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
   bool _loaded = false;
   // permissions
   bool _pNotif = false, _pExact = false, _pBattery = false, _pOverlay = false, _pAcc = false;
-  List<(DateTime, String)> _preview = [];
 
   bool _v(String k) => _on[k] ?? true;
 
@@ -70,7 +71,6 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
     final raw = p.getString('notif_daily_cats');
     if (raw != null && raw.isNotEmpty) _cats = raw.split(',').toSet();
     await _refreshPerms();
-    await _refreshPreview();
     if (mounted) setState(() => _loaded = true);
   }
 
@@ -87,11 +87,6 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
     if (mounted) {
       setState(() { _pNotif = n; _pExact = e; _pBattery = b; _pOverlay = g.overlay; _pAcc = g.accessibility; });
     }
-  }
-
-  Future<void> _refreshPreview() async {
-    final plan = await NoorNotifications.instance.dailyPlan(days: 4);
-    if (mounted) setState(() => _preview = [for (final e in plan.take(5)) (e.$1, e.$2.text)]);
   }
 
   Future<void> _setStr(String k, String v) async {
@@ -115,7 +110,6 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
 
   Future<void> _dailyChanged() async {
     await NoorNotifications.instance.rescheduleDaily();
-    await _refreshPreview();
   }
 
   @override
@@ -397,7 +391,7 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
           ]),
           const Padding(
             padding: EdgeInsets.only(top: 14, bottom: 6),
-            child: Text('الساعة (الإشعار الأخير في اليوم)', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, fontWeight: FontWeight.w700, color: kGold)),
+            child: Text('الساعة', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, fontWeight: FontWeight.w700, color: kGold)),
           ),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final h in _hours)
@@ -410,7 +404,7 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
           if (_count > 1)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(_count == 2 ? 'الأول الساعة ١٠ ص، والتاني في الساعة اللي اخترتها' : 'الساعة ٨:٣٠ ص و١٢ ظ، والتالت في الساعة اللي اخترتها',
+              child: Text(_count == 2 ? 'مع إشعار ثابت الساعة ١٠ ص' : 'مع إشعارين ثابتين الساعة ٨:٣٠ ص و١٢ ظ',
                   style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kMuted)),
             ),
           const Padding(
@@ -432,34 +426,10 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
                 _dailyChanged();
               }),
           ]),
-          const Padding(
-            padding: EdgeInsets.only(top: 16, bottom: 6),
-            child: Text('الإشعارات الجاية', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, fontWeight: FontWeight.w700, color: kGold)),
-          ),
-          for (final e in _preview)
-            Container(
-              margin: const EdgeInsets.only(bottom: 6),
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: const Color(0x0FE8C98F), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0x26E8C98F))),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(_fmt(e.$1), style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: kMuted)),
-                const SizedBox(height: 3),
-                Text(e.$2, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 13, color: kCream, height: 1.5)),
-              ]),
-            ),
-          const SizedBox(height: 4),
         ],
       ],
       sub: on ? 'ما بيتكررش لحد ما المجموعة كلها تخلص' : 'مقفول',
     );
-  }
-
-  String _fmt(DateTime d) {
-    try {
-      return DateFormat('EEEE d MMMM، h:mm a', 'ar').format(d);
-    } catch (_) {
-      return d.toString();
-    }
   }
 
   Widget _segment(String t, bool on) => AnimatedContainer(
