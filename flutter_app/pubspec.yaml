@@ -53,12 +53,18 @@ flutter:
     - family: NoorDisplay
       fonts:
         - asset: assets/fonts/ReemKufi.ttf
+    - family: Lalezar
+      fonts:
+        - asset: assets/fonts/Lalezar-Regular.ttf
     - family: NoorTitle
       fonts:
         - asset: assets/fonts/ArefRuqaa-Regular.ttf
           weight: 400
         - asset: assets/fonts/ArefRuqaa-Bold.ttf
           weight: 700
+    - family: NoorModern
+      fonts:
+        - asset: assets/fonts/ElMessiri.ttf
     - family: AmiriQuran
       fonts:
         - asset: assets/fonts/AmiriQuran.ttf

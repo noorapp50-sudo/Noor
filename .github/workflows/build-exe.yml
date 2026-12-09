@@ -1,8 +1,6 @@
 name: Build Noor Windows EXE
 
 on:
-  push:
-    branches: [main, master]
   workflow_dispatch:
     inputs:
       version:

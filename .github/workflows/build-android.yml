@@ -15,9 +15,6 @@ on:
         options:
           - release
           - debug
-  push:
-    tags:
-      - 'v*'
 
 permissions:
   contents: write

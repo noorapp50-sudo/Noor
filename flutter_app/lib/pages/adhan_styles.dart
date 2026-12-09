@@ -1,16 +1,52 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
-/// Three complete visual styles for the adhan screen, each with its own
-/// typefaces, palette and layout. One widget, driven by [style] and by
-/// [progress] (0..1, looping in the app), so the still render and the
-/// animated preview come from the same code.
+/// One visual style of the adhan screen.
+class _Spec {
+  final String bg;
+  final Color ink;
+  final Color accent;
+  final List<Color> scrim;
+  final List<double> stops;
+  final double nameSize;
+  final double clockSize;
+  final String label;
+  final bool frame;
+  final bool liftLabel;
+
+  const _Spec({
+    required this.bg,
+    required this.ink,
+    required this.accent,
+    required this.scrim,
+    required this.stops,
+    this.nameSize = 88,
+    this.clockSize = 28,
+    this.label = 'حَانَ وَقْتُ الصَّلَاة',
+    this.frame = false,
+    this.liftLabel = false,
+  });
+}
+
+/// Visual styles for the adhan screen.
+///
+/// One composed layout for every style: a single centred column of label,
+/// prayer name and clock, the column optically centred slightly above true
+/// centre, and the close button alone at the foot of the screen. Styles differ
+/// in background, palette and treatment only, so the composition never moves.
 ///
 /// No play button anywhere: the only control is the close button.
 class AdhanStyle extends StatelessWidget {
-  final int style; // 0 mashrabiya, 1 midad, 2 sukoon
+  /// 0-based index into [_specs]; the shipped screens number them 01 to 15.
+  final int style;
   final String prayer;
   final String? timeLabel;
   final double progress;
+  /// Entrance clock in milliseconds.
+  final double elapsedMs;
+  /// 0 = light fade-up (L1, approved), 1 = scale-and-settle (L2)
+  final int textMotion;
   final VoidCallback? onClose;
 
   const AdhanStyle({
@@ -19,8 +55,25 @@ class AdhanStyle extends StatelessWidget {
     required this.prayer,
     this.timeLabel,
     this.progress = 1.0,
+    this.elapsedMs = 99999,
+    this.textMotion = 0,
     this.onClose,
   });
+
+  /// The background Seif picked for each prayer, one per prayer:
+  /// Fajr 02 «ندى الرخام», Dhuhr 05 «زيتون الظهيرة», Asr 07 «أسطح العصر»,
+  /// Maghrib 10 «شمس المغرب», Isha 13 «نجوم». Indices are 0-based into
+  /// [_specs], so 02 is 1, 05 is 4, 07 is 6, 10 is 9 and 13 is 12.
+  static const Map<String, int> chosenStyles = {
+    'Fajr': 1,
+    'Dhuhr': 4,
+    'Asr': 6,
+    'Maghrib': 9,
+    'Isha': 12,
+  };
+
+  /// The style this prayer shows. Fajr is the fallback for an unknown name.
+  static int styleForPrayer(String prayer) => chosenStyles[prayer] ?? 1;
 
   static const _ar = {
     'Fajr': 'الفجر',
@@ -30,283 +83,329 @@ class AdhanStyle extends StatelessWidget {
     'Isha': 'العشاء',
   };
 
+  static const List<_Spec> _specs = [
+    // 01 فجر — misty first light over the Nile
+    _Spec(
+      bg: 'assets/images/adhan/p15_01.png',
+      ink: Color(0xFFF7F0E6),
+      accent: Color(0xFFE0B49B),
+      scrim: [Color(0x59140E14), Color(0xA60F0C14), Color(0x8C140E14)],
+      stops: [0.0, 0.42, 1.0],
+      nameSize: 88,
+    ),
+    // 02 ندى — wet marble, silver dawn
+    _Spec(
+      bg: 'assets/images/adhan/p15_02.png',
+      ink: Color(0xFFF4F7FA),
+      accent: Color(0xFFAEC3D6),
+      scrim: [Color(0x66090D16), Color(0xB3090D16), Color(0x99090D16)],
+      stops: [0.0, 0.45, 1.0],
+      nameSize: 86,
+      label: 'أَذَانُ',
+      liftLabel: true,
+    ),
+    // 03 صبح — deep pre-dawn blue, city silhouette
+    _Spec(
+      bg: 'assets/images/adhan/p15_03.png',
+      ink: Color(0xFFF6F1E7),
+      accent: Color(0xFFEDD6A4),
+      scrim: [Color(0x40080C1E), Color(0x8C080C1E), Color(0x99080C1E)],
+      stops: [0.0, 0.45, 1.0],
+      nameSize: 90,
+    ),
+    // 04 ظهيرة — white marble at high noon
+    _Spec(
+      bg: 'assets/images/adhan/p15_04.png',
+      ink: Color(0xFF2A2018),
+      accent: Color(0xFF8C3A24),
+      scrim: [Color(0x40EFE6D6), Color(0x8CEFE6D6), Color(0x66E7DCC8)],
+      stops: [0.0, 0.45, 1.0],
+      nameSize: 92,
+      label: 'أَذَانُ',
+      frame: true,
+    ),
+    // 05 زيتون — olive tree on a white wall
+    _Spec(
+      bg: 'assets/images/adhan/p15_05.png',
+      ink: Color(0xFF262A1C),
+      accent: Color(0xFF5E6B3A),
+      scrim: [Color(0x33F3EDDD), Color(0x80F3EDDD), Color(0x59E8DFC9)],
+      stops: [0.0, 0.45, 1.0],
+      nameSize: 90,
+    ),
+    // 06
+    _Spec(
+      bg: 'assets/images/adhan/p15_06.png',
+      ink: Color(0xFFF7EFE2),
+      accent: Color(0xFFEDD6A4),
+      scrim: [Color(0x8C0F0A06), Color(0xB80F0A06), Color(0x8C0F0A06)],
+      stops: [0.0, 0.42, 1.0],
+      nameSize: 90,
+      label: 'أَذَانُ',
+    ),
+    // 07
+    _Spec(
+      bg: 'assets/images/adhan/p15_07.png',
+      ink: Color(0xFFFBF0DF),
+      accent: Color(0xFFF5DCAE),
+      scrim: [Color(0x7A2A1608), Color(0xA62A1608), Color(0x992A1608)],
+      stops: [0.0, 0.40, 1.0],
+      nameSize: 92,
+    ),
+    // 08
+    _Spec(
+      bg: 'assets/images/adhan/p15_08.png',
+      ink: Color(0xFFF7EBD8),
+      accent: Color(0xFFF3E0BA),
+      scrim: [Color(0x8C140C04), Color(0xBB140C04), Color(0x8C140C04)],
+      stops: [0.0, 0.45, 1.0],
+      nameSize: 88,
+    ),
+    // 09
+    _Spec(
+      bg: 'assets/images/adhan/p15_09.png',
+      ink: Color(0xFF3A2A16),
+      accent: Color(0xFF5C3517),
+      scrim: [Color(0x33F6EBD6), Color(0x8CF6EBD6), Color(0x59EADCC0)],
+      stops: [0.0, 0.45, 1.0],
+      nameSize: 92,
+      label: 'أَذَانُ',
+    ),
+    // 10
+    _Spec(
+      bg: 'assets/images/adhan/p15_10.png',
+      ink: Color(0xFFFDF2E4),
+      accent: Color(0xFFF6D9B4),
+      scrim: [Color(0x7A0F0610), Color(0xAA0F0610), Color(0x990F0610)],
+      stops: [0.0, 0.42, 1.0],
+      nameSize: 90,
+    ),
+    // 11
+    _Spec(
+      bg: 'assets/images/adhan/p15_11.png',
+      ink: Color(0xFFF3EADB),
+      accent: Color(0xFFE8B96B),
+      scrim: [Color(0x8C07101C), Color(0xB307101C), Color(0x8C07101C)],
+      stops: [0.0, 0.45, 1.0],
+      nameSize: 90,
+    ),
+    // 12
+    _Spec(
+      bg: 'assets/images/adhan/p15_12.png',
+      ink: Color(0xFFF6EDDF),
+      accent: Color(0xFFF0C070),
+      scrim: [Color(0x590A0603), Color(0x990A0603), Color(0x660A0603)],
+      stops: [0.0, 0.42, 1.0],
+      nameSize: 90,
+    ),
+    // 13
+    _Spec(
+      bg: 'assets/images/adhan/p15_13.png',
+      ink: Color(0xFFF5EFE6),
+      accent: Color(0xFFCFD8E8),
+      scrim: [Color(0x66040A14), Color(0x99040A14), Color(0x73040A14)],
+      stops: [0.0, 0.45, 1.0],
+      nameSize: 94,
+    ),
+    // 14
+    _Spec(
+      bg: 'assets/images/adhan/p15_14.png',
+      ink: Color(0xFFF8EFE0),
+      accent: Color(0xFFF0C070),
+      scrim: [Color(0x800A0704), Color(0xB80A0704), Color(0x8C0A0704)],
+      stops: [0.0, 0.45, 1.0],
+      nameSize: 90,
+    ),
+    // 15
+    _Spec(
+      bg: 'assets/images/adhan/p15_15.png',
+      ink: Color(0xFFF7F2E8),
+      accent: Color(0xFFE0B267),
+      scrim: [Color(0x66000000), Color(0xA6000000), Color(0x73000000)],
+      stops: [0.0, 0.45, 1.0],
+      nameSize: 96,
+    ),
+  ];
+
+  _Spec get _s => _specs[style.clamp(0, _specs.length - 1)];
+
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.sizeOf(context).width;
     final k = (w / 411).clamp(0.85, 1.30);
     final name = _ar[prayer] ?? prayer;
-    final p = progress.clamp(0.0, 1.0);
+    final el = elapsedMs;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         body: Stack(fit: StackFit.expand, children: [
-          _background(p),
+          _background(),
           _scrim(),
-          SafeArea(child: _body(context, name, k, p)),
+          SafeArea(child: _stack(context, name, k, el)),
         ]),
       ),
     );
   }
 
-  // ---------------------------------------------------------------- palette
-
-  Color get _ink {
-    switch (style) {
-      case 0:
-        return const Color(0xFFF3E8D2); // bone on emerald
-      case 1:
-        return const Color(0xFF2A1A12); // ink on paper
-      default:
-        return const Color(0xFFEDF1F7); // silver on indigo
-    }
-  }
-
-  Color get _accent {
-    switch (style) {
-      case 0:
-        return const Color(0xFFC9A46B); // brass
-      case 1:
-        return const Color(0xFF8C3A24); // oxblood
-      default:
-        return const Color(0xFF8FA6C4); // cold silver-blue
-    }
-  }
-
   // ------------------------------------------------------------- background
 
-  Widget _background(double p) {
-    switch (style) {
-      case 0:
-        // afternoon light through the arcades
-        return Transform.scale(
-          scale: 1.08 - 0.04 * p,
-          child: Image.asset('assets/images/adhan/bg_arches.jpg',
-              fit: BoxFit.cover,
-              alignment: Alignment(-0.10 + 0.20 * p, 0.05)),
-        );
-      case 1:
-        // paper for the calligraphic style: a bright dawn, washed to sand
-        return Stack(fit: StackFit.expand, children: [
-          Image.asset('assets/images/adhan/bg_dunes.jpg',
-              fit: BoxFit.cover, alignment: const Alignment(0, -0.15)),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: [0.0, 0.45, 1.0],
-                colors: [Color(0xF2EFE2CB), Color(0xF7EFE6D4), Color(0xF7E2D2B6)],
-              ),
-            ),
-          ),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: [0.0, 0.34],
-                colors: [Color(0x33C97B4A), Color(0x00C97B4A)],
-              ),
-            ),
-          ),
-        ]);
-      default:
-        // night sky for Isha
-        return Transform.scale(
-          scale: 1.0 + 0.05 * p,
-          child: Image.asset('assets/images/adhan/bg_moon.jpg',
-              fit: BoxFit.cover, alignment: const Alignment(0.32, 0.40)),
-        );
-    }
-  }
+  Widget _background() => Image.asset(_s.bg,
+      fit: BoxFit.cover, alignment: const Alignment(0, 0.05));
 
-  Widget _scrim() {
-    switch (style) {
-      case 0:
-        // emerald wash: keeps the arches legible, pushes the palette green
-        return const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              stops: [0.0, 0.45, 1.0],
-              colors: [Color(0xB30B2B26), Color(0x550B2B26), Color(0xE60A221E)],
-            ),
-          ),
-        );
-      case 1:
-        return const SizedBox.shrink();
-      default:
-        return const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              stops: [0.0, 0.42, 1.0],
-              colors: [Color(0xF00A1024), Color(0x990A1024), Color(0xF00A1024)],
-            ),
-          ),
-        );
-    }
-  }
-
-  // ------------------------------------------------------------------ body
-
-  Widget _body(BuildContext ctx, String name, double k, double p) {
-    switch (style) {
-      case 0:
-        return _mashrabiya(ctx, name, k, p);
-      case 1:
-        return _midad(ctx, name, k, p);
-      default:
-        return _sukoon(ctx, name, k, p);
-    }
-  }
-
-  Widget _close(BuildContext ctx, double k) => Align(
-        alignment: Alignment.centerRight,
-        child: Padding(
-          padding: EdgeInsets.only(right: 6 * k, top: 4 * k),
-          child: Material(
-            color: style == 1 ? const Color(0x1A2A1A12) : const Color(0x33000000),
-            shape: const CircleBorder(),
-            child: IconButton(
-              iconSize: 24 * k,
-              icon: Icon(Icons.close, color: _ink.withValues(alpha: 0.9)),
-              onPressed: onClose ?? () => Navigator.pop(ctx),
-            ),
+  Widget _scrim() => DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            stops: _s.stops,
+            colors: _s.scrim,
           ),
         ),
       );
 
-  // style 0: geometric, centred, clock in a ticked frame, brass hairlines
-  Widget _mashrabiya(BuildContext ctx, String name, double k, double p) {
-    return Column(children: [
-      _close(ctx, k),
-      const Spacer(flex: 7),
-      Opacity(
-        opacity: 0.30 + 0.70 * p,
-        child: Text('حَانَ وَقْتُ الصَّلَاة',
-            style: TextStyle(
-                fontFamily: 'Tajawal',
-                fontSize: 13 * k,
-                letterSpacing: 8 * k,
-                fontWeight: FontWeight.w500,
-                color: _accent.withValues(alpha: 0.95))),
-      ),
-      SizedBox(height: 26 * k),
-      Text(name,
-          style: TextStyle(
-              fontFamily: 'NoorDisplay',
-              fontSize: 86 * k,
-              height: 1.25,
-              color: _ink,
-              shadows: const [Shadow(color: Color(0x99000000), blurRadius: 26)])),
-      SizedBox(height: 30 * k),
-      _hairline(p, k),
-      const Spacer(flex: 6),
-      Padding(
-        padding: EdgeInsets.only(left: 34 * k),
-        child: Align(alignment: Alignment.centerLeft, child: _clockFrame(k)),
-      ),
-      SizedBox(height: 54 * k),
+  // --------------------------------------------------------------- composed
+
+  /// One stack for every style: label, name, clock as a single unit, centred
+  /// and lifted just above true centre; the close button alone at the foot.
+  Widget _stack(BuildContext ctx, String name, double k, double el) {
+    return Stack(fit: StackFit.expand, children: [
+      if (_s.frame)
+        Positioned.fill(
+          child: Padding(
+            padding: EdgeInsets.all(18 * k),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border.all(
+                    color: _s.accent.withValues(alpha: 0.30), width: 1),
+              ),
+            ),
+          ),
+        ),
+      Column(children: [
+        const Spacer(flex: 6),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 28 * k),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _stage(el, 700, 400, k, _labelText(k)),
+              SizedBox(height: 18 * k),
+              _motionName(name, k, el, (n) => Text(n,
+                  style: TextStyle(
+                      fontFamily: 'NoorTitle',
+                      fontSize: _s.nameSize * k,
+                      height: 1.28,
+                      fontWeight: FontWeight.w400,
+                      color: _s.ink,
+                      shadows: const [
+                        Shadow(color: Color(0x99000000), blurRadius: 24)
+                      ]))),
+              SizedBox(height: 28 * k),
+              _stage(el, 1000, 400, k, _clockPlain(k)),
+            ],
+          ),
+        ),
+        const Spacer(flex: 7),
+        _stage(el, 1150, 400, k, _closeButton(ctx, k)),
+        SizedBox(height: 40 * k),
+      ]),
     ]);
   }
 
-  Widget _hairline(double p, double k) => Container(
-      width: 210 * k * p,
-      height: 1,
-      color: _accent.withValues(alpha: 0.55));
+  /// On the bright styles the label is lifted toward bone so it holds its
+  /// contrast over a pale background; the dark styles keep the accent.
+  Color get _labelColor => _s.liftLabel
+      ? Color.lerp(_s.accent, const Color(0xFFFFF3E0), 0.45)!
+      : _s.accent.withValues(alpha: 0.95);
 
-  // style 1: calligraphic on paper, stacked, clock in Amiri
-  Widget _midad(BuildContext ctx, String name, double k, double p) {
-    return Stack(children: [
-      Positioned.fill(
-        child: Padding(
-          padding: EdgeInsets.all(18 * k),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border.all(color: _accent.withValues(alpha: 0.35), width: 1),
+  Widget _labelText(double k) => Text(_s.label,
+      style: TextStyle(
+          fontFamily: 'Amiri',
+          fontSize: 13 * k,
+          letterSpacing: 1.5 * k,
+          fontWeight: FontWeight.w500,
+          color: _labelColor,
+          // A dark label on a bright photo needs a light halo to hold its
+          // edge; a light label needs the opposite. Style 05 (olive leaves)
+          // is what showed this: black behind olive text did nothing.
+          shadows: [
+            Shadow(
+                color: _s.ink.computeLuminance() < 0.4
+                    ? const Color(0xCCFFF8EC)
+                    : const Color(0xCC000000),
+                blurRadius: 18)
+          ]));
+
+  /// One element of the staggered entrance: fades in over [dur] ms after
+  /// [delay] ms. L1 moves it up 6px, L2 does not move it at all.
+  Widget _stage(double el, double delay, double dur, double k, Widget child) {
+    final t = Curves.easeInOutCubic
+        .transform(((el - delay) / dur).clamp(0.0, 1.0));
+    if (textMotion == 1) return Opacity(opacity: t, child: child);
+    return Opacity(
+      opacity: t,
+      child: Transform.translate(offset: Offset(0, (1 - t) * 6 * k), child: child),
+    );
+  }
+
+  Widget _motionName(
+      String name, double k, double el, Widget Function(String) build) {
+    if (textMotion == 1) {
+      final t = Curves.easeOutCubic.transform((el / 420).clamp(0.0, 1.0));
+      final sigma = (1 - t) * 5.0;
+      return Opacity(
+        opacity: t,
+        child: Transform.scale(
+          scale: 0.97 + 0.03 * t,
+          child: ImageFiltered(
+            imageFilter: ImageFilter.blur(
+                sigmaX: sigma, sigmaY: sigma, tileMode: TileMode.decal),
+            child: build(name),
+          ),
+        ),
+      );
+    }
+    // approved: fades in while rising 14px, gentle ease-in-out, 800ms
+    final t = Curves.easeInOutCubic.transform((el / 800).clamp(0.0, 1.0));
+    return Opacity(
+      opacity: t,
+      child: Transform.translate(
+          offset: Offset(0, (1 - t) * 14 * k), child: build(name)),
+    );
+  }
+
+  /// The only control on the screen: a wide button at the foot of it, with
+  /// the word «إغلاق» written on it.
+  Widget _closeButton(BuildContext ctx, double k) {
+    final onPaper = _s.ink.computeLuminance() < 0.4;
+    return Center(
+      child: Semantics(
+        button: true,
+        label: 'إغلاق',
+        child: Material(
+          color: onPaper ? const Color(0x142A1A12) : const Color(0x2E000000),
+          shape: StadiumBorder(
+            side: BorderSide(
+                color: _s.accent.withValues(alpha: 0.65), width: 1.2),
+          ),
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: onClose ?? () => Navigator.pop(ctx),
+            child: Container(
+              width: 176 * k,
+              height: 54 * k,
+              alignment: Alignment.center,
+              child: Text('إغلاق',
+                  style: TextStyle(
+                      fontFamily: 'Lalezar',
+                      fontSize: 19 * k,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: 1.5 * k,
+                      color: _s.ink)),
             ),
           ),
         ),
       ),
-      Column(children: [
-      _close(ctx, k),
-      const Spacer(flex: 5),
-      Container(width: 1.2, height: 46 * k * p, color: _accent.withValues(alpha: 0.6)),
-      SizedBox(height: 22 * k),
-      Text('أَذَانُ',
-          style: TextStyle(
-              fontFamily: 'Tajawal',
-              fontSize: 12 * k,
-              letterSpacing: 12 * k,
-              color: _accent.withValues(alpha: 0.9))),
-      SizedBox(height: 10 * k),
-      Opacity(
-        opacity: 0.2 + 0.8 * p,
-        child: Text(name,
-            style: TextStyle(
-                fontFamily: 'Amiri',
-                fontSize: 92 * k,
-                height: 1.55,
-                color: _ink)),
-      ),
-      SizedBox(height: 4 * k),
-      Text('اللَّهُ أَكْبَر',
-          style: TextStyle(
-              fontFamily: 'Amiri',
-              fontSize: 15 * k,
-              letterSpacing: 2 * k,
-              color: _accent.withValues(alpha: 0.8))),
-      const Spacer(flex: 6),
-      _clockPlain(k),
-      SizedBox(height: 56 * k),
-      ],
-      ),
-    ]);
-  }
-
-  // style 2: editorial dark, clock at the top, name low
-  Widget _sukoon(BuildContext ctx, String name, double k, double p) {
-    return Column(children: [
-      _close(ctx, k),
-      SizedBox(height: 26 * k),
-      Opacity(opacity: 0.35 + 0.65 * p, child: _clockPlain(k)),
-      SizedBox(height: 10 * k),
-      Container(width: 34 * k, height: 1, color: _accent.withValues(alpha: 0.7)),
-      const Spacer(flex: 8),
-      Transform.translate(
-        offset: Offset(0, (1 - p) * 22 * k),
-        child: Text(name,
-            style: TextStyle(
-                fontFamily: 'Scheherazade New',
-                fontSize: 78 * k,
-                height: 1.5,
-                letterSpacing: 1.5 * k,
-                color: _ink,
-                shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 30)])),
-      ),
-      SizedBox(height: 26 * k),
-      Text('حَانَ الآنَ مَوْعِدُ أَذَان',
-          style: TextStyle(
-              fontFamily: 'Tajawal',
-              fontSize: 12 * k,
-              letterSpacing: 6 * k,
-              color: _ink.withValues(alpha: 0.82))),
-      SizedBox(height: 64 * k),
-    ]);
-  }
-
-  Widget _clockFrame(double k) {
-    final clock = _clockPlain(k);
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 22 * k, vertical: 12 * k),
-      decoration: BoxDecoration(
-        border: Border.all(color: _accent.withValues(alpha: 0.55)),
-        color: const Color(0x33000000),
-      ),
-      child: clock,
     );
   }
 
@@ -321,22 +420,21 @@ class AdhanStyle extends StatelessWidget {
     final bits = raw.trim().split(' ');
     final hm = bits.first.split(':');
     final suffix = bits.length > 1 ? bits[1] : '';
-    final size = style == 1 ? 34 * k : (style == 0 ? 30 * k : 26 * k);
-    final style0 = TextStyle(
-      fontFamily: style == 2 ? 'Tajawal' : 'Tajawal',
-      fontSize: size,
-      fontWeight: style == 1 ? FontWeight.w500 : FontWeight.w700,
-      letterSpacing: style == 2 ? 5 * k : 1,
-      color: _ink,
+    final st = TextStyle(
+      fontFamily: 'NoorTitle',
+      fontSize: _s.clockSize * k,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 1,
+      color: _s.ink,
       shadows: const [Shadow(color: Color(0x99000000), blurRadius: 16)],
     );
     final runs = <Widget>[];
     if (suffix.isNotEmpty) {
-      runs.add(Text(suffix, style: style0));
+      runs.add(Text(suffix, style: st));
       runs.add(SizedBox(width: 9 * k));
     }
     for (final ch in (hm.first + ':' + (hm.length > 1 ? hm[1] : '')).split('')) {
-      runs.add(Text(ch, style: style0));
+      runs.add(Text(ch, style: st));
     }
     return Directionality(
       textDirection: TextDirection.ltr,

@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:math';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -7,6 +6,7 @@ import '../adhan_player.dart';
 import '../notifications_service.dart';
 import '../theme.dart';
 import '../ui_kit.dart';
+import 'adhan_styles.dart';
 
 final GlobalKey<NavigatorState> appNavKey = GlobalKey<NavigatorState>();
 
@@ -30,11 +30,7 @@ class AdhanPage extends StatefulWidget {
   State<AdhanPage> createState() => _AdhanPageState();
 }
 
-class _AdhanPageState extends State<AdhanPage>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(seconds: 12))
-        ..repeat();
+class _AdhanPageState extends State<AdhanPage> {
   late final AudioPlayer? _p = AdhanPage.audioEnabled ? AudioPlayer() : null;
   bool _viaService = false;
 
@@ -74,101 +70,20 @@ class _AdhanPageState extends State<AdhanPage>
       _p?.stop();
     }
     _p?.dispose();
-    _c.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final name = _ar[widget.prayer] ?? widget.prayer;
-    final size = MediaQuery.sizeOf(context);
-    final wide = size.width >= 600;
-    // one scale factor for type, spacing and the button, so the same layout
-    // reads properly on a phone and on a tablet
-    final k = wide ? 1.70 : (size.width / 411).clamp(0.85, 1.10);
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        body: Stack(fit: StackFit.expand, children: [
-          Image.asset('assets/images/splash_dome.webp',
-              fit: BoxFit.cover,
-              alignment: Alignment(0, wide ? 0.35 : 0.12)),
-          // one smooth scrim: dark enough at the top and the bottom that the
-          // words read, light enough in between that the photo still shows
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: [0.0, 0.26, 0.60, 1.0],
-                  colors: [Color(0xE6070910), Color(0xB0000000), Color(0xBD000000), Color(0xF2070402)]),
-            ),
-          ),
-          AnimatedBuilder(
-            animation: _c,
-            builder: (_, __) => CustomPaint(painter: _RaysPainter(_c.value)),
-          ),
-          SafeArea(
-            child: Column(children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: Padding(
-                  padding: EdgeInsets.only(right: 6 * k, top: 4 * k),
-                  child: Material(
-                    color: const Color(0x33000000),
-                    shape: const CircleBorder(),
-                    child: IconButton(
-                        iconSize: 24 * k,
-                        icon: const Icon(Icons.close, color: Color(0xE6E8D9B8)),
-                        onPressed: () => Navigator.pop(context)),
-                  ),
-                ),
-              ),
-              const Spacer(flex: 6),
-              Text('حان الآن موعد أذان',
-                  style: TextStyle(
-                      fontFamily: 'Tajawal',
-                      fontSize: 17 * k,
-                      letterSpacing: 0.6,
-                      color: const Color(0xB3E8D9B8),
-                      shadows: const [
-                        Shadow(color: Color(0xCC000000), blurRadius: 14)
-                      ])),
-              SizedBox(height: 18 * k),
-              Text(name,
-                  style: TextStyle(
-                      fontFamily: 'Amiri',
-                      fontSize: 92 * k,
-                      height: 1.1,
-                      fontWeight: FontWeight.bold,
-                      color: const Color(0xFFF3DCA8),
-                      shadows: const [
-                        Shadow(color: Color(0xCC000000), blurRadius: 26),
-                        Shadow(color: Color(0x55E0A64A), blurRadius: 48)
-                      ])),
-              SizedBox(height: 26 * k),
-              // the prayer clock. Flutter lays an Arabic-script run out
-              // right-to-left, digits included, so «٥:٢٣» comes out as «٣٢:٥».
-              // An LTR Directionality or a Unicode isolate does not fix that
-              // (checked by rendering both), so each glyph is its own run in an
-              // LTR row: the order is then structural, not a bidi decision.
-              _clockRow(_clockParts(widget.timeLabel), 46 * k),
-              const Spacer(flex: 5),
-              Text('حيّ على الصلاة، حيّ على الفلاح',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontFamily: 'Amiri',
-                      fontSize: 18 * k,
-                      height: 1.5,
-                      color: const Color(0xA6E8D9B8),
-                      shadows: const [
-                        Shadow(color: Color(0xFF000000), blurRadius: 16)
-                      ])),
-              SizedBox(height: 44 * k),
-            ]),
-          ),
-        ]),
-      ),
+    // The approved screen: one composed column on the background chosen for
+    // this prayer, in the faces Seif picked (Aref Ruqaa name and clock, Amiri
+    // label, Lalezar close word) with the approved entrance motion. The audio
+    // side of this page is unchanged and lives in _start/_stop above.
+    return AdhanStyle(
+      style: AdhanStyle.styleForPrayer(widget.prayer),
+      prayer: widget.prayer,
+      timeLabel: widget.timeLabel ?? _clockText(null),
+      onClose: () => Navigator.of(context).maybePop(),
     );
   }
 }
@@ -185,67 +100,12 @@ String _arNum(String s) => s.replaceAllMapped(
   return (hm.first, hm.length > 1 ? hm[1] : '', bits.length > 1 ? bits[1] : '');
 }
 
-/// One Text per glyph, in an LTR row, so no run can be reordered.
-Widget _clockRow((String, String, String) parts, double size) {
-  final style = TextStyle(
-      fontFamily: 'Tajawal',
-      fontSize: size,
-      fontWeight: FontWeight.w700,
-      color: const Color(0xFFEBDCB9),
-      shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 20)]);
-  // Arabic reads right to left, so the ص/م marker is emitted first and lands
-  // to the left of the number; the digits stay in LTR order inside the row.
-  final runs = <Widget>[];
-  if (parts.$3.isNotEmpty) {
-    runs.add(Text(parts.$3, style: style));
-    runs.add(SizedBox(width: size * 0.22));
-  }
-  for (final ch in (parts.$1 + ':' + parts.$2).split('')) {
-    runs.add(Text(ch, style: style));
-  }
-  return Directionality(
-    textDirection: TextDirection.ltr,
-    child: Row(mainAxisSize: MainAxisSize.min, textDirection: TextDirection.ltr, children: runs),
-  );
-}
-
 String _clockText(String? pinned) {
   if (pinned != null) return pinned;
   final n = DateTime.now();
   final h12 = n.hour % 12 == 0 ? 12 : n.hour % 12;
   final m = n.minute.toString().padLeft(2, '0');
   return _arNum('$h12:$m') + (n.hour < 12 ? ' ص' : ' م');
-}
-
-class _RaysPainter extends CustomPainter {
-  final double t;
-  _RaysPainter(this.t);
-  @override
-  void paint(Canvas canvas, Size s) {
-    final c = Offset(s.width / 2, s.height * 0.12);
-    canvas.save();
-    canvas.translate(c.dx, c.dy);
-    canvas.rotate(t * 2 * pi);
-    for (var i = 0; i < 14; i++) {
-      final a = i * 2 * pi / 14;
-      final path = Path()
-        ..moveTo(0, 0)
-        ..lineTo(cos(a - 0.05) * s.height, sin(a - 0.05) * s.height)
-        ..lineTo(cos(a + 0.05) * s.height, sin(a + 0.05) * s.height)
-        ..close();
-      canvas.drawPath(
-          path,
-          Paint()
-            ..shader = RadialGradient(
-                    colors: const [Color(0x14F1D9A6), Color(0x00F1D9A6)],
-                    radius: 1.0)
-                .createShader(Rect.fromCircle(center: Offset.zero, radius: s.height)));
-    }
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_RaysPainter o) => true;
 }
 
 /// "Why didn't my adhan fire?" checklist.
