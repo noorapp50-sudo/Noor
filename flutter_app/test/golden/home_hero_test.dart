@@ -1,17 +1,14 @@
-// Renders the real HomePage so the countdown card can be judged as it ships,
-// with the scene of whichever prayer is next behind it. Run:
+// Renders the real countdown card, the one the home screen shows, once per
+// prayer, so the scene wiring can be seen rather than assumed. Run:
 //   flutter test --update-goldens test/golden/home_hero_test.dart
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:noor_flutter/app_scope.dart';
-import 'package:noor_flutter/pages/home.dart';
-import 'package:noor_flutter/state.dart';
 import 'package:noor_flutter/theme.dart';
+import 'package:noor_flutter/widgets/home_hero.dart';
 
 Future<void> _loadFonts() async {
   const map = {
@@ -25,10 +22,9 @@ Future<void> _loadFonts() async {
       'assets/fonts/ArefRuqaa-Regular.ttf',
       'assets/fonts/ArefRuqaa-Bold.ttf',
     ],
-    'Amiri': ['assets/fonts/Amiri-Regular.ttf', 'assets/fonts/Amiri-Bold.ttf'],
-    'AmiriQuran': ['assets/fonts/AmiriQuran.ttf'],
   };
-  final icons = File('${Platform.environment['FLUTTER_ROOT'] ?? '/home/sandbox/flutter'}'
+  final icons = File(
+      '${Platform.environment['FLUTTER_ROOT'] ?? '/home/sandbox/flutter'}'
       '/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (icons.existsSync()) {
     final l = FontLoader('MaterialIcons')
@@ -46,30 +42,57 @@ Future<void> _loadFonts() async {
   }
 }
 
+const _rows = [
+  ('fajr', 'الفجر', '٥:١٢ ص', '٠٦:٥٦:٠٣'),
+  ('dhuhr', 'الظهر', '١٢:٠٤ م', '٠٢:١٤:٤٠'),
+  ('asr', 'العصر', '٣:٢٣ م', '٠١:٠٧:١٢'),
+  ('maghrib', 'المغرب', '٤:٤٥ م', '٠٠:٤٢:٥٥'),
+  ('isha', 'العشاء', '٦:٥٣ م', '٠٣:١٨:٠٩'),
+];
+
 void main() {
   setUpAll(_loadFonts);
 
-  testWidgets('home countdown card', (t) async {
-    SharedPreferences.setMockInitialValues({});
-    t.view.physicalSize = const Size(1233, 2673);
-    t.view.devicePixelRatio = 3.0;
-    addTearDown(t.view.reset);
-
-    final state = AppState();
-    state.profile = UserProfile(
-        name: 'سيف', gender: 'male', governorate: kGovernorates[21]);
-
-    await t.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: noorThemeData(),
-      home: AppScope(state: state, child: const HomePage()),
-    ));
-    await t.pump();
-    await t.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 1200)));
-    await t.pump(const Duration(milliseconds: 400));
-    while (t.takeException() != null) {}
-    await expectLater(
-        find.byType(MaterialApp), matchesGoldenFile('goldens/home_hero.png'));
-  });
+  for (final r in _rows) {
+    testWidgets('hero ${r.$1}', (t) async {
+      t.view.physicalSize = const Size(1233, 1400);
+      t.view.devicePixelRatio = 3.0;
+      addTearDown(t.view.reset);
+      final scene = heroSceneFor(r.$2);
+      await t.pumpWidget(MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: noorThemeData(),
+        home: Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.all(16),
+            child: HomeHero(
+              hijriLabel: '٢٠ جمادى الآخرة ١٤٤٨ هـ',
+              gregorianLabel: 'الأربعاء، ٩ ديسمبر ٢٠٢٦',
+              hijriAdjustLabel: 'تعديل الهجري',
+              onAdjustMinus: () {},
+              onAdjustPlus: () {},
+              onPrevDay: () {},
+              onNextDay: () {},
+              showReturnToday: false,
+              onReturnToday: () {},
+              offsetLabel: 'مواقيت بعد يوم',
+              sceneAsset: scene.asset,
+              sceneGradient: scene.gradient,
+              nextName: r.$2,
+              nextTimeLabel: r.$3,
+              countdown: r.$4,
+              progress: 0.42,
+            ),
+          ),
+        ),
+      ));
+      await t.pump();
+      await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 700)));
+      await t.pump(const Duration(milliseconds: 400));
+      while (t.takeException() != null) {}
+      await expectLater(find.byType(MaterialApp),
+          matchesGoldenFile('goldens/home_hero_${r.$1}.png'));
+    });
+  }
 }

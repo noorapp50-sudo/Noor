@@ -68,7 +68,7 @@ WASH = [(251, 246, 234, 0x4D), (251, 246, 234, 0x66), (251, 246, 234, 0x99)]
 SHADE = [(0, 0, 0, 0x33), (0, 0, 0, 0x59), (0, 0, 0, 0x4D)]
 
 # ---------------- times: 250x110dp, the whole day -------------------------
-def times(bg, crop_from, scrim, ink_c, mut, tcol, out):
+def times(bg, crop_from, scrim, ink_c, mut, tcol, out, foot_veil=None):
     wdp, hdp = 250, 110
     canvas, (x0, y0), (W, H) = frame(bg, wdp, hdp, scrim, crop_from)
     padx, padt, padb = 14 * S, 11 * S, 12 * S
@@ -98,6 +98,17 @@ def times(bg, crop_from, scrim, ink_c, mut, tcol, out):
         content.alpha_composite(t, (tx, cy - t.height // 2))
         ly = cy
         d.rectangle([tx + t.width + 7 * S, ly, iw - n.width - 7 * S - 6 * S, ly], fill=mut[:3] + (90,))
+    if foot_veil:
+        # the last rows of the list sit over the rooftops; a pale veil that
+        # fades upward clears them without touching the sky above
+        vh = int(H * 0.42)
+        prof = Image.new('L', (1, vh))
+        for _y in range(vh):
+            _t = _y / max(1, vh - 1)
+            prof.putpixel((0, _y), int(foot_veil * (_t ** 1.7)))
+        ve = Image.new('RGBA', (W, vh), (251, 246, 234, 255))
+        ve.putalpha(prof.resize((W, vh)))
+        canvas.alpha_composite(ve, (x0, y0 + H - vh))
     save(canvas, content, (x0 + padx, y0 + padt), out)
 
 
@@ -107,17 +118,30 @@ def ayah(bg, crop_from, scrim, ink_c, mut, out):
     canvas, (x0, y0), (W, H) = frame(bg, wdp, hdp, scrim, crop_from)
     padx, padt, padb = 16 * S, 13 * S, 12 * S
     iw = W - 2 * padx
-    head = ink('آيَةُ اليَوم', F(PLEXB, 9), mut)
-    ref = ink('الأحزاب ٥٦', F(PLEXB, 9), mut)
+    # every label carries full ink, not the muted tone: at 9sp over pale
+    # marble the muted tone disappeared
+    head = ink('آيَةُ اليَوم', F(PLEXB, 9), ink_c)
+    ref = ink('الأحزاب ٥٦', F(PLEXB, 9), ink_c)
     body = ink('أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ', F(RUQAA, 17), ink_c)
-    hij = ink('٢٠ جمادى الآخرة ١٤٤٨', F(PLEXB, 9), mut)
-    city = ink('القاهرة', F(PLEXB, 9), mut)
+    hij = ink('٢٠ جمادى الآخرة ١٤٤٨', F(PLEXB, 9), ink_c)
+    city = ink('القاهرة', F(PLEXB, 9), ink_c)
     content = Image.new('RGBA', (iw, H - padt - padb), (0, 0, 0, 0))
     d = ImageDraw.Draw(content, 'RGBA')
     content.alpha_composite(head, (iw - head.width, 0))
     content.alpha_composite(ref, (0, 0))
     bh = body.height
-    content.alpha_composite(body, ((iw - body.width) // 2, (content.height - bh) // 2 - 2 * S))
+    bx, by = (iw - body.width) // 2, (content.height - bh) // 2 - 2 * S
+    # a pale veil that fades in and out vertically across the verse band, so
+    # the calligraphy clears the skyline without leaving a visible box edge
+    band_h = bh + 34 * S
+    prof = Image.new('L', (1, band_h))
+    for _y in range(band_h):
+        _t = _y / max(1, band_h - 1)
+        prof.putpixel((0, _y), int(132 * (1 - abs(2 * _t - 1)) ** 0.65))
+    veil = Image.new('RGBA', (W, band_h), (251, 246, 234, 255))
+    veil.putalpha(prof.resize((W, band_h)))
+    canvas.alpha_composite(veil, (x0, y0 + padt + by - 17 * S))
+    content.alpha_composite(body, (bx, by))
     fy = content.height - hij.height
     content.alpha_composite(hij, (iw - hij.width, fy))
     content.alpha_composite(city, (0, fy))
@@ -178,7 +202,37 @@ def tasbih(bg, crop_from, scrim, ink_c, mut, out, btn_ink=None, btn_round=False)
     print('wrote', out)
 
 
-tasbih("/downloads/widget_bg_tasbih_graded.png", 0.50, SHADE, INK_L, MUT_L,
+tasbih("/downloads/widget_bg_tasbih_v2.png", 0.50, SHADE, INK_L, MUT_L,
        '/downloads/widget_tasbih.png')
-tasbih("/downloads/widget_bg_tasbih_graded.png", 0.50, SHADE, INK_L, MUT_L,
+tasbih("/downloads/widget_bg_tasbih_v2.png", 0.50, SHADE, INK_L, MUT_L,
        '/downloads/widget_tasbih_proposed.png', btn_round=True)
+
+# ---------------- the two wide widgets -------------------------------------
+import numpy as _np
+
+
+def _lum(p):
+    a = _np.asarray(Image.open(p).convert('RGB'), float) / 255.0
+    return float((0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]).mean())
+
+
+for _bg, _out, _kind in (
+        ('/downloads/widget_bg_times_v3.png', '/downloads/widget_times_v3.png', 'times'),
+        ('/downloads/widget_bg_ayah_v2.png', '/downloads/widget_ayah_v2.png', 'ayah')):
+    _L = _lum(_bg)
+    # the times widget carries five rows of small type across the frame, so it
+    # goes to dark ink as soon as the scene is not clearly dark
+    _cut = 0.45 if _kind == 'times' else 0.55
+    _ink = INK_D if _L > _cut else INK_L
+    _mut = MUT_D if _L > _cut else MUT_L
+    _scrim = WASH if _L > _cut else SHADE
+    print(_kind, 'lum', round(_L, 3), 'ink', 'dark' if _L > _cut else 'light')
+    if _kind == 'times':
+        # a light wash only: the rows of type carry themselves on dark ink, and
+        # the city underneath should still be visible
+        _t = [(251, 246, 234, 0x2E), (251, 246, 234, 0x3D), (251, 246, 234, 0x5C)]
+        # framed from the top of the plate so the last row lands on sky
+        times(_bg, 0.0, _t if _L > _cut else _scrim, _ink, _mut, _ink, _out,
+              foot_veil=118 if _L > _cut else None)
+    else:
+        ayah(_bg, 0.50, _scrim, _ink, _mut, _out)
