@@ -41,7 +41,7 @@ class AdhanDirection extends StatelessWidget {
         body: Stack(fit: StackFit.expand, children: [
           _background(p),
           _scrim(),
-          if (dir == 1) _sweep(p),
+          if (dir == 1) _warmWash(p),
           SafeArea(
             child: Column(children: [
               Align(
@@ -79,7 +79,7 @@ class AdhanDirection extends StatelessWidget {
   Widget _background(double p) {
     switch (dir) {
       case 1:
-        return Image.asset('assets/images/adhan/bg_mihrab.jpg',
+        return Image.asset('assets/images/adhan/bg_arches.jpg',
             fit: BoxFit.cover,
             alignment: Alignment(-0.05 + 0.10 * p, 0));
       case 2:
@@ -105,8 +105,8 @@ class AdhanDirection extends StatelessWidget {
             gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                stops: [0.0, 0.45, 1.0],
-                colors: [Color(0xD90F0904), Color(0x4D000000), Color(0xF20D0703)]),
+                stops: [0.0, 0.30, 0.62, 1.0],
+                colors: [Color(0x59100A04), Color(0x33000000), Color(0x730D0703), Color(0xF00D0703)]),
           ),
         );
       case 2:
@@ -131,24 +131,15 @@ class AdhanDirection extends StatelessWidget {
     }
   }
 
-  /// a slow band of warm light crossing the arches
-  Widget _sweep(double p) {
+  /// warm light travelling across the arches: a soft gradient, no hard edges
+  Widget _warmWash(double p) {
     return IgnorePointer(
-      child: Transform.rotate(
-        angle: -0.35,
-        child: Transform.translate(
-          offset: Offset((-0.9 + 2.2 * p) * 600, 0),
-          child: Opacity(
-            opacity: 0.55,
-            child: Container(
-              width: 320,
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: [Color(0x00FFE0A0), Color(0x14FFE7B8), Color(0x00FFE0A0)]),
-              ),
-            ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment(-1.6 + 3.2 * p, -1),
+            end: Alignment(-0.6 + 3.2 * p, 1),
+            colors: const [Color(0x00FFE7B8), Color(0x1AFFDFA8), Color(0x00FFE7B8)],
           ),
         ),
       ),
@@ -233,12 +224,14 @@ class AdhanDirection extends StatelessWidget {
         color: const Color(0xFFF3EAD8),
         shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 18)]);
     final runs = <Widget>[];
+    // Arabic reads right to left, so the ص/م marker is the leftmost glyph and
+    // the number sits to its right
+    if (suffix.isNotEmpty) {
+      runs.add(Text(suffix, style: style));
+      runs.add(SizedBox(width: 10 * k));
+    }
     for (final ch in (hm.first + ':' + (hm.length > 1 ? hm[1] : '')).split('')) {
       runs.add(Text(ch, style: style));
-    }
-    if (suffix.isNotEmpty) {
-      runs.add(SizedBox(width: 10 * k));
-      runs.add(Text(suffix, style: style));
     }
     return Directionality(
       textDirection: TextDirection.ltr,
