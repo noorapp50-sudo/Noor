@@ -24,10 +24,6 @@ class WidgetPreviewActivity : Activity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        if (intent.getBooleanExtra("guard", false)) {
-            setContentView(layoutInflater.inflate(com.noor.noor.R.layout.overlay_prayer_guard, null))
-            return
-        }
         seed()
         build()
         val r = object : BroadcastReceiver() {

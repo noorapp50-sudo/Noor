@@ -16,7 +16,7 @@ class MainActivity : FlutterActivity() {
         engineRef = flutterEngine
         migrationTestHooks()
         mediaChannel(flutterEngine)
-        guardChannel(flutterEngine)
+        migrateChannel(flutterEngine)
         sysChannel(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/widget")
             .setMethodCallHandler { call, result ->
@@ -76,13 +76,6 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private var previewOverlayObj: com.noor.noor.guard.PrayerGuardOverlay? = null
-    private fun previewGuard() {
-        val o = com.noor.noor.guard.PrayerGuardOverlay(applicationContext) { _, _ -> }
-        previewOverlayObj = o
-        o.show("العصر", "Asr", "preview")
-    }
-
     override fun onNewIntent(intent: android.content.Intent) {
         // CI diagnostics: prove (or disprove) that a warm second launch fires
         // onNewIntent, before anything can swallow it.
@@ -100,10 +93,6 @@ class MainActivity : FlutterActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (intent?.getBooleanExtra("preview_guard", false) == true) {
-            intent.removeExtra("preview_guard")
-            window.decorView.postDelayed({ previewGuard() }, 2500)
-        }
     }
 
     private fun sysChannel(flutterEngine: FlutterEngine) {
@@ -151,7 +140,7 @@ class MainActivity : FlutterActivity() {
             }
     }
 
-    private fun guardChannel(flutterEngine: FlutterEngine) {
+    private fun migrateChannel(flutterEngine: FlutterEngine) {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/migrate")
             .setMethodCallHandler { call, result ->
                 if (call.method != "readLegacy") { result.notImplemented(); return@setMethodCallHandler }
@@ -208,35 +197,6 @@ class MainActivity : FlutterActivity() {
                     android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ done(null) }, 8000)
                 } catch (e: Exception) {
                     done(null)
-                }
-            }
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/guard")
-            .setMethodCallHandler { call, result ->
-                val ctx = applicationContext
-                when (call.method) {
-                    "setEnabled" -> { com.noor.noor.guard.PrayerGuardPrefs.setEnabled(ctx, call.argument<Boolean>("enabled") == true); result.success(null) }
-                    "previewOverlay" -> { previewGuard(); result.success(null) }
-                    "isEnabled" -> result.success(com.noor.noor.guard.PrayerGuardPrefs.isEnabled(ctx))
-                    "setPrayedStatus" -> {
-                        val d = call.argument<String>("date"); val p = call.argument<String>("prayer")
-                        if (d != null && p != null) com.noor.noor.guard.PrayerGuardPrefs.setPrayed(ctx, d, p, call.argument<Boolean>("prayed") == true)
-                        result.success(null)
-                    }
-                    "checkPermissions" -> result.success(mapOf(
-                        "overlay" to android.provider.Settings.canDrawOverlays(ctx),
-                        "accessibility" to hasAccessibility()))
-                    "requestOverlayPermission" -> {
-                        try {
-                            startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                android.net.Uri.parse("package:" + packageName)))
-                        } catch (_: Exception) {}
-                        result.success(null)
-                    }
-                    "requestAccessibilityPermission" -> {
-                        try { startActivity(android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) } catch (_: Exception) {}
-                        result.success(null)
-                    }
-                    else -> result.notImplemented()
                 }
             }
     }
@@ -382,14 +342,6 @@ class MainActivity : FlutterActivity() {
         } catch (_: Exception) {}
     }
 
-    private fun hasAccessibility(): Boolean {
-        return try {
-            val en = android.provider.Settings.Secure.getString(contentResolver,
-                android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
-            val flat = ComponentName(packageName, com.noor.noor.guard.PrayerGuardService::class.java.name).flattenToString()
-            en.split(":").any { it.trim().equals(flat, ignoreCase = true) }
-        } catch (_: Exception) { false }
-    }
 
     private fun kick() { WidgetCore.refreshAll(this) }
 }

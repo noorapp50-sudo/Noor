@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../guard_bridge.dart';
 import '../notifications_service.dart';
 import '../state.dart';
 import '../sys_bridge.dart';
@@ -39,7 +38,7 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
   Set<String> _cats = {'quran', 'hadith', 'azkar', 'sunnah'};
   bool _loaded = false;
   // permissions
-  bool _pNotif = false, _pExact = false, _pBattery = false, _pOverlay = false, _pAcc = false;
+  bool _pNotif = false, _pExact = false, _pBattery = false;
 
   bool _v(String k) => _on[k] ?? true;
 
@@ -77,15 +76,14 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
   Future<void> _refreshPerms() async {
     if (kIsWeb) {
       // Web demo: fake a mixed state so the layout can be checked.
-      if (mounted) setState(() { _pNotif = true; _pExact = false; _pBattery = false; _pOverlay = false; _pAcc = false; });
+      if (mounted) setState(() { _pNotif = true; _pExact = false; _pBattery = false; });
       return;
     }
     final n = await NoorNotifications.instance.checkPermission();
     final e = await NoorNotifications.instance.exactAllowed();
     final b = await NoorSys.batteryExempt();
-    final g = await NoorGuard.checkPermissions();
     if (mounted) {
-      setState(() { _pNotif = n; _pExact = e; _pBattery = b; _pOverlay = g.overlay; _pAcc = g.accessibility; });
+      setState(() { _pNotif = n; _pExact = e; _pBattery = b; });
     }
   }
 
@@ -253,16 +251,6 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
         _permRow('عدم تقييد البطارية', 'عشان الأذان يشتغل والتطبيق مقفول', _pBattery, 'استثنِ', () async {
           await NoorSys.requestBattery();
         }),
-        const Padding(
-          padding: EdgeInsets.only(top: 4, bottom: 6),
-          child: Text('اختياري: حارس أوقات الصلاة', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, fontWeight: FontWeight.w700, color: kGold)),
-        ),
-        _permRow('العرض فوق التطبيقات', 'للشاشة اللي بتظهر وقت الصلاة', _pOverlay, 'اسمح', () async {
-          await NoorGuard.requestOverlayPermission();
-        }, optional: true),
-        _permRow('خدمة إمكانية الوصول', 'عشان الحارس يعرف إنك فتحت تطبيق تاني', _pAcc, 'فعّل', () async {
-          await NoorGuard.requestAccessibilityPermission();
-        }, optional: true),
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Row(children: [
