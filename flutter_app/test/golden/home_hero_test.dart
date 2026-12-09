@@ -1,0 +1,75 @@
+// Renders the real HomePage so the countdown card can be judged as it ships,
+// with the scene of whichever prayer is next behind it. Run:
+//   flutter test --update-goldens test/golden/home_hero_test.dart
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:noor_flutter/app_scope.dart';
+import 'package:noor_flutter/pages/home.dart';
+import 'package:noor_flutter/state.dart';
+import 'package:noor_flutter/theme.dart';
+
+Future<void> _loadFonts() async {
+  const map = {
+    'Tajawal': [
+      'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+      'assets/fonts/IBMPlexSansArabic-Medium.ttf',
+      'assets/fonts/IBMPlexSansArabic-Bold.ttf',
+    ],
+    'NoorDisplay': ['assets/fonts/ReemKufi.ttf'],
+    'NoorTitle': [
+      'assets/fonts/ArefRuqaa-Regular.ttf',
+      'assets/fonts/ArefRuqaa-Bold.ttf',
+    ],
+    'Amiri': ['assets/fonts/Amiri-Regular.ttf', 'assets/fonts/Amiri-Bold.ttf'],
+    'AmiriQuran': ['assets/fonts/AmiriQuran.ttf'],
+  };
+  final icons = File('${Platform.environment['FLUTTER_ROOT'] ?? '/home/sandbox/flutter'}'
+      '/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  if (icons.existsSync()) {
+    final l = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())));
+    await l.load();
+  }
+  for (final e in map.entries) {
+    final loader = FontLoader(e.key);
+    for (final p in e.value) {
+      final f = File(p);
+      if (!f.existsSync()) continue;
+      loader.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
+    }
+    await loader.load();
+  }
+}
+
+void main() {
+  setUpAll(_loadFonts);
+
+  testWidgets('home countdown card', (t) async {
+    SharedPreferences.setMockInitialValues({});
+    t.view.physicalSize = const Size(1233, 2673);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+
+    final state = AppState();
+    state.profile = UserProfile(
+        name: 'سيف', gender: 'male', governorate: kGovernorates[21]);
+
+    await t.pumpWidget(MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: noorThemeData(),
+      home: AppScope(state: state, child: const HomePage()),
+    ));
+    await t.pump();
+    await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 1200)));
+    await t.pump(const Duration(milliseconds: 400));
+    while (t.takeException() != null) {}
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('goldens/home_hero.png'));
+  });
+}

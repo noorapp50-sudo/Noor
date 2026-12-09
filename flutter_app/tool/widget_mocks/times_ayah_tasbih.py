@@ -127,15 +127,17 @@ def ayah(bg, crop_from, scrim, ink_c, mut, out):
 
 
 # ---------------- tasbih: 155x155dp ---------------------------------------
-def tasbih(bg, crop_from, scrim, ink_c, mut, out):
+def tasbih(bg, crop_from, scrim, ink_c, mut, out, btn_ink=None, btn_round=False):
     wdp = hdp = 155
     canvas, (x0, y0), (W, H) = frame(bg, wdp, hdp, scrim, crop_from)
-    padx, padt, padb = 15 * S, 11 * S, 12 * S
+    padx, padt, padb = 15 * S, 11 * S, 10 * S
     iw = W - 2 * padx
+    btn_h, gap = 27 * S, 6 * S
+    body_h = H - padt - padb - btn_h - gap
     dhikr = ink('سُبْحَانَ اللَّهِ', F(RUQAA, 15), ink_c)
     count = ink('٣٣', F(PLEXB, 42), ink_c)
     target = ink('الهدف ٣٣', F(PLEXB, 8), mut)
-    content = Image.new('RGBA', (iw, H - padt - padb), (0, 0, 0, 0))
+    content = Image.new('RGBA', (iw, body_h), (0, 0, 0, 0))
     d = ImageDraw.Draw(content, 'RGBA')
     content.alpha_composite(dhikr, ((iw - dhikr.width) // 2, 0))
     chev = 19 * S
@@ -147,7 +149,7 @@ def tasbih(bg, crop_from, scrim, ink_c, mut, out):
         backx = tipx + w if side == 0 else tipx - w
         d.line([(backx, my - w), (tipx, my), (backx, my + w)],
                fill=mut[:3] + (220,), width=1 * S, joint='curve')
-    cy = content.height // 2 + 4 * S
+    cy = body_h // 2 + 4 * S
     content.alpha_composite(count, ((iw - count.width) // 2, cy - count.height // 2))
     chip_h = target.height + 2 * S
     cw = target.width + 14 * S
@@ -155,12 +157,28 @@ def tasbih(bg, crop_from, scrim, ink_c, mut, out):
     d.rounded_rectangle([bx, by, bx + cw, by + chip_h], radius=chip_h // 2,
                         outline=mut[:3] + (110,), width=1 * S)
     content.alpha_composite(target, (bx + 7 * S, by + 1 * S))
-    save(canvas, content, (x0 + padx, y0 + padt), out)
+    save(canvas, content, (x0 + padx, y0 + padt), out) if False else None
+    canvas.alpha_composite(content, (x0 + padx, y0 + padt))
+    # the «سبّح» row: id add, 27dp, full width, on the nw_go rectangle
+    bx0, by0 = x0 + padx, y0 + padt + body_h + gap
+    btn = Image.new('RGBA', (iw, btn_h), (0, 0, 0, 0))
+    if btn_round:
+        ImageDraw.Draw(btn, 'RGBA').rounded_rectangle(
+            [0, 0, iw - 1, btn_h - 1], radius=8 * S, fill=(30, 23, 16, 150),
+            outline=(251, 246, 234, 70), width=1 * S)
+    else:
+        ImageDraw.Draw(btn, 'RGBA').rectangle(
+            [0, 0, iw - 1, btn_h - 1], fill=(30, 23, 16, 10),
+            outline=(30, 23, 16, 140), width=1 * S)
+    canvas.alpha_composite(btn, (bx0, by0))
+    word = ink('سبّح', F(PLEXB, 12), btn_ink or ink_c)
+    canvas.alpha_composite(word, (bx0 + (iw - word.width) // 2,
+                                  by0 + (btn_h - word.height) // 2))
+    canvas.convert('RGB').save(out)
+    print('wrote', out)
 
 
-times('assets/images/adhan/p15_07.png', 0.62, [(0, 0, 0, 0x4D), (0, 0, 0, 0x4D), (0, 0, 0, 0x40)],
-      INK_L, MUT_L, TIME_L, '/downloads/widget_times.png')
-ayah('assets/images/adhan/p15_02.png', 0.30, WASH, INK_D, MUT_D,
-     '/downloads/widget_ayah.png')
-tasbih('assets/images/adhan/p15_10.png', 0.32, SHADE, INK_L, MUT_L,
+tasbih("/downloads/widget_bg_tasbih_graded.png", 0.50, SHADE, INK_L, MUT_L,
        '/downloads/widget_tasbih.png')
+tasbih("/downloads/widget_bg_tasbih_graded.png", 0.50, SHADE, INK_L, MUT_L,
+       '/downloads/widget_tasbih_proposed.png', btn_round=True)

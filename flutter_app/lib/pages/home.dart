@@ -149,13 +149,84 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  String _heroImage(Map<String, DateTime> times) {
-    final now = DateTime.now();
-    if (now.isBefore(times['fajr']!)) return 'night';
-    if (now.isBefore(times['sunrise']!)) return 'fajr';
-    if (now.isBefore(times['asr']!)) return 'noon';
-    if (now.isBefore(times['isha']!)) return 'maghrib';
-    return 'night';
+  // The hero card is the countdown to the next prayer, so it wears that
+  // prayer's own scene: the same background the adhan screen uses for it.
+  // When that prayer passes, the following one takes the card over.
+  static const _heroScenes = <String, String>{
+    'الفجر': 'assets/images/adhan/p15_01.png',
+    'الشروق': 'assets/images/adhan/p15_01.png',
+    'الظهر': 'assets/images/adhan/p15_05.png',
+    'العصر': 'assets/images/adhan/p15_07.png',
+    'المغرب': 'assets/images/adhan/p15_10.png',
+    'العشاء': 'assets/images/adhan/p15_13.png',
+  };
+
+  // Each scene keeps the card the same card: the gradient is that scene's
+  // adhan scrim, deepened at the foot so the countdown always sits on a dark
+  // anchor and the cream type never has to fight the photograph.
+  static const _heroGradients = <String, List<Color>>{
+    'الفجر': [
+      Color(0xB3140E14),
+      Color(0x59140E14),
+      Color(0x73140E14),
+      Color(0xB3140E14),
+      Color(0xF20A0704),
+    ],
+    'الشروق': [
+      Color(0xB3140E14),
+      Color(0x59140E14),
+      Color(0x73140E14),
+      Color(0xB3140E14),
+      Color(0xF20A0704),
+    ],
+    'الظهر': [
+      Color(0xCC2A3320),
+      Color(0x8C2A3320),
+      Color(0x992A3320),
+      Color(0xCC2A3320),
+      Color(0xF2141608),
+    ],
+    'العصر': [
+      Color(0xB32A1608),
+      Color(0x7A2A1608),
+      Color(0x8C2A1608),
+      Color(0xB32A1608),
+      Color(0xF20F0A04),
+    ],
+    'المغرب': [
+      Color(0xB30F0610),
+      Color(0x7A0F0610),
+      Color(0x8C0F0610),
+      Color(0xB30F0610),
+      Color(0xF2080406),
+    ],
+    'العشاء': [
+      Color(0xB3040A14),
+      Color(0x66040A14),
+      Color(0x73040A14),
+      Color(0xB3040A14),
+      Color(0xF2020408),
+    ],
+  };
+
+  static const _heroFallback = 'assets/images/v2/home_night.jpg';
+
+  static const _heroFallbackGradient = [
+    Color(0xB3000000),
+    Color(0x33000000),
+    Color(0x55000000),
+    Color(0xB3000000),
+    Color(0xF20A0704),
+  ];
+
+  ({String asset, List<Color> gradient}) _heroScene((String, DateTime)? next) {
+    if (next == null) {
+      return (asset: _heroFallback, gradient: _heroFallbackGradient);
+    }
+    return (
+      asset: _heroScenes[next.$1] ?? _heroFallback,
+      gradient: _heroGradients[next.$1] ?? _heroFallbackGradient,
+    );
   }
 
   double _progress(Map<String, DateTime> times, DateTime nextT) {
@@ -173,7 +244,7 @@ class _HomePageState extends State<HomePage> {
 
   Widget _headerBanner(String hijriLabel, String gregorianLabel,
       (String, DateTime)? next, Map<String, DateTime> times) {
-    final img = _heroImage(times);
+    final scene = _heroScene(next);
     return Container(
       height: 400,
       decoration: BoxDecoration(
@@ -191,18 +262,18 @@ class _HomePageState extends State<HomePage> {
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 900),
           child: SizedBox.expand(
-            key: ValueKey(img),
-            child: Image.asset('assets/images/v2/home_$img.jpg',
+            key: ValueKey(scene.asset),
+            child: Image.asset(scene.asset,
                 fit: BoxFit.cover, alignment: Alignment.topCenter),
           ),
         ),
-        const DecoratedBox(
+        DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xB3000000), Color(0x33000000), Color(0x55000000), Color(0xB3000000), Color(0xF20A0704)],
-              stops: [0.0, 0.34, 0.5, 0.7, 1.0],
+              colors: scene.gradient,
+              stops: const [0.0, 0.34, 0.5, 0.7, 1.0],
             ),
           ),
         ),
