@@ -27,10 +27,28 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
   String _search = '';
   Set<int> _read = {};
 
+  final _sc = ScrollController();
+
   @override
   void initState() {
     super.initState();
     _loadMeta();
+  }
+
+  @override
+  void dispose() {
+    _sc.dispose();
+    super.dispose();
+  }
+
+  /// Screenshot helper (web): ?scroll=420 opens the page already scrolled.
+  void _demoScroll() {
+    final px = double.tryParse(Uri.base.queryParameters['scroll'] ?? '');
+    if (px == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_sc.hasClients) return;
+      _sc.jumpTo(px.clamp(0, _sc.position.maxScrollExtent));
+    });
   }
 
   Future<void> _loadMeta() async {
@@ -71,6 +89,7 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
         _loadRead();
         final dv = int.tryParse(Uri.base.queryParameters['viewer'] ?? '');
         if (dv != null) WidgetsBinding.instance.addPostFrameCallback((_) => _open(dv));
+        _demoScroll();
       }
     } catch (_) {
       if (mounted) setState(() => _loading = false);
@@ -86,6 +105,8 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
     }
     if (mounted) setState(() => _read = r);
   }
+
+  static String _ar(int n) => n.toString().replaceAllMapped(RegExp(r'\d'), (m) => '٠١٢٣٤٥٦٧٨٩'[int.parse(m.group(0)!)]);
 
   String _img(Map<String, dynamic> e) {
     final n = (e['id'] as num).toInt();
@@ -112,136 +133,208 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
       backgroundColor: noorPhotoBg(const Color(0xFF14100A)),
       body: SafeArea(
         bottom: false,
-        child: Column(children: [
-          NoorHero(
-            title: 'قصص الأنبياء',
-            subtitle: 'ابن كثير • تحقيق د. مصطفى عبد الواحد',
-            icon: Icons.auto_stories_rounded,
-            chips: _metaLoading ? const [] : ['${_ar(_prophets.length)} نبياً', 'نصوص كاملة بلا إنترنت'],
-          ),
-          if (!_metaLoading)
-            SizedBox(
-              height: 112,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-                itemCount: _prophets.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 12),
-                itemBuilder: (_, i) {
-                  final p = _prophets[i];
-                  final active = sel?['id'] == p['id'];
-                  final name = p['name'] as String;
-                  return GestureDetector(
-                    onTap: () {
-                      if (active) return;
-                      setState(() => _selected = p);
-                      _loadEvents();
-                    },
-                    child: SizedBox(
-                      width: 70,
-                      child: Column(children: [
-                        Medallion(
-                            text: name.characters.first,
-                            colors: _gradient(p['color'] as String),
-                            size: active ? 66 : 58,
-                            selected: active),
-                        const SizedBox(height: 6),
-                        Text(name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                                fontFamily: 'Tajawal',
-                                fontSize: 12.5,
-                                fontWeight: active ? FontWeight.w800 : FontWeight.w500,
-                                color: active ? kGold : kMuted)),
-                      ]),
-                    ),
-                  );
-                },
-              ),
+        // Same rule as التاريخ الإسلامي: one continuous page, the prophet row
+        // and the search field travel with the story timeline.
+        child: ListView(
+          controller: _sc,
+          padding: EdgeInsets.zero,
+          children: [
+            NoorHero(
+              title: 'قصص الأنبياء',
+              subtitle: 'ابن كثير • تحقيق د. مصطفى عبد الواحد',
+              icon: Icons.auto_stories_rounded,
+              chips: _metaLoading ? const [] : ['${_ar(_prophets.length)} نبياً', 'نصوص كاملة بلا إنترنت'],
             ),
-          if (sel != null && !_loading)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(24),
-                child: Container(
-                  height: 150,
-                  decoration: BoxDecoration(border: Border.all(color: const Color(0x66E8C98F)), borderRadius: BorderRadius.circular(24)),
-                  child: Stack(fit: StackFit.expand, children: [
-                    if (_events.length > 1)
-                      Image.asset('assets/images/stories/${_img(_events[1])}.webp', fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox()),
-                    const DecoratedBox(
+            if (!_metaLoading)
+              SizedBox(
+                height: 128,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+                  itemCount: _prophets.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: kEraCardGap),
+                  itemBuilder: (_, i) {
+                    final p = _prophets[i];
+                    final active = sel?['id'] == p['id'];
+                    final name = p['name'] as String;
+                    return GestureDetector(
+                      onTap: () {
+                        if (active) return;
+                        setState(() => _selected = p);
+                        _loadEvents();
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        width: active ? 150 : 120,
+                        clipBehavior: Clip.antiAlias,
                         decoration: BoxDecoration(
-                            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x33000000), Color(0xE6120D07)]))),
-                    Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                        Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.end, children: [
-                          goldChip('${_ar(_read.length)} / ${_ar(_events.length)} مقروءة'),
-                          const SizedBox(height: 6),
-                          Text('ذُكر في القرآن ${_ar((sel['quranCount'] as num).toInt())} مرة',
-                              style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kCream)),
-                        ]),
-                        const Spacer(),
-                        Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisAlignment: MainAxisAlignment.end, children: [
-                          Text('${sel['name']}  عليه السلام',
-                              style: const TextStyle(fontFamily: 'Amiri', fontSize: 28, fontWeight: FontWeight.bold, color: kGold, shadows: [Shadow(color: Colors.black87, blurRadius: 10)])),
-                          Text(sel['title'] as String, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: kCream)),
-                          const SizedBox(height: 6),
-                          InkWell(
-                            onTap: () => _open(_events.length > 1 ? 1 : 0),
-                            borderRadius: BorderRadius.circular(18),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                          borderRadius: BorderRadius.circular(kEraCardRadius),
+                          boxShadow: [if (active) const BoxShadow(color: Color(0x66C19A6B), blurRadius: 16)],
+                        ),
+                        foregroundDecoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(kEraCardRadius),
+                          border: Border.all(
+                              color: active ? kGold : const Color(0x55E8C98F),
+                              width: kEraCardBorder),
+                        ),
+                        child: Stack(fit: StackFit.expand, children: [
+                          Image.asset('assets/images/stories/${p['id']}_02.webp',
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => DecoratedBox(
+                                  decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                          colors: _gradient(p['color'] as String))))),
+                          DecoratedBox(
                               decoration: BoxDecoration(
-                                  gradient: const LinearGradient(colors: [Color(0xFFF1D9A0), Color(0xFFB98A4E)]), borderRadius: BorderRadius.circular(18)),
-                              child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                                Icon(Icons.play_arrow_rounded, size: 18, color: Color(0xFF1A140C)),
-                                SizedBox(width: 4),
-                                Text('ابدأ القصة', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, fontWeight: FontWeight.w800, color: Color(0xFF1A140C))),
-                              ]),
-                            ),
+                                  gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                    Colors.transparent,
+                                    Colors.black.withValues(alpha: active ? 0.7 : 0.85)
+                                  ]))),
+                          Padding(
+                            padding: const EdgeInsets.all(10),
+                            child: Column(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(name,
+                                      maxLines: 2,
+                                      style: TextStyle(
+                                          fontFamily: 'Amiri',
+                                          fontSize: active ? 18 : 16,
+                                          fontWeight: FontWeight.bold,
+                                          height: 1.2,
+                                          color: active ? kGold : kCream)),
+                                  Text(p['title'] as String,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                          fontFamily: 'Tajawal', fontSize: 10.5, color: kMuted)),
+                                ]),
                           ),
                         ]),
-                      ]),
-                    ),
-                  ]),
+                      ),
+                    );
+                  },
                 ),
               ),
-            ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-            child: noorSearch('ابحث في القصة...', (v) => setState(() => _search = v)),
-          ),
-          Expanded(
-            child: _loading || _metaLoading
-                ? const Center(child: CircularProgressIndicator(color: kGold))
-                : filtered.isEmpty
-                    ? const Center(child: Text('لا توجد نتائج', style: TextStyle(fontFamily: 'Tajawal', color: kMuted)))
-                    : ListView(
-                        padding: const EdgeInsets.fromLTRB(14, 4, 16, 120),
-                        children: [
-                          for (var i = 0; i < filtered.length; i++)
-                            TimelineRow(
-                              first: i == 0,
-                              last: i == filtered.length - 1,
-                              badge: timelineDot(_ar(i + 1)),
-                              child: _eventCard(filtered[i]),
-                            ),
-                          const SizedBox(height: 14),
-                          const Text(_dhikr,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontFamily: 'Amiri', fontSize: 15, height: 2, color: kMuted)),
-                        ],
+            if (sel != null && !_loading)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(kEraCardRadius + 6),
+                  child: Container(
+                    height: 150,
+                    decoration: BoxDecoration(
+                        border: Border.all(color: const Color(0x66E8C98F)),
+                        borderRadius: BorderRadius.circular(kEraCardRadius + 6)),
+                    child: Stack(fit: StackFit.expand, children: [
+                      if (_events.length > 1)
+                        Image.asset('assets/images/stories/${_img(_events[1])}.webp',
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const SizedBox()),
+                      const DecoratedBox(
+                          decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [Color(0x33000000), Color(0xE6120D07)]))),
+                      Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                          Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                goldChip('${_ar(_read.length)} / ${_ar(_events.length)} مقروءة'),
+                                const SizedBox(height: 6),
+                                Text('ذُكر في القرآن ${_ar((sel['quranCount'] as num).toInt())} مرة',
+                                    style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kCream)),
+                              ]),
+                          const Spacer(),
+                          Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                Text('${sel['name']}  عليه السلام',
+                                    style: const TextStyle(
+                                        fontFamily: 'Amiri',
+                                        fontSize: 28,
+                                        fontWeight: FontWeight.bold,
+                                        color: kGold,
+                                        shadows: [Shadow(color: Colors.black87, blurRadius: 10)])),
+                                Text(sel['title'] as String,
+                                    style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: kCream)),
+                                const SizedBox(height: 6),
+                                InkWell(
+                                  onTap: () => _open(_events.length > 1 ? 1 : 0),
+                                  borderRadius: BorderRadius.circular(18),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                                    decoration: BoxDecoration(
+                                        gradient: const LinearGradient(
+                                            colors: [Color(0xFFF1D9A0), Color(0xFFB98A4E)]),
+                                        borderRadius: BorderRadius.circular(18)),
+                                    child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                                      Icon(Icons.play_arrow_rounded, size: 18, color: Color(0xFF1A140C)),
+                                      SizedBox(width: 4),
+                                      Text('ابدأ القصة',
+                                          style: TextStyle(
+                                              fontFamily: 'Tajawal',
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.w800,
+                                              color: Color(0xFF1A140C))),
+                                    ]),
+                                  ),
+                                ),
+                              ]),
+                        ]),
                       ),
-          ),
-        ]),
+                    ]),
+                  ),
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: noorSearch('ابحث في القصة...', (v) => setState(() => _search = v)),
+            ),
+            if (_loading || _metaLoading)
+              const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 60),
+                  child: Center(child: CircularProgressIndicator(color: kGold)))
+            else if (filtered.isEmpty)
+              const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 60),
+                  child: Center(
+                      child: Text('لا توجد نتائج',
+                          style: TextStyle(fontFamily: 'Tajawal', color: kMuted))))
+            else
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 4, 16, 0),
+                child: Column(children: [
+                  for (var i = 0; i < filtered.length; i++)
+                    TimelineRow(
+                      first: i == 0,
+                      last: i == filtered.length - 1,
+                      badge: timelineDot(_ar(i + 1)),
+                      child: _eventCard(filtered[i]),
+                    ),
+                  const SizedBox(height: 14),
+                  const Text(_dhikr,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontFamily: 'Amiri', fontSize: 15, height: 2, color: kMuted)),
+                ]),
+              ),
+            const SizedBox(height: 110),
+          ],
+        ),
       ),
     );
   }
-
-  static String _ar(int n) => n.toString().replaceAllMapped(RegExp(r'\d'), (m) => '٠١٢٣٤٥٦٧٨٩'[int.parse(m.group(0)!)]);
 
   Widget _eventCard(Map<String, dynamic> item) {
     final text = item['text'] as String;

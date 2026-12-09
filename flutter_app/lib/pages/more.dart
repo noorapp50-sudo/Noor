@@ -1182,7 +1182,7 @@ class _AboutCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: const Color(0x44C19A6B)),
                   ),
-                  child: const Text('Noor App  ·  الإصدار 3.4',
+                  child: const Text('Noor App  ·  الإصدار 3.5',
                       style: TextStyle(fontFamily: 'Tajawal', fontSize: 13.5, letterSpacing: 1.0, color: _gold)),
                 ),
                 const SizedBox(height: 18),

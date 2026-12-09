@@ -7,6 +7,13 @@ const kGoldDeep = Color(0xFFC19A6B);
 const kCream = Color(0xFFF3E6C8);
 const kMuted = Color(0xFFB59B73);
 
+/// One card rule for the era/prophet carousels: every card in a row uses this
+/// radius, this border width and this gap, so the picture edge, the card edge
+/// and the space to the neighbour all agree.
+const double kEraCardRadius = 18;
+const double kEraCardBorder = 1.5;
+const double kEraCardGap = 10;
+
 /// Paints soft concentric 8-point star outlines, used as hero ornament.
 class StarRingsPainter extends CustomPainter {
   final Color color;

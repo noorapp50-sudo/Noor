@@ -49,11 +49,29 @@ class _IslamicHistoryPageState extends State<IslamicHistoryPage> {
   String _search = '';
   int _page = 1;
   int _chunk = 1;
+  final _sc = ScrollController();
 
   @override
   void initState() {
     super.initState();
     _loadEra();
+  }
+
+  @override
+  void dispose() {
+    _sc.dispose();
+    super.dispose();
+  }
+
+  /// Screenshot helper (web): ?scroll=420 opens the page already scrolled, so a
+  /// render can show that the top block travels with the page.
+  void _demoScroll() {
+    final px = double.tryParse(Uri.base.queryParameters['scroll'] ?? '');
+    if (px == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_sc.hasClients) return;
+      _sc.jumpTo(px.clamp(0, _sc.position.maxScrollExtent));
+    });
   }
 
   String _eraUrl(_EraCfg era, int chunk) => era.chunks == 1
@@ -77,6 +95,7 @@ class _IslamicHistoryPageState extends State<IslamicHistoryPage> {
         });
         final dv = int.tryParse(Uri.base.queryParameters['viewer'] ?? '');
         if (dv != null) WidgetsBinding.instance.addPostFrameCallback((_) => _open(_items, dv));
+        _demoScroll();
       }
     } catch (_) {
       if (mounted) setState(() => _loading = false);
@@ -156,107 +175,147 @@ class _IslamicHistoryPageState extends State<IslamicHistoryPage> {
       backgroundColor: noorPhotoBg(const Color(0xFF14100A)),
       body: SafeArea(
         bottom: false,
-        child: Column(children: [
-          NoorHero(
-            title: 'التاريخ الإسلامي',
-            subtitle: 'من المولد النبوي إلى الخلافة العثمانية',
-            icon: Icons.account_balance_rounded,
-            chips: ['${_ar(_eras.length)} عصور', '${_ar(_eras.fold<int>(0, (a, e) => a + e.total))} حدثاً'],
-          ),
-          SizedBox(
-            height: 128,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-              itemCount: _eras.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 10),
-              itemBuilder: (_, i) {
-                final e = _eras[i];
-                final active = e.id == _era.id;
-                return GestureDetector(
-                  onTap: () {
-                    if (active) return;
-                    setState(() => _era = e);
-                    _loadEra();
-                  },
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    width: active ? 150 : 120,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: active ? kGold : const Color(0x55E8C98F), width: active ? 2 : 1),
-                      boxShadow: [if (active) const BoxShadow(color: Color(0x66C19A6B), blurRadius: 16)],
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Stack(fit: StackFit.expand, children: [
-                      Image.asset('assets/images/history/${e.id}_1.webp', fit: BoxFit.cover, errorBuilder: (_, __, ___) => ColoredBox(color: e.grad.first)),
-                      DecoratedBox(
-                          decoration: BoxDecoration(
-                              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black.withValues(alpha: active ? 0.7 : 0.85)]))),
-                      Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: Column(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(e.label,
-                              maxLines: 2,
-                              style: TextStyle(fontFamily: 'Amiri', fontSize: active ? 18 : 16, fontWeight: FontWeight.bold, height: 1.2, color: active ? kGold : kCream)),
-                          Text('${_ar(e.total)} حدث', style: const TextStyle(fontFamily: 'Tajawal', fontSize: 10.5, color: kMuted)),
-                        ]),
-                      ),
-                    ]),
-                  ),
-                );
-              },
+        // One continuous page: the eras carousel, the era line and the search
+        // field scroll away with the timeline instead of being pinned above it.
+        child: ListView(
+          controller: _sc,
+          padding: EdgeInsets.zero,
+          children: [
+            NoorHero(
+              title: 'التاريخ الإسلامي',
+              subtitle: 'من المولد النبوي إلى الخلافة العثمانية',
+              icon: Icons.account_balance_rounded,
+              chips: ['${_ar(_eras.length)} عصور', '${_ar(_eras.fold<int>(0, (a, e) => a + e.total))} حدثاً'],
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
-            child: Row(children: [
-              Expanded(child: Text(_era.sub, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: kMuted))),
-              goldChip(_loading ? '...' : '${_ar(filtered.length)} محمّل'),
-            ]),
-          ),
-          Padding(padding: const EdgeInsets.fromLTRB(16, 6, 16, 8), child: noorSearch('ابحث في ${_era.label}...', (v) => setState(() { _search = v; _page = 1; }))),
-          Expanded(
-            child: _loading
-                ? const Center(child: CircularProgressIndicator(color: kGold))
-                : filtered.isEmpty
-                    ? const Center(child: Text('لا توجد نتائج', style: TextStyle(fontFamily: 'Tajawal', color: kMuted)))
-                    : ListView(
-                        padding: const EdgeInsets.fromLTRB(14, 4, 16, 120),
-                        children: [
-                          for (var i = 0; i < visible.length; i++)
-                            TimelineRow(
-                              first: i == 0,
-                              last: i == visible.length - 1 && !hasMore,
-                              badge: timelineDot(_ar(i + 1)),
-                              child: _card(visible, i),
-                            ),
-                          if (hasMore)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              child: Center(
-                                child: OutlinedButton(
-                                  onPressed: _loadingMore
-                                      ? null
-                                      : () {
-                                          if (hasMoreInMemory) {
-                                            setState(() => _page++);
-                                          } else {
-                                            _loadNextChunk();
-                                          }
-                                        },
-                                  style: OutlinedButton.styleFrom(side: const BorderSide(color: kGoldDeep), shape: const StadiumBorder()),
-                                  child: Text(_loadingMore ? 'جارٍ التحميل...' : 'عرض المزيد (${_ar(remaining)})',
-                                      style: const TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, color: kGold)),
-                                ),
-                              ),
-                            ),
-                          const SizedBox(height: 14),
-                          const Text(_dhikr, textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Amiri', fontSize: 15, height: 2, color: kMuted)),
-                        ],
+            SizedBox(
+              height: 128,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+                itemCount: _eras.length,
+                separatorBuilder: (_, __) => const SizedBox(width: kEraCardGap),
+                itemBuilder: (_, i) {
+                  final e = _eras[i];
+                  final active = e.id == _era.id;
+                  return GestureDetector(
+                    onTap: () {
+                      if (active) return;
+                      setState(() => _era = e);
+                      _loadEra();
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      width: active ? 150 : 120,
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(kEraCardRadius),
+                        boxShadow: [if (active) const BoxShadow(color: Color(0x66C19A6B), blurRadius: 16)],
                       ),
-          ),
-        ]),
+                      // The border rides on top of the clipped image at the same
+                      // radius, so the picture edge and the card edge are one line.
+                      foregroundDecoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(kEraCardRadius),
+                        border: Border.all(
+                            color: active ? kGold : const Color(0x55E8C98F),
+                            width: kEraCardBorder),
+                      ),
+                      child: Stack(fit: StackFit.expand, children: [
+                        Image.asset('assets/images/history/${e.id}_1.webp',
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => ColoredBox(color: e.grad.first)),
+                        DecoratedBox(
+                            decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                  Colors.transparent,
+                                  Colors.black.withValues(alpha: active ? 0.7 : 0.85)
+                                ]))),
+                        Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: Column(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(e.label,
+                                    maxLines: 2,
+                                    style: TextStyle(
+                                        fontFamily: 'Amiri',
+                                        fontSize: active ? 18 : 16,
+                                        fontWeight: FontWeight.bold,
+                                        height: 1.2,
+                                        color: active ? kGold : kCream)),
+                                Text('${_ar(e.total)} حدث',
+                                    style: const TextStyle(fontFamily: 'Tajawal', fontSize: 10.5, color: kMuted)),
+                              ]),
+                        ),
+                      ]),
+                    ),
+                  );
+                },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
+              child: Row(children: [
+                Expanded(child: Text(_era.sub, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: kMuted))),
+                goldChip(_loading ? '...' : '${_ar(filtered.length)} محمّل'),
+              ]),
+            ),
+            Padding(padding: const EdgeInsets.fromLTRB(16, 6, 16, 8), child: noorSearch('ابحث في ${_era.label}...', (v) => setState(() { _search = v; _page = 1; }))),
+            if (_loading)
+              const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 60),
+                  child: Center(child: CircularProgressIndicator(color: kGold)))
+            else if (filtered.isEmpty)
+              const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 60),
+                  child: Center(
+                      child: Text('لا توجد نتائج',
+                          style: TextStyle(fontFamily: 'Tajawal', color: kMuted))))
+            else
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 4, 16, 0),
+                child: Column(children: [
+                  for (var i = 0; i < visible.length; i++)
+                    TimelineRow(
+                      first: i == 0,
+                      last: i == visible.length - 1 && !hasMore,
+                      badge: timelineDot(_ar(i + 1)),
+                      child: _card(visible, i),
+                    ),
+                  if (hasMore)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Center(
+                        child: OutlinedButton(
+                          onPressed: _loadingMore
+                              ? null
+                              : () {
+                                  if (hasMoreInMemory) {
+                                    setState(() => _page++);
+                                  } else {
+                                    _loadNextChunk();
+                                  }
+                                },
+                          style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: kGoldDeep),
+                              shape: const StadiumBorder()),
+                          child: Text(_loadingMore ? 'جارٍ التحميل...' : 'عرض المزيد (${_ar(remaining)})',
+                              style: const TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, color: kGold)),
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 14),
+                  const Text(_dhikr,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontFamily: 'Amiri', fontSize: 15, height: 2, color: kMuted)),
+                ]),
+              ),
+            const SizedBox(height: 110),
+          ],
+        ),
       ),
     );
   }
