@@ -299,6 +299,7 @@ class PrayerTimesWidget : BaseWidget() {
         // Five rows and a header in a 110dp card: the type is sized so the five
         // line boxes, the header and the rule fit inside the card with a couple
         // of dp to spare, because a RemoteViews layout cannot shrink to fit.
+        rv.ft(R.id.cap, "مَوَاقِيتُ الصَّلَاة", "font/plex_bold")
         rv.sp(R.id.cap, 8f, k)
         rv.sp(R.id.hijri, 7f, k)
         val p = WidgetCore.prefs(c)
@@ -356,7 +357,8 @@ class NextPrayerWidget : BaseWidget() {
         rv.sp(R.id.ch, 21f, k); rv.sp(R.id.cm, 21f, k); rv.sp(R.id.cs, 21f, k)
         val day = WidgetCore.compute(c)
         if (day == null) {
-            rv.ft(R.id.name, "نُور", "font/aref_ruqaa_bold")
+            rv.ft(R.id.nlabel, "الصلاة القادمة", "font/plex_bold")
+        rv.ft(R.id.name, "نُور", "font/aref_ruqaa_bold")
             rv.ft(R.id.at, "افتح التطبيق", "font/plex_bold")
             rv.ft(R.id.ch, "--", "font/plex_bold")
             rv.ft(R.id.cm, "--", "font/plex_bold")
@@ -427,6 +429,7 @@ class AyahWidget : BaseWidget() {
         // card keeps the printed right-aligned column.
         rv.setInt(R.id.ayah, "setGravity", if (cell.square) Gravity.CENTER else Gravity.START)
         val p = WidgetCore.prefs(c)
+        rv.ft(R.id.ayahcap, "آيَةُ اليَوم", "font/plex_bold")
         rv.ft(R.id.city, p.getString("cityName", null) ?: "", "font/plex_bold")
         rv.ft(R.id.hijri, p.getString("hijriDate", null) ?: "", "font/plex_bold")
         val a = WidgetCore.ayahOfToday(c)
@@ -477,6 +480,7 @@ class TasbihWidget : BaseWidget() {
         rv.sp(R.id.dhikr, 15f, k); rv.sp(R.id.count, 42f, k)
         rv.sp(R.id.target, 8f, k); rv.sp(R.id.add, 12f, k)
         val t = TasbihStore.current(c)
+        rv.ft(R.id.add, "سبّح", "font/plex_bold")
         rv.ft(R.id.dhikr, t.text, "font/aref_ruqaa_bold")
         rv.ft(R.id.count, Ar.num(TasbihStore.shown(c)), "font/plex_bold")
         rv.ft(R.id.target, "الهدف ${Ar.num(t.limit)}", "font/plex_bold")
