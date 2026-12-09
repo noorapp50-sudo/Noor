@@ -20,6 +20,8 @@ const _ar = {
 class AdhanPage extends StatefulWidget {
   final String prayer;
   final bool autoPlay;
+  /// Off in render tests, where there is no audio host to talk to.
+  static bool audioEnabled = true;
   const AdhanPage({super.key, required this.prayer, this.autoPlay = false});
   @override
   State<AdhanPage> createState() => _AdhanPageState();
@@ -30,13 +32,13 @@ class _AdhanPageState extends State<AdhanPage>
   late final AnimationController _c =
       AnimationController(vsync: this, duration: const Duration(seconds: 12))
         ..repeat();
-  final AudioPlayer _p = AudioPlayer();
+  late final AudioPlayer? _p = AdhanPage.audioEnabled ? AudioPlayer() : null;
   bool _playing = false;
 
   @override
   void initState() {
     super.initState();
-    _p.onPlayerComplete.listen((_) {
+    _p?.onPlayerComplete.listen((_) {
       if (mounted) setState(() => _playing = false);
     });
     if (widget.autoPlay) _toggle();
@@ -44,18 +46,18 @@ class _AdhanPageState extends State<AdhanPage>
 
   Future<void> _toggle() async {
     if (_playing) {
-      await _p.stop();
+      await _p?.stop();
       setState(() => _playing = false);
     } else {
       final v = await NoorNotifications.adhanVoiceFor(widget.prayer);
-      await _p.play(AssetSource('audio/adhan/$v.ogg'));
+      await _p?.play(AssetSource('audio/adhan/$v.ogg'));
       setState(() => _playing = true);
     }
   }
 
   @override
   void dispose() {
-    _p.dispose();
+    _p?.dispose();
     _c.dispose();
     super.dispose();
   }
@@ -283,7 +285,7 @@ class _AdhanVoicePageState extends State<AdhanVoicePage> {
             : (pr.getString('adhan_voice') ?? 'qatami');
       });
     });
-    _p.onPlayerComplete.listen((_) {
+    _p?.onPlayerComplete.listen((_) {
       if (mounted) setState(() => _playing = null);
     });
   }
