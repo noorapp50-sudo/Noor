@@ -49,6 +49,7 @@ if [ -z "$FOUND" ]; then
   adb pull /sdcard/Android/data/$PKG/files/hooks_seen.txt out/hooks_seen.txt 2>&1 || true
   adb pull /sdcard/Android/data/$PKG/files/dump_error.txt out/dump_error.txt 2>&1 || true
   adb logcat -b all -d > out/logcat_dead.txt 2>/dev/null || true
+  kill $LOGCAT_PID 2>/dev/null || true
   echo "DUMP PULL FAILED"; exit 1
 fi
 adb pull /sdcard/Android/data/$PKG/files/migration_dump.json out/migration_dump.json || {
