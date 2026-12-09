@@ -337,6 +337,21 @@ abstract class BaseWidget : AppWidgetProvider() {
                         R.drawable.nw_bg_times, why(t), true)))
                 }
             }
+            // Apply it here first. If the views themselves are wrong the host
+            // would only show its own error box; this way the failure lands in
+            // our own log and on the card.
+            try {
+                rv.apply(c, android.widget.FrameLayout(c))
+            } catch (e: Throwable) {
+                remember(c, e)
+                val px = WidgetCore.px(c, id, 250, 110)
+                val bad = RemoteViews(c.packageName, R.layout.widget_art).apply {
+                    setImageViewBitmap(R.id.art, WidgetArt.fit(WidgetArt.failure(c, px[0], px[1],
+                        R.drawable.nw_bg_times, "apply: " + why(e), true)))
+                }
+                m.updateAppWidget(id, bad)
+                continue
+            }
             m.updateAppWidget(id, rv)
         }
         WidgetCore.scheduleNext(c)
@@ -468,14 +483,33 @@ class TasbihWidget : BaseWidget() {
         Intent(c, TasbihWidget::class.java).setAction(action),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
+    /**
+     * The card is the bead.
+     *
+     * This card was the only one the host refused, and it was the only one whose
+     * RemoteViews carried a second view and a second click handler: a bare
+     * transparent View over the button, with the root also clickable. It now
+     * uses the same layout as the three cards that work, with one click on the
+     * card itself, so a tap anywhere on the face adds a bead. The «سبّح» plate
+     * is still drawn where the button sits.
+     */
     override fun build(c: Context, id: Int): RemoteViews {
         val px = WidgetCore.px(c, id, 110, 110)
-        val rv = RemoteViews(c.packageName, R.layout.widget_art_button)
-        val t = TasbihStore.current(c)
-        rv.setImageViewBitmap(R.id.art, safeArt(c, px[0], px[1], R.drawable.nw_bg_tasbih, false) { WidgetArt.tasbih(c, px[0], px[1], t.text,
-            Ar.num(TasbihStore.shown(c)), "الهدف ${Ar.num(t.limit)}") })
-        rv.setOnClickPendingIntent(R.id.add, pi(c, ACTION_ADD, 1))
-        rv.setOnClickPendingIntent(R.id.root, WidgetCore.openApp(c))
+        val rv = RemoteViews(c.packageName, R.layout.widget_art)
+        val t = try {
+            TasbihStore.current(c)
+        } catch (e: Throwable) {
+            remember(c, e)
+            null
+        }
+        val shown = try { Ar.num(TasbihStore.shown(c)) } catch (e: Throwable) { remember(c, e); "!" }
+        val limit = try { Ar.num(t!!.limit) } catch (e: Throwable) { remember(c, e); "" }
+        val target = if (limit.isEmpty()) "" else "الهدف $limit"
+        val dhikr = t?.text ?: "سُبْحَانَ اللَّهِ"
+        rv.setImageViewBitmap(R.id.art, safeArt(c, px[0], px[1], R.drawable.nw_bg_tasbih, false) {
+            WidgetArt.tasbih(c, px[0], px[1], dhikr, shown, target)
+        })
+        rv.setOnClickPendingIntent(R.id.art, pi(c, ACTION_ADD, 1))
         return rv
     }
 }

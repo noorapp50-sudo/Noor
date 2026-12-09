@@ -146,6 +146,17 @@ object WidgetArt {
         return k.bmp
     }
 
+    /** One verse laid out for the card's inner width, paint left-aligned so the
+     *  layout alone decides where the line sits. */
+    private fun verseLayout(k: Card, verse: String, sizeSp: Float, inner: Int): StaticLayout {
+        val vp = k.paint(k.aref, sizeSp, INK, Paint.Align.LEFT)
+        return StaticLayout.Builder.obtain(verse, 0, verse.length, vp, inner)
+            .setAlignment(Layout.Alignment.ALIGN_CENTER)
+            .setLineSpacing(0f, 1.15f)
+            .setIncludePad(false)
+            .build()
+    }
+
     /** Arabic-Indic digits, the way the app writes numbers. */
     private fun ar(n: Int): String = n.toString().map { if (it in '0'..'9') ('\u0660' + (it - '0')) else it }
         .joinToString("")
@@ -270,20 +281,23 @@ object WidgetArt {
         k.text(ref, left, k.baseline(rf, y), rf)
         y += head
 
-        val footPaint = k.paint(k.plexB, 8.5f, MUTED)
+        // LEFT, not the default: paint() defaults to RIGHT, and a right-aligned
+        // paint draws its text ENDING at the x it is given. The date sat at
+        // x = left that way, so it was drawn entirely off the left edge.
+        val footPaint = k.paint(k.plexB, 8.5f, MUTED, Paint.Align.LEFT)
         val foot = footPaint.fontMetrics.let { it.descent - it.ascent }
         val blockTop = y
         val blockBottom = h - k.dp(19f) - foot
-        // Align.LEFT: StaticLayout.ALIGN_CENTER does the centring. A centre
-        // aligned paint shifts every run by half its width, which pushed the
-        // verse off the right edge of the card.
-        val vp = k.paint(k.aref, 12.5f, INK)
-        val layout = StaticLayout.Builder.obtain(verse, 0, verse.length, vp, (right - left).toInt())
-            .setAlignment(Layout.Alignment.ALIGN_CENTER)
-            .setLineSpacing(0f, 1.15f)
-            .setMaxLines(3)
-            .setIncludePad(false)
-            .build()
+        val inner = (right - left).toInt().coerceAtLeast(40)
+        // The verse takes the largest size that fits the block in two lines.
+        // A fixed size cannot: the same card is drawn for every font scale and
+        // every cell, and a verse that overflows gets clipped by the host.
+        var sizeSp = 18f
+        var layout = verseLayout(k, verse, sizeSp, inner)
+        while (sizeSp > 9f && (layout.lineCount > 2 || layout.height > (blockBottom - blockTop))) {
+            sizeSp -= 1f
+            layout = verseLayout(k, verse, sizeSp, inner)
+        }
         k.cv.save()
         k.cv.translate(left, blockTop + ((blockBottom - blockTop) - layout.height) / 2f)
         layout.draw(k.cv)
