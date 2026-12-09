@@ -113,7 +113,7 @@ jobs:
           # pixel_6's default hw.ramSize (8 GB) exceeds the 7 GB runner and the
           # host OOM-killer silently kills QEMU once both apps are in memory.
           # Cap the guest at 3 GB so the emulator survives the whole test.
-          emulator-options: -no-window -gpu guest -no-snapshot -noaudio -no-boot-anim -memory 3072
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 3072
           script: bash flutter_app/ci/ship_install_over.sh
       - uses: actions/upload-artifact@v4
         if: always()

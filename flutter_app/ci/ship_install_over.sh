@@ -37,9 +37,15 @@ adb logcat -b all -d > out/logcat_before.txt 2>/dev/null || true
 ( adb logcat > out/logcat_live.txt 2>/dev/null ) &
 LOGCAT_PID=$!
 adb shell am start -n $PKG/com.noor.noor.MainActivity --ez noor_unmigrate true --ez noor_dump_prefs true
+# The emulator freezes ~5-7s into continuous first-run rendering (both GPU
+# modes, original force-stopped or not). Dart main() and initState fire in
+# the first seconds, so once they have, background the app: rendering stops,
+# the isolate and the native dump handlers keep running, migration finishes.
+sleep 3
+adb shell input keyevent KEYCODE_HOME
 T0=$SECONDS
 FOUND=""
-for i in $(seq 1 35); do
+for i in $(seq 1 45); do
   EL=$((SECONDS - T0))
   DEV=$(timeout 8 adb shell "echo up" 2>&1 | tr -d '\r' | head -1)
   PID=$(timeout 8 adb shell pidof $PKG 2>/dev/null | tr -d '\r')
