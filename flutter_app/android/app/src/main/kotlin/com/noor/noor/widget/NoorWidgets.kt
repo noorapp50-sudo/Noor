@@ -422,9 +422,13 @@ class AyahWidget : BaseWidget() {
         rv.setOnClickPendingIntent(R.id.root, WidgetCore.openApp(c))
         val cell = WidgetCore.cell(c, id)
         val k = cell.k(250, 120)
-        rv.pad(c, k, 16, 13, 16, 12)
-        rv.sp(R.id.ayah, 17f, k); rv.sp(R.id.ref, 9f, k)
-        rv.sp(R.id.city, 9f, k); rv.sp(R.id.hijri, 9f, k)
+        // The verse is set from its line box, not its ink: Aref Ruqaa is 1.47
+        // line boxes per point, so 17sp needs 25dp a line and three lines need
+        // 86dp inside a 66dp block, which is why the launcher cut the verse at
+        // both edges. 12.5sp puts three lines in 63dp and leaves the block air.
+        rv.pad(c, k, 16, 9, 16, 9)
+        rv.sp(R.id.ayah, 12.5f, k); rv.sp(R.id.ref, 8.5f, k)
+        rv.sp(R.id.city, 8.5f, k); rv.sp(R.id.hijri, 8.5f, k)
         // A square card reads as a page: the verse sits centred in it. A wide
         // card keeps the printed right-aligned column.
         rv.setInt(R.id.ayah, "setGravity", if (cell.square) Gravity.CENTER else Gravity.START)
