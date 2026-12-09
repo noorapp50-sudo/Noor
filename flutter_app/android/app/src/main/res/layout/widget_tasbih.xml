@@ -113,12 +113,12 @@
             android:id="@+id/add"
             android:layout_width="match_parent"
             android:layout_height="27dp"
-            android:background="@drawable/nw_go"
+            android:background="@drawable/nw_go_photo"
             android:fontFamily="@font/plex_bold"
             android:gravity="center"
             android:letterSpacing="0.14"
             android:text="سبّح"
-            android:textColor="#FF1E1710"
+            android:textColor="#FFFBF6EA"
             android:textSize="12sp" />
     </LinearLayout>
 
