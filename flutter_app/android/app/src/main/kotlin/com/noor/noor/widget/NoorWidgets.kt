@@ -295,7 +295,7 @@ class NextPrayerWidget : BaseWidget() {
     override fun build(c: Context, id: Int): RemoteViews {
         val rv = RemoteViews(c.packageName, R.layout.widget_next)
         rv.setOnClickPendingIntent(R.id.root, WidgetCore.openApp(c))
-        val k = WidgetCore.cell(c, id).k(160, 150)
+        val k = WidgetCore.cell(c, id).k(160, 190)
         rv.pad(c, k, 15, 12, 15, 12)
         rv.sp(R.id.name, 24f, k); rv.sp(R.id.at, 8f, k)
         rv.sp(R.id.ch, 21f, k); rv.sp(R.id.cm, 21f, k); rv.sp(R.id.cs, 21f, k)
@@ -396,7 +396,7 @@ class TasbihWidget : BaseWidget() {
 
     override fun build(c: Context, id: Int): RemoteViews {
         val rv = RemoteViews(c.packageName, R.layout.widget_tasbih)
-        val k = WidgetCore.cell(c, id).k(150, 150)
+        val k = WidgetCore.cell(c, id).k(150, 190)
         rv.pad(c, k, 15, 11, 15, 12)
         rv.sp(R.id.dhikr, 15f, k); rv.sp(R.id.count, 42f, k)
         rv.sp(R.id.target, 8f, k); rv.sp(R.id.add, 12f, k)
