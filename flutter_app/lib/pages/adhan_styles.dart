@@ -14,6 +14,9 @@ class _Spec {
   final String label;
   final bool frame;
   final bool liftLabel;
+  /// Overrides the label colour when the label sits on a busy or dark area
+  /// instead of the wall the name and clock sit on (style 05's olive leaves).
+  final Color? labelInk;
 
   const _Spec({
     required this.bg,
@@ -26,6 +29,7 @@ class _Spec {
     this.label = 'حَانَ وَقْتُ الصَّلَاة',
     this.frame = false,
     this.liftLabel = false,
+    this.labelInk,
   });
 }
 
@@ -132,6 +136,8 @@ class AdhanStyle extends StatelessWidget {
       scrim: [Color(0x33F3EDDD), Color(0x80F3EDDD), Color(0x59E8DFC9)],
       stops: [0.0, 0.45, 1.0],
       nameSize: 90,
+      label: 'أَذَانُ',
+      labelInk: Color(0xFFF7F2E6),
     ),
     // 06
     _Spec(
@@ -314,7 +320,9 @@ class AdhanStyle extends StatelessWidget {
 
   /// On the bright styles the label is lifted toward bone so it holds its
   /// contrast over a pale background; the dark styles keep the accent.
-  Color get _labelColor => _s.liftLabel
+  Color get _labelColor => _s.labelInk != null
+      ? _s.labelInk!.withValues(alpha: 0.95)
+      : _s.liftLabel
       ? Color.lerp(_s.accent, const Color(0xFFFFF3E0), 0.45)!
       : _s.accent.withValues(alpha: 0.95);
 
@@ -330,7 +338,7 @@ class AdhanStyle extends StatelessWidget {
           // is what showed this: black behind olive text did nothing.
           shadows: [
             Shadow(
-                color: _s.ink.computeLuminance() < 0.4
+                color: _labelColor.computeLuminance() < 0.4
                     ? const Color(0xCCFFF8EC)
                     : const Color(0xCC000000),
                 blurRadius: 18)
