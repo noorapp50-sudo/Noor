@@ -9,6 +9,10 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.os.Build
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.TypefaceSpan
 import android.util.JsonReader
 import android.util.TypedValue
 import android.view.Gravity
@@ -64,6 +68,27 @@ class Cell(val wDp: Int, val hDp: Int) {
 
 private fun RemoteViews.sp(id: Int, base: Float, k: Float) =
     setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, base * k)
+
+/**
+ * Set a widget's text with its typeface carried inside the string.
+ *
+ * android:fontFamily in the layout is honoured by some launchers and quietly
+ * ignored by others, and RemoteViews has no setTypeface. A TypefaceSpan naming
+ * the same font resource travels with the CharSequence, so the host draws the
+ * real face however it inflates the layout. Below API 28 the span cannot name a
+ * resource, so the XML attribute is left to do the work.
+ */
+private fun RemoteViews.ft(id: Int, text: CharSequence, font: String) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        val sp = SpannableString(text)
+        if (sp.isNotEmpty()) {
+            sp.setSpan(TypefaceSpan(font), 0, sp.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        setTextViewText(id, sp)
+    } else {
+        setTextViewText(id, text)
+    }
+}
 
 private fun Context.dp(v: Int): Int =
     (v * resources.displayMetrics.density + 0.5f).toInt()
@@ -279,23 +304,23 @@ class PrayerTimesWidget : BaseWidget() {
         val marks = intArrayOf(R.id.k0, R.id.k1, R.id.k2, R.id.k3, R.id.k4)
         val day = WidgetCore.compute(c)
         if (day == null) {
-            rv.setTextViewText(R.id.hijri, "افتح نُور لتحديد موقعك")
+            rv.ft(R.id.hijri, "افتح نُور لتحديد موقعك", "font/plex_regular")
             for (i in 0..4) {
-                rv.setTextViewText(names[i], WidgetCore.NAMES[i])
-                rv.setTextViewText(ts[i], "--:--")
+                rv.ft(names[i], WidgetCore.NAMES[i], "font/plex_bold")
+                rv.ft(ts[i], "--:--", "font/plex_bold")
                 rv.setViewVisibility(ps[i], View.GONE)
                 rv.setViewVisibility(marks[i], View.INVISIBLE)
             }
             return rv
         }
-        rv.setTextViewText(R.id.hijri, p.getString("hijriDate", null) ?: "")
+        rv.ft(R.id.hijri, p.getString("hijriDate", null) ?: "", "font/plex_bold")
         for (i in 0..4) {
             rv.sp(names[i], 11.5f, k); rv.sp(ts[i], 13f, k); rv.sp(ps[i], 8.5f, k)
             val (t, ap) = WidgetCore.time12(day.times[i])
             val active = i == day.next
-            rv.setTextViewText(names[i], WidgetCore.NAMES[i])
-            rv.setTextViewText(ts[i], t)
-            rv.setTextViewText(ps[i], ap)
+            rv.ft(names[i], WidgetCore.NAMES[i], "font/plex_bold")
+            rv.ft(ts[i], t, "font/plex_bold")
+            rv.ft(ps[i], ap, "font/plex_regular")
             rv.setTextColor(names[i], if (active) WidgetCore.INK else WidgetCore.MUTED)
             rv.setTextColor(ts[i], if (active) WidgetCore.INK else WidgetCore.BODY)
             rv.setTextColor(ps[i], WidgetCore.SOFT)
@@ -322,11 +347,11 @@ class NextPrayerWidget : BaseWidget() {
         rv.sp(R.id.ch, 21f, k); rv.sp(R.id.cm, 21f, k); rv.sp(R.id.cs, 21f, k)
         val day = WidgetCore.compute(c)
         if (day == null) {
-            rv.setTextViewText(R.id.name, "نُور")
-            rv.setTextViewText(R.id.at, "افتح التطبيق")
-            rv.setTextViewText(R.id.ch, "--")
-            rv.setTextViewText(R.id.cm, "--")
-            rv.setTextViewText(R.id.cs, "--")
+            rv.ft(R.id.name, "نُور", "font/aref_ruqaa_bold")
+            rv.ft(R.id.at, "افتح التطبيق", "font/plex_bold")
+            rv.ft(R.id.ch, "--", "font/plex_bold")
+            rv.ft(R.id.cm, "--", "font/plex_bold")
+            rv.ft(R.id.cs, "--", "font/plex_bold")
             return rv
         }
         val p = day.next
@@ -345,12 +370,12 @@ class NextPrayerWidget : BaseWidget() {
         rv.setTextColor(R.id.lm, muted)
         rv.setTextColor(R.id.ls, muted)
         val (t, ap) = WidgetCore.time12(day.nextAt)
-        rv.setTextViewText(R.id.name, WidgetCore.NAMES[day.next])
-        rv.setTextViewText(R.id.at, "الأذان $t $ap")
+        rv.ft(R.id.name, WidgetCore.NAMES[day.next], "font/aref_ruqaa_bold")
+        rv.ft(R.id.at, "الأذان $t $ap", "font/plex_bold")
         val cd = WidgetCore.countdown(day.nextAt - System.currentTimeMillis())
-        rv.setTextViewText(R.id.ch, Ar.two(cd.h))
-        rv.setTextViewText(R.id.cm, Ar.two(cd.m))
-        rv.setTextViewText(R.id.cs, Ar.two(cd.s))
+        rv.ft(R.id.ch, Ar.two(cd.h), "font/plex_bold")
+        rv.ft(R.id.cm, Ar.two(cd.m), "font/plex_bold")
+        rv.ft(R.id.cs, Ar.two(cd.s), "font/plex_bold")
         return rv
     }
 
@@ -371,9 +396,9 @@ class NextPrayerWidget : BaseWidget() {
         fun cells(c: Context, leftMs: Long): RemoteViews {
             val cd = WidgetCore.countdown(leftMs)
             val rv = RemoteViews(c.packageName, R.layout.widget_next)
-            rv.setTextViewText(R.id.ch, Ar.two(cd.h))
-            rv.setTextViewText(R.id.cm, Ar.two(cd.m))
-            rv.setTextViewText(R.id.cs, Ar.two(cd.s))
+            rv.ft(R.id.ch, Ar.two(cd.h), "font/plex_bold")
+            rv.ft(R.id.cm, Ar.two(cd.m), "font/plex_bold")
+            rv.ft(R.id.cs, Ar.two(cd.s), "font/plex_bold")
             return rv
         }
     }
@@ -393,12 +418,12 @@ class AyahWidget : BaseWidget() {
         // card keeps the printed right-aligned column.
         rv.setInt(R.id.ayah, "setGravity", if (cell.square) Gravity.CENTER else Gravity.START)
         val p = WidgetCore.prefs(c)
-        rv.setTextViewText(R.id.city, p.getString("cityName", null) ?: "")
-        rv.setTextViewText(R.id.hijri, p.getString("hijriDate", null) ?: "")
+        rv.ft(R.id.city, p.getString("cityName", null) ?: "", "font/plex_bold")
+        rv.ft(R.id.hijri, p.getString("hijriDate", null) ?: "", "font/plex_bold")
         val a = WidgetCore.ayahOfToday(c)
         if (a != null) {
-            rv.setTextViewText(R.id.ayah, a.first)
-            rv.setTextViewText(R.id.ref, a.second)
+            rv.ft(R.id.ayah, a.first, "font/aref_ruqaa_bold")
+            rv.ft(R.id.ref, a.second, "font/plex_bold")
         }
         return rv
     }
@@ -443,9 +468,9 @@ class TasbihWidget : BaseWidget() {
         rv.sp(R.id.dhikr, 15f, k); rv.sp(R.id.count, 42f, k)
         rv.sp(R.id.target, 8f, k); rv.sp(R.id.add, 12f, k)
         val t = TasbihStore.current(c)
-        rv.setTextViewText(R.id.dhikr, t.text)
-        rv.setTextViewText(R.id.count, Ar.num(TasbihStore.shown(c)))
-        rv.setTextViewText(R.id.target, "الهدف ${Ar.num(t.limit)}")
+        rv.ft(R.id.dhikr, t.text, "font/aref_ruqaa_bold")
+        rv.ft(R.id.count, Ar.num(TasbihStore.shown(c)), "font/plex_bold")
+        rv.ft(R.id.target, "الهدف ${Ar.num(t.limit)}", "font/plex_bold")
         rv.setOnClickPendingIntent(R.id.add, pi(c, ACTION_ADD, 1))
         rv.setOnClickPendingIntent(R.id.count, pi(c, ACTION_ADD, 1))
         rv.setOnClickPendingIntent(R.id.dhikr, pi(c, ACTION_NEXT, 3))
