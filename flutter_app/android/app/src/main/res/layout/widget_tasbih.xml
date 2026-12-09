@@ -15,18 +15,43 @@
         android:paddingTop="11dp"
         android:paddingBottom="12dp">
 
-        <TextView
-            android:id="@+id/dhikr"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:fontFamily="@font/aref_ruqaa_bold"
-            android:gravity="center"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:text="سُبْحَانَ اللَّهِ"
-            android:textColor="#FF3A2E22"
-            android:textSize="15sp" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <FrameLayout
+                android:id="@+id/next"
+                android:layout_width="19dp"
+                android:layout_height="19dp"
+                android:background="@drawable/nw_cycle">
+
+                <ImageView
+                    android:layout_width="8dp"
+                    android:layout_height="9dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/nw_chevron" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/dhikr"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="@font/aref_ruqaa_bold"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="سُبْحَانَ اللَّهِ"
+                android:textColor="#FF3A2E22"
+                android:textSize="15sp" />
+
+            <View
+                android:layout_width="19dp"
+                android:layout_height="19dp" />
+        </LinearLayout>
 
         <FrameLayout
             android:layout_width="match_parent"
