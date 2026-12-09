@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math' as math;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme.dart';
@@ -43,6 +44,26 @@ class _RankingsPageState extends State<RankingsPage> {
   @override
   void initState() {
     super.initState();
+    // Screenshot helper (web): ?demo=1 seeds a few weeks of counts so the page
+    // can be checked without tapping through the app first.
+    if (kIsWeb && Uri.base.queryParameters['demo'] == '1') {
+      final now = DateTime.now();
+      for (var i = 0; i < 21; i++) {
+        final d = now.subtract(Duration(days: i));
+        final k = _key(d);
+        _daily[k] = 40 + (i * 37) % 120;
+        _scores[k] = 60 + (i * 53) % 140;
+      }
+      _totals
+        ..clear()
+        ..addAll({'subhan': 1420, 'hamd': 860, 'akbar': 640, 'salah': 410});
+      _quranCompletions = 2;
+      _lastSurah = 18;
+      _tadabburStreak = 9;
+      _azkarStreak = 14;
+      _loaded = true;
+      return;
+    }
     _load();
   }
 

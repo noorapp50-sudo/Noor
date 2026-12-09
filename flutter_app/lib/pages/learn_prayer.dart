@@ -959,53 +959,6 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                         ],
                       ),
                     ),
-                    // Tashahhud hands guide (step 12)
-                    if (_step == 11)
-                      Container(
-                        margin:
-                            const EdgeInsets.fromLTRB(20, 0, 20, 10),
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF1E4D2B)
-                              .withValues(alpha: dark ? 0.18 : 0.07),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                              color: const Color(0xFF1E4D2B)
-                                  .withValues(alpha: 0.25)),
-                        ),
-                        child: Column(
-                          children: [
-                            const Text('وضع اليدين في التشهد',
-                                style: TextStyle(
-                                    fontFamily: 'Tajawal',
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF1E4D2B))),
-                            const SizedBox(height: 10),
-                            Row(
-                              mainAxisAlignment:
-                                  MainAxisAlignment.center,
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.end,
-                              children: [
-                                _handCol(true, 'اليد اليمنى',
-                                    'قبضة + سبابة ممتدة'),
-                                const SizedBox(width: 24),
-                                _handCol(false, 'اليد اليسرى',
-                                    'مفتوحة مبسوطة'),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            const Text(
-                                'كلتا اليدين على الركبتين — السبابة اليمنى ترفع عند قول «إلا الله»',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                    fontFamily: 'Tajawal',
-                                    fontSize: 10,
-                                    color: Color(0xA61E4D2B))),
-                          ],
-                        ),
-                      ),
                     // Note
                     if (current.note != null)
                       Container(
@@ -1094,6 +1047,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
     );
   }
 
+  // ignore: unused_element
   Widget _handCol(bool right, String label, String sub) {
     return Column(
       children: [
