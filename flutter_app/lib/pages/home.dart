@@ -192,6 +192,12 @@ class _HomePageState extends State<HomePage> {
               blurRadius: 30,
               offset: const Offset(0, 14)),
         ],
+      ),
+      // The outline is painted over the photograph, on the very same rounded
+      // rectangle that clips it, so the picture and the card edge are one
+      // shape: no inset, no gap and no hairline seam along the border.
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(32),
         border: Border.all(color: const Color(0x33E8C98A)),
       ),
       clipBehavior: Clip.antiAlias,
@@ -209,7 +215,10 @@ class _HomePageState extends State<HomePage> {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xB3000000), Color(0x33000000), Color(0x55000000), Color(0xB3000000), Color(0xF20A0704)],
+              // The bottom stops stay translucent enough that the photograph
+              // itself reaches the card's bottom edge instead of flattening
+              // into a black strip above it.
+              colors: [Color(0xB3000000), Color(0x33000000), Color(0x55000000), Color(0x99000000), Color(0xC40A0704)],
               stops: [0.0, 0.34, 0.5, 0.7, 1.0],
             ),
           ),
