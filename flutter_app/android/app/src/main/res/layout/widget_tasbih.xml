@@ -48,9 +48,18 @@
                 android:textColor="#FF3A2E22"
                 android:textSize="15sp" />
 
-            <View
+            <FrameLayout
+                android:id="@+id/back"
                 android:layout_width="19dp"
-                android:layout_height="19dp" />
+                android:layout_height="19dp"
+                android:background="@drawable/nw_cycle">
+
+                <ImageView
+                    android:layout_width="8dp"
+                    android:layout_height="9dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/nw_chevron_back" />
+            </FrameLayout>
         </LinearLayout>
 
         <FrameLayout

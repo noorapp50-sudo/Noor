@@ -69,6 +69,7 @@
                 <action android:name="com.noor.noor.widget.TASBIH_ADD" />
                 <action android:name="com.noor.noor.widget.TASBIH_RESET" />
                 <action android:name="com.noor.noor.widget.TASBIH_NEXT" />
+                <action android:name="com.noor.noor.widget.TASBIH_PREV" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_tasbih_info" />
         </receiver>

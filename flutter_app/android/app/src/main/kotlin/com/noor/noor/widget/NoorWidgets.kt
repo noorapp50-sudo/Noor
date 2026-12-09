@@ -299,6 +299,7 @@ class TasbihWidget : BaseWidget() {
         const val ACTION_ADD = "com.noor.noor.widget.TASBIH_ADD"
         const val ACTION_RESET = "com.noor.noor.widget.TASBIH_RESET"
         const val ACTION_NEXT = "com.noor.noor.widget.TASBIH_NEXT"
+        const val ACTION_PREV = "com.noor.noor.widget.TASBIH_PREV"
         const val ACTION_CHANGED = "com.noor.noor.widget.TASBIH_CHANGED"
     }
 
@@ -307,6 +308,7 @@ class TasbihWidget : BaseWidget() {
             ACTION_ADD -> TasbihStore.add(c)
             ACTION_RESET -> TasbihStore.reset(c)
             ACTION_NEXT -> TasbihStore.next(c)
+            ACTION_PREV -> TasbihStore.prev(c)
             else -> { super.onReceive(c, intent); return }
         }
         val m = AppWidgetManager.getInstance(c)
@@ -330,6 +332,7 @@ class TasbihWidget : BaseWidget() {
         rv.setOnClickPendingIntent(R.id.reset, pi(c, ACTION_RESET, 2))
         rv.setOnClickPendingIntent(R.id.dhikr, pi(c, ACTION_NEXT, 3))
         rv.setOnClickPendingIntent(R.id.next, pi(c, ACTION_NEXT, 4))
+        rv.setOnClickPendingIntent(R.id.back, pi(c, ACTION_PREV, 5))
         return rv
     }
 }

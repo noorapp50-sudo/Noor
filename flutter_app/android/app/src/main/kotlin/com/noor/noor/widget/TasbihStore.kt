@@ -129,6 +129,13 @@ object TasbihStore {
         prefs(c).edit().putLong(K_IDX, i.toLong()).apply()
     }
 
+    /** Previous dhikr in the app's set (the back square on the card). */
+    fun prev(c: Context) {
+        val n = types(c).size
+        val i = ((index(c) - 1) % n + n) % n
+        prefs(c).edit().putLong(K_IDX, i.toLong()).apply()
+    }
+
     private fun dayKey(): String {
         val n = Calendar.getInstance()
         return String.format(Locale.US, "%04d-%02d-%02d",
