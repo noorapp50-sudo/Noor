@@ -18,6 +18,11 @@ echo "=== launch the original, let it initialise its storage ==="
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
 sleep 30
 adb shell ls /data/user/0/$PKG 2>/dev/null || true
+# Android kills the app during a real update; do the same so the original's
+# WebView/GPU processes are gone before the candidate renders (the emulator
+# froze ~5s into the candidate's first frames with both alive).
+adb shell am force-stop $PKG
+sleep 2
 
 echo "=== the update: install the signed candidate over it ==="
 if adb install -r noor-ship-x64.apk; then
@@ -36,9 +41,9 @@ T0=$SECONDS
 FOUND=""
 for i in $(seq 1 35); do
   EL=$((SECONDS - T0))
-  DEV=$(adb shell "echo up" 2>&1 | tr -d '\r' | head -1)
-  PID=$(adb shell pidof $PKG 2>/dev/null | tr -d '\r')
-  DUMP=$(adb shell "ls /sdcard/Android/data/$PKG/files/" 2>/dev/null | tr -d '\r' | tr '\n' ' ')
+  DEV=$(timeout 8 adb shell "echo up" 2>&1 | tr -d '\r' | head -1)
+  PID=$(timeout 8 adb shell pidof $PKG 2>/dev/null | tr -d '\r')
+  DUMP=$(timeout 8 adb shell "ls /sdcard/Android/data/$PKG/files/" 2>/dev/null | tr -d '\r' | tr '\n' ' ')
   echo "t=${EL}s dev=[$DEV] pid=[$PID] files=[$DUMP]"
   echo "$DUMP" | grep -q migration_dump.json && { FOUND=1; break; }
   [ "$DEV" = "up" ] || break
@@ -46,10 +51,10 @@ for i in $(seq 1 35); do
 done
 if [ -z "$FOUND" ]; then
   echo "DUMP NEVER APPEARED - pulling whatever diagnostics exist"
-  adb pull /sdcard/Android/data/$PKG/files/hooks_seen.txt out/hooks_seen.txt 2>&1 || true
-  adb pull /sdcard/Android/data/$PKG/files/dump_error.txt out/dump_error.txt 2>&1 || true
-  adb logcat -b all -d > out/logcat_dead.txt 2>/dev/null || true
   kill $LOGCAT_PID 2>/dev/null || true
+  timeout 20 adb pull /sdcard/Android/data/$PKG/files/hooks_seen.txt out/hooks_seen.txt 2>&1 || true
+  timeout 20 adb pull /sdcard/Android/data/$PKG/files/dump_error.txt out/dump_error.txt 2>&1 || true
+  timeout 20 adb logcat -b all -d > out/logcat_dead.txt 2>/dev/null || true
   echo "DUMP PULL FAILED"; exit 1
 fi
 adb pull /sdcard/Android/data/$PKG/files/migration_dump.json out/migration_dump.json || {
