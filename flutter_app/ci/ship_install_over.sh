@@ -28,13 +28,37 @@ else
 fi
 
 echo "=== cold launch the candidate: migration on the original's real data ==="
+adb logcat -b all -d > out/logcat_before.txt 2>/dev/null || true
+( adb logcat > out/logcat_live.txt 2>/dev/null ) &
+LOGCAT_PID=$!
 adb shell am start -n $PKG/com.noor.noor.MainActivity --ez noor_unmigrate true --ez noor_dump_prefs true
-for i in $(seq 1 30); do
-  adb shell "test -f /sdcard/Android/data/$PKG/files/migration_dump.json" 2>/dev/null && break
+T0=$SECONDS
+FOUND=""
+for i in $(seq 1 35); do
+  EL=$((SECONDS - T0))
+  DEV=$(adb shell "echo up" 2>&1 | tr -d '\r' | head -1)
+  PID=$(adb shell pidof $PKG 2>/dev/null | tr -d '\r')
+  DUMP=$(adb shell "ls /sdcard/Android/data/$PKG/files/" 2>/dev/null | tr -d '\r' | tr '\n' ' ')
+  echo "t=${EL}s dev=[$DEV] pid=[$PID] files=[$DUMP]"
+  echo "$DUMP" | grep -q migration_dump.json && { FOUND=1; break; }
+  [ "$DEV" = "up" ] || break
   sleep 2
 done
-sleep 26  # let the staggered dumps settle
-adb pull /sdcard/Android/data/$PKG/files/migration_dump.json out/migration_dump.json || { echo "DUMP PULL FAILED"; exit 1; }
+if [ -z "$FOUND" ]; then
+  echo "DUMP NEVER APPEARED - pulling whatever diagnostics exist"
+  adb pull /sdcard/Android/data/$PKG/files/hooks_seen.txt out/hooks_seen.txt 2>&1 || true
+  adb pull /sdcard/Android/data/$PKG/files/dump_error.txt out/dump_error.txt 2>&1 || true
+  adb logcat -b all -d > out/logcat_dead.txt 2>/dev/null || true
+  echo "DUMP PULL FAILED"; exit 1
+fi
+adb pull /sdcard/Android/data/$PKG/files/migration_dump.json out/migration_dump.json || {
+  echo "first pull failed, reconnecting"
+  adb reconnect 2>/dev/null || true
+  adb wait-for-device
+  adb pull /sdcard/Android/data/$PKG/files/migration_dump.json out/migration_dump.json || { echo "DUMP PULL FAILED"; exit 1; }
+}
+adb pull /sdcard/Android/data/$PKG/files/hooks_seen.txt out/hooks_seen.txt 2>/dev/null || true
+kill $LOGCAT_PID 2>/dev/null || true
 echo "=== dump ==="
 cat out/migration_dump.json
 echo
