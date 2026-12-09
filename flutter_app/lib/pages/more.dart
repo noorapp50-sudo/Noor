@@ -17,6 +17,7 @@ import 'adhan.dart';
 import 'notif_settings.dart';
 import 'sunnah.dart';
 import 'prophet_stories.dart';
+import 'rankings.dart';
 import 'story_viewer.dart';
 import 'dart:convert';
 import 'islamic_history.dart';
@@ -113,6 +114,13 @@ class _MorePageState extends State<MorePage> {
         if (mounted) {
           Navigator.of(context)
               .push(MaterialPageRoute(builder: (_) => const WuduPage()));
+        }
+      });
+    } else if (demo == 'rankings') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const RankingsPage()));
         }
       });
     } else if (demo == 'history') {

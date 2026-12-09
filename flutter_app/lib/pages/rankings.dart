@@ -165,14 +165,18 @@ class _RankingsPageState extends State<RankingsPage> {
         ? null
         : _totals.entries.reduce((a, b) => a.value >= b.value ? a : b);
 
+    // The page's own wash must not cover the background the user picked: when
+    // a photo background is active the whole wash goes transparent and the
+    // cards carry the contrast instead.
+    final wash = isDark
+        ? [NoorColors.bgA, NoorColors.bgC, NoorColors.bgC]
+        : const [Color(0xFFFAF4EA), Color(0xFFF0E4CF), Color(0xFFE6D5B5)];
     return Container(
       decoration: BoxDecoration(
         gradient: RadialGradient(
           center: Alignment.center,
           radius: 1.2,
-          colors: isDark
-              ? [NoorColors.bgA, NoorColors.bgC, NoorColors.bgC]
-              : const [Color(0xFFFAF4EA), Color(0xFFF0E4CF), Color(0xFFE6D5B5)],
+          colors: noorPhotoActive ? const [Colors.transparent, Colors.transparent, Colors.transparent] : wash,
           stops: const [0.0, 0.6, 1.0],
         ),
       ),

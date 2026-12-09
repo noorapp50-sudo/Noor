@@ -41,7 +41,7 @@
             android:layout_marginTop="3dp"
             android:orientation="vertical">
 
-            <View
+            <ImageView
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:background="#4D1E1710" />
@@ -81,7 +81,7 @@
                         android:textSize="7sp" />
                 </LinearLayout>
 
-                <View
+                <ImageView
                     android:layout_width="1dp"
                     android:layout_height="match_parent"
                     android:background="#291E1710" />
@@ -115,7 +115,7 @@
                         android:textSize="7sp" />
                 </LinearLayout>
 
-                <View
+                <ImageView
                     android:layout_width="1dp"
                     android:layout_height="match_parent"
                     android:background="#291E1710" />
@@ -150,7 +150,7 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <View
+            <ImageView
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:background="#4D1E1710" />
@@ -163,7 +163,7 @@
             android:orientation="horizontal"
             android:gravity="center_vertical">
 
-            <View
+            <ImageView
                 android:layout_width="0dp"
                 android:layout_height="1dp"
                 android:layout_weight="1"
@@ -181,7 +181,7 @@
                 android:textColor="#FF8B7961"
                 android:textSize="8sp" />
 
-            <View
+            <ImageView
                 android:layout_width="0dp"
                 android:layout_height="1dp"
                 android:layout_weight="1"

@@ -72,7 +72,7 @@
                 android:textColor="#FF8B7961"
                 android:textSize="9sp" />
 
-            <View
+            <ImageView
                 android:layout_width="0dp"
                 android:layout_height="1dp"
                 android:layout_weight="1"

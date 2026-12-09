@@ -16,43 +16,25 @@ adb exec-out screencap -p > out/widgets_1.png
 sleep 5
 adb exec-out screencap -p > out/widgets_2.png
 
-# tap a widget element by its text, using the accessibility tree
-tap_text() {
-  local want="$1"
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  adb shell cat /sdcard/ui.xml > out/ui_last.xml
-  local xy
-  xy=$(python3 - "$want" <<'PY'
-import re, sys
-want = sys.argv[1]
-xml = open('out/ui_last.xml', encoding='utf-8', errors='replace').read()
-for m in re.finditer(r'<node[^>]*>', xml):
-    tag = m.group(0)
-    t = re.search(r'text="([^"]*)"', tag)
-    b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
-    if t and b and t.group(1).strip() == want:
-        x1, y1, x2, y2 = map(int, b.groups())
-        print((x1 + x2) // 2, (y1 + y2) // 2)
-        break
-PY
-)
-  if [ -z "$xy" ]; then echo "NOT FOUND: $want"; return 1; fi
-  echo "tap $want at $xy"
-  adb shell input tap $xy
-}
+# Drive the tasbih card the way its buttons do: each button is a PendingIntent
+# broadcast to the widget's receiver, so sending that broadcast is the same code
+# path a real tap takes - and it does not depend on screen coordinates.
+PKGR=com.noor.noor.flutter
+adb shell run-as $PKGR cat shared_prefs/FlutterSharedPreferences.xml > out/prefs_before.xml
 
-adb shell run-as $PKG cat shared_prefs/FlutterSharedPreferences.xml > out/prefs_before.xml
-
-tap_text "سبّح"; sleep 3
+adb shell am broadcast -a com.noor.noor.widget.TASBIH_ADD -n $PKGR/com.noor.noor.widget.TasbihWidget
+sleep 2
 adb exec-out screencap -p > out/tasbih_after1.png
-tap_text "سبّح"; sleep 3
+adb shell am broadcast -a com.noor.noor.widget.TASBIH_ADD -n $PKGR/com.noor.noor.widget.TasbihWidget
+sleep 2
 adb exec-out screencap -p > out/tasbih_after2.png
-adb shell run-as $PKG cat shared_prefs/FlutterSharedPreferences.xml > out/prefs_after_taps.xml
+adb shell run-as $PKGR cat shared_prefs/FlutterSharedPreferences.xml > out/prefs_after_taps.xml
 
-# switch dhikr from the widget (tap the dhikr heading)
-tap_text "سُبْحَانَ اللَّهِ"; sleep 3
+# the forward cycle square
+adb shell am broadcast -a com.noor.noor.widget.TASBIH_NEXT -n $PKGR/com.noor.noor.widget.TasbihWidget
+sleep 2
 adb exec-out screencap -p > out/tasbih_next.png
-adb shell run-as $PKG cat shared_prefs/FlutterSharedPreferences.xml > out/prefs_after_next.xml
+adb shell run-as $PKGR cat shared_prefs/FlutterSharedPreferences.xml > out/prefs_after_next.xml
 
 # the app itself, reading the same store
 adb shell am force-stop $PKG; sleep 2
