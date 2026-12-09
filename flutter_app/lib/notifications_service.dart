@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import 'daily_messages.dart';
+import 'adhan_player.dart';
 
 /// Prayer + daily notifications — port of notifications.ts.
 /// Same ID scheme, channels, messages and Egypt-pinned times as the original.
@@ -184,6 +185,23 @@ class NoorNotifications {
     } catch (_) {}
     return out;
   }
+
+  /// Silent: the sound comes from the foreground service, not the channel.
+  NotificationDetails _silentAdhanDetails() => NotificationDetails(
+        android: AndroidNotificationDetails(
+          'noor_adhan_now',
+          'الأذان الآن',
+          channelDescription: 'إشعار صامت أثناء تشغيل الأذان',
+          importance: Importance.high,
+          priority: Priority.high,
+          icon: 'ic_stat_noor',
+          color: const Color(0xFFC19A6B),
+          playSound: false,
+          enableVibration: false,
+          ongoing: true,
+          visibility: NotificationVisibility.public,
+        ),
+      );
 
   NotificationDetails _details(String channelId, String channelName,
       String channelDesc, Importance importance) {
@@ -385,6 +403,19 @@ class NoorNotifications {
         ? adhanDetailsFor(voice)
         : _details('daily', 'الإشعار اليومي', 'آيات وأحاديث وأذكار يومية', Importance.high);
     final msg = kDailyMessages[DateTime.now().second % kDailyMessages.length];
+    if (adhan && (prefs.getString('adhan_sound') ?? 'on') == 'on') {
+      // Full adhan through the foreground service, so it survives a locked
+      // screen and can be stopped from the notification.
+      if (await AdhanPlayer.play(voice)) {
+        await _plugin.show(
+            id: 999001,
+            title: 'نُور',
+            body: 'الأذان شغّال — اقفل الشاشة وجرّبه',
+            notificationDetails: _silentAdhanDetails(),
+            payload: '/');
+        return;
+      }
+    }
     await _plugin.show(
         id: 999001,
         title: 'نُور',

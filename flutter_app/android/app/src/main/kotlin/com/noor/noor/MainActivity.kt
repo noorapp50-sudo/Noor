@@ -16,6 +16,7 @@ class MainActivity : FlutterActivity() {
         engineRef = flutterEngine
         migrationTestHooks()
         mediaChannel(flutterEngine)
+        adhanChannel(flutterEngine)
         migrateChannel(flutterEngine)
         sysChannel(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/widget")
@@ -74,6 +75,26 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+    }
+
+    private fun adhanChannel(flutterEngine: FlutterEngine) {
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/adhan")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "play" -> {
+                        AdhanService.start(
+                            this,
+                            call.argument<String>("voice") ?: "qatami",
+                            call.argument<String>("label") ?: "الأذان")
+                        result.success(null)
+                    }
+                    "stop" -> {
+                        sendBroadcast(android.content.Intent(AdhanService.A_STOP).setPackage(packageName))
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
@@ -212,6 +233,10 @@ class MainActivity : FlutterActivity() {
     ///   files/migration_dump.json for adb pull.
     private fun migrationTestHooks(from: String = "configure") {
         val i = intent ?: return
+        if (i.getBooleanExtra("noor_adhan_test", false)) {
+            AdhanService.start(this, i.getStringExtra("noor_adhan_voice") ?: "qatami", "الأذان")
+            android.util.Log.i(AdhanService.TAG, "ci hook started adhan")
+        }
         val seen = listOf("noor_unmigrate", "noor_seed_legacy", "noor_run_migration", "noor_dump_prefs")
             .filter { i.getBooleanExtra(it, false) }
         if (seen.isNotEmpty()) {
