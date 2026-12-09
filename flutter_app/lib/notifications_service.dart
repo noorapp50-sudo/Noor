@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:adhan/adhan.dart';
+import 'prayer_clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -88,16 +88,16 @@ class NoorNotifications {
   }
 
   Map<String, DateTime> _timesForDay(double lat, double lng, int dayOffset) {
-    final now = DateTime.now();
-    final d = DateTime(now.year, now.month, now.day + dayOffset, 12);
-    final pt = PrayerTimes(Coordinates(lat, lng), DateComponents.from(d),
-        CalculationMethod.egyptian.getParameters());
+    // Exact instants, not the library's rounded minute: the alarm must never
+    // land before the prayer has entered. See PrayerClock.
+    final t = PrayerClock.effective(
+        lat, lng, PrayerClock.dayFrom(DateTime.now(), dayOffset));
     return {
-      'Fajr': pt.fajr,
-      'Dhuhr': pt.dhuhr,
-      'Asr': pt.asr,
-      'Maghrib': pt.maghrib,
-      'Isha': pt.isha,
+      'Fajr': t['fajr']!,
+      'Dhuhr': t['dhuhr']!,
+      'Asr': t['asr']!,
+      'Maghrib': t['maghrib']!,
+      'Isha': t['isha']!,
     };
   }
 

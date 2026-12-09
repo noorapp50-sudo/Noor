@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'dart:ui' as ui;
 import 'package:adhan/adhan.dart';
+import '../prayer_clock.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -89,12 +90,20 @@ class _HomePageState extends State<HomePage> {
     if (!mounted) return;
     final profile = AppScope.of(context).profile;
     if (profile == null || _dateOffset != 0) return;
+    // The countdown runs to the same instant the alarm fires at, so it reaches
+    // zero exactly when the notification and the adhan land. See PrayerClock.
+    final now = DateTime.now();
     final times =
-        _timesMap(_timesFor(DateTime.now(), profile.governorate.lat, profile.governorate.lng));
+        PrayerClock.effective(profile.governorate.lat, profile.governorate.lng, now);
     final next = _nextPrayer(times);
     if (next == null) return;
-    var diff = next.$2.difference(DateTime.now());
-    if (diff.isNegative) diff += const Duration(days: 1);
+    var target = next.$2;
+    if (!target.isAfter(now)) {
+      // After Isha: tomorrow's Fajr, not today's plus 24h (times drift daily).
+      target = PrayerClock.effective(profile.governorate.lat,
+          profile.governorate.lng, DateTime(now.year, now.month, now.day + 1, 12))['fajr']!;
+    }
+    final diff = target.difference(now);
     final hh = diff.inHours.toString().padLeft(2, '0');
     final mm = (diff.inMinutes % 60).toString().padLeft(2, '0');
     final ss = (diff.inSeconds % 60).toString().padLeft(2, '0');

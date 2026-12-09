@@ -30,6 +30,9 @@ class MainActivity : FlutterActivity() {
                         call.argument<String>("city")?.let { e.putString("cityName", it) }
                         call.argument<String>("username")?.let { e.putString("username", it) }
                         call.argument<String>("hijriDate")?.let { e.putString("hijriDate", it) }
+                        call.argument<String>("timesMs")?.let { e.putString("timesMs", it) }
+                        call.argument<Int>("timesDay")?.let { e.putInt("timesDay", it) }
+                        (call.argument<Any>("nextAtMs") as? Number)?.let { e.putLong("nextAtMs", it.toLong()) }
                         e.apply()
                         kick()
                         result.success(null)

@@ -8,6 +8,7 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.os.SystemClock
 import android.util.JsonReader
 import android.widget.RemoteViews
@@ -38,6 +39,10 @@ object WidgetCore {
     fun compute(c: Context, now: Long = System.currentTimeMillis()): Day? {
         if (!hasLocation(c)) return null
         val p = prefs(c)
+        // Instants pushed by the app are exact and already never precede the
+        // prayer; they win over our own calculation so the widget countdown and
+        // the notification fire at the same moment.
+        pushedDay(p, now)?.let { return it }
         return try {
             val coords = Coordinates(p.getFloat("lat", 0f).toDouble(), p.getFloat("lng", 0f).toDouble())
             val params = CalculationMethod.EGYPTIAN.parameters
@@ -49,6 +54,22 @@ object WidgetCore {
             val tm = PrayerTimes(coords, DateComponents.from(Date(now + 86_400_000L)), params)
             Day(t, 0, tm.fajr.time)
         } catch (_: Exception) { null }
+    }
+
+    /** Times the Flutter side pushed for today, if they are still current. */
+    private fun pushedDay(p: SharedPreferences, now: Long): Day? {
+        val day = p.getInt("timesDay", 0)
+        val cal = Calendar.getInstance().apply { timeInMillis = now }
+        val today = cal.get(Calendar.YEAR) * 10000 +
+            (cal.get(Calendar.MONTH) + 1) * 100 + cal.get(Calendar.DAY_OF_MONTH)
+        if (day != today) return null
+        val t = p.getString("timesMs", null)
+            ?.split(",")?.mapNotNull { it.trim().toLongOrNull() }?.toLongArray() ?: return null
+        if (t.size != 5) return null
+        for (i in t.indices) if (t[i] > now) return Day(t, i, t[i])
+        val next = p.getLong("nextAtMs", 0L)
+        if (next <= now) return null
+        return Day(t, 0, next)
     }
 
     fun time12(ms: Long): Pair<String, String> {
