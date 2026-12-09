@@ -126,6 +126,7 @@ void main() {
     for (final e in screens.entries) {
       if (only != null && only.isNotEmpty && !e.key.contains(only)) continue;
       HomePage.testMode = true;
+      NotifSettingsPage.testMode = true;
       HomeTracker.testMode = true;
       SharedPreferences.setMockInitialValues({'noor_theme': themeId});
       NoorTheme.current = NoorTheme.byId(themeId);

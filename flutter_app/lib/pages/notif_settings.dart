@@ -28,6 +28,9 @@ const _hours = <(String, int)>[
 /// has its own switch, and every permission shows live status with a button.
 class NotifSettingsPage extends StatefulWidget {
   final AppState state;
+  /// Offscreen render mode: pretend the permissions were answered, since the
+  /// platform channels are not there in a test.
+  static bool testMode = false;
   const NotifSettingsPage({super.key, required this.state});
   @override
   State<NotifSettingsPage> createState() => _NotifSettingsPageState();
@@ -75,7 +78,7 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
   }
 
   Future<void> _refreshPerms() async {
-    if (kIsWeb) {
+    if (kIsWeb || NotifSettingsPage.testMode) {
       // Web demo: fake a mixed state so the layout can be checked.
       if (mounted) setState(() { _pNotif = true; _pExact = false; _pBattery = false; });
       return;

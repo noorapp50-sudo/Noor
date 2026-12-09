@@ -50,13 +50,18 @@ class StarRingsPainter extends CustomPainter {
 
 Widget goldText(String s, TextStyle st) {
   final h = (st.fontSize ?? 20) * 1.8;
+  // On the light themes the ink runs from deep gold to the text colour: a pale
+  // gold gradient on a cream page is unreadable.
+  final stops = NoorTheme.current.dark
+      ? [NoorColors.fg, NoorColors.accentSoft, NoorColors.border]
+      : [NoorColors.accentDeep, NoorColors.accent, NoorColors.fg];
   return Text(
     s,
     style: st.copyWith(
       color: null,
       foreground: Paint()
-        ..shader =  LinearGradient(
-                colors: [NoorColors.fg, NoorColors.accentSoft, NoorColors.border],
+        ..shader = LinearGradient(
+                colors: stops,
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter)
             .createShader(Rect.fromLTWH(0, -h * 0.2, 400, h)),
