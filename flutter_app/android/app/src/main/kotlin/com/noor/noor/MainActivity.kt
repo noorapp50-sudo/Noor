@@ -37,6 +37,12 @@ class MainActivity : FlutterActivity() {
                         kick()
                         result.success(null)
                     }
+                    "refresh" -> {
+                        // The tasbih page wrote its counter; redraw the widget
+                        // from the same store.
+                        kick()
+                        result.success(null)
+                    }
                     "setTheme" -> {
                         val t = call.argument<String>("theme") ?: "dark"
                         prefs.edit().putString("theme", t)

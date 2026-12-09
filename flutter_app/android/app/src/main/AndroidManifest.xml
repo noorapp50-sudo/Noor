@@ -73,6 +73,7 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_tasbih_info" />
         </receiver>
         <receiver android:name=".widget.WidgetRefreshReceiver" android:exported="false" />
+        <receiver android:name=".widget.NoorTickReceiver" android:exported="false" />
         <service
             android:name=".guard.PrayerGuardService"
             android:label="@string/accessibility_service_label"

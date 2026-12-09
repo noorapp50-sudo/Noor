@@ -1,62 +1,128 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:layoutDirection="rtl"
-    android:orientation="vertical"
-    android:gravity="center"
-    android:padding="10dp"
-    android:background="@drawable/nw_bg">
-    <TextView
-        android:id="@+id/dhikr"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:paddingTop="2dp"
-        android:paddingBottom="2dp"
-        android:background="@drawable/nw_pill"
-        android:text="سبحان الله"
-        android:textColor="#FFE8C98F"
-        android:textSize="13sp"
-        android:textStyle="bold" />
-    <TextView
-        android:id="@+id/count"
-        android:layout_width="wrap_content"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:text="33"
-        android:textColor="#FFF6EBD3"
-        android:textSize="40sp"
-        android:textStyle="bold" />
+    android:background="@drawable/nw_paper">
+
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingStart="15dp"
+        android:paddingEnd="15dp"
+        android:paddingTop="11dp"
+        android:paddingBottom="12dp">
+
+        <TextView
+            android:id="@+id/dhikr"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="@font/aref_ruqaa_bold"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="سُبْحَانَ اللَّهِ"
+            android:textColor="#FF3A2E22"
+            android:textSize="15sp" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="7dp"
+            android:layout_marginBottom="6dp">
+
+            <LinearLayout
+                android:id="@+id/frame"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginTop="6dp"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:background="@drawable/nw_frame">
+
+                <TextView
+                    android:id="@+id/count"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/plex_bold"
+                    android:includeFontPadding="false"
+                    android:text="٣٣"
+                    android:textColor="#FF1E1710"
+                    android:textSize="42sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/target"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|center_horizontal"
+                android:background="@drawable/nw_paperflat"
+                android:fontFamily="@font/plex_bold"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.1"
+                android:paddingStart="7dp"
+                android:paddingEnd="7dp"
+                android:paddingTop="1dp"
+                android:paddingBottom="1dp"
+                android:text="الهدف ٣٣"
+                android:textColor="#FF8B7961"
+                android:textSize="8sp" />
+
+            <ImageView
+                android:id="@+id/reset"
+                android:layout_width="13dp"
+                android:layout_height="13dp"
+                android:layout_gravity="top|left"
+                android:background="@drawable/nw_paperflat"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:src="@drawable/nw_reset" />
+        </FrameLayout>
+
         <TextView
             android:id="@+id/add"
-            android:layout_width="0dp"
-            android:layout_height="36dp"
-            android:layout_weight="1"
+            android:layout_width="match_parent"
+            android:layout_height="27dp"
+            android:background="@drawable/nw_go"
+            android:fontFamily="@font/plex_bold"
             android:gravity="center"
-            android:background="@drawable/nw_btn"
+            android:letterSpacing="0.14"
             android:text="سبّح"
-            android:textColor="#FF2A1A08"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-        <TextView
-            android:id="@+id/reset"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_marginStart="6dp"
-            android:gravity="center"
-            android:background="@drawable/nw_btn_dark"
-            android:text="↺"
-            android:textColor="#FFE8C98F"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+            android:textColor="#FF1E1710"
+            android:textSize="12sp" />
     </LinearLayout>
-</LinearLayout>
+
+    <ImageView
+        android:layout_width="9dp"
+        android:layout_height="9dp"
+        android:layout_gravity="top|left"
+        android:layout_margin="7dp"
+        android:src="@drawable/nw_brk_tl" />
+
+    <ImageView
+        android:layout_width="9dp"
+        android:layout_height="9dp"
+        android:layout_gravity="top|right"
+        android:layout_margin="7dp"
+        android:src="@drawable/nw_brk_tr" />
+
+    <ImageView
+        android:layout_width="9dp"
+        android:layout_height="9dp"
+        android:layout_gravity="bottom|left"
+        android:layout_margin="7dp"
+        android:src="@drawable/nw_brk_bl" />
+
+    <ImageView
+        android:layout_width="9dp"
+        android:layout_height="9dp"
+        android:layout_gravity="bottom|right"
+        android:layout_margin="7dp"
+        android:src="@drawable/nw_brk_br" />
+</FrameLayout>

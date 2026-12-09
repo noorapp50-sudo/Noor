@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../tasbih_types.dart';
 import '../theme.dart';
 
 class _BeadImgs {
@@ -25,45 +26,6 @@ class _BeadImgs {
   }
 }
 
-class _TasbihType {
-  final String id, label, text;
-  final int limit;
-  const _TasbihType(this.id, this.label, this.text, this.limit);
-}
-
-const _types = <_TasbihType>[
-  _TasbihType('subhan', 'التسبيح', 'سُبْحَانَ اللَّهِ', 33),
-  _TasbihType('hamd', 'الحمد', 'الْحَمْدُ لِلَّهِ', 33),
-  _TasbihType('akbar', 'التكبير', 'اللَّهُ أَكْبَرُ', 33),
-  _TasbihType('laila', 'التهليل', 'لَا إِلَهَ إِلَّا اللَّهُ', 100),
-  _TasbihType('istghfar', 'الاستغفار', 'أَسْتَغْفِرُ اللَّهَ', 100),
-  _TasbihType('hawl', 'الحوقلة', 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', 33),
-  _TasbihType('subhanw', 'سبحانه وبحمده', 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', 100),
-  _TasbihType('subhang', 'سبحانه العظيم', 'سُبْحَانَ اللَّهِ الْعَظِيمِ', 100),
-  _TasbihType('salah', 'الصلاة على النبي', 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ', 100),
-  _TasbihType('hasbi', 'حسبي الله', 'حَسْبِيَ اللَّهُ وَنِعْمَ الْوَكِيلُ', 40),
-  _TasbihType('laila2', 'لا إله إلا الله',
-      'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ لَهُ الْمُلْكُ', 10),
-  _TasbihType('bism', 'البسملة', 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', 100),
-  _TasbihType('rabbi', 'اغفر لي', 'رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ', 100),
-  _TasbihType('sayyid', 'سيد الاستغفار', 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ', 100),
-  _TasbihType('yunus', 'دعاء ذي النون', 'لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ', 40),
-  _TasbihType('hayy', 'يا حي يا قيوم', 'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ', 100),
-  _TasbihType('kanz', 'كنز الجنة', 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ', 100),
-  _TasbihType('bakiyat', 'الباقيات الصالحات', 'سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ', 100),
-  _TasbihType('ibrahim', 'الصلاة الإبراهيمية', 'اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى سَيِّدِنَا مُحَمَّدٍ', 100),
-  _TasbihType('ridha', 'الرضا', 'رَضِيتُ بِاللَّهِ رَبًّا وَبِالإِسْلَامِ دِينًا وَبِمُحَمَّدٍ نَبِيًّا', 33),
-  _TasbihType('afw', 'دعاء العفو', 'اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي', 100),
-  _TasbihType('thabit', 'تثبيت القلب', 'يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ', 100),
-  _TasbihType('hasbuna', 'حسبنا الله', 'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ', 100),
-  _TasbihType('tawakkal', 'التوكل', 'تَوَكَّلْتُ عَلَى اللَّهِ', 100),
-  _TasbihType('subbuh', 'سبوح قدوس', 'سُبُّوحٌ قُدُّوسٌ رَبُّ الْمَلَائِكَةِ وَالرُّوحِ', 33),
-  _TasbihType('alhamd2', 'الحمد حمدا كثيرا', 'الْحَمْدُ لِلَّهِ حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ', 33),
-  _TasbihType('astaghfir2', 'استغفار الصباح', 'أَسْتَغْفِرُ اللَّهَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيَّ الْقَيُّومَ', 100),
-  _TasbihType('shukr', 'الشكر', 'اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ', 33),
-  _TasbihType('rahma', 'الرحمة', 'يَا أَرْحَمَ الرَّاحِمِينَ ارْحَمْنِي', 100),
-  _TasbihType('noor', 'نور الصلاة', 'اللَّهُمَّ اجْعَلْ فِي قَلْبِي نُورًا', 33),
-];
 
 /// Tasbih — port of Tasbih.tsx: beads circle, tap button, type selector, stats.
 class TasbihPage extends StatefulWidget {
@@ -73,7 +35,7 @@ class TasbihPage extends StatefulWidget {
   State<TasbihPage> createState() => _TasbihPageState();
 }
 
-class _TasbihPageState extends State<TasbihPage> {
+class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
   static const beadCount = 33;
   int _typeIndex = 0;
   Map<String, int> _totals = {};
@@ -84,19 +46,38 @@ class _TasbihPageState extends State<TasbihPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _BeadImgs.load(() {
       if (mounted) setState(() {});
     });
-    SharedPreferences.getInstance().then((p) {
-      if (!mounted) return;
-      setState(() {
-        _typeIndex = p.getInt('noor_tasbih_type_idx') ?? 0;
-        _totals = _decode(p.getString('noor_tasbih_totals'));
-        _counts = _decode(p.getString('noor_tasbih_counts'));
-        if (kIsWeb && Uri.base.queryParameters['demo'] == '1' && Uri.base.queryParameters['count'] != null) {
-          _counts = {_types[_typeIndex].id: int.tryParse(Uri.base.queryParameters['count']!) ?? 0};
-        }
-      });
+    _reload();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// The home-screen tasbih widget writes the same store, so re-read it every
+  /// time the page comes back to the foreground. One counter, two surfaces.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    if (s == AppLifecycleState.resumed) _reload();
+  }
+
+  Future<void> _reload() async {
+    final p = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      final i = p.getInt('noor_tasbih_type_idx') ?? 0;
+      _typeIndex = (i >= 0 && i < kTasbihTypes.length) ? i : 0;
+      _totals = _decode(p.getString('noor_tasbih_totals'));
+      _counts = _decode(p.getString('noor_tasbih_counts'));
+      _daily = p.getInt(_dayKey()) ?? 0;
+      if (kIsWeb && Uri.base.queryParameters['demo'] == '1' && Uri.base.queryParameters['count'] != null) {
+        _counts = {kTasbihTypes[_typeIndex].id: int.tryParse(Uri.base.queryParameters['count']!) ?? 0};
+      }
     });
   }
 
@@ -105,15 +86,23 @@ class _TasbihPageState extends State<TasbihPage> {
       : (jsonDecode(raw) as Map<String, dynamic>)
           .map((k, v) => MapEntry(k, v as int));
 
+  static const _widgetCh = MethodChannel('noor/widget');
+
   Future<void> _save() async {
     final p = await SharedPreferences.getInstance();
     await p.setInt('noor_tasbih_type_idx', _typeIndex);
     await p.setString('noor_tasbih_totals', jsonEncode(_totals));
     await p.setString('noor_tasbih_counts', jsonEncode(_counts));
+    // Push the same numbers onto the home-screen widget.
+    if (!kIsWeb) {
+      try {
+        await _widgetCh.invokeMethod('refresh');
+      } catch (_) {}
+    }
   }
 
   void _tap() {
-    final id = _types[_typeIndex].id;
+    final id = kTasbihTypes[_typeIndex].id;
     final n = DateTime.now();
     final dayKey = 'noor_tasbih_daily/${n.year}-${n.month.toString().padLeft(2, '0')}-${n.day.toString().padLeft(2, '0')}';
     setState(() {
@@ -126,7 +115,7 @@ class _TasbihPageState extends State<TasbihPage> {
   }
 
   void _reset() {
-    final id = _types[_typeIndex].id;
+    final id = kTasbihTypes[_typeIndex].id;
     setState(() => _counts[id] = 0);
     _save();
   }
@@ -147,7 +136,7 @@ class _TasbihPageState extends State<TasbihPage> {
   }
 
   void _press() {
-    final t = _types[_typeIndex];
+    final t = kTasbihTypes[_typeIndex];
     final before = (_counts[t.id] ?? 0);
     HapticFeedback.lightImpact();
     _tap();
@@ -161,7 +150,7 @@ class _TasbihPageState extends State<TasbihPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = _types[_typeIndex];
+    final t = kTasbihTypes[_typeIndex];
     final count = _counts[t.id] ?? 0;
     final total = _totals[t.id] ?? 0;
     final cur = count % t.limit;
@@ -187,7 +176,7 @@ class _TasbihPageState extends State<TasbihPage> {
           height: 44,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            itemCount: _types.length,
+            itemCount: kTasbihTypes.length,
             separatorBuilder: (_, __) => const SizedBox(width: 8),
             itemBuilder: (_, i) {
               final on = i == _typeIndex;
@@ -206,7 +195,7 @@ class _TasbihPageState extends State<TasbihPage> {
                     borderRadius: BorderRadius.circular(99),
                     border: Border.all(color: on ? _gold : _gold.withValues(alpha: 0.2)),
                   ),
-                  child: Text(_types[i].label,
+                  child: Text(kTasbihTypes[i].label,
                       style: TextStyle(
                           fontFamily: 'Tajawal',
                           fontSize: 14,
@@ -391,7 +380,7 @@ class _TasbihPageState extends State<TasbihPage> {
 
   Widget _statsPanel() {
     final withTotals =
-        _types.where((t) => (_totals[t.id] ?? 0) > 0).toList();
+        kTasbihTypes.where((t) => (_totals[t.id] ?? 0) > 0).toList();
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),

@@ -9,8 +9,8 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
-import android.os.SystemClock
 import android.util.JsonReader
+import android.view.View
 import android.widget.RemoteViews
 import com.batoulapps.adhan.CalculationMethod
 import com.batoulapps.adhan.Coordinates
@@ -24,11 +24,30 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
+/** Arabic-Indic digits, for every number the widgets print. */
+object Ar {
+    private const val D = "٠١٢٣٤٥٦٧٨٩"
+
+    fun digits(s: String): String = buildString(s.length) {
+        for (ch in s) append(if (ch in '0'..'9') D[ch - '0'] else ch)
+    }
+
+    fun num(n: Int): String = digits(n.toString())
+
+    fun two(n: Int): String = digits(if (n < 10) "0$n" else n.toString())
+}
+
 /** Shared logic for the four Noor home-screen widgets. */
 object WidgetCore {
     const val PREFS = "NoorWidget"
     const val ACTION_REFRESH = "com.noor.noor.widget.REFRESH"
     val NAMES = arrayOf("الفجر", "الظهر", "العصر", "المغرب", "العشاء")
+
+    // Paper-and-ink palette (1A), matching lib theme + the approved mockup.
+    const val INK = 0xFF1E1710.toInt()
+    const val BODY = 0xFF3A2E22.toInt()
+    const val MUTED = 0xFF8B7961.toInt()
+    const val SOFT = 0xFF9C8A70.toInt()
 
     class Day(val times: LongArray, val next: Int, val nextAt: Long)
 
@@ -72,11 +91,20 @@ object WidgetCore {
         return Day(t, 0, next)
     }
 
+    /** Clock time as printed on the page: Arabic digits, then ص/م. */
     fun time12(ms: Long): Pair<String, String> {
         val d = Date(ms)
         val cal = Calendar.getInstance().apply { time = d }
         val s = SimpleDateFormat("h:mm", Locale.ENGLISH).format(d)
-        return Pair(s, if (cal.get(Calendar.AM_PM) == Calendar.AM) "ص" else "م")
+        return Pair(Ar.digits(s), if (cal.get(Calendar.AM_PM) == Calendar.AM) "ص" else "م")
+    }
+
+    class Cd(val h: Int, val m: Int, val s: Int)
+
+    /** Whole seconds left, rounded up, so the cells read 00:00:00 at the adhan. */
+    fun countdown(leftMs: Long): Cd {
+        val t = ((leftMs.coerceAtLeast(0L) + 999L) / 1000L).toInt()
+        return Cd(t / 3600, (t / 60) % 60, t % 60)
     }
 
     fun openApp(c: Context): PendingIntent = PendingIntent.getActivity(
@@ -106,7 +134,7 @@ object WidgetCore {
         val pi = PendingIntent.getBroadcast(c, 77,
             Intent(c, WidgetRefreshReceiver::class.java).setAction(ACTION_REFRESH),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        am.set(AlarmManager.RTC, at, pi)
+        try { am.setExact(AlarmManager.RTC, at, pi) } catch (_: Exception) { am.set(AlarmManager.RTC, at, pi) }
     }
 
     // ── daily ayah ──
@@ -122,7 +150,7 @@ object WidgetCore {
         val (s, a, name) = AYAT[day % AYAT.size]
         val p = prefs(c)
         val key = "ayah_$day"
-        p.getString(key, null)?.let { return Pair(it, "$name  ${toArabic(a)}") }
+        p.getString(key, null)?.let { return Pair(it, "$name  ${Ar.num(a)}") }
         return try {
             c.assets.open("flutter_assets/assets/data/quran-search.json").use { ins ->
                 val r = JsonReader(InputStreamReader(ins, "UTF-8"))
@@ -139,13 +167,13 @@ object WidgetCore {
                 }
                 if (found == null) null else {
                     p.edit().putString(key, found).apply()
-                    Pair(found, "$name  ${toArabic(a)}")
+                    Pair(found, "$name  ${Ar.num(a)}")
                 }
             }
         } catch (_: Exception) { null }
     }
 
-    fun toArabic(n: Int): String = n.toString().map { "٠١٢٣٤٥٦٧٨٩"[it - '0'] }.joinToString("")
+    fun toArabic(n: Int): String = Ar.num(n)
 }
 
 abstract class BaseWidget : AppWidgetProvider() {
@@ -158,48 +186,50 @@ abstract class BaseWidget : AppWidgetProvider() {
     override fun onEnabled(c: Context) { WidgetCore.scheduleNext(c) }
 }
 
+/** The five times, printed as a ruled table with dotted leaders. */
 class PrayerTimesWidget : BaseWidget() {
     override fun build(c: Context): RemoteViews {
         val rv = RemoteViews(c.packageName, R.layout.widget_times)
         rv.setOnClickPendingIntent(R.id.root, WidgetCore.openApp(c))
         val p = WidgetCore.prefs(c)
-        rv.setTextViewText(R.id.city, p.getString("cityName", null) ?: "نُور")
-        val h = p.getString("hijriDate", null)
-        rv.setTextViewText(R.id.hijri, h ?: "")
-        val day = WidgetCore.compute(c)
-        val cells = intArrayOf(R.id.c0, R.id.c1, R.id.c2, R.id.c3, R.id.c4)
-        val ns = intArrayOf(R.id.n0, R.id.n1, R.id.n2, R.id.n3, R.id.n4)
+        val names = intArrayOf(R.id.n0, R.id.n1, R.id.n2, R.id.n3, R.id.n4)
         val ts = intArrayOf(R.id.t0, R.id.t1, R.id.t2, R.id.t3, R.id.t4)
         val ps = intArrayOf(R.id.p0, R.id.p1, R.id.p2, R.id.p3, R.id.p4)
+        val marks = intArrayOf(R.id.k0, R.id.k1, R.id.k2, R.id.k3, R.id.k4)
+        val day = WidgetCore.compute(c)
         if (day == null) {
+            rv.setTextViewText(R.id.hijri, "افتح نُور لتحديد موقعك")
             for (i in 0..4) {
+                rv.setTextViewText(names[i], WidgetCore.NAMES[i])
                 rv.setTextViewText(ts[i], "--:--")
-                rv.setInt(cells[i], "setBackgroundResource", R.drawable.nw_cell)
+                rv.setViewVisibility(ps[i], View.GONE)
+                rv.setViewVisibility(marks[i], View.INVISIBLE)
             }
-            rv.setTextViewText(R.id.nextLabel, "افتح نُور لتحديد موقعك")
-            rv.setViewVisibility(R.id.countdown, android.view.View.GONE)
             return rv
         }
+        rv.setTextViewText(R.id.hijri, p.getString("hijriDate", null) ?: "")
         for (i in 0..4) {
             val (t, ap) = WidgetCore.time12(day.times[i])
             val active = i == day.next
-            val sp = android.text.SpannableString("$t $ap")
-            sp.setSpan(android.text.style.RelativeSizeSpan(0.62f), t.length, sp.length, 0)
-            rv.setTextViewText(ts[i], sp)
-            rv.setInt(cells[i], "setBackgroundResource", if (active) R.drawable.nw_cell_active else R.drawable.nw_cell)
-            rv.setTextColor(ns[i], if (active) 0xFF2A1A08.toInt() else 0xFFE8C98F.toInt())
-            rv.setTextColor(ts[i], if (active) 0xFF2A1A08.toInt() else 0xFFF6EBD3.toInt())
-            rv.setTextColor(ps[i], if (active) 0xFF4A3416.toInt() else 0xFFD9C8A4.toInt())
+            rv.setTextViewText(names[i], WidgetCore.NAMES[i])
+            rv.setTextViewText(ts[i], t)
+            rv.setTextViewText(ps[i], ap)
+            rv.setTextColor(names[i], if (active) WidgetCore.INK else WidgetCore.MUTED)
+            rv.setTextColor(ts[i], if (active) WidgetCore.INK else WidgetCore.BODY)
+            rv.setTextColor(ps[i], WidgetCore.SOFT)
+            rv.setViewVisibility(ps[i], View.VISIBLE)
+            rv.setViewVisibility(marks[i], if (active) View.VISIBLE else View.INVISIBLE)
         }
-        rv.setTextViewText(R.id.nextLabel, "${WidgetCore.NAMES[day.next]} بعد")
-        rv.setViewVisibility(R.id.countdown, android.view.View.VISIBLE)
-        val base = SystemClock.elapsedRealtime() + (day.nextAt - System.currentTimeMillis())
-        rv.setChronometerCountDown(R.id.countdown, true)
-        rv.setChronometer(R.id.countdown, base, null, true)
         return rv
     }
 }
 
+/**
+ * Next prayer with a printed countdown. The countdown cells are plain
+ * TextViews that [NoorTicker] rewrites once a second: a Chronometer is the only
+ * self-ticking RemoteViews view, but it prints Latin digits and cannot be split
+ * into three labelled cells.
+ */
 class NextPrayerWidget : BaseWidget() {
     override fun build(c: Context): RemoteViews {
         val rv = RemoteViews(c.packageName, R.layout.widget_next)
@@ -208,17 +238,43 @@ class NextPrayerWidget : BaseWidget() {
         if (day == null) {
             rv.setTextViewText(R.id.name, "نُور")
             rv.setTextViewText(R.id.at, "افتح التطبيق")
-            rv.setViewVisibility(R.id.countdown, android.view.View.GONE)
+            rv.setTextViewText(R.id.ch, "--")
+            rv.setTextViewText(R.id.cm, "--")
+            rv.setTextViewText(R.id.cs, "--")
             return rv
         }
         val (t, ap) = WidgetCore.time12(day.nextAt)
         rv.setTextViewText(R.id.name, WidgetCore.NAMES[day.next])
-        rv.setTextViewText(R.id.at, "$t $ap")
-        rv.setViewVisibility(R.id.countdown, android.view.View.VISIBLE)
-        val base = SystemClock.elapsedRealtime() + (day.nextAt - System.currentTimeMillis())
-        rv.setChronometerCountDown(R.id.countdown, true)
-        rv.setChronometer(R.id.countdown, base, null, true)
+        rv.setTextViewText(R.id.at, "الأذان $t $ap")
+        val cd = WidgetCore.countdown(day.nextAt - System.currentTimeMillis())
+        rv.setTextViewText(R.id.ch, Ar.two(cd.h))
+        rv.setTextViewText(R.id.cm, Ar.two(cd.m))
+        rv.setTextViewText(R.id.cs, Ar.two(cd.s))
         return rv
+    }
+
+    override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) {
+        super.onUpdate(c, m, ids)
+        if (ids.isEmpty()) NoorTicker.stop(c) else NoorTicker.start(c)
+    }
+
+    override fun onDeleted(c: Context, ids: IntArray) {
+        super.onDeleted(c, ids)
+        val left = AppWidgetManager.getInstance(c)
+            .getAppWidgetIds(ComponentName(c, NextPrayerWidget::class.java))
+        if (left.isEmpty()) NoorTicker.stop(c)
+    }
+
+    companion object {
+        /** Just the three countdown cells, for the once-a-second partial update. */
+        fun cells(c: Context, leftMs: Long): RemoteViews {
+            val cd = WidgetCore.countdown(leftMs)
+            val rv = RemoteViews(c.packageName, R.layout.widget_next)
+            rv.setTextViewText(R.id.ch, Ar.two(cd.h))
+            rv.setTextViewText(R.id.cm, Ar.two(cd.m))
+            rv.setTextViewText(R.id.cs, Ar.two(cd.s))
+            return rv
+        }
     }
 }
 
@@ -226,6 +282,9 @@ class AyahWidget : BaseWidget() {
     override fun build(c: Context): RemoteViews {
         val rv = RemoteViews(c.packageName, R.layout.widget_ayah)
         rv.setOnClickPendingIntent(R.id.root, WidgetCore.openApp(c))
+        val p = WidgetCore.prefs(c)
+        rv.setTextViewText(R.id.city, p.getString("cityName", null) ?: "")
+        rv.setTextViewText(R.id.hijri, p.getString("hijriDate", null) ?: "")
         val a = WidgetCore.ayahOfToday(c)
         if (a != null) {
             rv.setTextViewText(R.id.ayah, a.first)
@@ -240,20 +299,20 @@ class TasbihWidget : BaseWidget() {
         const val ACTION_ADD = "com.noor.noor.widget.TASBIH_ADD"
         const val ACTION_RESET = "com.noor.noor.widget.TASBIH_RESET"
         const val ACTION_NEXT = "com.noor.noor.widget.TASBIH_NEXT"
-        val DHIKR = arrayOf("سبحان الله", "الحمد لله", "الله أكبر", "لا إله إلا الله", "أستغفر الله")
+        const val ACTION_CHANGED = "com.noor.noor.widget.TASBIH_CHANGED"
     }
 
     override fun onReceive(c: Context, intent: Intent) {
-        val p = WidgetCore.prefs(c)
         when (intent.action) {
-            ACTION_ADD -> p.edit().putInt("tasbih_count", p.getInt("tasbih_count", 0) + 1).apply()
-            ACTION_RESET -> p.edit().putInt("tasbih_count", 0).apply()
-            ACTION_NEXT -> p.edit().putInt("tasbih_idx", (p.getInt("tasbih_idx", 0) + 1) % DHIKR.size)
-                .putInt("tasbih_count", 0).apply()
+            ACTION_ADD -> TasbihStore.add(c)
+            ACTION_RESET -> TasbihStore.reset(c)
+            ACTION_NEXT -> TasbihStore.next(c)
             else -> { super.onReceive(c, intent); return }
         }
         val m = AppWidgetManager.getInstance(c)
         onUpdate(c, m, m.getAppWidgetIds(ComponentName(c, TasbihWidget::class.java)))
+        // Any other surface showing the counter (the debug preview) can redraw.
+        c.sendBroadcast(Intent(ACTION_CHANGED).setPackage(c.packageName))
     }
 
     private fun pi(c: Context, action: String, code: Int) = PendingIntent.getBroadcast(c, code,
@@ -262,9 +321,10 @@ class TasbihWidget : BaseWidget() {
 
     override fun build(c: Context): RemoteViews {
         val rv = RemoteViews(c.packageName, R.layout.widget_tasbih)
-        val p = WidgetCore.prefs(c)
-        rv.setTextViewText(R.id.count, p.getInt("tasbih_count", 0).toString())
-        rv.setTextViewText(R.id.dhikr, DHIKR[p.getInt("tasbih_idx", 0) % DHIKR.size])
+        val t = TasbihStore.current(c)
+        rv.setTextViewText(R.id.dhikr, t.text)
+        rv.setTextViewText(R.id.count, Ar.num(TasbihStore.shown(c)))
+        rv.setTextViewText(R.id.target, "الهدف ${Ar.num(t.limit)}")
         rv.setOnClickPendingIntent(R.id.add, pi(c, ACTION_ADD, 1))
         rv.setOnClickPendingIntent(R.id.count, pi(c, ACTION_ADD, 1))
         rv.setOnClickPendingIntent(R.id.reset, pi(c, ACTION_RESET, 2))
@@ -276,5 +336,78 @@ class TasbihWidget : BaseWidget() {
 class WidgetRefreshReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, intent: Intent) {
         WidgetCore.refreshAll(c)
+    }
+}
+
+/**
+ * Second-by-second redraw of the next-prayer cells.
+ *
+ * RemoteViews can only tick by itself through a Chronometer, which prints Latin
+ * digits and cannot be split into three cells, so the countdown is rewritten
+ * from here. While the screen is on it fires once a second; while it is off it
+ * backs off to one probe every 10s (and the system defers those in Doze), so the
+ * widget costs nothing overnight and catches up within a second of waking.
+ */
+class NoorTickReceiver : BroadcastReceiver() {
+    override fun onReceive(c: Context, intent: Intent) {
+        if (intent.action == NoorTicker.ACTION_TICK) NoorTicker.tick(c)
+    }
+}
+
+object NoorTicker {
+    const val ACTION_TICK = "com.noor.noor.widget.TICK"
+    private const val REQ = 91
+
+    private fun ids(c: Context): IntArray = AppWidgetManager.getInstance(c)
+        .getAppWidgetIds(ComponentName(c, NextPrayerWidget::class.java))
+
+    private fun pi(c: Context) = PendingIntent.getBroadcast(c, REQ,
+        Intent(c, NoorTickReceiver::class.java).setAction(ACTION_TICK),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+    private fun alarm(c: Context) = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+
+    private fun schedule(c: Context, delayMs: Long) {
+        val am = alarm(c)
+        val at = System.currentTimeMillis() + delayMs
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
+                am.set(AlarmManager.RTC, at, pi(c))
+            } else {
+                am.setExact(AlarmManager.RTC, at, pi(c))
+            }
+        } catch (_: Exception) {
+            try { am.set(AlarmManager.RTC, at, pi(c)) } catch (_: Exception) { }
+        }
+    }
+
+    fun start(c: Context) {
+        if (ids(c).isEmpty()) return
+        schedule(c, 250L)
+    }
+
+    fun stop(c: Context) {
+        try { alarm(c).cancel(pi(c)) } catch (_: Exception) { }
+    }
+
+    fun tick(c: Context) {
+        val ids = ids(c)
+        if (ids.isEmpty()) return
+        val now = System.currentTimeMillis()
+        val day = WidgetCore.compute(c, now)
+        if (day == null) {
+            stop(c)
+            return
+        }
+        if (day.nextAt <= now) {
+            // The adhan passed (or the day rolled over): full redraw, then stop.
+            WidgetCore.refreshAll(c)
+            return
+        }
+        val rv = NextPrayerWidget.cells(c, day.nextAt - now)
+        AppWidgetManager.getInstance(c).partiallyUpdateAppWidget(ids, rv)
+        val pm = c.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+        val on = try { pm.isInteractive } catch (_: Exception) { true }
+        schedule(c, if (on) (1000L - (now % 1000L) + 40L).coerceAtLeast(150L) else 10_000L)
     }
 }
