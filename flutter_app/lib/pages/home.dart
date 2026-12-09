@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'dart:ui' as ui;
-import 'package:adhan/adhan.dart';
 import '../prayer_clock.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
@@ -62,21 +61,6 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
 
-  PrayerTimes _timesFor(DateTime date, double lat, double lng) {
-    final coords = Coordinates(lat, lng);
-    final params = CalculationMethod.egyptian.getParameters();
-    return PrayerTimes(coords, DateComponents.from(date), params);
-  }
-
-  Map<String, DateTime> _timesMap(PrayerTimes pt) => {
-        'fajr': pt.fajr,
-        'sunrise': pt.sunrise,
-        'dhuhr': pt.dhuhr,
-        'asr': pt.asr,
-        'maghrib': pt.maghrib,
-        'isha': pt.isha,
-      };
-
   (String, DateTime)? _nextPrayer(Map<String, DateTime> times) {
     final now = DateTime.now();
     for (final p in _prayers) {
@@ -101,7 +85,7 @@ class _HomePageState extends State<HomePage> {
     if (!target.isAfter(now)) {
       // After Isha: tomorrow's Fajr, not today's plus 24h (times drift daily).
       target = PrayerClock.effective(profile.governorate.lat,
-          profile.governorate.lng, DateTime(now.year, now.month, now.day + 1, 12))['fajr']!;
+          profile.governorate.lng, PrayerClock.dayInZone(1, now: now))['fajr']!;
     }
     final diff = target.difference(now);
     final hh = diff.inHours.toString().padLeft(2, '0');
@@ -131,8 +115,10 @@ class _HomePageState extends State<HomePage> {
     if (profile == null) return const SizedBox.shrink();
 
     final displayDate = DateTime.now().add(Duration(days: _dateOffset));
-    final times = _timesMap(
-        _timesFor(displayDate, profile.governorate.lat, profile.governorate.lng));
+    // Printed times on the app's clock, so they read the same wherever the
+    // phone is. See PrayerClock.
+    final times = PrayerClock.display(profile.governorate.lat,
+        profile.governorate.lng, PrayerClock.dayInZone(_dateOffset));
     final next = _dateOffset == 0 ? _nextPrayer(times) : null;
 
     // Hijri label (with manual adjust)

@@ -90,8 +90,7 @@ class NoorNotifications {
   Map<String, DateTime> _timesForDay(double lat, double lng, int dayOffset) {
     // Exact instants, not the library's rounded minute: the alarm must never
     // land before the prayer has entered. See PrayerClock.
-    final t = PrayerClock.effective(
-        lat, lng, PrayerClock.dayFrom(DateTime.now(), dayOffset));
+    final t = PrayerClock.effective(lat, lng, PrayerClock.dayInZone(dayOffset));
     return {
       'Fajr': t['fajr']!,
       'Dhuhr': t['dhuhr']!,
