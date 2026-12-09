@@ -294,7 +294,7 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
   }
 
   Widget _device(int cur, int limit, int rounds, bool dark) {
-    // Photoreal AI-generated device (assets/images/v2/tally_brown.png, 784x935).
+    // Photoreal AI-generated device (assets/images/v2/tally_brown.webp, 784x935).
     const W = 300.0;
     const k = W / 784;
     const H = 935 * k;
@@ -314,7 +314,7 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
                 borderRadius: BorderRadius.circular(60),
                 boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 34, offset: const Offset(0, 18))],
               ),
-              child: Image.asset('assets/images/v2/tally_brown.png', fit: BoxFit.fill, filterQuality: FilterQuality.high),
+              child: Image.asset('assets/images/v2/tally_brown.webp', fit: BoxFit.fill, filterQuality: FilterQuality.high),
             ),
           ),
         ),

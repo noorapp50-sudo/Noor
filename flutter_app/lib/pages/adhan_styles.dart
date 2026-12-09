@@ -91,7 +91,7 @@ class AdhanStyle extends StatelessWidget {
   static const List<_Spec> _specs = [
     // 01 فجر — misty first light over the Nile
     _Spec(
-      bg: 'assets/images/adhan/p15_01.png',
+      bg: 'assets/images/adhan/p15_01.webp',
       ink: Color(0xFFF7F0E6),
       accent: Color(0xFFE0B49B),
       scrim: [Color(0x59140E14), Color(0xA60F0C14), Color(0x8C140E14)],
@@ -100,7 +100,7 @@ class AdhanStyle extends StatelessWidget {
     ),
     // 02 ندى — wet marble, silver dawn
     _Spec(
-      bg: 'assets/images/adhan/p15_02.png',
+      bg: 'assets/images/adhan/p15_02.webp',
       ink: Color(0xFFF4F7FA),
       accent: Color(0xFFAEC3D6),
       scrim: [Color(0x66090D16), Color(0xB3090D16), Color(0x99090D16)],
@@ -111,7 +111,7 @@ class AdhanStyle extends StatelessWidget {
     ),
     // 03 صبح — deep pre-dawn blue, city silhouette
     _Spec(
-      bg: 'assets/images/adhan/p15_03.png',
+      bg: 'assets/images/adhan/p15_03.webp',
       ink: Color(0xFFF6F1E7),
       accent: Color(0xFFEDD6A4),
       scrim: [Color(0x40080C1E), Color(0x8C080C1E), Color(0x99080C1E)],
@@ -120,7 +120,7 @@ class AdhanStyle extends StatelessWidget {
     ),
     // 04 ظهيرة — white marble at high noon
     _Spec(
-      bg: 'assets/images/adhan/p15_04.png',
+      bg: 'assets/images/adhan/p15_04.webp',
       ink: Color(0xFF2A2018),
       accent: Color(0xFF8C3A24),
       scrim: [Color(0x40EFE6D6), Color(0x8CEFE6D6), Color(0x66E7DCC8)],
@@ -131,7 +131,7 @@ class AdhanStyle extends StatelessWidget {
     ),
     // 05 زيتون — olive tree on a white wall
     _Spec(
-      bg: 'assets/images/adhan/p15_05.png',
+      bg: 'assets/images/adhan/p15_05.webp',
       ink: Color(0xFF262A1C),
       accent: Color(0xFF5E6B3A),
       scrim: [Color(0x33F3EDDD), Color(0x80F3EDDD), Color(0x59E8DFC9)],
@@ -142,7 +142,7 @@ class AdhanStyle extends StatelessWidget {
     ),
     // 06
     _Spec(
-      bg: 'assets/images/adhan/p15_06.png',
+      bg: 'assets/images/adhan/p15_06.webp',
       ink: Color(0xFFF7EFE2),
       accent: Color(0xFFEDD6A4),
       scrim: [Color(0x8C0F0A06), Color(0xB80F0A06), Color(0x8C0F0A06)],
@@ -152,7 +152,7 @@ class AdhanStyle extends StatelessWidget {
     ),
     // 07
     _Spec(
-      bg: 'assets/images/adhan/p15_07.png',
+      bg: 'assets/images/adhan/p15_07.webp',
       ink: Color(0xFFFBF0DF),
       accent: Color(0xFFF5DCAE),
       scrim: [Color(0x7A2A1608), Color(0xA62A1608), Color(0x992A1608)],
@@ -161,7 +161,7 @@ class AdhanStyle extends StatelessWidget {
     ),
     // 08
     _Spec(
-      bg: 'assets/images/adhan/p15_08.png',
+      bg: 'assets/images/adhan/p15_08.webp',
       ink: Color(0xFFF7EBD8),
       accent: Color(0xFFF3E0BA),
       scrim: [Color(0x8C140C04), Color(0xBB140C04), Color(0x8C140C04)],
@@ -170,7 +170,7 @@ class AdhanStyle extends StatelessWidget {
     ),
     // 09
     _Spec(
-      bg: 'assets/images/adhan/p15_09.png',
+      bg: 'assets/images/adhan/p15_09.webp',
       ink: Color(0xFF3A2A16),
       accent: Color(0xFF5C3517),
       scrim: [Color(0x33F6EBD6), Color(0x8CF6EBD6), Color(0x59EADCC0)],
@@ -180,7 +180,7 @@ class AdhanStyle extends StatelessWidget {
     ),
     // 10
     _Spec(
-      bg: 'assets/images/adhan/p15_10.png',
+      bg: 'assets/images/adhan/p15_10.webp',
       ink: Color(0xFFFDF2E4),
       accent: Color(0xFFF6D9B4),
       scrim: [Color(0x7A0F0610), Color(0xAA0F0610), Color(0x990F0610)],
@@ -189,7 +189,7 @@ class AdhanStyle extends StatelessWidget {
     ),
     // 11
     _Spec(
-      bg: 'assets/images/adhan/p15_11.png',
+      bg: 'assets/images/adhan/p15_11.webp',
       ink: Color(0xFFF3EADB),
       accent: Color(0xFFE8B96B),
       scrim: [Color(0x8C07101C), Color(0xB307101C), Color(0x8C07101C)],
@@ -198,7 +198,7 @@ class AdhanStyle extends StatelessWidget {
     ),
     // 12
     _Spec(
-      bg: 'assets/images/adhan/p15_12.png',
+      bg: 'assets/images/adhan/p15_12.webp',
       ink: Color(0xFFF6EDDF),
       accent: Color(0xFFF0C070),
       scrim: [Color(0x590A0603), Color(0x990A0603), Color(0x660A0603)],
@@ -207,7 +207,7 @@ class AdhanStyle extends StatelessWidget {
     ),
     // 13
     _Spec(
-      bg: 'assets/images/adhan/p15_13.png',
+      bg: 'assets/images/adhan/p15_13.webp',
       ink: Color(0xFFF5EFE6),
       accent: Color(0xFFCFD8E8),
       scrim: [Color(0x66040A14), Color(0x99040A14), Color(0x73040A14)],
@@ -216,7 +216,7 @@ class AdhanStyle extends StatelessWidget {
     ),
     // 14
     _Spec(
-      bg: 'assets/images/adhan/p15_14.png',
+      bg: 'assets/images/adhan/p15_14.webp',
       ink: Color(0xFFF8EFE0),
       accent: Color(0xFFF0C070),
       scrim: [Color(0x800A0704), Color(0xB80A0704), Color(0x8C0A0704)],
@@ -225,7 +225,7 @@ class AdhanStyle extends StatelessWidget {
     ),
     // 15
     _Spec(
-      bg: 'assets/images/adhan/p15_15.png',
+      bg: 'assets/images/adhan/p15_15.webp',
       ink: Color(0xFFF7F2E8),
       accent: Color(0xFFE0B267),
       scrim: [Color(0x66000000), Color(0xA6000000), Color(0x73000000)],
