@@ -1,5 +1,6 @@
 name: Widget preview
 on:
+  workflow_dispatch:
   push:
     branches: [flutter-rebuild]
     paths: ['.github/workflows/widget-preview.yml', 'flutter_app/ci/widget_preview.sh']
