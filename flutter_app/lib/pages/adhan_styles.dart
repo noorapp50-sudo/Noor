@@ -14,8 +14,9 @@ class _Spec {
   final String label;
   final bool frame;
   final bool liftLabel;
-  /// Overrides the label colour when the label sits on a busy or dark area
-  /// instead of the wall the name and clock sit on (style 05's olive leaves).
+  /// Overrides the label colour when the label sits on something other than
+  /// the wall the name and clock sit on (style 05's olive leaves are pale
+  /// sage, so its label takes a dark olive ink, not the lifted bone).
   final Color? labelInk;
 
   const _Spec({
@@ -137,7 +138,7 @@ class AdhanStyle extends StatelessWidget {
       stops: [0.0, 0.45, 1.0],
       nameSize: 90,
       label: 'أَذَانُ',
-      labelInk: Color(0xFFF7F2E6),
+      labelInk: Color(0xFF2A3320),
     ),
     // 06
     _Spec(
