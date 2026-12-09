@@ -118,7 +118,7 @@ object WidgetArt {
         val padX = k.dp(13f)
         val left = padX
         val right = w - padX
-        var y = k.dp(5f)
+        var y = k.dp(9f)
 
         val cap = k.paint(k.plexB, 8f, INK)
         val hij = k.paint(k.plexR, 7f, MUTED, Paint.Align.LEFT)
@@ -129,7 +129,7 @@ object WidgetArt {
         k.line(left, y, right, INK, k.dp(1.5f))
         y += k.dp(1.5f) + k.dp(1f)
 
-        val rowH = (h - k.dp(7f) - y) / 5f
+        val rowH = (h - k.dp(11f) - y) / 5f
         val name = k.paint(k.plexB, 10f, MUTED)
         val time = k.paint(k.plexB, 10.5f, BODY)
         val per = k.paint(k.plexR, 7f, SOFT, Paint.Align.LEFT)
@@ -179,7 +179,7 @@ object WidgetArt {
 
         val lab = k.paint(k.plexB, 8f, muted)
         k.text("الصلاة القادمة", right, k.baseline(lab, y), lab)
-        y += k.dp(8f)
+        y += (lab.fontMetrics.descent - lab.fontMetrics.ascent) + k.dp(6f)
 
         val nm = k.paint(k.aref, 24f, ink)
         k.text(name, right, k.baseline(nm, y), nm)
@@ -214,10 +214,12 @@ object WidgetArt {
 
     fun ayah(c: Context, w: Int, h: Int, verse: String, ref: String, hijri: String, city: String): Bitmap {
         val k = Card(c, w, h, R.drawable.nw_bg_ayah)
-        val padX = k.dp(16f)
+        // the host clips the card to a rounded rectangle, so nothing may sit in
+        // the corners: the date and the label were being cut by that curve
+        val padX = k.dp(22f)
         val left = padX
         val right = w - padX
-        var y = k.dp(9f)
+        var y = k.dp(14f)
 
         val cap = k.paint(k.plexB, 8.5f, MUTED)
         val rf = k.paint(k.plexB, 8.5f, 0xFF5C4A36.toInt(), Paint.Align.LEFT)
@@ -229,7 +231,7 @@ object WidgetArt {
         val footPaint = k.paint(k.plexB, 8.5f, MUTED)
         val foot = footPaint.fontMetrics.let { it.descent - it.ascent }
         val blockTop = y
-        val blockBottom = h - k.dp(9f) - foot
+        val blockBottom = h - k.dp(14f) - foot
         val vp = k.paint(k.aref, 12.5f, INK, Paint.Align.CENTER).apply { textSize = k.sp(12.5f) }
         val layout = StaticLayout.Builder.obtain(verse, 0, verse.length, vp, (right - left).toInt())
             .setAlignment(Layout.Alignment.ALIGN_CENTER)
@@ -242,9 +244,9 @@ object WidgetArt {
         layout.draw(k.cv)
         k.cv.restore()
 
-        k.text(hijri, left, h - k.dp(9f) - footPaint.fontMetrics.descent, footPaint)
+        k.text(hijri, left, h - k.dp(14f) - footPaint.fontMetrics.descent, footPaint)
         val cityPaint = k.paint(k.plexB, 8.5f, MUTED)
-        k.text(city, right, h - k.dp(9f) - cityPaint.fontMetrics.descent, cityPaint)
+        k.text(city, right, h - k.dp(14f) - cityPaint.fontMetrics.descent, cityPaint)
         return k.bmp
     }
 
@@ -255,7 +257,7 @@ object WidgetArt {
         val padX = k.dp(15f)
         val left = padX
         val right = w - padX
-        var y = k.dp(11f)
+        var y = k.dp(14f)
 
         // the two chevrons, as they sit in the layout
         val chev = Paint().apply {
@@ -274,7 +276,7 @@ object WidgetArt {
         y += maxOf(k.dp(19f), dh.fontMetrics.let { it.descent - it.ascent }) + k.dp(4f)
 
         val btn = k.dp(24f)
-        val boxBottom = h - k.dp(12f) - btn - k.dp(4f)
+        val boxBottom = h - k.dp(16f) - btn - k.dp(4f)
         k.box(left, y + k.dp(2f), right, boxBottom, stroke = 0x6B1E1710, radius = 0f)
 
         val countPaint = k.paint(k.plexB, 24f, CREAM, Paint.Align.CENTER)
@@ -290,7 +292,7 @@ object WidgetArt {
         k.text(target, (left + right) / 2f, k.baseline(tp, y + k.dp(2f) + k.dp(1f)), tp)
 
         // the button plate and its label
-        val by = h - k.dp(12f) - btn
+        val by = h - k.dp(16f) - btn
         k.box(left, by, right, by + btn, fill = 0x33FFFFFF, stroke = 0x55FBF6EA, radius = k.dp(6f))
         val bp = k.paint(k.plexB, 12f, CREAM, Paint.Align.CENTER)
         k.text("سبّح", (left + right) / 2f, by + btn / 2f + bp.textSize * 0.36f, bp)
