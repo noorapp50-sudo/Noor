@@ -47,6 +47,13 @@ jobs:
         working-directory: flutter_app
         run: flutter analyze lib || true
 
+      # The app's gradle.properties is tuned for a 2 GB box (256m metaspace);
+      # the runner has room, and Kotlin needs more metaspace than that.
+      - name: Gradle memory for the runner
+        run: |
+          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8/; s/^org.gradle.workers.max=.*/org.gradle.workers.max=2/' flutter_app/android/gradle.properties
+          grep jvmargs flutter_app/android/gradle.properties
+
       - name: Build release APK
         working-directory: flutter_app
         run: flutter build apk --release --target-platform android-arm64
