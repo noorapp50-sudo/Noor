@@ -64,9 +64,11 @@ jobs:
           "$APKSIGNER" verify --print-certs noor-v3.3.apk | tee orig_certs.txt
           echo "== ship candidate signer =="
           "$APKSIGNER" verify --print-certs noor-ship.apk | tee ship_certs.txt
-          O=$(grep -m1 "Signer #1 certificate SHA-256" orig_certs.txt)
-          C=$(grep -m1 "Signer #1 certificate SHA-256" ship_certs.txt)
-          if [ "$O" != "$C" ]; then
+          O=$(grep -m1 -E "certificate SHA-256" orig_certs.txt | sed 's/.*digest: //' || true)
+          C=$(grep -m1 -E "certificate SHA-256" ship_certs.txt | sed 's/.*digest: //' || true)
+          echo "orig SHA-256: $O"
+          echo "ship SHA-256: $C"
+          if [ -z "$O" ] || [ -z "$C" ] || [ "$O" != "$C" ]; then
             echo "CERT MISMATCH - the update would fail on his phone; refusing to ship"; exit 1
           fi
           echo "CERT MATCH: $C"
