@@ -50,7 +50,7 @@ final _catGrads = <int, List<Color>>{
   2: [NoorColors.border, NoorColors.secondary],
   3: [NoorColors.border, NoorColors.secondary],
   4: [NoorColors.border, NoorColors.panel2],
-  5: [Color(0xFF3A1A5C), NoorColors.card],
+  5: [NoorColors.accentDeep, NoorColors.card],
   6: [NoorColors.border, NoorColors.card],
 };
 
@@ -234,7 +234,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
     final bg = dark ? NoorColors.bgB :  NoorColors.bg;
     final border =  NoorColors.accent.withValues(alpha: dark ? 0.15 : 0.2);
     final textPrimary =
-        dark ?  NoorColors.accentSoft :  NoorColors.border;
+        dark ?  NoorColors.accentSoft :  NoorColors.accentDeep;
     final textSec = dark ?  NoorColors.accentDeep :  NoorColors.accentDeep;
 
     final headerTitle = switch (_screen) {

@@ -76,9 +76,9 @@ class _SettingsPageState extends State<SettingsPage> {
         : (dark ?  Color(0x0AFFFFFF) :  NoorColors.accent.withValues(alpha: 0.06));
     final borderColor =
         dark ?  NoorColors.accent.withValues(alpha: 0.2) :  NoorColors.accent.withValues(alpha: 0.3);
-    final textColor = dark ?  NoorColors.mutedFg : NoorColors.panel;
+    final textColor = dark ?  NoorColors.mutedFg : NoorColors.fg;
     final subText =
-        dark ?  NoorColors.accentSoft.withValues(alpha: 0.55) :  NoorColors.accentDeep;
+        dark ?  NoorColors.accentSoft.withValues(alpha: 0.55) :  NoorColors.mutedFg;
 
     return Scaffold(
       backgroundColor:
@@ -169,7 +169,7 @@ Widget _group(String title, String sub, IconData icon) => Padding(
             gradient:  LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent]),
             boxShadow:  [BoxShadow(color: NoorColors.accent.withValues(alpha: 0.33), blurRadius: 10)],
           ),
-          child: Icon(icon, size: 18, color:  NoorColors.panel2),
+          child: Icon(icon, size: 18, color: NoorColors.onAccent),
         ),
         const SizedBox(width: 10),
         Expanded(
@@ -179,8 +179,12 @@ Widget _group(String title, String sub, IconData icon) => Padding(
                     fontFamily: 'Tajawal',
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
-                    color: NoorColors.accentSoft,
-                    shadows: [Shadow(color: Color(0xCC000000), blurRadius: 8)])),
+                    color: NoorTheme.current.dark
+                        ? NoorColors.accentSoft
+                        : NoorColors.accentDeep,
+                    shadows: NoorTheme.current.dark
+                        ? [const Shadow(color: Color(0xCC000000), blurRadius: 8)]
+                        : null)),
             Text(sub,
                 style:  TextStyle(
                     fontFamily: 'Tajawal',
@@ -280,7 +284,7 @@ class _Toggle extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           gradient: on
               ?  LinearGradient(
-                  colors: [Color(0xFF7B5EA7), NoorColors.border])
+                  colors: [NoorColors.accentDeep, NoorColors.border])
               : null,
           color: on ? null : const Color(0x40969696),
         ),
@@ -354,7 +358,7 @@ class _NotificationsSectionState extends State<_NotificationsSection> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _SectionHeader(
               icon: Icons.notifications_outlined,
-              gradient:  [Color(0xFF7B5EA7), NoorColors.border],
+              gradient:  [NoorColors.accentDeep, NoorColors.border],
               title: 'الاشعارات',
               subtitle: 'متاحة على تطبيق الاندرويد فقط',
               textColor: widget.textColor,
@@ -385,7 +389,7 @@ class _NotificationsSectionState extends State<_NotificationsSection> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _SectionHeader(
             icon: Icons.notifications_outlined,
-            gradient:  [Color(0xFF7B5EA7), NoorColors.border],
+            gradient:  [NoorColors.accentDeep, NoorColors.border],
             title: 'الاشعارات',
             subtitle: 'مجدولة لمدة 35 يوم — تعمل بدون نت وبدون انترنت',
             textColor: widget.textColor,
@@ -436,7 +440,7 @@ class _NotificationsSectionState extends State<_NotificationsSection> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               gradient:  LinearGradient(
-                  colors: [Color(0xFF7B5EA7), NoorColors.border]),
+                  colors: [NoorColors.accentDeep, NoorColors.border]),
               borderRadius: BorderRadius.circular(12),
             ),
             child:  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -595,7 +599,7 @@ class _OpacitySection extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _SectionHeader(
             icon: Icons.layers_outlined,
-            gradient:  [Color(0xFF7B5EA7), NoorColors.border],
+            gradient:  [NoorColors.accentDeep, NoorColors.border],
             title: 'شفافية الخانات',
             subtitle: 'اضبط مستوى شفافية خانات التطبيق',
             textColor: textColor,
@@ -614,8 +618,8 @@ class _OpacitySection extends StatelessWidget {
           Expanded(
             child: SliderTheme(
               data: SliderTheme.of(context).copyWith(
-                activeTrackColor: const Color(0xFF7B5EA7),
-                thumbColor: const Color(0xFF7B5EA7),
+                activeTrackColor: NoorColors.accentDeep,
+                thumbColor: NoorColors.accentDeep,
                 trackHeight: 4,
               ),
               child: Slider(
@@ -641,7 +645,7 @@ class _OpacitySection extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0x147B5EA7),
+            color: NoorColors.accent.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: borderColor),
           ),

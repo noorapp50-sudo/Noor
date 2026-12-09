@@ -21,7 +21,7 @@ final _channels = <_Channel>[
   _Channel(2, 'قناة السنة النبوية',
       'https://win.holol.com/live/sunnah/playlist.m3u8',
       'البث الحي للمحاضرات والدروس من السنة النبوية الشريفة',
-      [Color(0xFF3A1A5C), NoorColors.card]),
+      [NoorColors.accentDeep, NoorColors.card]),
 ];
 
 const _dhikr =

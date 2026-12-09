@@ -14,11 +14,11 @@ class SunnahPage extends StatefulWidget {
 
 class _SunnahPageState extends State<SunnahPage> {
   static final _catGradients = <String, List<Color>>{
-    'general': [NoorColors.border, NoorColors.card],
-    'mosque': [NoorColors.border, NoorColors.secondary],
-    'adhkar': [NoorColors.border, NoorColors.secondary],
-    'sleep': [NoorColors.border, NoorColors.bg],
-    'travel': [NoorColors.border, NoorColors.panel2],
+    'general': [NoorColors.accent, NoorColors.accentDeep],
+    'mosque': [NoorColors.accentSoft, NoorColors.accentDeep],
+    'adhkar': [NoorColors.accent, NoorColors.accent2],
+    'sleep': [NoorColors.accentDeep, NoorColors.accent2],
+    'travel': [NoorColors.accentSoft, NoorColors.accent],
   };
   static const _catIcons = <String, IconData>{
     'general': Icons.wb_sunny_rounded,
