@@ -293,7 +293,15 @@ abstract class BaseWidget : AppWidgetProvider() {
     /** One RemoteViews per instance, because each instance has its own cell size. */
     abstract fun build(c: Context, id: Int): RemoteViews
     override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) {
-        for (id in ids) m.updateAppWidget(id, build(c, id))
+        for (id in ids) {
+            val rv = try {
+                build(c, id)
+            } catch (t: Throwable) {
+                // no substitute design: the card's own background, nothing else
+                RemoteViews(c.packageName, R.layout.widget_art_bg)
+            }
+            m.updateAppWidget(id, rv)
+        }
         WidgetCore.scheduleNext(c)
     }
     /** The user resized the card: redraw at the new size. */
@@ -442,7 +450,7 @@ class AyahWidget : BaseWidget() {
         // line boxes per point, so 17sp needs 25dp a line and three lines need
         // 86dp inside a 66dp block, which is why the launcher cut the verse at
         // both edges. 12.5sp puts three lines in 63dp and leaves the block air.
-        rv.pad(c, k, 20, 13, 20, 13)
+        rv.pad(c, k, 24, 16, 24, 16)
         rv.sp(R.id.ayah, 12.5f, k); rv.sp(R.id.ref, 8.5f, k)
         rv.sp(R.id.city, 8.5f, k); rv.sp(R.id.hijri, 8.5f, k)
         // A square card reads as a page: the verse sits centred in it. A wide
@@ -488,7 +496,24 @@ class TasbihWidget : BaseWidget() {
         Intent(c, TasbihWidget::class.java).setAction(action),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
-    override fun build(c: Context, id: Int): RemoteViews {
+    override fun build(c: Context, id: Int): RemoteViews =
+        try {
+            face(c, id)
+        } catch (t: Throwable) {
+            // the card keeps its own design; the dhikr line names what failed so
+            // a screenshot is enough to fix it
+            RemoteViews(c.packageName, R.layout.widget_tasbih).apply {
+                setInt(R.id.root, "setBackgroundResource", R.drawable.nw_bg_tasbih)
+                setTextColor(R.id.dhikr, WidgetCore.INK_L)
+                setTextColor(R.id.count, WidgetCore.INK_L)
+                setTextColor(R.id.target, WidgetCore.MUTED)
+                ft(c, R.id.dhikr, (t.javaClass.simpleName + " " + (t.message ?: "")).take(44), "font/plex_bold")
+                ft(c, R.id.count, "!", "font/plex_bold")
+                ft(c, R.id.target, "الهدف ${Ar.num(TasbihStore.current(c).limit)}", "font/plex_bold")
+            }
+        }
+
+    private fun face(c: Context, id: Int): RemoteViews {
         val rv = RemoteViews(c.packageName, R.layout.widget_tasbih)
         // the tasbih sits on the dusk rooftop, so all of its type is cream
         rv.setInt(R.id.root, "setBackgroundResource", R.drawable.nw_bg_tasbih)
@@ -542,6 +567,15 @@ object NoorTicker {
     const val ACTION_TICK = "com.noor.noor.widget.TICK"
     private const val REQ = 91
 
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var appCtx: Context? = null
+    private val ticker = object : Runnable {
+        override fun run() {
+            val c = appCtx ?: return
+            tick(c)
+        }
+    }
+
     private fun ids(c: Context): IntArray = AppWidgetManager.getInstance(c)
         .getAppWidgetIds(ComponentName(c, NextPrayerWidget::class.java))
 
@@ -567,11 +601,15 @@ object NoorTicker {
 
     fun start(c: Context) {
         if (ids(c).isEmpty()) return
+        appCtx = c.applicationContext
         schedule(c, 250L)
+        handler.removeCallbacks(ticker)
+        handler.postDelayed(ticker, 250L)
     }
 
     fun stop(c: Context) {
         try { alarm(c).cancel(pi(c)) } catch (_: Exception) { }
+        handler.removeCallbacks(ticker)
     }
 
     fun tick(c: Context) {
@@ -593,5 +631,10 @@ object NoorTicker {
         val pm = c.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
         val on = try { pm.isInteractive } catch (_: Exception) { true }
         schedule(c, if (on) (1000L - (now % 1000L) + 40L).coerceAtLeast(150L) else 10_000L)
+        // the alarm is only a backstop: on Android 12+ it can be batched to five
+        // or ten seconds, so the visible second is driven from here
+        appCtx = c.applicationContext
+        handler.removeCallbacks(ticker)
+        if (on) handler.postDelayed(ticker, (1000L - (now % 1000L) + 30L).coerceAtLeast(120L))
     }
 }
