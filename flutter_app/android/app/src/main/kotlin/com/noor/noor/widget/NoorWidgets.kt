@@ -294,14 +294,23 @@ class PrayerTimesWidget : BaseWidget() {
         val rv = RemoteViews(c.packageName, R.layout.widget_times)
         rv.setInt(R.id.root, "setBackgroundResource", R.drawable.nw_bg_times)
         rv.setOnClickPendingIntent(R.id.root, WidgetCore.openApp(c))
-        val k = WidgetCore.cell(c, id).k(160, 170)
-        rv.pad(c, k, 14, 11, 14, 12)
-        rv.sp(R.id.hijri, 9f, k)
+        val k = WidgetCore.cell(c, id).k(250, 110)
+        rv.pad(c, k, 13, 5, 13, 5)
+        // Five rows and a header in a 110dp card: the type is sized so the five
+        // line boxes, the header and the rule fit inside the card with a couple
+        // of dp to spare, because a RemoteViews layout cannot shrink to fit.
+        rv.sp(R.id.cap, 8f, k)
+        rv.sp(R.id.hijri, 7f, k)
         val p = WidgetCore.prefs(c)
         val names = intArrayOf(R.id.n0, R.id.n1, R.id.n2, R.id.n3, R.id.n4)
         val ts = intArrayOf(R.id.t0, R.id.t1, R.id.t2, R.id.t3, R.id.t4)
         val ps = intArrayOf(R.id.p0, R.id.p1, R.id.p2, R.id.p3, R.id.p4)
         val marks = intArrayOf(R.id.k0, R.id.k1, R.id.k2, R.id.k3, R.id.k4)
+        for (i in 0..4) {
+            rv.sp(names[i], 10f, k)
+            rv.sp(ts[i], 10.5f, k)
+            rv.sp(ps[i], 7f, k)
+        }
         val day = WidgetCore.compute(c)
         if (day == null) {
             rv.ft(R.id.hijri, "افتح نُور لتحديد موقعك", "font/plex_regular")
@@ -315,7 +324,7 @@ class PrayerTimesWidget : BaseWidget() {
         }
         rv.ft(R.id.hijri, p.getString("hijriDate", null) ?: "", "font/plex_bold")
         for (i in 0..4) {
-            rv.sp(names[i], 11.5f, k); rv.sp(ts[i], 13f, k); rv.sp(ps[i], 8.5f, k)
+            rv.sp(names[i], 10f, k); rv.sp(ts[i], 10.5f, k); rv.sp(ps[i], 7f, k)
             val (t, ap) = WidgetCore.time12(day.times[i])
             val active = i == day.next
             rv.ft(names[i], WidgetCore.NAMES[i], "font/plex_bold")

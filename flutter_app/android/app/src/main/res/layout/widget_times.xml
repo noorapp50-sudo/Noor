@@ -13,8 +13,8 @@
         android:orientation="vertical"
         android:paddingStart="14dp"
         android:paddingEnd="14dp"
-        android:paddingTop="9dp"
-        android:paddingBottom="9dp">
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -23,6 +23,7 @@
             android:gravity="bottom">
 
             <TextView
+                android:id="@+id/cap"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -31,7 +32,7 @@
                 android:letterSpacing="0.1"
                 android:text="مَوَاقِيتُ الصَّلَاة"
                 android:textColor="#FF1E1710"
-                android:textSize="10sp" />
+                android:textSize="8sp" />
 
             <TextView
                 android:id="@+id/hijri"
@@ -42,20 +43,21 @@
                 android:maxLines="1"
                 android:text="٢٠ جمادى الآخرة ١٤٤٨"
                 android:textColor="#FF8B7961"
-                android:textSize="8.5sp" />
+                android:textSize="7sp" />
         </LinearLayout>
 
         <ImageView
             android:layout_width="match_parent"
             android:layout_height="1.5dp"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="2dp"
             android:background="#FF1E1710" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:layout_marginTop="2dp"
+            android:layout_marginTop="1dp"
+            android:layout_marginBottom="2dp"
             android:orientation="vertical">
 
             <LinearLayout
@@ -81,7 +83,7 @@
                     android:includeFontPadding="false"
                     android:text="الفجر"
                     android:textColor="#FF8B7961"
-                    android:textSize="10.5sp" />
+                    android:textSize="10sp" />
 
                 <ImageView
                     android:layout_width="0dp"
@@ -99,7 +101,7 @@
                     android:includeFontPadding="false"
                     android:text="٥:٠٤"
                     android:textColor="#FF3A2E22"
-                    android:textSize="12sp" />
+                    android:textSize="10.5sp" />
 
                 <TextView
                     android:id="@+id/p0"
@@ -111,7 +113,7 @@
                     android:includeFontPadding="false"
                     android:text="ص"
                     android:textColor="#FF9C8A70"
-                    android:textSize="8sp" />
+                    android:textSize="7sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -137,7 +139,7 @@
                     android:includeFontPadding="false"
                     android:text="الظهر"
                     android:textColor="#FF8B7961"
-                    android:textSize="10.5sp" />
+                    android:textSize="10sp" />
 
                 <ImageView
                     android:layout_width="0dp"
@@ -155,7 +157,7 @@
                     android:includeFontPadding="false"
                     android:text="١١:٤٤"
                     android:textColor="#FF3A2E22"
-                    android:textSize="12sp" />
+                    android:textSize="10.5sp" />
 
                 <TextView
                     android:id="@+id/p1"
@@ -167,7 +169,7 @@
                     android:includeFontPadding="false"
                     android:text="ص"
                     android:textColor="#FF9C8A70"
-                    android:textSize="8sp" />
+                    android:textSize="7sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -193,7 +195,7 @@
                     android:includeFontPadding="false"
                     android:text="العصر"
                     android:textColor="#FF8B7961"
-                    android:textSize="10.5sp" />
+                    android:textSize="10sp" />
 
                 <ImageView
                     android:layout_width="0dp"
@@ -211,7 +213,7 @@
                     android:includeFontPadding="false"
                     android:text="٢:٣٠"
                     android:textColor="#FF3A2E22"
-                    android:textSize="12sp" />
+                    android:textSize="10.5sp" />
 
                 <TextView
                     android:id="@+id/p2"
@@ -223,7 +225,7 @@
                     android:includeFontPadding="false"
                     android:text="م"
                     android:textColor="#FF9C8A70"
-                    android:textSize="8sp" />
+                    android:textSize="7sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -249,7 +251,7 @@
                     android:includeFontPadding="false"
                     android:text="المغرب"
                     android:textColor="#FF8B7961"
-                    android:textSize="10.5sp" />
+                    android:textSize="10sp" />
 
                 <ImageView
                     android:layout_width="0dp"
@@ -267,7 +269,7 @@
                     android:includeFontPadding="false"
                     android:text="٤:٤٨"
                     android:textColor="#FF3A2E22"
-                    android:textSize="12sp" />
+                    android:textSize="10.5sp" />
 
                 <TextView
                     android:id="@+id/p3"
@@ -279,7 +281,7 @@
                     android:includeFontPadding="false"
                     android:text="م"
                     android:textColor="#FF9C8A70"
-                    android:textSize="8sp" />
+                    android:textSize="7sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -305,7 +307,7 @@
                     android:includeFontPadding="false"
                     android:text="العشاء"
                     android:textColor="#FF8B7961"
-                    android:textSize="10.5sp" />
+                    android:textSize="10sp" />
 
                 <ImageView
                     android:layout_width="0dp"
@@ -323,7 +325,7 @@
                     android:includeFontPadding="false"
                     android:text="٦:١٢"
                     android:textColor="#FF3A2E22"
-                    android:textSize="12sp" />
+                    android:textSize="10.5sp" />
 
                 <TextView
                     android:id="@+id/p4"
@@ -335,7 +337,7 @@
                     android:includeFontPadding="false"
                     android:text="م"
                     android:textColor="#FF9C8A70"
-                    android:textSize="8sp" />
+                    android:textSize="7sp" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
