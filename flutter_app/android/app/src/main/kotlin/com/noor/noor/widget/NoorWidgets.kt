@@ -494,10 +494,14 @@ class TasbihWidget : BaseWidget() {
         rv.setInt(R.id.root, "setBackgroundResource", R.drawable.nw_bg_tasbih)
         rv.setTextColor(R.id.dhikr, WidgetCore.INK_L)
         rv.setTextColor(R.id.count, WidgetCore.INK_L)
-        rv.setTextColor(R.id.target, WidgetCore.MUTED_L)
+        // the target label sits on the cream plate, so it takes the dark ink;
+        // cream on cream is what left an empty white box on his phone
+        rv.setTextColor(R.id.target, WidgetCore.MUTED)
         val k = WidgetCore.cell(c, id).k(150, 190)
         rv.pad(c, k, 15, 11, 15, 12)
-        rv.sp(R.id.dhikr, 15f, k); rv.sp(R.id.count, 42f, k)
+        // 42sp needs 62dp of line and the card leaves the count 25dp, so the
+        // launcher centred a 62dp line in 25dp and drew the empty middle of it
+        rv.sp(R.id.dhikr, 12f, k); rv.sp(R.id.count, 24f, k)
         rv.sp(R.id.target, 8f, k); rv.sp(R.id.add, 12f, k)
         val t = TasbihStore.current(c)
         rv.ft(c, R.id.add, "سبّح", "font/plex_bold")

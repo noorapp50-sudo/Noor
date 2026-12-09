@@ -47,7 +47,7 @@
                 android:maxLines="1"
                 android:text="سُبْحَانَ اللَّهِ"
                 android:textColor="#FF3A2E22"
-                android:textSize="15sp" />
+                android:textSize="12sp" />
 
             <FrameLayout
                 android:id="@+id/back"
@@ -67,14 +67,14 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:layout_marginTop="7dp"
-            android:layout_marginBottom="6dp">
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp">
 
             <LinearLayout
                 android:id="@+id/frame"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="2dp"
                 android:orientation="vertical"
                 android:gravity="center"
                 android:background="@drawable/nw_frame">
@@ -87,7 +87,7 @@
                     android:includeFontPadding="false"
                     android:text="٣٣"
                     android:textColor="#FF1E1710"
-                    android:textSize="42sp" />
+                    android:textSize="24sp" />
             </LinearLayout>
 
             <TextView
@@ -112,7 +112,7 @@
         <TextView
             android:id="@+id/add"
             android:layout_width="match_parent"
-            android:layout_height="27dp"
+            android:layout_height="24dp"
             android:background="@drawable/nw_go_photo"
             android:fontFamily="@font/plex_bold"
             android:gravity="center"
