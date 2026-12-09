@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc_times">مواقيت الصلاة الخمس مع عدّاد الصلاة القادمة</string>
+    <string name="widget_desc_next">الصلاة القادمة وعدّاد تنازلي</string>
+    <string name="widget_desc_ayah">آية جديدة كل يوم</string>
+    <string name="widget_desc_tasbih">عدّاد تسبيح بلمسة واحدة</string>
+</resources>
