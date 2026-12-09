@@ -27,15 +27,20 @@ class AdhanService : Service() {
     companion object {
         const val TAG = "NoorAdhan"
         const val CH = "noor_adhan_ch"
+        // high importance + silent: only a channel like this is allowed to
+        // carry the full-screen intent that opens the adhan screen
+        const val CH_FULL = "noor_adhan_full_v2"
+        @Volatile var playing = false
         const val ID = 9003
         const val A_STOP = "com.noor.noor.ADHAN_STOP"
         const val A_PLAY = "com.noor.noor.ADHAN_PLAY"
 
-        fun start(ctx: Context, voice: String, label: String) {
+        fun start(ctx: Context, voice: String, label: String, prayer: String = "") {
             val i = Intent(ctx, AdhanService::class.java)
                 .setAction(A_PLAY)
                 .putExtra("voice", voice)
                 .putExtra("label", label)
+                .putExtra("prayer", prayer)
             try {
                 androidx.core.content.ContextCompat.startForegroundService(ctx, i)
             } catch (e: Exception) {
@@ -59,8 +64,15 @@ class AdhanService : Service() {
     override fun onCreate() {
         super.onCreate()
         if (Build.VERSION.SDK_INT >= 26) {
-            getSystemService(NotificationManager::class.java).createNotificationChannel(
+            val nm = getSystemService(NotificationManager::class.java)
+            nm.createNotificationChannel(
                 NotificationChannel(CH, "الأذان", NotificationManager.IMPORTANCE_LOW).apply {
+                    setSound(null, null)
+                    enableVibration(false)
+                    lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                })
+            nm.createNotificationChannel(
+                NotificationChannel(CH_FULL, "شاشة الأذان", NotificationManager.IMPORTANCE_HIGH).apply {
                     setSound(null, null)
                     enableVibration(false)
                     lockscreenVisibility = Notification.VISIBILITY_PUBLIC
@@ -72,20 +84,24 @@ class AdhanService : Service() {
         am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
     }
 
-    private fun notification(label: String): Notification {
+    private fun notification(label: String, prayer: String): Notification {
         val stop = PendingIntent.getBroadcast(
             this, 11, Intent(A_STOP).setPackage(packageName),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val open = PendingIntent.getActivity(
             this, 12, Intent(this, MainActivity::class.java)
+                .putExtra("open_adhan", prayer)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CH)
+        val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CH_FULL)
         else Notification.Builder(this)
         return b.setSmallIcon(R.drawable.ic_stat_noor)
             .setContentTitle(label)
             .setContentText("اضغط لإيقاف الأذان")
             .setContentIntent(open)
+            // opens the adhan screen by itself when the phone is locked or the
+            // screen is off; with the screen on Android shows a heads-up instead
+            .setFullScreenIntent(open, true)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
@@ -101,8 +117,9 @@ class AdhanService : Service() {
         if (intent?.action == A_STOP) { finish(); return START_NOT_STICKY }
         val voice = intent?.getStringExtra("voice") ?: "qatami"
         val label = intent?.getStringExtra("label") ?: "الأذان"
+        val prayer = intent?.getStringExtra("prayer") ?: ""
 
-        val n = notification(label)
+        val n = notification(label, prayer)
         if (Build.VERSION.SDK_INT >= 29)
             startForeground(ID, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
         else startForeground(ID, n)

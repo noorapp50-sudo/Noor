@@ -10,6 +10,8 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private var engineRef: FlutterEngine? = null
+    private var openChannel: MethodChannel? = null
+    private var pendingAdhan: String? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -17,6 +19,9 @@ class MainActivity : FlutterActivity() {
         migrationTestHooks()
         mediaChannel(flutterEngine)
         adhanChannel(flutterEngine)
+        // a full-screen intent may have launched us before Dart was ready
+        openChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/open_adhan")
+        pendingAdhan?.let { p -> pendingAdhan = null; openChannel?.invokeMethod("open", p) }
         migrateChannel(flutterEngine)
         sysChannel(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/widget")
@@ -93,9 +98,34 @@ class MainActivity : FlutterActivity() {
                         sendBroadcast(android.content.Intent(AdhanService.A_STOP).setPackage(packageName))
                         result.success(null)
                     }
+                    "isPlaying" -> result.success(AdhanService.playing)
+                    "testIn" -> {
+                        AdhanAlarms.armIn(this, (call.argument<Int>("seconds") ?: 120))
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    /** A full-screen intent or a tap on the adhan notification names the prayer. */
+    private fun handleAdhanIntent(intent: android.content.Intent?) {
+        val prayer = intent?.getStringExtra("open_adhan") ?: return
+        intent.removeExtra("open_adhan")
+        val ch = openChannel
+        if (ch == null) pendingAdhan = prayer else ch.invokeMethod("open", prayer)
+    }
+
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (android.os.Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        }
+        handleAdhanIntent(intent)
+        // an alarm can be lost to a force-stop or an OEM killer; re-arm on
+        // every launch so the next prayer is always covered
+        AdhanAlarms.reschedule(this)
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
@@ -108,6 +138,7 @@ class MainActivity : FlutterActivity() {
         android.util.Log.e("NoorMig", "onNewIntent fired extras=" + (intent.extras?.keySet()?.toString() ?: "null"))
         super.onNewIntent(intent)
         setIntent(intent)
+        handleAdhanIntent(intent)
         // CI-only: a warm second launch lands here (singleTop), not in
         // onCreate, so the migration test hooks must run here too.
         migrationTestHooks("newIntent")
@@ -147,6 +178,24 @@ class MainActivity : FlutterActivity() {
                             .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName))
                         result.success(null)
                     }
+                    "canFsi" -> {
+                        val nm = getSystemService(android.app.NotificationManager::class.java)
+                        result.success(
+                            if (android.os.Build.VERSION.SDK_INT >= 34) nm.canUseFullScreenIntent() else true)
+                    }
+                    "openFsi" -> {
+                        if (android.os.Build.VERSION.SDK_INT >= 34) {
+                            open(android.content.Intent(
+                                "android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT",
+                                android.net.Uri.parse("package:" + packageName)))
+                        } else {
+                            open(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                android.net.Uri.parse("package:" + packageName)))
+                        }
+                        result.success(null)
+                    }
+                    "notifEnabled" -> result.success(
+                        androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled())
                     "openExactAlarm" -> {
                         if (android.os.Build.VERSION.SDK_INT >= 31) {
                             open(android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,

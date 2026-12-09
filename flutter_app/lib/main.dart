@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'pages/adhan.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'audio_service.dart';
@@ -56,6 +57,11 @@ class _NoorAppState extends State<NoorApp> {
       final g = _state.profile?.governorate;
       if (g != null) {
         await NoorNotifications.instance.init(_onNotificationRoute);
+        // the prayer-time alarm opens this screen from the background
+        const MethodChannel('noor/open_adhan').setMethodCallHandler((c) async {
+          final p = c.arguments as String?;
+          if (p != null && p.isNotEmpty) _onNotificationRoute('/adhan/$p');
+        });
         WidgetBridge.push(_state.profile, dark: _state.isDark);
         // Fire and forget — must not block startup.
         NoorNotifications.instance.scheduleAll(g.lat, g.lng);

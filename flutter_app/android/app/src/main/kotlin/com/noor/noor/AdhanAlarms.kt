@@ -53,6 +53,24 @@ object AdhanAlarms {
         }
     }
 
+    /** Arms the real alarm path a few seconds out, so the trigger can be
+     *  tested tonight without waiting for the next prayer. */
+    fun armIn(ctx: Context, seconds: Int) {
+        val at = System.currentTimeMillis() + seconds * 1000L
+        val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        try {
+            if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(ctx))
+                Log.i(AdhanService.TAG, "test alarm (inexact) at $at")
+            } else {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(ctx))
+                Log.i(AdhanService.TAG, "test alarm (exact) at $at")
+            }
+        } catch (e: Exception) {
+            Log.e(AdhanService.TAG, "test arm failed", e)
+        }
+    }
+
     /** Voice for a prayer index: Fajr has its own, the rest share one. */
     fun voiceFor(ctx: Context, idx: Int): String {
         val fp = ctx.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
@@ -79,7 +97,8 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                 .maxByOrNull { times[it] } ?: 0
             val voice = AdhanAlarms.voiceFor(ctx, idx)
             Log.i(AdhanService.TAG, "alarm fired, prayer index $idx voice $voice")
-            AdhanService.start(ctx, voice, "الأذان")
+            val names = listOf("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha")
+            AdhanService.start(ctx, voice, "الأذان", names.getOrElse(idx) { "Maghrib" })
             AdhanAlarms.reschedule(ctx)
         } catch (e: Exception) {
             Log.e(AdhanService.TAG, "alarm handling failed", e)

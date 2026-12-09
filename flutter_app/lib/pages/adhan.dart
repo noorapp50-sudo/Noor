@@ -1,7 +1,9 @@
+import 'dart:io';
 import 'dart:math';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../adhan_player.dart';
 import '../notifications_service.dart';
 import '../theme.dart';
 import '../ui_kit.dart';
@@ -19,12 +21,11 @@ const _ar = {
 /// Cinematic adhan screen: slow light rays, big prayer name, play/stop adhan.
 class AdhanPage extends StatefulWidget {
   final String prayer;
-  final bool autoPlay;
   /// Off in render tests, where there is no audio host to talk to.
   static bool audioEnabled = true;
   /// Render tests pin the clock; the app leaves this null and shows the time.
   final String? timeLabel;
-  const AdhanPage({super.key, required this.prayer, this.autoPlay = false, this.timeLabel});
+  const AdhanPage({super.key, required this.prayer, this.timeLabel});
   @override
   State<AdhanPage> createState() => _AdhanPageState();
 }
@@ -35,30 +36,43 @@ class _AdhanPageState extends State<AdhanPage>
       AnimationController(vsync: this, duration: const Duration(seconds: 12))
         ..repeat();
   late final AudioPlayer? _p = AdhanPage.audioEnabled ? AudioPlayer() : null;
-  bool _playing = false;
+  bool _viaService = false;
 
   @override
   void initState() {
     super.initState();
-    _p?.onPlayerComplete.listen((_) {
-      if (mounted) setState(() => _playing = false);
-    });
-    if (widget.autoPlay) _toggle();
+    // the screen opens because it is prayer time: the adhan starts by itself
+    WidgetsBinding.instance.addPostFrameCallback((_) => _start());
   }
 
-  Future<void> _toggle() async {
-    if (_playing) {
-      await _p?.stop();
-      setState(() => _playing = false);
-    } else {
-      final v = await NoorNotifications.adhanVoiceFor(widget.prayer);
-      await _p?.play(AssetSource('audio/adhan/$v.ogg'));
-      setState(() => _playing = true);
+  /// Plays the adhan once, for this screen. On Android it goes through the
+  /// foreground service, which is the only path that plays the full adhan and
+  /// can be stopped. If the alarm that opened this screen already started it,
+  /// it is left alone rather than restarted from the beginning.
+  Future<void> _start() async {
+    if (!AdhanPage.audioEnabled) return;
+    final v = await NoorNotifications.adhanVoiceFor(widget.prayer);
+    if (Platform.isAndroid) {
+      _viaService = true;
+      if (await AdhanPlayer.isPlaying()) return;
+      if (await AdhanPlayer.play(v, label: 'أذان ${_ar[widget.prayer] ?? ''}')) {
+        return;
+      }
+      _viaService = false;
     }
+    try {
+      await _p?.play(AssetSource('audio/adhan/$v.ogg'));
+    } catch (_) {}
   }
 
   @override
   void dispose() {
+    // closing the screen ends the adhan; it must not keep playing behind it
+    if (_viaService) {
+      AdhanPlayer.stop();
+    } else {
+      _p?.stop();
+    }
     _p?.dispose();
     _c.dispose();
     super.dispose();
@@ -71,10 +85,7 @@ class _AdhanPageState extends State<AdhanPage>
     final wide = size.width >= 600;
     // one scale factor for type, spacing and the button, so the same layout
     // reads properly on a phone and on a tablet
-    final k = wide ? 1.45 : (size.width / 411).clamp(0.85, 1.10);
-    // the button has to keep the same share of the screen it has on a phone,
-    // otherwise it looks like a toy on a tablet
-    final kb = wide ? k * 1.5 : k;
+    final k = wide ? 1.70 : (size.width / 411).clamp(0.85, 1.10);
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -82,23 +93,15 @@ class _AdhanPageState extends State<AdhanPage>
           Image.asset('assets/images/splash_dome.webp',
               fit: BoxFit.cover,
               alignment: Alignment(0, wide ? 0.35 : 0.12)),
-          // scrim: keeps the photo visible in the middle, dark enough for text
+          // one smooth scrim: dark enough at the top and the bottom that the
+          // words read, light enough in between that the photo still shows
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  stops: [0.0, 0.30, 0.60, 1.0],
-                  colors: [Color(0xD9060812), Color(0x7A000000), Color(0x5C000000), Color(0xE60A0703)]),
-            ),
-          ),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                  center: Alignment(0, -0.05),
-                  radius: 0.55,
-                  colors: [Color(0x59000000), Color(0x00000000)],
-                  stops: [0.0, 1.0]),
+                  stops: [0.0, 0.26, 0.60, 1.0],
+                  colors: [Color(0xE6070910), Color(0xB0000000), Color(0xBD000000), Color(0xF2070402)]),
             ),
           ),
           AnimatedBuilder(
@@ -109,89 +112,59 @@ class _AdhanPageState extends State<AdhanPage>
             child: Column(children: [
               Align(
                 alignment: Alignment.centerRight,
-                child: IconButton(
-                    icon: const Icon(Icons.close, color: Color(0xCCE8D9B8)),
-                    onPressed: () => Navigator.pop(context)),
-              ),
-              const Spacer(flex: 3),
-              // a soft band behind the text only, so the photo stays visible
-              // above and below it while the words stay readable
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.symmetric(vertical: 22 * k),
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0x00000000), Color(0xAB000000), Color(0xAB000000), Color(0x00000000)],
-                      stops: [0.0, 0.18, 0.82, 1.0]),
+                child: Padding(
+                  padding: EdgeInsets.only(right: 6 * k, top: 4 * k),
+                  child: Material(
+                    color: const Color(0x33000000),
+                    shape: const CircleBorder(),
+                    child: IconButton(
+                        iconSize: 24 * k,
+                        icon: const Icon(Icons.close, color: Color(0xE6E8D9B8)),
+                        onPressed: () => Navigator.pop(context)),
+                  ),
                 ),
-                child: Column(children: [
+              ),
+              const Spacer(flex: 6),
               Text('حان الآن موعد أذان',
                   style: TextStyle(
                       fontFamily: 'Tajawal',
-                      fontSize: 18 * k,
-                      color: const Color(0xE6E8D9B8),
-                      shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 10)])),
-              SizedBox(height: 6 * k),
+                      fontSize: 17 * k,
+                      letterSpacing: 0.6,
+                      color: const Color(0xB3E8D9B8),
+                      shadows: const [
+                        Shadow(color: Color(0xCC000000), blurRadius: 14)
+                      ])),
+              SizedBox(height: 18 * k),
               Text(name,
                   style: TextStyle(
                       fontFamily: 'Amiri',
-                      fontSize: 84 * k,
+                      fontSize: 92 * k,
+                      height: 1.1,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFFF1D9A6),
-                      shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 22), Shadow(color: Color(0x88E0A64A), blurRadius: 32)])),
-              SizedBox(height: 4 * k),
-              // the prayer clock: Arabic-Indic digits, isolated LTR so the
-              // digits and the ص/م marker never swap places
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: Text(_clockText(widget.timeLabel),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontFamily: 'Tajawal',
-                        fontSize: 30 * k,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.5,
-                        color: const Color(0xFFE8D9B8))),
-              ),
-              SizedBox(height: 10 * k),
+                      color: const Color(0xFFF3DCA8),
+                      shadows: const [
+                        Shadow(color: Color(0xCC000000), blurRadius: 26),
+                        Shadow(color: Color(0x55E0A64A), blurRadius: 48)
+                      ])),
+              SizedBox(height: 26 * k),
+              // the prayer clock. Flutter lays an Arabic-script run out
+              // right-to-left, digits included, so «٥:٢٣» comes out as «٣٢:٥».
+              // An LTR Directionality or a Unicode isolate does not fix that
+              // (checked by rendering both), so each glyph is its own run in an
+              // LTR row: the order is then structural, not a bidi decision.
+              _clockRow(_clockParts(widget.timeLabel), 46 * k),
+              const Spacer(flex: 5),
               Text('حيّ على الصلاة، حيّ على الفلاح',
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                       fontFamily: 'Amiri',
-                      fontSize: 20 * k,
-                      color: const Color(0xCCE8D9B8),
-                      shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 12)])),
-                ]),
-              ),
-              const Spacer(flex: 4),
-              GestureDetector(
-                onTap: _toggle,
-                child: Container(
-                  width: 78 * kb,
-                  height: 78 * kb,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                        begin: Alignment.topRight,
-                        end: Alignment.bottomLeft,
-                        colors: [Color(0xFFE0BC85), Color(0xFF7A5020)]),
-                    boxShadow: [
-                      BoxShadow(
-                          color: Color(0x66C19A6B), blurRadius: 28, offset: Offset(0, 6))
-                    ],
-                  ),
-                  child: Icon(
-                      _playing ? Icons.stop_rounded : Icons.play_arrow_rounded,
-                      size: 46 * kb,
-                      color: const Color(0xFF1A1208)),
-                ),
-              ),
-              SizedBox(height: 10 * k),
-              Text(_playing ? 'إيقاف الأذان' : 'تشغيل الأذان',
-                  style: TextStyle(
-                      fontFamily: 'Tajawal', fontSize: 13 * kb, color: const Color(0xAAE8D9B8))),
-              SizedBox(height: 40 * k),
+                      fontSize: 18 * k,
+                      height: 1.5,
+                      color: const Color(0xA6E8D9B8),
+                      shadows: const [
+                        Shadow(color: Color(0xFF000000), blurRadius: 16)
+                      ])),
+              SizedBox(height: 44 * k),
             ]),
           ),
         ]),
@@ -202,6 +175,37 @@ class _AdhanPageState extends State<AdhanPage>
 
 String _arNum(String s) => s.replaceAllMapped(
     RegExp(r'[0-9]'), (m) => '٠١٢٣٤٥٦٧٨٩'[int.parse(m[0]!)]);
+
+/// (hour, minute, ص/م) for the clock, whether pinned by a render test or read
+/// from the clock.
+(String, String, String) _clockParts(String? pinned) {
+  final raw = pinned ?? _clockText(null);
+  final bits = raw.trim().split(' ');
+  final hm = bits.first.split(':');
+  return (hm.first, hm.length > 1 ? hm[1] : '', bits.length > 1 ? bits[1] : '');
+}
+
+/// One Text per glyph, in an LTR row, so no run can be reordered.
+Widget _clockRow((String, String, String) parts, double size) {
+  final style = TextStyle(
+      fontFamily: 'Tajawal',
+      fontSize: size,
+      fontWeight: FontWeight.w700,
+      color: const Color(0xFFEBDCB9),
+      shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 20)]);
+  final runs = <Widget>[];
+  for (final ch in (parts.$1 + ':' + parts.$2).split('')) {
+    runs.add(Text(ch, style: style));
+  }
+  if (parts.$3.isNotEmpty) {
+    runs.add(SizedBox(width: size * 0.22));
+    runs.add(Text(parts.$3, style: style));
+  }
+  return Directionality(
+    textDirection: TextDirection.ltr,
+    child: Row(mainAxisSize: MainAxisSize.min, textDirection: TextDirection.ltr, children: runs),
+  );
+}
 
 String _clockText(String? pinned) {
   if (pinned != null) return pinned;

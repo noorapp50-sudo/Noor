@@ -21,6 +21,25 @@ class AdhanPlayer {
     }
   }
 
+  /// True while the service is still playing, so a screen that opens because
+  /// the alarm already started the adhan does not restart it from the top.
+  static Future<bool> isPlaying() async {
+    if (!Platform.isAndroid) return false;
+    try {
+      return await _ch.invokeMethod<bool>('isPlaying') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Arms the real prayer-time alarm a few minutes out, for testing.
+  static Future<void> testIn(int seconds) async {
+    if (!Platform.isAndroid) return;
+    try {
+      await _ch.invokeMethod('testIn', {'seconds': seconds});
+    } catch (_) {}
+  }
+
   static Future<void> stop() async {
     if (!Platform.isAndroid) return;
     try {

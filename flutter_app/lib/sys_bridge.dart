@@ -23,6 +23,16 @@ class NoorSys {
     } catch (_) {}
   }
 
+  static Future<bool> canFsi() async {
+    if (!isAndroid) return true;
+    try {
+      return (await _ch.invokeMethod<bool>('canFsi')) ?? true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  static Future<void> openFsi() => _call('openFsi');
   static Future<void> requestBattery() => _call('requestBattery');
   static Future<void> openAppSettings() => _call('openAppSettings');
   static Future<void> openNotifSettings() => _call('openNotifSettings');

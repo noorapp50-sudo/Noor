@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../notifications_service.dart';
 import '../state.dart';
 import '../sys_bridge.dart';
+import '../adhan_player.dart';
 import '../theme.dart';
 import '../ui_kit.dart';
 import 'adhan.dart';
@@ -38,7 +39,7 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
   Set<String> _cats = {'quran', 'hadith', 'azkar', 'sunnah'};
   bool _loaded = false;
   // permissions
-  bool _pNotif = false, _pExact = false, _pBattery = false;
+  bool _pNotif = false, _pExact = false, _pBattery = false, _pFsi = true;
 
   bool _v(String k) => _on[k] ?? true;
 
@@ -83,7 +84,8 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
     final e = await NoorNotifications.instance.exactAllowed();
     final b = await NoorSys.batteryExempt();
     if (mounted) {
-      setState(() { _pNotif = n; _pExact = e; _pBattery = b; });
+      final f = await NoorSys.canFsi();
+      setState(() { _pNotif = n; _pExact = e; _pBattery = b; _pFsi = f; });
     }
   }
 
@@ -235,7 +237,7 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
   }
 
   Widget _permissions() {
-    final allOk = _pNotif && _pExact && _pBattery;
+    final allOk = _pNotif && _pExact && _pBattery && _pFsi;
     return _panel(
       'الأذونات',
       Icons.verified_user_rounded,
@@ -247,6 +249,10 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
         }),
         _permRow('التنبيه في الوقت بالظبط', 'من غيره الأذان ممكن يتأخر دقايق', _pExact, 'اسمح', () async {
           await NoorSys.openExactAlarm();
+        }),
+        _permRow('شاشة الأذان فوق القفل', 'من غيرها الشاشة مش هتفتح لوحدها والتليفون مقفول', _pFsi, 'اسمح', () async {
+          await NoorSys.openFsi();
+          _refreshPerms();
         }),
         _permRow('عدم تقييد البطارية', 'عشان الأذان يشتغل والتطبيق مقفول', _pBattery, 'استثنِ', () async {
           await NoorSys.requestBattery();
@@ -444,7 +450,14 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
         _navRow(Icons.volume_up_outlined, 'إشعار تجريبي (وقت الصلاة)', 'بصوت الأذان لو الصوت مفعّل', () async {
           await NoorNotifications.instance.showTest(adhan: true);
         }),
-        _navRow(Icons.fullscreen_rounded, 'تجربة شاشة الأذان', 'الشاشة اللي بتفتح مع الأذان', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdhanPage(prayer: 'Maghrib', autoPlay: false)))),
+        _navRow(Icons.fullscreen_rounded, 'تجربة شاشة الأذان', 'الشاشة اللي بتفتح مع الأذان', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdhanPage(prayer: 'Maghrib')))),
+        _navRow(Icons.alarm_rounded, 'جرّب الأذان بعد دقيقتين', 'اقفل الشاشة وسيب الموبايل — ده منبه حقيقي', () async {
+          await AdhanPlayer.testIn(120);
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text('اتظبط. اقفل الشاشة واستنى دقيقتين',
+                  style: TextStyle(fontFamily: 'Tajawal'))));
+        }),
         _navRow(Icons.troubleshoot_rounded, 'ليه الأذان ماشتغلش؟', 'فحص كامل لكل الإعدادات', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdhanDiagnosticPage()))),
       ],
     );

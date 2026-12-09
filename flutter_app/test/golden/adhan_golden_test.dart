@@ -85,7 +85,7 @@ void main() {
     t.view.physicalSize = const Size(1233, 2673);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
-    await t.pumpWidget(_app(const AdhanPage(prayer: 'Maghrib', autoPlay: false, timeLabel: '٥:٢٣ م')));
+    await t.pumpWidget(_app(const AdhanPage(prayer: 'Maghrib', timeLabel: '٥:٢٣ م')));
     // the background photo decodes asynchronously; give it a real chance
     await t.pump();
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500)));
@@ -102,7 +102,7 @@ void main() {
     t.view.physicalSize = const Size(2400, 3300);
     t.view.devicePixelRatio = 2.0;
     addTearDown(t.view.reset);
-    await t.pumpWidget(_app(const AdhanPage(prayer: 'Fajr', autoPlay: false, timeLabel: '٥:٠٤ ص')));
+    await t.pumpWidget(_app(const AdhanPage(prayer: 'Fajr', timeLabel: '٥:٠٤ ص')));
     await t.pump();
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500)));
     await t.pump(const Duration(milliseconds: 400));
