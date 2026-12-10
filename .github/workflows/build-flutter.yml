@@ -54,6 +54,34 @@ jobs:
           sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8/; s/^org.gradle.workers.max=.*/org.gradle.workers.max=2/' flutter_app/android/gradle.properties
           grep jvmargs flutter_app/android/gradle.properties
 
+      # Shared TEST signing key. This is a debug keystore, not the Noor release
+      # key and not the app's release identity: it exists so every CI build signs
+      # with the same certificate and each new test APK installs over the last
+      # one instead of forcing an uninstall. It lives only in Actions secrets,
+      # is decoded into the runner's temp dir, is never committed to the repo and
+      # is never uploaded as an artifact.
+      - name: Decode shared test keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.NOOR_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "NOOR_DEBUG_KEYSTORE_BASE64 is not set; refusing to build an unsigned-by-accident APK"
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/signing" "$HOME/.gradle"
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/signing/noor-debug.keystore"
+          # Gradle exposes ~/.gradle/gradle.properties as project properties, which
+          # is how build.gradle.kts sees the android.injected.signing.* keys it
+          # already understands. Test key only; the password is the standard
+          # Android debug convention because the keystore file itself is the secret.
+          {
+            echo "android.injected.signing.store.file=$RUNNER_TEMP/signing/noor-debug.keystore"
+            echo "android.injected.signing.store.password=android"
+            echo "android.injected.signing.key.alias=noor-debug"
+            echo "android.injected.signing.key.password=android"
+          } >> "$HOME/.gradle/gradle.properties"
+          keytool -list -keystore "$RUNNER_TEMP/signing/noor-debug.keystore" -storepass android | grep -i "noor-debug"
+
       - name: Build release APK
         working-directory: flutter_app
         run: flutter build apk --release --target-platform android-arm64
@@ -64,6 +92,9 @@ jobs:
           ls -lh build/app/outputs/flutter-apk/
           echo "--- sha256 ---"
           sha256sum build/app/outputs/flutter-apk/app-release.apk
+          echo "--- signing certificate ---"
+          BT=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/*/ 2>/dev/null | tail -1)
+          "${BT}apksigner" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep -i "certificate" || echo "apksigner not found"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
