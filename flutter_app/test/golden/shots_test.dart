@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:noor_flutter/app_scope.dart';
 import 'package:noor_flutter/state.dart';
 import 'package:noor_flutter/theme.dart';
+import 'package:noor_flutter/audio_service.dart';
 
 import 'package:noor_flutter/pages/home.dart';
 import 'package:noor_flutter/pages/home_tracker.dart';
@@ -147,6 +148,7 @@ void main() {
       t.view.devicePixelRatio = 3.0;
       addTearDown(t.view.reset);
       try {
+        if (e.key.contains('now_playing')) NoorAudio.instance.seedDemo();
         Widget page = AppScope(state: state, child: e.value(state));
         if (bg != null && bg.isNotEmpty) {
           // Same stack main.dart puts under the whole app: photo, scrim, page.

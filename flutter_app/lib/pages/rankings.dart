@@ -382,7 +382,29 @@ class _RankingsPageState extends State<RankingsPage> {
         const SizedBox(height: 12),
         SizedBox(
           height: 110,
-          child: Directionality(
+          child: !days.any((d) => _dayScore(_key(d)) > 0)
+              ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Icon(Icons.insights_rounded,
+                      size: 26, color: gold.withValues(alpha: 0.45)),
+                  const SizedBox(height: 8),
+                  Text('لا يوجد تسبيح مسجل هذا الأسبوع',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                          fontFamily: 'Tajawal', fontSize: 12.5, color: subText)),
+                  const SizedBox(height: 10),
+                  Row(children: [
+                    for (final d in days.reversed)
+                      Expanded(
+                        child: Center(
+                            child: Text(names[d.weekday - 1],
+                                style: TextStyle(
+                                    fontFamily: 'Tajawal',
+                                    fontSize: 10.5,
+                                    color: subText))),
+                      ),
+                  ]),
+                ])
+              : Directionality(
             textDirection: TextDirection.rtl,
             child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
               for (final d in days.reversed)

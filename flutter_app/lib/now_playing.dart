@@ -4,7 +4,9 @@ import 'theme.dart';
 import 'audio_service.dart';
 import 'pages/reciters.dart';
 
-/// Full-screen player: ornate medallion, animated wave, big controls.
+/// Full-screen player, rebuilt: a themed cover plate, a real seek bar, and
+/// controls sized for a thumb. Every colour comes from the theme, so the same
+/// screen works in light, green and dark.
 class NowPlayingPage extends StatefulWidget {
   const NowPlayingPage({super.key});
   @override
@@ -13,13 +15,13 @@ class NowPlayingPage extends StatefulWidget {
 
 class _NowPlayingPageState extends State<NowPlayingPage>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(seconds: 4))
-        ..repeat();
+  late final AnimationController _breath = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 2600))
+    ..repeat(reverse: true);
 
   @override
   void dispose() {
-    _c.dispose();
+    _breath.dispose();
     super.dispose();
   }
 
@@ -28,221 +30,372 @@ class _NowPlayingPageState extends State<NowPlayingPage>
     return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
   }
 
+  static String _ar(int n) => '$n'.split('').map((c) {
+        const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+        final i = int.tryParse(c);
+        return i == null ? c : d[i];
+      }).join();
+
   @override
   Widget build(BuildContext context) {
-    final gold = NoorColors.accent;
+    final a = NoorAudio.instance;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: NoorColors.bgA,
-        body: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [NoorColors.bgB, NoorColors.bgA,  NoorColors.bgC],
-            ),
-          ),
-          child: SafeArea(
-            child: AnimatedBuilder(
-              animation: Listenable.merge([NoorAudio.instance, _c]),
-              builder: (context, _) {
-                final a = NoorAudio.instance;
-                final prog = a.duration.inMilliseconds > 0
-                    ? (a.position.inMilliseconds / a.duration.inMilliseconds)
-                        .clamp(0.0, 1.0)
-                    : 0.0;
-                return Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-                      child: Row(
-                        children: [
-                          IconButton(
-                              icon:  Icon(Icons.keyboard_arrow_down,
-                                  color: gold, size: 32),
-                              onPressed: () => Navigator.pop(context)),
-                           Expanded(
-                              child: Text('يتم التشغيل الآن',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                      fontFamily: 'Tajawal',
-                                      color: NoorColors.accent.withValues(alpha: 0.6),
-                                      fontSize: 14))),
-                          IconButton(
-                              icon:  Icon(Icons.people_alt_outlined,
-                                  color: gold),
-                              onPressed: () => Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                      builder: (_) => const RecitersPage()))),
-                        ],
-                      ),
-                    ),
-                    const Spacer(flex: 2),
-                    SizedBox(
-                      width: 280,
-                      height: 280,
-                      child: CustomPaint(
-                          painter: _MedallionPainter(_c.value, a.isPlaying)),
-                    ),
-                    const SizedBox(height: 28),
-                    Text(a.surahNum == null ? '' : 'سورة ${a.surahName}',
-                        style:  TextStyle(
-                            fontFamily: 'Amiri',
-                            fontSize: 34,
-                            fontWeight: FontWeight.bold,
-                            color: NoorColors.mutedFg)),
-                    const SizedBox(height: 6),
-                    Text(a.reciterName,
-                        style:  TextStyle(
-                            fontFamily: 'Tajawal',
-                            fontSize: 16,
-                            color: NoorColors.accent.withValues(alpha: 0.8))),
-                    const SizedBox(height: 24),
-                    LayoutBuilder(builder: (ctx, box) {
-                      void seek(double dx) {
-                        final w = box.maxWidth - 56;
-                        final f = 1 - ((dx - 28) / w).clamp(0.0, 1.0);
-                        a.seekFraction(f);
-                      }
-                      return GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTapDown: (d) => seek(d.localPosition.dx),
-                        onHorizontalDragUpdate: (d) => seek(d.localPosition.dx),
-                        child: SizedBox(
-                          height: 64,
-                          width: double.infinity,
-                          child: CustomPaint(
-                              painter: _WavePainter(_c.value, a.isPlaying, prog)),
-                        ),
-                      );
-                    }),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 28),
-                      child: Row(children: [
-                        Text(_t(a.position),
-                            style:  TextStyle(
-                                fontFamily: 'Tajawal', color: gold)),
-                        const Spacer(),
-                        Text(_t(a.duration),
-                            style:  TextStyle(
-                                fontFamily: 'Tajawal', color: gold)),
-                      ]),
-                    ),
-                    const Spacer(),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+        backgroundColor: NoorColors.bg,
+        body: SafeArea(
+          child: AnimatedBuilder(
+            animation: Listenable.merge([a, _breath]),
+            builder: (context, _) {
+              final prog = a.duration.inMilliseconds > 0
+                  ? (a.position.inMilliseconds / a.duration.inMilliseconds)
+                      .clamp(0.0, 1.0)
+                  : 0.0;
+              final has = a.surahNum != null;
+              final glow = a.isPlaying ? 0.10 + 0.10 * _breath.value : 0.06;
+              return LayoutBuilder(builder: (ctx, box) {
+                final art = min(min(box.maxWidth - 88, box.maxHeight * 0.40), 300.0);
+                return SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: box.maxHeight),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        IconButton(
-                            iconSize: 38,
-                            color: gold,
-                            icon: const Icon(Icons.skip_next_rounded),
-                            onPressed: a.seekPrev),
-                        const SizedBox(width: 18),
-                        GestureDetector(
-                          onTap: a.togglePlay,
-                          child: Container(
-                            width: 76,
-                            height: 76,
-                            decoration:  BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: LinearGradient(
-                                  begin: Alignment.topRight,
-                                  end: Alignment.bottomLeft,
-                                  colors: [NoorColors.accentSoft, NoorColors.border]),
-                              boxShadow: [
-                                BoxShadow(
-                                    color: NoorColors.accent.withValues(alpha: 0.4),
-                                    blurRadius: 24,
-                                    offset: Offset(0, 6))
-                              ],
-                            ),
-                            child: a.isLoading
-                                ?  Padding(
-                                    padding: EdgeInsets.all(24),
-                                    child: CircularProgressIndicator(
-                                        strokeWidth: 3, color: Colors.white))
-                                : Icon(
-                                    a.isPlaying
-                                        ? Icons.pause_rounded
-                                        : Icons.play_arrow_rounded,
-                                    size: 44,
-                                    color:  NoorColors.bgA),
+                        _header(context),
+                        SizedBox(height: max(10, box.maxHeight * 0.02)),
+                        SizedBox(
+                          width: art,
+                          height: art,
+                          child: _Cover(
+                            number: has ? _ar(a.surahNum!) : null,
+                            playing: a.isPlaying,
+                            glow: glow,
                           ),
                         ),
-                        const SizedBox(width: 18),
-                        IconButton(
-                            iconSize: 38,
-                            color: gold,
-                            icon: const Icon(Icons.skip_previous_rounded),
-                            onPressed: a.seekNext),
+                        SizedBox(height: max(18, box.maxHeight * 0.035)),
+                        Text(has ? 'سورة ${a.surahName}' : 'لم تختر سورة بعد',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                                fontFamily: 'Amiri',
+                                fontSize: 30,
+                                height: 1.35,
+                                fontWeight: FontWeight.bold,
+                                color: NoorColors.fg)),
+                        const SizedBox(height: 4),
+                        Text(has ? a.reciterName : 'اختر قارئا وسورة للبدء',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                                fontFamily: 'Tajawal',
+                                fontSize: 14.5,
+                                color: NoorColors.mutedFg)),
+                        SizedBox(height: max(14, box.maxHeight * 0.03)),
+                        _progress(context, a, prog, has),
+                        SizedBox(height: max(6, box.maxHeight * 0.015)),
+                        _controls(context, a, has),
+                        SizedBox(height: max(12, box.maxHeight * 0.025)),
+                        _chips(context, a),
+                        const SizedBox(height: 24),
                       ],
                     ),
-                    const SizedBox(height: 14),
-                    TextButton.icon(
-                      onPressed: a.toggleAutoPlay,
-                      icon: Icon(Icons.repeat_rounded,
-                          color: a.autoPlay ? gold :  NoorColors.accent.withValues(alpha: 0.33),
-                          size: 20),
-                      label: Text('تشغيل السورة التالية تلقائيا',
-                          style: TextStyle(
-                              fontFamily: 'Tajawal',
-                              fontSize: 13,
-                              color: a.autoPlay
-                                  ? gold
-                                  :  NoorColors.accent.withValues(alpha: 0.33))),
-                    ),
-                    const SizedBox(height: 18),
-                  ],
+                  ),
                 );
-              },
+              });
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _header(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 6, 10, 0),
+      child: Row(
+        children: [
+          IconButton(
+            icon: Icon(Icons.keyboard_arrow_down_rounded,
+                color: NoorColors.fg, size: 30),
+            onPressed: () => Navigator.maybePop(context),
+          ),
+          Expanded(
+            child: Text('يتم التشغيل الآن',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 12.5,
+                    letterSpacing: 2,
+                    color: NoorColors.mutedFg)),
+          ),
+          IconButton(
+            icon: Icon(Icons.format_list_bulleted_rounded,
+                color: NoorColors.fg, size: 22),
+            onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const RecitersPage())),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _progress(BuildContext context, NoorAudio a, double prog, bool has) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 26),
+      child: Column(
+        children: [
+          SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              trackHeight: 4,
+              activeTrackColor: NoorColors.accent,
+              inactiveTrackColor: NoorColors.border,
+              thumbColor: NoorColors.accent,
+              overlayColor: NoorColors.accent.withValues(alpha: 0.12),
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+              overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+              trackShape: const RoundedRectSliderTrackShape(),
+            ),
+            child: Slider(
+              value: prog,
+              onChanged: has ? a.seekFraction : null,
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Row(
+              children: [
+                Text(_t(a.position),
+                    style: TextStyle(
+                        fontFamily: 'Tajawal',
+                        fontSize: 12.5,
+                        color: NoorColors.mutedFg)),
+                const Spacer(),
+                Text(_t(a.duration),
+                    style: TextStyle(
+                        fontFamily: 'Tajawal',
+                        fontSize: 12.5,
+                        color: NoorColors.mutedFg)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _controls(BuildContext context, NoorAudio a, bool has) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        _sideBtn(Icons.skip_previous_rounded, has ? a.seekPrev : null),
+        const SizedBox(width: 26),
+        GestureDetector(
+          onTap: has ? a.togglePlay : null,
+          child: Container(
+            width: 84,
+            height: 84,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+                colors: [NoorColors.accent, NoorColors.accentDeep],
+              ),
+              boxShadow: [
+                BoxShadow(
+                    color: NoorColors.accent.withValues(alpha: 0.34),
+                    blurRadius: 26,
+                    offset: const Offset(0, 10)),
+              ],
+            ),
+            child: a.isLoading
+                ? Padding(
+                    padding: const EdgeInsets.all(26),
+                    child: CircularProgressIndicator(
+                        strokeWidth: 3, color: NoorColors.onAccent))
+                : Icon(
+                    a.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                    size: 46,
+                    color: NoorColors.onAccent,
+                  ),
+          ),
+        ),
+        const SizedBox(width: 26),
+        _sideBtn(Icons.skip_next_rounded, has ? a.seekNext : null),
+      ],
+    );
+  }
+
+  Widget _sideBtn(IconData icon, VoidCallback? onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 52,
+        height: 52,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: NoorColors.card,
+          border: Border.all(color: NoorColors.border),
+        ),
+        child: Icon(icon,
+            size: 28,
+            color: onTap == null
+                ? NoorColors.mutedFg
+                : NoorColors.fg.withValues(alpha: 0.85)),
+      ),
+    );
+  }
+
+  Widget _chips(BuildContext context, NoorAudio a) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        _chip(
+          icon: Icons.repeat_rounded,
+          label: 'التشغيل التلقائي',
+          on: a.autoPlay,
+          onTap: a.toggleAutoPlay,
+        ),
+        const SizedBox(width: 10),
+        _chip(
+          icon: Icons.queue_music_rounded,
+          label: 'القراء',
+          on: false,
+          onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const RecitersPage())),
+        ),
+      ],
+    );
+  }
+
+  Widget _chip(
+      {required IconData icon,
+      required String label,
+      required bool on,
+      required VoidCallback onTap}) {
+    final c = on ? NoorColors.accent : NoorColors.mutedFg;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(999),
+          color: on ? NoorColors.accent.withValues(alpha: 0.14) : NoorColors.card,
+          border: Border.all(
+              color: on
+                  ? NoorColors.accent.withValues(alpha: 0.45)
+                  : NoorColors.border),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 16, color: c),
+          const SizedBox(width: 6),
+          Text(label,
+              style: TextStyle(
+                  fontFamily: 'Tajawal', fontSize: 12.5, color: c)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// The cover plate: a soft gradient card, a fine star ornament, and the surah
+/// number in a medallion. It breathes while the recitation plays.
+class _Cover extends StatelessWidget {
+  const _Cover({required this.number, required this.playing, required this.glow});
+  final String? number;
+  final bool playing;
+  final double glow;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(34),
+        gradient: LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [
+            NoorColors.accentSoft.withValues(alpha: 0.30),
+            NoorColors.card,
+          ],
+        ),
+        border: Border.all(color: NoorColors.accent.withValues(alpha: 0.20)),
+        boxShadow: [
+          BoxShadow(
+              color: NoorColors.accent.withValues(alpha: glow),
+              blurRadius: 44,
+              spreadRadius: 2,
+              offset: const Offset(0, 18)),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(34),
+        child: Stack(
+          children: [
+            Positioned.fill(
+                child: CustomPaint(
+                    painter: _OrnamentPainter(playing ? 1.0 : 0.0))),
+            Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 96,
+                    height: 96,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: NoorColors.accent.withValues(alpha: 0.10),
+                      border: Border.all(
+                          color: NoorColors.accent.withValues(alpha: 0.35)),
+                    ),
+                    child: Text(number ?? '﷽',
+                        style: TextStyle(
+                            fontFamily: 'Amiri',
+                            fontSize: number == null ? 34 : 40,
+                            height: 1.2,
+                            fontWeight: FontWeight.bold,
+                            color: NoorColors.accent)),
+                  ),
+                  const SizedBox(height: 16),
+                  Text('نور',
+                      style: TextStyle(
+                          fontFamily: 'NoorTitle',
+                          fontSize: 22,
+                          color: NoorColors.mutedFg)),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _MedallionPainter extends CustomPainter {
+class _OrnamentPainter extends CustomPainter {
+  _OrnamentPainter(this.t);
   final double t;
-  final bool playing;
-  _MedallionPainter(this.t, this.playing);
+
   @override
   void paint(Canvas canvas, Size s) {
     final c = s.center(Offset.zero);
     final r = s.width / 2;
-    // glow
-    canvas.drawCircle(
-        c,
-        r,
-        Paint()
-          ..shader = RadialGradient(colors: [
-             NoorColors.accent.withValues(alpha: 0.33),
-             Color(0x00C19A6B)
-          ]).createShader(Rect.fromCircle(center: c, radius: r)));
-    // pulsing rings
-    for (var i = 0; i < 3; i++) {
-      final k = playing ? ((t + i / 3) % 1.0) : 0.0;
-      canvas.drawCircle(
-          c,
-          r * (0.62 + 0.38 * k),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.2
-            ..color = Color.fromRGBO(193, 154, 107, playing ? 0.5 * (1 - k) : 0.15));
-    }
-    // rotating star
-    canvas.save();
-    canvas.translate(c.dx, c.dy);
-    canvas.rotate(playing ? t * 2 * pi / 4 : 0);
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0
+      ..color = NoorColors.accent.withValues(alpha: 0.16);
+
+    canvas.drawCircle(c, r * 0.92, line);
+    canvas.drawCircle(c, r * 0.80,
+        line..color = NoorColors.accent.withValues(alpha: 0.15));
+
+    // sixteen point star, faint
     for (var layer = 0; layer < 2; layer++) {
       final path = Path();
-      final R = r * (layer == 0 ? 0.58 : 0.46);
+      final R = r * (layer == 0 ? 0.74 : 0.62);
       for (var i = 0; i < 16; i++) {
-        final ang = i * pi / 8 + layer * pi / 8;
-        final rad = i.isEven ? R : R * 0.74;
-        final p = Offset(cos(ang) * rad, sin(ang) * rad);
+        final ang = i * pi / 8 + layer * pi / 16;
+        final rad = i.isEven ? R : R * 0.78;
+        final p = Offset(cos(ang) * rad, sin(ang) * rad) + c;
         i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
       }
       path.close();
@@ -250,64 +403,25 @@ class _MedallionPainter extends CustomPainter {
           path,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.6
-            ..color =  NoorColors.accent);
+            ..strokeWidth = 1.1
+            ..color = NoorColors.accent.withValues(alpha: 0.19));
     }
-    canvas.restore();
-    // core disc
-    canvas.drawCircle(
-        c,
-        r * 0.30,
-        Paint()
-          ..shader =  LinearGradient(
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                  colors: [NoorColors.accentSoft, NoorColors.border])
-              .createShader(Rect.fromCircle(center: c, radius: r * 0.3)));
-    final tp = TextPainter(
-        text:  TextSpan(
-            text: 'نور',
-            style: TextStyle(
-                fontFamily: 'Amiri',
-                fontSize: 40,
-                fontWeight: FontWeight.bold,
-                color: NoorColors.bgA)),
-        textDirection: TextDirection.rtl)
-      ..layout();
-    tp.paint(canvas, c - Offset(tp.width / 2, tp.height / 2));
-  }
 
-  @override
-  bool shouldRepaint(_MedallionPainter o) => true;
-}
-
-class _WavePainter extends CustomPainter {
-  final double t;
-  final bool playing;
-  final double prog;
-  _WavePainter(this.t, this.playing, this.prog);
-  @override
-  void paint(Canvas canvas, Size s) {
-    const n = 52;
-    final w = (s.width - 56) / n;
-    for (var i = 0; i < n; i++) {
-      final x = 28 + i * w + w / 2;
-      final amp = playing
-          ? (0.25 + 0.75 * (0.5 + 0.5 * sin(t * 2 * pi * 2 + i * 0.55))) *
-              (0.4 + 0.6 * (0.5 + 0.5 * sin(i * 0.9 + t * 2 * pi)))
-          : 0.18;
-      final h = max(4.0, s.height * amp);
-      // RTL: progress fills from the right
-      final played = (n - 1 - i) / n <= prog;
-      canvas.drawRRect(
-          RRect.fromRectAndRadius(
-              Rect.fromCenter(center: Offset(x, s.height / 2), width: w * 0.55, height: h),
-              const Radius.circular(3)),
+    // tick ring
+    for (var i = 0; i < 48; i++) {
+      final ang = i * pi / 24;
+      final long = i % 4 == 0;
+      final p1 = Offset(cos(ang), sin(ang)) * (r * 0.86) + c;
+      final p2 = Offset(cos(ang), sin(ang)) * (r * (long ? 0.79 : 0.825)) + c;
+      canvas.drawLine(
+          p1,
+          p2,
           Paint()
-            ..color = played ?  NoorColors.accentSoft :  NoorColors.accent.withValues(alpha: 0.27));
+            ..strokeWidth = long ? 1.4 : 0.9
+            ..color = NoorColors.accent.withValues(alpha: long ? 0.32 : 0.17));
     }
   }
 
   @override
-  bool shouldRepaint(_WavePainter o) => true;
+  bool shouldRepaint(_OrnamentPainter o) => o.t != t;
 }

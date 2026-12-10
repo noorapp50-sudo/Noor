@@ -8,6 +8,15 @@ Color get kGold =>
     NoorTheme.current.dark ? NoorColors.accentSoft : NoorColors.accentDeep;
 Color get kGoldDeep => NoorColors.accentDeep;
 Color get kCream => NoorColors.fg;
+
+const kArabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+/// Arabic-Indic digits for counts and dates. Clock times stay Latin on purpose:
+/// a colon between Arabic-Indic digits reorders inside an RTL run.
+String arNum(Object v) => '$v'.split('').map((c) {
+      final i = int.tryParse(c);
+      return i == null ? c : kArabicDigits[i];
+    }).join();
 Color get kMuted => NoorColors.mutedFg;
 
 /// One card rule for the era/prophet carousels: every card in a row uses this
@@ -159,7 +168,7 @@ class NoorHero extends StatelessWidget {
                         const TextStyle(fontFamily: 'Amiri', fontSize: 34, fontWeight: FontWeight.bold, height: 1.15)),
                     if (subtitle.isNotEmpty)
                       Padding(
-                        padding: const EdgeInsets.only(top: 2),
+                        padding: const EdgeInsets.only(top: 6),
                         child: Text(subtitle,
                             style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: kMuted)),
                       ),

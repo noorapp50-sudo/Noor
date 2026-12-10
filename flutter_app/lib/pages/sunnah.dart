@@ -66,8 +66,8 @@ class _SunnahPageState extends State<SunnahPage> {
         bottom: false,
         child: Column(children: [
           NoorHero(
-            title: 'سنن النبي ﷺ',
-            subtitle: 'اقتداءً بهدي المصطفى ﷺ',
+            title: 'سنن النبي',
+            subtitle: 'اقتداءً بهدي المصطفى، صلى الله عليه وسلم',
             icon: Icons.menu_book_rounded,
             chips: [if (total > 0) '${_ar(total)} سنة', '${_ar(cats.length)} أبواب'],
           ),

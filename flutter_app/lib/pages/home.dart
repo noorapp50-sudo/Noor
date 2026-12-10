@@ -110,6 +110,13 @@ class _HomePageState extends State<HomePage> {
     await p.setInt(_kHijriAdjust, next);
   }
 
+  static const _arDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+  static String arNum(Object v) => '$v'.split('').map((c) {
+        final i = int.tryParse(c);
+        return i == null ? c : _arDigits[i];
+      }).join();
+
   String _fmt12(DateTime t) {
     final h12 = t.hour % 12 == 0 ? 12 : t.hour % 12;
     final period = t.hour < 12 ? 'ص' : 'م';
@@ -567,16 +574,22 @@ class _HomePageState extends State<HomePage> {
         ),
         if (isNext)
           Container(
-            margin: const EdgeInsetsDirectional.only(end: 10),
+            margin: const EdgeInsetsDirectional.only(end: 8),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(color: gold.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(99)),
             child:  Text('القادمة', style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: NoorColors.accentSoft)),
           ),
-        Text(_fmt12(t),
-            style: TextStyle(
-                fontFamily: 'NoorDisplay',
-                fontSize: 19,
-                color: isNext ? gold : fg.withValues(alpha: passed ? 0.45 : 0.9))),
+        SizedBox(
+          width: 84,
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: Text(_fmt12(t),
+                style: TextStyle(
+                    fontFamily: 'NoorDisplay',
+                    fontSize: 19,
+                    color: isNext ? gold : fg.withValues(alpha: passed ? 0.45 : 0.9))),
+          ),
+        ),
       ]),
     );
   }

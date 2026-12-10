@@ -136,7 +136,7 @@ class _AdhanDiagnosticPageState extends State<AdhanDiagnosticPage> {
         backgroundColor: noorPhotoBg(NoorColors.bgA),
         appBar: AppBar(
           backgroundColor: NoorColors.bgA,
-          foregroundColor:  NoorColors.mutedFg,
+          foregroundColor: const Color(0xFFE8D9B8),
           title: const Text('لماذا لم يعمل الأذان؟',
               style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
           actions: [
@@ -144,46 +144,46 @@ class _AdhanDiagnosticPageState extends State<AdhanDiagnosticPage> {
           ],
         ),
         body: _r == null
-            ?  Center(child: CircularProgressIndicator())
+            ? const Center(child: CircularProgressIndicator())
             : ListView(padding: const EdgeInsets.all(16), children: [
                 for (final e in _r!)
                   Container(
                     margin: const EdgeInsets.only(bottom: 10),
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: NoorColors.card,
+                      color: NoorColors.panel,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                          color: e.$2 ?  NoorColors.accent.withValues(alpha: 0.33) : const Color(0x99D9534F)),
+                          color: e.$2 ? const Color(0x55C19A6B) : const Color(0x99D9534F)),
                     ),
                     child: Row(children: [
                       Icon(e.$2 ? Icons.check_circle : Icons.error,
-                          color: e.$2 ?  NoorColors.accent :  NoorColors.border),
+                          color: e.$2 ? const Color(0xFFC19A6B) : const Color(0xFFD9534F)),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(e.$1,
-                                  style:  TextStyle(
+                                  style: const TextStyle(
                                       fontFamily: 'Tajawal',
                                       fontWeight: FontWeight.bold,
-                                      color: NoorColors.mutedFg)),
+                                      color: Color(0xFFE8D9B8))),
                               const SizedBox(height: 3),
                               Text(e.$3,
-                                  style:  TextStyle(
+                                  style: const TextStyle(
                                       fontFamily: 'Tajawal',
                                       fontSize: 12,
-                                      color: NoorColors.accent.withValues(alpha: 0.67))),
+                                      color: Color(0xAAC19A6B))),
                             ]),
                       ),
                     ]),
                   ),
                 const SizedBox(height: 8),
-                 Text(
+                const Text(
                     'لو كل شيء سليم والأذان لسه مش بيشتغل: استثنِ نور من توفير البطارية في إعدادات الجهاز، وتأكد إن وضع عدم الإزعاج مش مانع التنبيهات.',
                     style: TextStyle(
-                        fontFamily: 'Tajawal', fontSize: 12, height: 1.7, color: NoorColors.accent.withValues(alpha: 0.6))),
+                        fontFamily: 'Tajawal', fontSize: 12, height: 1.7, color: Color(0x99C19A6B))),
               ]),
       ),
     );
@@ -258,22 +258,22 @@ class _AdhanVoicePageState extends State<AdhanVoicePage> {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
         decoration: BoxDecoration(
-          gradient:  LinearGradient(
+          gradient: const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [NoorColors.panel, NoorColors.bgA]),
+              colors: [Color(0xFF2E2418), Color(0xFF1A140C)]),
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: selected ? kGold :  NoorColors.accentSoft.withValues(alpha: 0.2), width: selected ? 1.8 : 1),
-          boxShadow: selected ?  [BoxShadow(color: NoorColors.accentSoft.withValues(alpha: 0.2), blurRadius: 14)] : null,
+          border: Border.all(color: selected ? kGold : const Color(0x33E8C98F), width: selected ? 1.8 : 1),
+          boxShadow: selected ? const [BoxShadow(color: Color(0x33E8C98F), blurRadius: 14)] : null,
         ),
         child: Row(children: [
           Icon(selected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-              color: selected ? kGold :  NoorColors.accentSoft.withValues(alpha: 0.4), size: 26),
+              color: selected ? kGold : const Color(0x66E8C98F), size: 26),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(info.$1,
-                  style:  TextStyle(
+                  style: TextStyle(
                       fontFamily: 'Tajawal', fontWeight: FontWeight.w800, fontSize: 15, color: kCream)),
               if (selected)
                 Padding(
@@ -289,10 +289,10 @@ class _AdhanVoicePageState extends State<AdhanVoicePage> {
               height: 46,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient:  LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent]),
+                gradient: const LinearGradient(colors: [Color(0xFFF1D9A0), Color(0xFFC19A6B)]),
               ),
               child: Icon(playing ? Icons.stop_rounded : Icons.play_arrow_rounded,
-                  size: 28, color:  NoorColors.panel2),
+                  size: 28, color: const Color(0xFF2A1A08)),
             ),
           ),
         ]),
@@ -309,7 +309,7 @@ class _AdhanVoicePageState extends State<AdhanVoicePage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: noorPhotoBg( NoorColors.bgA),
+        backgroundColor: noorPhotoBg(const Color(0xFF14100A)),
         body: SafeArea(
           bottom: false,
           child: Column(children: [
@@ -329,10 +329,10 @@ class _AdhanVoicePageState extends State<AdhanVoicePage> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                        color:  NoorColors.card.withValues(alpha: 0.8), borderRadius: BorderRadius.circular(14)),
-                    child:  Text(
+                        color: const Color(0xCC1A140C), borderRadius: BorderRadius.circular(14)),
+                    child: const Text(
                         'التسجيلات من مكتبة Kiwifu/adhan-mp3 المنشورة بلا ترخيص موثق، للاستخدام الشخصي فقط. يتغير الصوت من تنبيه الصلاة القادم.',
-                        style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, height: 1.6, color: NoorColors.accentSoft)),
+                        style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, height: 1.6, color: Color(0xFFD9C8A4))),
                   ),
                 ],
               ),

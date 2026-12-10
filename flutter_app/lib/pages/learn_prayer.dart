@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme.dart';
+import '../ui_kit.dart';
 
 /// تعلم الصلاة — port of LearnPrayer.tsx.
 class LearnPrayerPage extends StatefulWidget {
@@ -539,10 +540,9 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                     child: Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: _prayers[i].color,
+                        color: NoorColors.card,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.12)),
+                        border: Border.all(color: NoorColors.border),
                       ),
                       child: Row(
                         children: [
@@ -550,7 +550,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                             width: 40,
                             height: 40,
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.12),
+                              color: _prayers[i].color.withValues(alpha: 0.16),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Center(
@@ -563,21 +563,21 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                                   CrossAxisAlignment.start,
                               children: [
                                 Text('صلاة ${_prayers[i].name}',
-                                    style:  TextStyle(
+                                    style: TextStyle(
                                         fontFamily: 'Tajawal',
                                         fontSize: 17,
                                         fontWeight: FontWeight.w900,
-                                        color: Colors.white)),
-                                Text('${_prayers[i].rakaas} ركعات',
-                                    style:  TextStyle(
+                                        color: textColor)),
+                                Text('${arNum(_prayers[i].rakaas)} ركعات',
+                                    style: TextStyle(
                                         fontFamily: 'Tajawal',
                                         fontSize: 12,
-                                        color: Color(0xA6FFFFFF))),
+                                        color: mutedColor)),
                               ],
                             ),
                           ),
                            Icon(Icons.chevron_left,
-                              size: 20, color: Color(0x80FFFFFF)),
+                              size: 20, color: mutedColor),
                         ],
                       ),
                     ),

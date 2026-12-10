@@ -151,14 +151,19 @@ class _HijriCalendarPageState extends State<HijriCalendarPage> {
               ]),
               const SizedBox(height: 6),
               Row(children: [
-                for (final d in dows)
+                // gild today's column so the header agrees with the highlighted
+                // day cell; Friday keeps a softer gold as the week's marker
+                for (var i = 0; i < dows.length; i++)
                   Expanded(
                       child: Center(
-                          child: Text(d,
+                          child: Text(dows[i],
                               style: TextStyle(
                                   fontFamily: 'Tajawal',
                                   fontWeight: FontWeight.bold,
-                                  color: d == 'ج' ? gold :  NoorColors.accent.withValues(alpha: 0.6))))),
+                                  color: i == (DateTime.now().weekday + 1) % 7
+                                      ? gold
+                                      : NoorColors.accent.withValues(
+                                          alpha: i == 6 ? 0.55 : 0.42))))),
               ]),
               const SizedBox(height: 6),
               GridView.count(

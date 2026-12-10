@@ -545,10 +545,15 @@ class _ReadingPlanPageState extends State<ReadingPlanPage> {
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor:  NoorColors.bgA),
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                          side: BorderSide(color: _gold.withValues(alpha: 0.55)),
+                          foregroundColor: _gold),
                       onPressed: left == 0 ? null : () => _add(n),
-                      child: Text('${_arDigits('$n')} صفحة', style: const TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
+                      child: Text('+${_arDigits('$n')} صفحة',
+                          style: const TextStyle(
+                              fontFamily: 'Tajawal',
+                              fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ),

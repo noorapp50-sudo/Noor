@@ -27,7 +27,7 @@ class _WuduPageState extends State<WuduPage> {
     ], 'assets/images/wudu/step-01-niyyah.webp',
         arabic: 'بِسْمِ اللَّهِ',
         transliteration: 'Bismillah',
-        meaning: 'بسم الله'),
+        meaning: 'أستعين باسم الله وأبدأ وضوئي'),
     _Step('غسل الكفين', 'ثلاث مرات', 'سنة', [
       'اغسل كلتا يديك حتى الرسغ ثلاث مرات',
       'أدخِل الماء بين الأصابع',
