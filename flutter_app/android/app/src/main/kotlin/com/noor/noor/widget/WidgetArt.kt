@@ -245,11 +245,10 @@ object WidgetArt {
     fun times(c: Context, w: Int, h: Int, names: Array<String>, times: Array<String>,
               ampm: Array<String>, next: Int, hijri: String, marks: BooleanArray): Bitmap {
         val k = Card(c, w, h, R.drawable.nw_bg_times)
-        // A ruled table stretched across a tablet's width turns its dotted
-        // leaders into empty lines, so the table keeps a width it can carry and
-        // is centred in the cell.
-        val inner = minOf(w - 2 * k.dp(13f), k.dp(h / k.density / k.scale * 2.2f))
-        val left = (w - inner) / 2f
+        // The table takes the card's real width. A cap made a wide short card
+        // hold a narrow table hugging the middle, with its leaders gone.
+        val inner = w - 2 * k.dp(13f)
+        val left = k.dp(13f)
         val right = left + inner
         var y = k.dp(13f)
 
@@ -262,7 +261,9 @@ object WidgetArt {
         k.line(left, y, right, INK, k.dp(1.5f))
         y += k.dp(1.5f) + k.dp(1f)
 
-        val rowH = (h - k.dp(16f) - y) / 5f
+        // 6dp of air under the last row: at the smallest card it sat on the
+        // bottom edge
+        val rowH = (h - k.dp(16f) - y - k.dp(6f)) / 5f
         val name = k.paint(k.plexB, 10f, MUTED)
         val time = k.paint(k.plexB, 10.5f, BODY)
         val per = k.paint(k.plexR, 7f, SOFT, Paint.Align.LEFT)
@@ -386,7 +387,10 @@ object WidgetArt {
         val padV = k.dp(9f)
         val gapBase = topGap + k.dp(4f) + k.dp(6f)
         val room = h - 2f * padV - inkH
-        val grow = if (gapBase > 0f && room > gapBase) room / gapBase else 1f
+        // a gap may open up, but never into a dead band that separates the
+        // count from the name it belongs to
+        val grow = (if (gapBase > 0f && room > gapBase) room / gapBase else 1f)
+            .coerceAtMost(if (tall) 2.2f else 3.2f)
         val g1 = topGap * grow
         val g2 = k.dp(4f) * grow
         val g3 = k.dp(6f) * grow
@@ -417,8 +421,10 @@ object WidgetArt {
         y += 1f + g3
         val fx = (left + right) / 2f
         val fw = foot.measureText(at)
-        k.line(left, y + hOf(foot) / 2f, fx - fw / 2f - k.dp(6f), hairC)
-        k.line(fx + fw / 2f + k.dp(6f), y + hOf(foot) / 2f, right, hairC)
+        val lEnd = fx - fw / 2f - k.dp(6f)
+        val rStart = fx + fw / 2f + k.dp(6f)
+        if (lEnd > left) k.line(left, y + hOf(foot) / 2f, lEnd, hairC)
+        if (rStart < right) k.line(rStart, y + hOf(foot) / 2f, right, hairC)
         k.text(at, fx, y - footC.fontMetrics.ascent, footC)
         return k.bmp
     }
@@ -460,9 +466,16 @@ object WidgetArt {
         // paint draws its text ENDING at the x it is given. The date sat at
         // x = left that way, so it was drawn entirely off the left edge.
         val footPaint = k.paint(k.plexB, 8.5f, MUTED, Paint.Align.LEFT)
+        val cityPaint = k.paint(k.plexB, 8.5f, MUTED)
         val foot = footPaint.fontMetrics.let { it.descent - it.ascent }
+        // the date and the city are drawn from opposite edges, so on a card
+        // that cannot hold both they printed over each other; when that
+        // happens the city takes its own line
+        val stackFoot = footPaint.measureText(hijri) + cityPaint.measureText(city) +
+            k.dp(24f) > (right - left)
+        val footH = if (stackFoot) foot * 2f + k.dp(2f) else foot
         val blockTop = y
-        val blockBottom = h - k.dp(19f) - foot
+        val blockBottom = h - k.dp(19f) - footH
         val inner = (right - left).toInt().coerceAtLeast(40)
         // The verse takes the largest size that fits the block in two lines.
         // A fixed size cannot: the same card is drawn for every font scale and
@@ -478,9 +491,13 @@ object WidgetArt {
         layout.draw(k.cv)
         k.cv.restore()
 
-        k.text(hijri, left, h - k.dp(19f) - footPaint.fontMetrics.descent, footPaint)
-        val cityPaint = k.paint(k.plexB, 8.5f, MUTED)
-        k.text(city, right, h - k.dp(19f) - cityPaint.fontMetrics.descent, cityPaint)
+        if (stackFoot) {
+            k.text(hijri, right, h - k.dp(19f) - cityPaint.fontMetrics.descent - foot - k.dp(2f), cityPaint)
+            k.text(city, right, h - k.dp(19f) - cityPaint.fontMetrics.descent, cityPaint)
+        } else {
+            k.text(hijri, left, h - k.dp(19f) - footPaint.fontMetrics.descent, footPaint)
+            k.text(city, right, h - k.dp(19f) - cityPaint.fontMetrics.descent, cityPaint)
+        }
         return k.bmp
     }
 
@@ -493,28 +510,59 @@ object WidgetArt {
         val right = w - padX
         var y = k.dp(14f)
 
-        // the two chevrons, as they sit in the layout
-        val chev = Paint().apply {
-            color = CREAM_MUTED; style = Paint.Style.STROKE
-            strokeWidth = k.dp(1.4f); isAntiAlias = true
-        }
-        val cy = y + k.dp(9f)
-        val r = k.dp(4.5f)
-        k.cv.drawLine(right - k.dp(9f) - r, cy - r, right - k.dp(9f), cy, chev)
-        k.cv.drawLine(right - k.dp(9f), cy, right - k.dp(9f) - r, cy + r, chev)
-        k.cv.drawLine(left + k.dp(9f) + r, cy - r, left + k.dp(9f), cy, chev)
-        k.cv.drawLine(left + k.dp(9f), cy, left + k.dp(9f) + r, cy + r, chev)
-
+        // The two chevrons read as controls, not decoration: a filled disc with
+        // a chevron inside, clear of the dhikr, and dropped rather than touching
+        // it when the cell is narrow.
         val dh = k.paint(k.aref, 12f, CREAM, Paint.Align.CENTER)
+        val cy = y + k.dp(9f)
+        val discR = k.dp(6.5f)
+        val dhikrW = dh.measureText(dhikr)
+        if (right - left > dhikrW + 4f * discR + k.dp(30f)) {
+            val disc = Paint().apply { color = 0x24FFFFFF; isAntiAlias = true }
+            val ring = Paint().apply {
+                color = 0x96FBF6EA.toInt(); style = Paint.Style.STROKE
+                strokeWidth = k.dp(1f); isAntiAlias = true
+            }
+            val glyph = Paint().apply {
+                color = CREAM; style = Paint.Style.STROKE
+                strokeWidth = k.dp(1.2f); isAntiAlias = true
+                strokeCap = Paint.Cap.ROUND
+            }
+            val gx = discR * 0.34f
+            val gy = discR * 0.42f
+            // right disc points left, the direction the strip advances in RTL
+            val rcx = right - discR
+            k.cv.drawCircle(rcx, cy, discR, disc)
+            k.cv.drawCircle(rcx, cy, discR, ring)
+            k.cv.drawLine(rcx + gx, cy - gy, rcx - gx, cy, glyph)
+            k.cv.drawLine(rcx - gx, cy, rcx + gx, cy + gy, glyph)
+            val lcx = left + discR
+            k.cv.drawCircle(lcx, cy, discR, disc)
+            k.cv.drawCircle(lcx, cy, discR, ring)
+            k.cv.drawLine(lcx - gx, cy - gy, lcx + gx, cy, glyph)
+            k.cv.drawLine(lcx + gx, cy, lcx - gx, cy + gy, glyph)
+        }
+
         k.text(dhikr, (left + right) / 2f, cy + dh.textSize * 0.34f, dh)
         y += maxOf(k.dp(19f), dh.fontMetrics.let { it.descent - it.ascent }) + k.dp(4f)
 
         val btn = k.dp(24f)
+        val boxTop = y + k.dp(2f)
         val boxBottom = h - k.dp(16f) - btn - k.dp(4f)
-        k.box(left, y + k.dp(2f), right, boxBottom, stroke = 0x6B1E1710, radius = 0f)
+        // a hairline that follows the card: a dark rule on a dark plate was
+        // invisible, which is how the count came to look like it had no box
+        k.box(left, boxTop, right, boxBottom, stroke = 0x59FBF6EA, radius = 0f)
 
-        val countPaint = k.paint(k.plexB, 24f, CREAM, Paint.Align.CENTER)
-        val countBaseline = (y + boxBottom) / 2f + countPaint.textSize * 0.36f
+        // the count is sized to the box it sits in instead of spilling out of it
+        var countSp = 24f
+        var countPaint = k.paint(k.plexB, countSp, CREAM, Paint.Align.CENTER)
+        val boxH = boxBottom - boxTop
+        while (countSp > 9f &&
+            countPaint.fontMetrics.let { it.descent - it.ascent } > boxH - k.dp(6f)) {
+            countSp -= 1f
+            countPaint = k.paint(k.plexB, countSp, CREAM, Paint.Align.CENTER)
+        }
+        val countBaseline = (boxTop + boxBottom) / 2f + countPaint.textSize * 0.36f
         k.text(count, (left + right) / 2f, countBaseline, countPaint)
 
         // the target label sits on its own cream plate at the top of the frame
