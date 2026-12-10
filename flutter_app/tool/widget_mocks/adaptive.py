@@ -428,7 +428,9 @@ def ayah_card(out, w_dp, h_dp, bg, crop_from, scrim, light=True):
     foot_stacked = (city.width + hij.width + mm.dp(24)) > iw
     foot_h = (hij.height + mm.dp(2) + city.height) if foot_stacked else max(hij.height, city.height)
     avail = H - mm.dp(16)
-    verse_sp = 17 if mm.cls != 'tall' else 19
+    # start big and let the fit loop shrink: on a wide card the verse has the
+    # room to carry the width instead of sitting small in the middle
+    verse_sp = 24 if mm.cls != 'tall' else 19
     body = ink('أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ', F(RUQAA, verse_sp, mm), ink_c)
     while verse_sp > 9:
         block_h = head_h + mm.dp(10) + body.height + mm.dp(10) + foot_h

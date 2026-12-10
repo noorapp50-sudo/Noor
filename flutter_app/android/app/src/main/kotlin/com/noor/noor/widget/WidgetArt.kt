@@ -480,7 +480,9 @@ object WidgetArt {
         // The verse takes the largest size that fits the block in two lines.
         // A fixed size cannot: the same card is drawn for every font scale and
         // every cell, and a verse that overflows gets clipped by the host.
-        var sizeSp = 18f
+        // start big and let the fit loop shrink, so a wide card carries its
+        // width instead of holding a small verse in the middle
+        var sizeSp = 22f
         var layout = verseLayout(k, verse, sizeSp, inner)
         while (sizeSp > 9f && (layout.lineCount > 2 || layout.height > (blockBottom - blockTop))) {
             sizeSp -= 1f
