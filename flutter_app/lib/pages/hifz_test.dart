@@ -561,10 +561,13 @@ class _HifzTestPageState extends State<HifzTestPage> {
     final cardBg = dark ? NoorColors.bgA : Colors.white;
     final border =  NoorColors.accent
         .withValues(alpha: dark ? 0.15 : 0.2);
+    // Dark themes read the title as soft gold over the deep card. On the pale
+    // themes that same token is a near-white panel tint that vanishes on white,
+    // so light themes use the ink tokens the rest of the app uses.
     final textPrimary =
-        dark ?  NoorColors.accentSoft :  NoorColors.panel2;
+        dark ?  NoorColors.accentSoft :  NoorColors.fg;
     final textSec =
-        dark ?  NoorColors.accentDeep :  NoorColors.accentDeep;
+        dark ?  NoorColors.accentDeep :  NoorColors.mutedFg;
 
     final headerTitle = _screen == 'surahs'
         ? 'اختبار الحفظ'

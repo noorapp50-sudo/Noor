@@ -45,39 +45,20 @@ class QuizCategory {
       this.id, this.arabicName, this.englishName, this.description, this.topics);
 }
 
-/// The original app gave every quiz category its own gradient. Those six hues
-/// are kept, pulled toward the active palette so the six tiles read as one
-/// family: mixing the theme accent into some of them made three tiles pale and
-/// three saturated, which looked like the wrong gradient on half the grid.
-const _catHues = <int, (Color, Color)>{
-  1: (Color(0xFF1B4332), Color(0xFF0D2B1E)), // green
-  2: (Color(0xFF1E3A6E), Color(0xFF0F2040)), // blue
-  3: (Color(0xFF4A2040), Color(0xFF2A1030)), // plum
-  4: (Color(0xFF6B3A0F), Color(0xFF3D2008)), // amber
-  5: (Color(0xFF3A1A5C), Color(0xFF1E0D30)), // violet
-  6: (Color(0xFF14424A), Color(0xFF08222A)), // teal, pulled away from the
-  // green of 1 so the two do not read as the same tile
-};
-
-({List<Color> grad, Color ink, Color watermark}) _catTile(int id, bool dark) {
-  final hue = _catHues[id] ?? (NoorColors.panel, NoorColors.bgA);
-  if (dark) {
-    return (
-      grad: [
-        Color.lerp(hue.$1, NoorColors.panel, 0.22)!,
-        Color.lerp(hue.$2, NoorColors.bgA, 0.32)!,
-      ],
-      ink: Colors.white,
-      watermark: Colors.white,
-    );
-  }
+/// One tile treatment for all six categories, built from the active palette:
+/// the original app gave each category its own hue, but six hues from another
+/// palette read as tiles from a different app. The category is carried by the
+/// icon and the label; the surface is the same accent-washed panel in every
+/// tile, and the ink is the theme's own text colour, which clears 7:1 on all
+/// three themes' tiles.
+({List<Color> grad, Color ink, Color watermark}) _catTile(bool dark) {
   return (
     grad: [
-      Color.lerp(hue.$1, Colors.white, 0.74)!,
-      Color.lerp(hue.$2, Colors.white, 0.82)!,
+      Color.lerp(NoorColors.panel, NoorColors.accent, dark ? 0.30 : 0.22)!,
+      Color.lerp(NoorColors.panel2, NoorColors.accent, dark ? 0.12 : 0.10)!,
     ],
     ink: NoorColors.fg,
-    watermark: NoorColors.fg,
+    watermark: NoorColors.accent,
   );
 }
 
@@ -362,7 +343,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
                       _screen = _Screen.topics;
                     }),
                     child: Builder(builder: (context) {
-                      final tile = _catTile(cat.id, dark);
+                      final tile = _catTile(dark);
                       return Container(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
@@ -429,7 +410,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
         );
       case _Screen.topics:
         final cat = _selectedCat!;
-        final tile = _catTile(cat.id, dark);
+        final tile = _catTile(dark);
         return Column(
           children: [
             Container(

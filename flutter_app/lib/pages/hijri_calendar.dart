@@ -162,8 +162,15 @@ class _HijriCalendarPageState extends State<HijriCalendarPage> {
                                   fontWeight: FontWeight.bold,
                                   color: i == (DateTime.now().weekday + 1) % 7
                                       ? gold
-                                      : NoorColors.accent.withValues(
-                                          alpha: i == 6 ? 0.55 : 0.42))))),
+                                      // a translucent gold vanishes on the
+                                      // pale panel: quiet ink instead, Friday
+                                      // keeping the warmer accent
+                                      : NoorTheme.current.dark
+                                          ? NoorColors.accent.withValues(
+                                              alpha: i == 6 ? 0.55 : 0.42)
+                                          : (i == 6
+                                              ? NoorColors.accent
+                                              : NoorColors.mutedFg))))),
               ]),
               const SizedBox(height: 6),
               GridView.count(
@@ -261,7 +268,11 @@ class _HijriCalendarPageState extends State<HijriCalendarPage> {
             style: TextStyle(
                 fontFamily: 'Tajawal',
                 fontSize: 9,
-                color: isToday ?  Color(0xAA1A1208) :  NoorColors.accent.withValues(alpha: 0.5))),
+                color: isToday
+                    ?  Color(0xAA1A1208)
+                    : (NoorTheme.current.dark
+                        ?  NoorColors.accent.withValues(alpha: 0.5)
+                        :  NoorColors.accentDeep))),
       ]),
     );
   }

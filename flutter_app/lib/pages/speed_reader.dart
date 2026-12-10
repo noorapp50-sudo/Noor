@@ -181,9 +181,11 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
         .withValues(alpha: dark ? 0.15 : 0.3);
     final text =
         dark ?  NoorColors.mutedFg : NoorColors.fg;
+    // The ayah count is small secondary text; at 0.8 alpha on the pale themes
+    // it fell under 4.5:1, so light themes take the muted ink at full strength.
     final textSec = dark
         ?  NoorColors.mutedFg.withValues(alpha: 0.4)
-        : NoorColors.mutedFg.withValues(alpha: 0.8);
+        : NoorColors.mutedFg;
     final btnBg =
          NoorColors.accent.withValues(alpha: dark ? 0.1 : 0.12);
     final btnBorder =  NoorColors.accent
