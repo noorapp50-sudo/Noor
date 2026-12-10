@@ -46,7 +46,8 @@ class M:
         self.w, self.h = w_dp, h_dp
         self.short = min(w_dp, h_dp)
         self.ratio = w_dp / h_dp
-        self.scale = clamp(self.short / 110.0, 0.70, 1.85)
+        # same ceiling as the widget: a tablet cell is three times the reference
+        self.scale = clamp(self.short / 110.0, 0.70, 3.40)
         if self.ratio >= 2.4:
             self.cls = 'wide'
         elif self.ratio <= 0.80:
@@ -200,7 +201,7 @@ def next_card(out, w_dp, h_dp, name, h, mnt, sec, at, bg, crop_from, scrim, ligh
 
     padx = mm.dp(22) if mm.cls == 'wide' else mm.padx()
     inner = W - 2 * padx
-    avail = H - 2 * mm.dp(14)
+    avail = H - 2 * mm.dp(9)
 
     g_lab_nm, g_nm_rule, g_rule_num, g_num_unit, g_unit_rule, g_rule_foot = (
         mm.dp(6), mm.dp(7), mm.dp(7), mm.dp(3), mm.dp(7), mm.dp(7))
@@ -225,6 +226,18 @@ def next_card(out, w_dp, h_dp, name, h, mnt, sec, at, bg, crop_from, scrim, ligh
         if stack <= avail or t < 0.55:
             break
         t = max(0.55, t * min(0.97, (avail / stack) ** 0.5))
+
+    # The stack fills the card: whatever height is left over goes into the three
+    # gaps that carry it (label to name, name to rule, rule to adhan), so a big
+    # cell gets a big block rather than a small one floating in the middle.
+    ink_h = stack - (g_lab_nm + g_nm_rule + g_rule_foot)
+    room = avail - ink_h
+    gap_base = g_lab_nm + g_nm_rule + g_rule_foot
+    grow = (room / gap_base) if (gap_base > 0 and room > gap_base) else 1.0
+    g_lab_nm = int(round(g_lab_nm * grow))
+    g_nm_rule = int(round(g_nm_rule * grow))
+    g_rule_foot = int(round(g_rule_foot * grow))
+    stack = ink_h + g_lab_nm + g_nm_rule + g_rule_foot
 
     if mm.cls == 'wide':
         colw = int(W * 0.30)

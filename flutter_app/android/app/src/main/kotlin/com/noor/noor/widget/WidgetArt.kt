@@ -61,7 +61,12 @@ object WidgetArt {
          * reference is 110dp, the short side of the 4x2 phone cell where the
          * card already read right, so that cell is unchanged.
          */
-        val scale = ((minOf(w, h) / density) / 110f).coerceIn(0.70f, 1.85f)
+        // The card's own short side sets the type, with no ceiling worth the
+        // name: a tablet cell is three times the reference, and the old 1.85 cap
+        // left its type a third of the size the cell could carry. A widget has
+        // no scrolling, so the type must grow with the cell rather than stay
+        // legible-at-small and lost-at-large.
+        val scale = ((minOf(w, h) / density) / 110f).coerceIn(0.70f, 3.40f)
 
         fun dp(v: Float) = v * scale * density
         fun sp(v: Float) = v * scale * density   // a drawn card is a picture: the user font scale must not overflow it
@@ -370,10 +375,22 @@ object WidgetArt {
         val left = padX
         val right = w - padX
         val inner = right - left
-        val cellH = k.dp(if (tall) 38f else if (compact) 30f else 33f)
+        // The stack fills the card. Every ink height is measured, so nothing can
+        // collide; the slack between the card's height and the stack goes into
+        // the gaps, which is what makes a big cell read as a big card instead of
+        // a small block floating in the middle of one.
+        val cellH = minOf(k.dp(if (tall) 38f else if (compact) 30f else 33f), h * 0.26f)
         val topGap = k.dp(if (tall) 10f else 8f)
         val cellIn = hOf(numC) + k.dp(2f) + hOf(capC)
-        val blockH = hOf(lab) + topGap + hOf(nm) + k.dp(4f) + 1f + cellH + 1f + k.dp(6f) + hOf(foot)
+        val inkH = hOf(lab) + hOf(nm) + 1f + cellH + 1f + hOf(foot)
+        val padV = k.dp(9f)
+        val gapBase = topGap + k.dp(4f) + k.dp(6f)
+        val room = h - 2f * padV - inkH
+        val grow = if (gapBase > 0f && room > gapBase) room / gapBase else 1f
+        val g1 = topGap * grow
+        val g2 = k.dp(4f) * grow
+        val g3 = k.dp(6f) * grow
+        val blockH = inkH + g1 + g2 + g3
         val top = (h - blockH) / 2f
         if (compact || tall) {
             // not the phone card: the crop can land anywhere, so the type gets
@@ -384,7 +401,7 @@ object WidgetArt {
         k.text("الصلاة القادمة", right, y - lab.fontMetrics.ascent, lab)
         y += hOf(lab) + topGap
         k.text(name, right, y - nm.fontMetrics.ascent, nm)
-        y += hOf(nm) + k.dp(4f)
+        y += hOf(nm) + g2
         k.line(left, y, right, ruleC)
         y += 1f
         val cellW = inner / 3f
@@ -397,7 +414,7 @@ object WidgetArt {
         }
         y += cellH
         k.line(left, y, right, ruleC)
-        y += 1f + k.dp(6f)
+        y += 1f + g3
         val fx = (left + right) / 2f
         val fw = foot.measureText(at)
         k.line(left, y + hOf(foot) / 2f, fx - fw / 2f - k.dp(6f), hairC)

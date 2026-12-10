@@ -154,13 +154,13 @@ void main() {
     expect(pv, findsWidgets, reason: 'the mushaf is a page view');
     final box = t.getSize(pv.first);
     final g = await t.startGesture(t.getCenter(pv.first));
-    for (var i = 1; i <= 30; i++) {
-      await g.moveBy(Offset(-box.width / 30, 0));
+    for (var i = 1; i <= 20; i++) {
+      await g.moveBy(Offset(-box.width / 20, 0));
       await t.pump(const Duration(milliseconds: 33));
       await _shot(t, '$out/${i.toString().padLeft(3, '0')}.png');
     }
     await g.up();
-    for (var i = 31; i <= 59; i++) {
+    for (var i = 21; i <= 40; i++) {
       await t.pump(const Duration(milliseconds: 33));
       await _shot(t, '$out/${i.toString().padLeft(3, '0')}.png');
     }
