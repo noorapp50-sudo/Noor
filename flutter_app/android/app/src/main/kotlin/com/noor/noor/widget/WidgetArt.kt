@@ -278,7 +278,22 @@ object WidgetArt {
         val rf = k.paint(k.plexB, 8.5f, 0xFF5C4A36.toInt(), Paint.Align.LEFT)
         val head = maxOf(cap.fontMetrics.let { it.descent - it.ascent }, rf.fontMetrics.let { it.descent - it.ascent })
         k.text("آيَةُ اليَوم", right, k.baseline(cap, y), cap)
-        k.text(ref, left, k.baseline(rf, y), rf)
+        // ref arrives as "<surah>  <ayah>". Drawn as one right-to-left run the
+        // gap between the two collapses and the number ends up on the last
+        // letter of the name, so the number and the name are measured and
+        // placed separately with a real gap between them.
+        val refParts = ref.trim().split(" ").filter { it.isNotEmpty() }
+        val refNum = if (refParts.size > 1) refParts.last() else ""
+        val refName = if (refParts.size > 1) refParts.dropLast(1).joinToString(" ") else ref
+        if (refNum.isNotEmpty()) {
+            k.text(refNum, left, k.baseline(rf, y), rf)
+            val numW = rf.measureText(refNum)
+            if (refName.isNotEmpty()) {
+                k.text(refName, left + numW + k.dp(6f), k.baseline(rf, y), rf)
+            }
+        } else {
+            k.text(refName, left, k.baseline(rf, y), rf)
+        }
         y += head
 
         // LEFT, not the default: paint() defaults to RIGHT, and a right-aligned
