@@ -186,7 +186,7 @@ class _AzkarPageState extends State<AzkarPage> {
                   ),
                 ),
                 Text(cards[i].$3, style: const TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, fontSize: 15)),
-                Text('${arNum(_doneFor(c))} / ${arNum((kHisnItems[c.id] ?? []).length)}', style: TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: context.noorMutedFg)),
+                Text('${arNum(_doneFor(c))} من ${arNum((kHisnItems[c.id] ?? []).length)}', style: TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: context.noorMutedFg)),
               ]),
             ),
           );
@@ -223,7 +223,7 @@ class _AzkarPageState extends State<AzkarPage> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(s.title, style: const TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, fontSize: 16)),
-                  Text('${s.sub}  •  ${arNum(cats.length)} باب', style: TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: context.noorMutedFg)),
+                  Text('${s.sub}  •  ${arNum(done)} من ${arNum(cats.length)} باب', style: TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: context.noorMutedFg)),
                 ]),
               ),
               if (done > 0)

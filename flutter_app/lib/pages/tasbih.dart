@@ -224,7 +224,7 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
           child: Column(children: [
             Text(t.text,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontFamily: 'AmiriQuran', fontSize: t.text.length > 24 ? 24 : 32, height: 1.7, color:  NoorColors.fg)),
+                style: TextStyle(fontFamily: 'Amiri', fontSize: t.text.length > 24 ? 24 : 30, height: 1.9, color:  NoorColors.fg)),
             const SizedBox(height: 6),
             Text('الهدف: ${arNum(t.limit)} في كل دورة',
                 style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: NoorColors.accentSoft)),
@@ -243,11 +243,11 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
               duration: const Duration(milliseconds: 110),
               curve: Curves.easeOut,
               child: SizedBox(
-                width: 290,
-                height: 290,
+                width: 340,
+                height: 340,
                 child: Stack(alignment: Alignment.center, children: [
                   Container(
-                    width: 290,
+                    width: 340,
                     height: 290,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
@@ -358,14 +358,16 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
 
   Widget _statTile(String label, String v) => Expanded(
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 14),
+          padding: const EdgeInsets.symmetric(vertical: 20),
           decoration: BoxDecoration(
             color: context.noorCard,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: _gold.withValues(alpha: 0.16)),
           ),
           child: Column(children: [
-            Text(v, style:  TextStyle(fontFamily: 'NoorDisplay', fontSize: 24, color: _gold)),
+            // Blank rather than a lone ٠: at 24pt an Arabic-Indic zero reads
+            // as a bullet, not a count.
+            Text(v == '٠' ? '–' : v, style:  TextStyle(fontFamily: 'NoorDisplay', fontSize: 24, color: _gold)),
             const SizedBox(height: 2),
             Text(label, style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: context.noorMutedFg)),
           ]),

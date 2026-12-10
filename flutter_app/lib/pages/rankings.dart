@@ -345,7 +345,8 @@ class _RankingsPageState extends State<RankingsPage> {
             painter: _ScoreRing(frac, gold),
             child: Center(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text(arNum(sc), style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 38, color: gold, height: 1.0)),
+                if (sc > 0)
+                  Text(arNum(sc), style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 38, color: gold, height: 1.0)),
                 Text('من ${arNum(8)}', style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: subText)),
               ]),
             ),
@@ -377,7 +378,11 @@ class _RankingsPageState extends State<RankingsPage> {
 
   Widget _weekChart(Color gold, Color subText, Color cardBg, Color cardBorder) {
     final now = DateTime.now();
-    final days = [for (var i = 6; i >= 0; i--) DateTime(now.year, now.month, now.day).subtract(Duration(days: i))];
+    // The Arabic week starts on Saturday and reads right to left, so the strip
+    // runs سبت .. جمعة with Saturday on the right.
+    final today = DateTime(now.year, now.month, now.day);
+    final sat = today.subtract(Duration(days: (today.weekday + 1) % 7));
+    final days = [for (var i = 0; i < 7; i++) sat.add(Duration(days: i))];
     const names = ['إث', 'ثل', 'أر', 'خم', 'جم', 'سب', 'أح'];
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
@@ -398,7 +403,7 @@ class _RankingsPageState extends State<RankingsPage> {
                           fontFamily: 'Tajawal', fontSize: 12.5, color: subText)),
                   const SizedBox(height: 10),
                   Row(children: [
-                    for (final d in days.reversed)
+                    for (final d in days)
                       Expanded(
                         child: Center(
                             child: Text(names[d.weekday - 1],
@@ -412,7 +417,7 @@ class _RankingsPageState extends State<RankingsPage> {
               : Directionality(
             textDirection: TextDirection.rtl,
             child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              for (final d in days.reversed)
+              for (final d in days)
                 Expanded(
                   child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
                     Container(
@@ -719,12 +724,14 @@ class _RankingsPageState extends State<RankingsPage> {
             child: Center(child: icon),
           ),
           const SizedBox(height: 8),
-          Text(value,
-              style: TextStyle(
-                  fontFamily: 'Tajawal',
-                  fontSize: 24,
-                  fontWeight: FontWeight.w900,
-                  color: gold)),
+          // A lone Arabic-Indic zero reads as a bullet in a big slot, so an
+          // empty count leaves the slot blank instead of printing ٠.
+          Text(value == '٠' ? '–' : value,
+                style: TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 24,
+                    fontWeight: FontWeight.w900,
+                    color: gold)),
           Text(label,
               textAlign: TextAlign.center,
               style: TextStyle(

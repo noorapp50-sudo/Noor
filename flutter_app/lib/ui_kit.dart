@@ -138,7 +138,7 @@ class NoorHero extends StatelessWidget {
                       color:  NoorColors.accent.withValues(alpha: 0.12),
                       border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.4)),
                     ),
-                    child:  Icon(Icons.arrow_forward_rounded, size: 21, color: kGold),
+                    child:  Icon(Icons.arrow_back_rounded, size: 21, color: kGold),
                   ),
                 ),
                 const Spacer(),
