@@ -610,12 +610,25 @@ class _RecitersPageState extends State<RecitersPage>
 
   Widget _buildReciters(BuildContext context) {
     final theme = Theme.of(context);
-    final filtered = (_reciters ?? [])
+    final matched = (_reciters ?? [])
         .where((r) =>
             _search.isEmpty ||
             r.name.contains(_search) ||
             r.name.toLowerCase().contains(_search.toLowerCase()))
         .toList();
+    // Starred reciters come first, and the server's own order holds inside
+    // each group, so the list does not reshuffle every time a star is tapped.
+    bool starred(_Reciter r) {
+      for (var mi = 0; mi < r.moshaf.length; mi++) {
+        if (_isFav(r.id, mi)) return true;
+      }
+      return false;
+    }
+
+    final filtered = [
+      ...matched.where(starred),
+      ...matched.where((r) => !starred(r)),
+    ];
     final favSurahsList = _favSurahs.values.toList()
       ..sort((a, b) => a.surahNum.compareTo(b.surahNum));
     final favsList = _favs.values.toList();
@@ -1222,10 +1235,13 @@ class _RecitersPageState extends State<RecitersPage>
             ? theme.colorScheme.primary.withValues(alpha: 0.05)
             : theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
+        // The card hairline the rest of the app uses. outlineVariant is not
+        // set on this theme, so it fell back to a near-black line that read as
+        // a box drawn around the unstarred reciters.
         border: Border.all(
             color: fav
                 ? theme.colorScheme.primary.withValues(alpha: 0.2)
-                : theme.colorScheme.outlineVariant),
+                : context.noorBorder),
       ),
       child: Row(
         children: [

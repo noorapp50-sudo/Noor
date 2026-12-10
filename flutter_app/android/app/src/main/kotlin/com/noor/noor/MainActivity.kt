@@ -18,6 +18,7 @@ class MainActivity : FlutterActivity() {
         engineRef = flutterEngine
         migrationTestHooks()
         mediaChannel(flutterEngine)
+        downloadChannel(flutterEngine)
         adhanChannel(flutterEngine)
         // a full-screen intent may have launched us before Dart was ready
         openChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/open_adhan")
@@ -55,6 +56,28 @@ class MainActivity : FlutterActivity() {
                         prefs.edit().putString("theme", t)
                             .putString("widgetTheme", t).apply()
                         kick()
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+
+    private fun downloadChannel(flutterEngine: FlutterEngine) {
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/download")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "start", "update" -> {
+                        val i = android.content.Intent(this, DownloadService::class.java)
+                            .putExtra("title", call.argument<String>("title"))
+                            .putExtra("sub", call.argument<String>("sub"))
+                            .putExtra("pct", (call.argument<Number>("pct") ?: -1).toInt())
+                        androidx.core.content.ContextCompat.startForegroundService(this, i)
+                        result.success(null)
+                    }
+                    "stop" -> {
+                        stopService(android.content.Intent(this, DownloadService::class.java))
                         result.success(null)
                     }
                     else -> result.notImplemented()

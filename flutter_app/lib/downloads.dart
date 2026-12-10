@@ -7,6 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'download_bridge.dart';
+
 /// One surah kept on the phone.
 class NoorDownload {
   final String key;
@@ -158,15 +160,59 @@ class NoorDownloads extends ChangeNotifier {
     return l;
   }
 
+  /// One at a time, in the order they were asked for: a phone on a slow line
+  /// would otherwise split its bandwidth across several files and finish none
+  /// of them. The returned future completes when that surah is done or has
+  /// failed, so the caller's toast still means what it says.
+  final List<_DlReq> _queue = [];
+  bool _busy = false;
+
   Future<void> download({
     required String reciterId,
     required String reciterName,
     required String serverUrl,
     required int surahNum,
     required String surahName,
-  }) async {
+  }) {
     final key = keyFor(reciterId, serverUrl, surahNum);
-    if (items.containsKey(key) || progress.containsKey(key)) return;
+    if (items.containsKey(key) || progress.containsKey(key)) {
+      return Future<void>.value();
+    }
+    if (_queue.any((r) => r.key == key)) return Future<void>.value();
+    final req =
+        _DlReq(key, reciterId, reciterName, serverUrl, surahNum, surahName);
+    _queue.add(req);
+    // The row shows its ring the moment the tap lands, even while it waits.
+    progress[key] = 0;
+    notifyListeners();
+    unawaited(_pump());
+    return req.done.future;
+  }
+
+  Future<void> _pump() async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      while (_queue.isNotEmpty) {
+        final r = _queue.removeAt(0);
+        try {
+          await _run(r);
+        } catch (_) {}
+        if (!r.done.isCompleted) r.done.complete();
+      }
+    } finally {
+      _busy = false;
+      await DownloadBridge.stop();
+    }
+  }
+
+  Future<void> _run(_DlReq r) async {
+    final key = r.key;
+    final reciterId = r.reciterId;
+    final reciterName = r.reciterName;
+    final serverUrl = r.serverUrl;
+    final surahNum = r.surahNum;
+    final surahName = r.surahName;
     final url = '$serverUrl${surahNum.toString().padLeft(3, '0')}.mp3';
     progress[key] = 0;
     errors.remove(key);
@@ -184,6 +230,9 @@ class NoorDownloads extends ChangeNotifier {
       final sink = part.openWrite();
       var received = 0;
       var lastPaint = 0;
+      // Ask Android to hold the process up for as long as this file takes, so
+      // the download survives the user switching apps.
+      await DownloadBridge.start('جارٍ تحميل التلاوات', '$surahName — $reciterName');
       await for (final chunk in resp.stream) {
         sink.add(chunk);
         received += chunk.length;
@@ -191,8 +240,11 @@ class NoorDownloads extends ChangeNotifier {
         final pct = total > 0 ? (received / total) * 100 : 0.0;
         if (pct - lastPaint >= 4) {
           lastPaint = pct.round();
-          progress[key] = total > 0 ? (received / total).clamp(0.0, 1.0) : 0.0;
+          final frac = total > 0 ? (received / total).clamp(0.0, 1.0) : 0.0;
+          progress[key] = frac;
           notifyListeners();
+          await DownloadBridge.update('جارٍ تحميل التلاوات',
+              '$surahName — $reciterName', (frac * 100).round());
         }
       }
       await sink.flush();
@@ -218,6 +270,7 @@ class NoorDownloads extends ChangeNotifier {
       } catch (_) {}
     } finally {
       progress.remove(key);
+      await DownloadBridge.stop();
       notifyListeners();
     }
   }
@@ -252,4 +305,13 @@ class NoorDownloads extends ChangeNotifier {
     loaded = true;
     notifyListeners();
   }
+}
+
+/// One queued surah, and the future its caller is waiting on.
+class _DlReq {
+  final String key, reciterId, reciterName, serverUrl, surahName;
+  final int surahNum;
+  final Completer<void> done = Completer<void>();
+  _DlReq(this.key, this.reciterId, this.reciterName, this.serverUrl,
+      this.surahNum, this.surahName);
 }

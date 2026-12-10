@@ -80,6 +80,7 @@
         <receiver android:name=".widget.NoorTickReceiver" android:exported="false" />
         <receiver android:name=".AdhanAlarmReceiver" android:exported="false" />
         <service android:name=".AdhanService" android:foregroundServiceType="mediaPlayback" android:exported="false" />
+        <service android:name=".DownloadService" android:foregroundServiceType="dataSync" android:exported="false" />
         <service android:name=".MediaNotifService" android:foregroundServiceType="mediaPlayback" android:exported="false" />
         <receiver android:name=".widget.BootReceiver" android:exported="true">
             <intent-filter>
