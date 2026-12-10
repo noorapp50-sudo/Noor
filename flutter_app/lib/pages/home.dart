@@ -189,26 +189,25 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _hijriRuns(HijriCalendar h) {
+    // Three runs, not one string: as a single string the day was stranded at
+    // the far left of the line. This combination - an explicit LTR direction
+    // with the day first - is the one that renders "1 رجب 1448 هـ" in order;
+    // checked on the rendered pixels, twice.
     const style = TextStyle(
         fontFamily: 'Tajawal',
         fontWeight: FontWeight.bold,
         fontSize: 15,
         color: Colors.white,
         shadows: [Shadow(blurRadius: 8, color: Colors.black54)]);
-    // Forced RTL: the hero card wraps its clock in an LTR Directionality, and
-    // that ancestor was laying these runs out in logical order.
     return Directionality(
-      textDirection: ui.TextDirection.rtl,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text(arNum(h.hDay), style: style),
-          const SizedBox(width: 5),
-          Text(h.longMonthName, style: style),
-          const SizedBox(width: 5),
-          Text('${arNum(h.hYear)} هـ', style: style),
-        ]),
-      ),
+      textDirection: ui.TextDirection.ltr,
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Text(arNum(h.hDay), style: style),
+        const SizedBox(width: 5),
+        Text(h.longMonthName, style: style),
+        const SizedBox(width: 5),
+        Text('${arNum(h.hYear)} هـ', style: style),
+      ]),
     );
   }
 
@@ -261,23 +260,37 @@ class _HomePageState extends State<HomePage> {
           child: Column(children: [
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               _roundArrow(Icons.chevron_right, () => setState(() => _dateOffset--)),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-                decoration: BoxDecoration(
-                  color: const Color(0x8C140E06),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.3)),
+              // Flexible + min-size column: the date pill has to stay between
+              // the two arrows. Unbounded, it sized past the card edge and the
+              // date ran off the right of the hero.
+              Flexible(
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: const Color(0x8C140E06),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                        color:
+                            NoorColors.accentSoft.withValues(alpha: 0.3)),
+                  ),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    hijriLabel,
+                    const SizedBox(height: 2),
+                    Text(gregorianLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontFamily: 'Tajawal',
+                            fontSize: 12,
+                            color: const Color(0xCCFFFFFF),
+                            shadows: const [
+                              Shadow(blurRadius: 8, color: Colors.black54)
+                            ])),
+                  ]),
                 ),
-                child: Column(children: [
-                hijriLabel,
-                const SizedBox(height: 2),
-                Text(gregorianLabel,
-                    style:  TextStyle(
-                        fontFamily: 'Tajawal',
-                        fontSize: 12,
-                        color: Color(0xCCFFFFFF),
-                        shadows: [Shadow(blurRadius: 8, color: Colors.black54)])),
-              ])),
+              ),
               _roundArrow(Icons.chevron_left, () => setState(() => _dateOffset++)),
             ]),
             Padding(
