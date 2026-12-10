@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../tasbih_types.dart';
 import '../theme.dart';
+import '../ui_kit.dart';
 
 class _BeadImgs {
   static ui.Image? wood, gold, tassel;
@@ -272,7 +273,7 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
                       border: Border.all(color: _gold.withValues(alpha: 0.5), width: 1.5),
                     ),
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Text('$cur',
+                      Text(arNum(cur),
                           style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 92, height: 1.05, color: context.noorFg)),
                       Text('من ${t.limit}',
                           style: TextStyle(fontFamily: 'Tajawal', fontSize: 15, color: context.noorMutedFg)),
@@ -435,7 +436,7 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
                         color: NoorColors.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(999),
                       ),
-                      child: Text('${_totals[t.id]}',
+                      child: Text(arNum(_totals[t.id] ?? 0),
                           style: TextStyle(
                               fontFamily: 'Tajawal',
                               fontSize: 12,

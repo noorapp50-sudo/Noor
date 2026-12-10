@@ -27,6 +27,14 @@ String _fmtTime(double mins) {
 }
 
 
+/// 1 آية, 2 آيتان, 3..10 آيات, 11+ آية
+String _ayahWord(int n) {
+  if (n == 1) return 'آية';
+  if (n == 2) return 'آيتان';
+  if (n >= 3 && n <= 10) return 'آيات';
+  return 'آية';
+}
+
 class SpeedReaderPage extends StatefulWidget {
   /// Demo/screenshot helper: open this surah directly in read phase.
   final int? initialSurah;
@@ -303,7 +311,8 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
                                         fontWeight: FontWeight.bold,
                                         color: text)),
                               ),
-                              Text('${kSurahs[num - 1].ayahs} آية',
+                              Text(
+                                  '${arNum(kSurahs[num - 1].ayahs)} ${_ayahWord(kSurahs[num - 1].ayahs)}',
                                   style: TextStyle(
                                       fontFamily: NoorFonts.sans,
                                       fontSize: 11.5,
