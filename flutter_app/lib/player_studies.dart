@@ -4,6 +4,7 @@ import 'theme.dart';
 import 'ui_kit.dart';
 import 'audio_service.dart';
 import 'quran_meta.dart';
+import 'pages/reciters.dart';
 
 /// Three player styles, each with its own typographic voice and its own layout
 /// logic. Studies only: nothing here is wired into the app yet.
@@ -29,28 +30,37 @@ class _PlayerStudyState extends State<PlayerStudy> {
   @override
   Widget build(BuildContext context) {
     final a = NoorAudio.instance;
-    final prog = a.duration.inMilliseconds > 0
-        ? (a.position.inMilliseconds / a.duration.inMilliseconds).clamp(0.0, 1.0)
-        : 0.0;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: NoorColors.bg,
         body: SafeArea(
-          child: widget.style == 1
-              ? _mushaf(a, prog)
-              : widget.style == 2
-                  ? _kufi(a, prog)
-                  : widget.style == 6
-                      ? _final(a, prog)
-                  : widget.style == 3
-                      ? _night(a, prog)
-                      : _overlay(a, prog,
-                          art: widget.style == 4
-                              ? 'assets/images/player/night_sky.png'
-                              : 'assets/images/player/arabesque_gold.png',
-                          font: widget.style == 4 ? 'Amiri' : 'Scheherazade New',
-                          size: widget.style == 4 ? 58 : 62),
+          // Live: the screen follows the player, not a frozen seed state.
+          child: AnimatedBuilder(
+            animation: a,
+            builder: (context, _) {
+              final prog = a.duration.inMilliseconds > 0
+                  ? (a.position.inMilliseconds / a.duration.inMilliseconds)
+                      .clamp(0.0, 1.0)
+                  : 0.0;
+              return widget.style == 1
+                  ? _mushaf(a, prog)
+                  : widget.style == 2
+                      ? _kufi(a, prog)
+                      : widget.style == 6
+                          ? _final(a, prog)
+                          : widget.style == 3
+                              ? _night(a, prog)
+                              : _overlay(a, prog,
+                                  art: widget.style == 4
+                                      ? 'assets/images/player/night_sky.png'
+                                      : 'assets/images/player/arabesque_gold.png',
+                                  font: widget.style == 4
+                                      ? 'Amiri'
+                                      : 'Scheherazade New',
+                                  size: widget.style == 4 ? 58 : 62);
+            },
+          ),
         ),
       ),
     );
@@ -112,10 +122,18 @@ class _PlayerStudyState extends State<PlayerStudy> {
     );
   }
 
-  Widget _seek(double prog, {double h = 4}) {
+  Widget _seek(double prog, {double h = 4, void Function(double)? onSeek}) {
     return LayoutBuilder(builder: (ctx, box) {
       final w = box.maxWidth;
-      return SizedBox(
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: onSeek == null
+            ? null
+            : (d) => onSeek((1 - d.localPosition.dx / w).clamp(0.0, 1.0)),
+        onHorizontalDragUpdate: onSeek == null
+            ? null
+            : (d) => onSeek((1 - d.localPosition.dx / w).clamp(0.0, 1.0)),
+        child: SizedBox(
         height: h,
         width: w,
         child: Stack(children: [
@@ -136,6 +154,7 @@ class _PlayerStudyState extends State<PlayerStudy> {
             ),
           ),
         ]),
+      ),
       );
     });
   }
@@ -542,7 +561,7 @@ class _PlayerStudyState extends State<PlayerStudy> {
                       fontSize: 13,
                       color: NoorColors.mutedFg)),
               const SizedBox(height: 26),
-              _seek(prog, h: 4),
+              _seek(prog, h: 4, onSeek: a.seekFraction),
               const SizedBox(height: 6),
               Row(children: [
                 Text(_t(a.position),
@@ -666,10 +685,14 @@ class _PlayerStudyState extends State<PlayerStudy> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Icon(Icons.keyboard_arrow_down_rounded,
-                      size: 28, color: ink),
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => Navigator.maybePop(ctx),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 8, 12, 12),
+                    child: Icon(Icons.keyboard_arrow_down_rounded,
+                        size: 28, color: ink),
+                  ),
                 ),
                 const Spacer(),
                 _rosette(kind, ayahs),
@@ -723,20 +746,39 @@ class _PlayerStudyState extends State<PlayerStudy> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _glass(Icons.repeat_rounded),
-                  _glass(Icons.skip_next_rounded, size: 28),
-                  Container(
-                    width: 74,
-                    height: 74,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: NoorColors.accent,
+                  _glass(Icons.repeat_rounded,
+                      onTap: a.toggleAutoPlay, active: a.autoPlay),
+                  _glass(Icons.skip_next_rounded,
+                      size: 28,
+                      onTap: (a.surahNum ?? 1) < 114 ? () => a.seekNext() : null),
+                  GestureDetector(
+                    onTap: a.surahNum != null ? a.togglePlay : null,
+                    child: Container(
+                      width: 74,
+                      height: 74,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: NoorColors.accent,
+                      ),
+                      child: a.isLoading
+                          ? Padding(
+                              padding: const EdgeInsets.all(23),
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 3, color: NoorColors.onAccent),
+                            )
+                          : Icon(
+                              a.isPlaying
+                                  ? Icons.pause_rounded
+                                  : Icons.play_arrow_rounded,
+                              size: 36,
+                              color: NoorColors.onAccent),
                     ),
-                    child: Icon(Icons.pause_rounded,
-                        size: 36, color: NoorColors.onAccent),
                   ),
-                  _glass(Icons.skip_previous_rounded, size: 28),
-                  _glass(Icons.queue_music_rounded),
+                  _glass(Icons.skip_previous_rounded,
+                      size: 28, onTap: (a.surahNum ?? 1) > 1 ? () => a.seekPrev() : null),
+                  _glass(Icons.queue_music_rounded,
+                      onTap: () => Navigator.of(ctx).push(MaterialPageRoute(
+                          builder: (_) => const RecitersPage()))),
                 ],
               ),
             ],
@@ -946,17 +988,29 @@ class _PlayerStudyState extends State<PlayerStudy> {
     ]);
   }
 
-  Widget _glass(IconData icon, {double size = 22}) {
-    final ink = NoorColors.fg;
-    return Container(
-      width: 46,
-      height: 46,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: NoorColors.card,
-        border: Border.all(color: NoorColors.border),
+  Widget _glass(IconData icon,
+      {double size = 22, VoidCallback? onTap, bool active = false}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 46,
+        height: 46,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: active
+              ? NoorColors.accent.withValues(alpha: 0.16)
+              : NoorColors.card,
+          border: Border.all(
+              color: active ? NoorColors.accent : NoorColors.border),
+        ),
+        child: Icon(icon,
+            size: size,
+            color: onTap == null
+                ? NoorColors.mutedFg.withValues(alpha: 0.45)
+                : active
+                    ? NoorColors.accent
+                    : NoorColors.fg.withValues(alpha: 0.75)),
       ),
-      child: Icon(icon, size: size, color: NoorColors.mutedFg),
     );
   }
 }
