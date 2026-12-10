@@ -1,0 +1,183 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:noor_flutter/app_scope.dart';
+import 'package:noor_flutter/audio_service.dart';
+import 'package:noor_flutter/downloads.dart';
+import 'package:noor_flutter/pages/home.dart';
+import 'package:noor_flutter/pages/home_tracker.dart';
+import 'package:noor_flutter/pages/mushaf.dart';
+import 'package:noor_flutter/pages/notif_settings.dart';
+import 'package:noor_flutter/pages/tasbih.dart';
+import 'package:noor_flutter/state.dart';
+import 'package:noor_flutter/tasbih_types.dart';
+import 'package:noor_flutter/theme.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Frame sequences for the promo video: one PNG per frame at 1080x2400,
+/// numbered, ready for ffmpeg. Every frame is the app's own widget tree at that
+/// moment, pumped through its real animation, not an edited still.
+const _afs = 'https://server8.mp3quran.net/afs/';
+
+Future<void> _loadFonts() async {
+  const map = <String, List<String>>{
+    'Tajawal': [
+      'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+      'assets/fonts/IBMPlexSansArabic-Medium.ttf',
+      'assets/fonts/IBMPlexSansArabic-Bold.ttf',
+    ],
+    'NoorDisplay': ['assets/fonts/ReemKufi.ttf'],
+    'NoorTitle': [
+      'assets/fonts/ArefRuqaa-Regular.ttf',
+      'assets/fonts/ArefRuqaa-Bold.ttf',
+    ],
+    'Amiri': ['assets/fonts/Amiri-Regular.ttf', 'assets/fonts/Amiri-Bold.ttf'],
+    'AmiriQuran': ['assets/fonts/AmiriQuran.ttf'],
+    'Lalezar': ['assets/fonts/Lalezar-Regular.ttf'],
+    'NoorModern': ['assets/fonts/ElMessiri.ttf'],
+  };
+  for (final e in map.entries) {
+    final loader = FontLoader(e.key);
+    for (final p in e.value) {
+      final f = File(p);
+      if (!f.existsSync()) continue;
+      loader.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
+    }
+    await loader.load();
+  }
+}
+
+Widget _app(Widget page) => MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: noorThemeData(),
+      builder: (ctx, child) =>
+          Directionality(textDirection: TextDirection.rtl, child: child!),
+      home: Scaffold(body: page),
+    );
+
+void _boot(WidgetTester t, Map<String, Object> prefs) {
+  // The audio plugin has no implementation under flutter_test; the pages call
+  // it on mount. Answer the channels so a missing plugin does not abort a
+  // render that never plays anything.
+  final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  for (final name in const [
+    'xyz.luan/audioplayers',
+    'xyz.luan/audioplayers.global',
+    'xyz.luan/audioplayers.global/events',
+  ]) {
+    messenger.setMockMethodCallHandler(MethodChannel(name), (c) async => null);
+  }
+  SharedPreferences.setMockInitialValues(prefs);
+  NoorTheme.current = NoorTheme.byId('beige');
+  NoorAudio.instance.autoPlay = false;
+  t.view.physicalSize = const Size(1080, 2400);
+  t.view.devicePixelRatio = 3.0;
+}
+
+AppState _state() {
+  final s = AppState()
+    ..themeId = 'beige'
+    ..loaded = true;
+  s.profile = UserProfile(
+      name: 'سيف', gender: 'male', governorate: kGovernorates[0]);
+  return s;
+}
+
+bool _precached = false;
+
+Future<void> _shot(WidgetTester t, String path) async {
+  if (!_precached) {
+    _precached = true;
+    for (final el in find.byType(Image).evaluate().toList()) {
+      final w = el.widget as Image;
+      try {
+        await precacheImage(w.image, el);
+      } catch (_) {}
+    }
+  }
+  await expectLater(find.byType(MaterialApp), matchesGoldenFile(path));
+}
+
+void main() {
+  setUpAll(() async {
+    await _loadFonts();
+    await initializeDateFormatting('ar');
+  });
+
+  // 4. tasbih ٣٢ -> ٣٣, the bead ring moving. Deterministic: the tap starts the
+  // app's own animation and each frame is 1/30 s further into it.
+  testWidgets('seq_tasbih', (t) async {
+    const out = 'goldens/seq/tasbih';
+    _boot(t, {
+      'noor_theme': 'beige',
+      'noor_tasbih_type_idx': 2,
+      'noor_tasbih_counts': '{"${kTasbihTypes[2].id}": 32}',
+    });
+    final state = _state();
+    await t.pumpWidget(_app(AppScope(state: state, child: const TasbihPage())));
+    await t.pump();
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 700)));
+    await t.pump();
+
+    await _shot(t, '$out/000.png');
+    // the counter is the big round control in the middle of the dial
+    final dial = find.text('٣٢');
+    expect(dial, findsWidgets, reason: 'the dial shows the seeded count');
+    await t.tap(dial.first, warnIfMissed: false);
+    for (var i = 1; i <= 59; i++) {
+      await t.pump(const Duration(milliseconds: 33));
+      await _shot(t, '$out/${i.toString().padLeft(3, '0')}.png');
+    }
+  });
+
+  // 2. mushaf page turn: a real swipe on the real PageView, sampled at 30fps.
+  testWidgets('seq_mushaf', (t) async {
+    const out = 'goldens/seq/mushaf';
+    _boot(t, {'noor_theme': 'beige'});
+    final state = _state();
+    await t.pumpWidget(_app(
+        AppScope(state: state, child: MushafReader(initialPage: 2, onBack: () {}))));
+    await t.pump();
+    await t.runAsync(() => Future<void>.delayed(const Duration(seconds: 2)));
+    await t.pump(const Duration(milliseconds: 400));
+
+    await _shot(t, '$out/000.png');
+    final pv = find.byType(PageView);
+    expect(pv, findsWidgets, reason: 'the mushaf is a page view');
+    final box = t.getSize(pv.first);
+    final g = await t.startGesture(t.getCenter(pv.first));
+    for (var i = 1; i <= 45; i++) {
+      await g.moveBy(Offset(-box.width / 45, 0));
+      await t.pump(const Duration(milliseconds: 33));
+      await _shot(t, '$out/${i.toString().padLeft(3, '0')}.png');
+    }
+    await g.up();
+    for (var i = 46; i <= 89; i++) {
+      await t.pump(const Duration(milliseconds: 33));
+      await _shot(t, '$out/${i.toString().padLeft(3, '0')}.png');
+    }
+  });
+
+  // 1. prayer countdown ticking in real seconds. The ticker is off in testMode,
+  // so it runs live here and each frame is one real second apart.
+  testWidgets('seq_countdown', (t) async {
+    const out = 'goldens/seq/countdown';
+    _boot(t, {'noor_theme': 'beige'});
+    HomePage.testMode = false;
+    NotifSettingsPage.testMode = true;
+    HomeTracker.testMode = true;
+    final state = _state();
+    await t.pumpWidget(_app(AppScope(state: state, child: const HomePage())));
+    await t.pump();
+    await t.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
+    for (var i = 0; i < 90; i++) {
+      await t.pump();
+      await _shot(t, '$out/${i.toString().padLeft(3, '0')}.png');
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 33)));
+    }
+    HomePage.testMode = true;
+  });
+}

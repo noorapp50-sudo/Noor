@@ -281,12 +281,13 @@ object WidgetArt {
         val labels = arrayOf("ساعة", "دقيقة", "ثانية")
 
         if (wide) {
-            // One group on the left: the three cells, their labels, both
-            // dividers, a rule, and the adhan line under it. The name keeps a
-            // column of its own on the right, so the space between them is a
-            // deliberate gap rather than a hole left over.
+            // One surface: the plate covers every line of type, the name and its
+            // label included, so the card reads as one group instead of a
+            // protected half and a bare half. The name is centred on the
+            // countdown row rather than floating above it, and the gap between
+            // the columns is a fixed 26dp, not a leftover hole.
             val padX = k.dp(22f)
-            val colW = w * 0.32f
+            val colW = w * 0.30f
             val gap = k.dp(26f)
             val grpW = w - 2 * padX - colW - gap
             val cellW = grpW / 3f
@@ -294,9 +295,11 @@ object WidgetArt {
             val ruleGap = k.dp(8f)
             val grpH = rowH + 1f + ruleGap + hOf(foot)
             val top = (h - grpH) / 2f
+            val textH = hOf(lab) + k.dp(8f) + hOf(nm)
+            val textTop = top + rowH / 2f - textH / 2f
             val pp = k.dp(10f)
-            k.box(padX - pp, top - pp, padX + grpW + pp, top + grpH + pp,
-                fill = plateC, radius = k.dp(10f))
+            k.box(padX - pp, minOf(top, textTop) - pp, w - padX + pp,
+                maxOf(top + grpH, textTop + textH) + pp, fill = plateC, radius = k.dp(10f))
             for (i in 0..2) {
                 val cx = padX + cellW * i + cellW / 2f
                 k.text(two(vals[i]), cx, top - numC.fontMetrics.ascent, numC)
@@ -305,11 +308,8 @@ object WidgetArt {
             }
             k.line(padX, top + rowH, padX + grpW, top + rowH, ruleC)
             k.text(at, padX + grpW / 2f, top + rowH + 1f + ruleGap - footC.fontMetrics.ascent, footC)
-
-            val textH = hOf(lab) + k.dp(8f) + hOf(nm)
-            val ty = (h - textH) / 2f
-            k.text("الصلاة القادمة", w - padX, ty - lab.fontMetrics.ascent, lab)
-            k.text(name, w - padX, ty + hOf(lab) + k.dp(8f) - nm.fontMetrics.ascent, nm)
+            k.text("الصلاة القادمة", w - padX, textTop - lab.fontMetrics.ascent, lab)
+            k.text(name, w - padX, textTop + hOf(lab) + k.dp(8f) - nm.fontMetrics.ascent, nm)
             return k.bmp
         }
 

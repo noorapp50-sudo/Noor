@@ -31,6 +31,7 @@ import 'package:noor_flutter/pages/hadith.dart';
 import 'package:noor_flutter/pages/sunnah.dart';
 import 'package:noor_flutter/pages/hijri_calendar.dart';
 import 'package:noor_flutter/pages/worship_tools.dart';
+import 'package:noor_flutter/pages/mushaf.dart';
 import 'package:noor_flutter/pages/reciters.dart';
 import 'package:noor_flutter/pages/speed_reader.dart';
 import 'package:noor_flutter/pages/hifz_test.dart';
@@ -120,6 +121,8 @@ final Map<String, Widget Function(AppState)> screens = {
   '31_reciters_favs': (s) => const RecitersPage(demoTab: 0),
   '32_reciters_dl': (s) => const RecitersPage(demoTab: 1),
   '33_reciters_surahs': (s) => const RecitersPage(demoPhase: 'surahs'),
+  '40_mushaf': (s) => MushafReader(initialPage: 2, onBack: () {}),
+  '50_reciters_list': (s) => const RecitersPage(demoTab: 2),
 };
 
 const _afs = 'https://server8.mp3quran.net/afs/';
@@ -128,7 +131,18 @@ const _afs = 'https://server8.mp3quran.net/afs/';
 /// the per-surah download control render with content instead of an empty state.
 void _seedReciterDemo() {
   SharedPreferences.setMockInitialValues({});
+  NoorDownloads.instance.progress[NoorDownloads.keyFor('7', _afs, 2)] = 0.42;
   NoorDownloads.instance.seed([
+    NoorDownload(
+        key: NoorDownloads.keyFor('7', _afs, 1),
+        reciterId: '7',
+        reciterName: 'مشاري راشد العفاسي',
+        serverUrl: _afs,
+        surahName: 'الفاتحة',
+        path: '/tmp/نور/1.mp3',
+        surahNum: 1,
+        bytes: 1480000,
+        addedAt: 4),
     NoorDownload(
         key: NoorDownloads.keyFor('7', _afs, 18),
         reciterId: '7',
@@ -170,6 +184,9 @@ const _demoFavSurahs = '{"18":{"surahNum":18,"surahName":"الكهف","reciterId
 
 void main() {
   final themeId = Platform.environment['SHOT_THEME'] ?? 'beige';
+  // Promo set: 1080x2400 at density 3, i.e. a 360x800dp phone screen, written
+  // to its own folder so the golden baselines keep their own size.
+  final promo = Platform.environment['SHOT_PROMO'] == '1';
   final bg = Platform.environment['SHOT_BG'];
   final only = Platform.environment['SHOT_ONLY'];
 
@@ -186,7 +203,8 @@ void main() {
       NotifSettingsPage.testMode = true;
       HomeTracker.testMode = true;
       final cnt = int.tryParse(Platform.environment['SHOT_COUNT'] ?? '');
-      final reciterDemo = e.key.startsWith('3') && e.key.contains('reciters');
+      final reciterDemo =
+          e.key.contains('reciters') || e.key.contains('now_playing');
       if (reciterDemo) _seedReciterDemo();
       SharedPreferences.setMockInitialValues({
         'noor_theme': themeId,
@@ -209,11 +227,16 @@ void main() {
       }
       state.profile = UserProfile(
           name: 'سيف', gender: 'male', governorate: kGovernorates[21]);
-      t.view.physicalSize = const Size(1233, 2673);
+      t.view.physicalSize =
+          promo ? const Size(1080, 2400) : const Size(1233, 2673);
       t.view.devicePixelRatio = 3.0;
       addTearDown(t.view.reset);
       try {
-        if (e.key.contains('now_playing')) NoorAudio.instance.seedDemo();
+        if (e.key.contains('now_playing')) {
+          NoorAudio.instance.seedDemo();
+          // the promo shot is the offline one: same surah, played from the file
+          if (reciterDemo) NoorAudio.instance.playingLocal = true;
+        }
         Widget page = AppScope(state: state, child: e.value(state));
         if (bg != null && bg.isNotEmpty) {
           // Same stack main.dart puts under the whole app: photo, scrim, page.
@@ -258,8 +281,11 @@ void main() {
           });
           await t.pump(const Duration(milliseconds: 200));
         }
-        await expectLater(find.byType(MaterialApp),
-            matchesGoldenFile('goldens/shots/${themeId}${bg == null ? '' : '_bg'}_${e.key}.png'));
+        await expectLater(
+            find.byType(MaterialApp),
+            matchesGoldenFile(promo
+                ? 'goldens/promo/${themeId}_${e.key}.png'
+                : 'goldens/shots/${themeId}${bg == null ? '' : '_bg'}_${e.key}.png'));
       } catch (err) {
         failed.add('${e.key}: $err');
       }
