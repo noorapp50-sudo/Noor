@@ -127,22 +127,34 @@ class _ZakatPageState extends State<ZakatPage> {
                   child: Row(children: [
                      Text('عيار الذهب', style: TextStyle(fontFamily: 'Tajawal', color: _cream, fontSize: 13)),
                     const SizedBox(width: 12),
-                    for (final kk in [24, 22, 21, 18])
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(end: 8),
-                        child: ChoiceChip(
-                          label: Text(_arDigits('$kk'), style: const TextStyle(fontFamily: 'Tajawal')),
-                          selected: _karat == kk,
-                          selectedColor: _gold,
-                          side:  BorderSide(color: NoorColors.accent.withValues(alpha: 0.4)),
-                          backgroundColor:  NoorColors.accent.withValues(alpha: 0.08),
-                          checkmarkColor:  NoorColors.bgA,
-                          onSelected: (_) {
-                            setState(() => _karat = kk);
-                            _save();
-                          },
-                        ),
+                    // Wrapped, not a fixed row: four chips and the label
+                    // overflowed the card on a phone width.
+                    Expanded(
+                      child: Wrap(
+                        alignment: WrapAlignment.end,
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          for (final kk in [24, 22, 21, 18])
+                            ChoiceChip(
+                              label: Text(_arDigits('$kk'),
+                                  style: const TextStyle(fontFamily: 'Tajawal')),
+                              selected: _karat == kk,
+                              selectedColor: _gold,
+                              side: BorderSide(
+                                  color: NoorColors.accent
+                                      .withValues(alpha: 0.4)),
+                              backgroundColor: NoorColors.accent
+                                  .withValues(alpha: 0.08),
+                              checkmarkColor: NoorColors.bgA,
+                              onSelected: (_) {
+                                setState(() => _karat = kk);
+                                _save();
+                              },
+                            ),
+                        ],
                       ),
+                    ),
                   ]),
                 ),
             _field('goldPrice'),
