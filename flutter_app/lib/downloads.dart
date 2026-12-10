@@ -292,6 +292,8 @@ class NoorDownloads extends ChangeNotifier {
     items.clear();
     progress.clear();
     errors.clear();
+    _queue.clear();
+    _busy = false;
     loaded = false;
     _dir = null;
   }
