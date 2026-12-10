@@ -497,6 +497,7 @@ class _MushafReaderState extends State<MushafReader> {
                 frame: _frame,
                 dark: _paper == _Paper.night,
                 fontAdj: _fontAdj,
+                chrome: _chrome,
                 selected: _sel,
                 highlight: _hl,
                 marks: _marks,
@@ -642,6 +643,9 @@ class _MushafPage extends StatelessWidget {
   final Color paper, ink, frame;
   final bool dark;
   final double fontAdj;
+  /// The bars are drawn over the page. When they are up, the page has to sit
+  /// between them instead of under them, or the first and last lines are lost.
+  final bool chrome;
   final (int, int)? selected, highlight, lastRead;
   final Set<String> marks;
   final void Function(int, int) onAyah;
@@ -653,6 +657,7 @@ class _MushafPage extends StatelessWidget {
     required this.frame,
     required this.dark,
     required this.fontAdj,
+    required this.chrome,
     required this.selected,
     required this.highlight,
     required this.marks,
@@ -717,8 +722,8 @@ class _MushafPage extends StatelessWidget {
         ln = k;
       }
     }
-    final padTop = mq.padding.top + 8;
-    final padBot = mq.padding.bottom + 8;
+    final padTop = mq.padding.top + (chrome ? 66.0 : 8.0);
+    final padBot = mq.padding.bottom + (chrome ? 80.0 : 8.0);
     return Container(
       margin: EdgeInsets.fromLTRB(8, padTop, 8, padBot),
       decoration: BoxDecoration(
@@ -731,7 +736,12 @@ class _MushafPage extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(18, 26, 18, 30),
           child: LayoutBuilder(builder: (ctx, c) {
-            final lineH = c.maxHeight / 15.4;
+            // The page number is a line of its own. It used to be added after
+            // fifteen line boxes were already spent, so the column was always
+            // a few dp taller than the paper and the last line was clipped.
+            const numH = 26.0;
+            final slots = math.max(plan.length, isFirstPages ? 8 : 15);
+            final lineH = math.max(4.0, c.maxHeight - numH) / slots;
             final w = isFirstPages ? c.maxWidth * 0.8 : c.maxWidth;
             final children = <Widget>[];
             var pageSize = lineH * (isFirstPages ? 1.5 : 0.64) * fontAdj;
@@ -757,7 +767,12 @@ class _MushafPage extends StatelessWidget {
               children: [
                 ...children.map((e) => SizedBox(width: c.maxWidth, child: Center(child: SizedBox(width: (e is SizedBox && e.child is Center) ? c.maxWidth : w, child: e)))),
                 const Spacer(),
-                Text(_ar(page), style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 16, color: ink.withValues(alpha: 0.7))),
+                SizedBox(
+                  height: numH,
+                  child: Center(
+                    child: Text(_ar(page), style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 16, color: ink.withValues(alpha: 0.7))),
+                  ),
+                ),
               ],
             );
           }),
