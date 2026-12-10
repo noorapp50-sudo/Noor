@@ -1,3 +1,4 @@
+import '../shell.dart';
 import 'home_tracker.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -1114,7 +1115,8 @@ class _NextOccasionCardState extends State<NextOccasionCard> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: GestureDetector(
-        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HijriCalendarPage())),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => const ShellChild(page: HijriCalendarPage()))),
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: noorCardDeco(),

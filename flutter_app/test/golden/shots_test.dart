@@ -95,13 +95,14 @@ final Map<String, Widget Function(AppState)> screens = {
   '06_more': (s) => const Shell(initialIndex: 5),
   // settings is a shell route in the original, so it keeps the bar
   '07_settings': (s) => ShellChild(page: SettingsPage(state: s)),
-  '08_notif_settings': (s) => NotifSettingsPage(state: s),
+  '08_notif_settings': (s) =>
+      ShellChild(page: NotifSettingsPage(state: s)),
   '09_qibla': (s) => QiblaPage(state: s, demoHeading: 120),
   '10_asma': (s) => const AsmaPage(),
   '11_hadith': (s) => const HadithPage(),
   '12_sunnah': (s) => const SunnahPage(),
-  '13_hijri': (s) => const HijriCalendarPage(),
-  '14_zakat': (s) => const ZakatPage(),
+  '13_hijri': (s) => const ShellChild(page: HijriCalendarPage()),
+  '14_zakat': (s) => const ShellChild(page: ZakatPage()),
   '15_qada': (s) => const QadaPage(),
   '16_reading_plan': (s) => const ReadingPlanPage(),
   '17_reciters': (s) => const RecitersPage(),

@@ -178,7 +178,12 @@ class _MorePageState extends State<MorePage> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => demo == 'zakat' ? const ZakatPage() : demo == 'qada' ? const QadaPage() : const ReadingPlanPage()));
+              builder: (_) => ShellChild(
+                  page: demo == 'zakat'
+                      ? const ZakatPage()
+                      : demo == 'qada'
+                          ? const QadaPage()
+                          : const ReadingPlanPage())));
         }
       });
     } else if (demo == 'notifsettings') {
@@ -198,7 +203,8 @@ class _MorePageState extends State<MorePage> {
     } else if (demo == 'hijri') {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HijriCalendarPage()));
+          Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => const ShellChild(page: HijriCalendarPage())));
         }
       });
     } else if (demo == 'sunnah') {
@@ -282,10 +288,12 @@ class _MorePageState extends State<MorePage> {
   void _openSection(String title) {
     final Widget page = switch (title) {
       'أسماء الله الحسنى' => const AsmaPage(),
-      'التقويم الهجري' => const HijriCalendarPage(),
-      'حاسبة الزكاة' => const ZakatPage(),
-      'قضاء الفوائت' => const QadaPage(),
-      'خطة القراءة والختمة' => const ReadingPlanPage(),
+      // These four are additions the original does not have, so they follow the
+      // shell's own rule: a screen reached from المزيد keeps the bar.
+      'التقويم الهجري' => const ShellChild(page: HijriCalendarPage()),
+      'حاسبة الزكاة' => const ShellChild(page: ZakatPage()),
+      'قضاء الفوائت' => const ShellChild(page: QadaPage()),
+      'خطة القراءة والختمة' => const ShellChild(page: ReadingPlanPage()),
       'سنن النبي ﷺ' => const SunnahPage(),
       'قصص الأنبياء' => const ProphetStoriesPage(),
       'التاريخ الإسلامي' => const IslamicHistoryPage(),
