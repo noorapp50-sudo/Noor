@@ -106,6 +106,13 @@ class NoorColors {
   static Color get panel => _t.panel;
   static Color get panel2 => _t.panel2;
   static Color get onAccent => _t.onAccent;
+  /// Gold-role ink: pale gold on dark themes, deep gold on light ones, so gold
+  /// text and icons stay readable on cream pages.
+  static Color get goldInk => _t.dark ? _t.accentSoft : _t.accentDeep;
+  /// Fill gradient for accent surfaces. On light themes it runs deep so white
+  /// ink on it clears the contrast floor; on dark themes it keeps the pale start.
+  static List<Color> get accentGradient =>
+      _t.dark ? [_t.accentSoft, _t.accent] : [_t.accentDeep, _t.accent];
   static const double cardOpacity = 0.92;
   static const double radius = 16.0;
 }

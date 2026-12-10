@@ -1033,7 +1033,7 @@ class _ContinueReadingCardState extends State<ContinueReadingCard> {
               height: 46,
               decoration:  BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent]),
+                gradient: LinearGradient(colors: NoorColors.accentGradient),
               ),
               child:  Icon(Icons.menu_book_rounded, color: NoorColors.onAccent),
             ),
@@ -1093,7 +1093,7 @@ class _NextOccasionCardState extends State<NextOccasionCard> {
               height: 46,
               decoration:  BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent]),
+                gradient: LinearGradient(colors: NoorColors.accentGradient),
               ),
               child:  Icon(Icons.event_rounded, color: NoorColors.onAccent),
             ),
@@ -1237,7 +1237,7 @@ class _DayContextCardState extends State<DayContextCard> {
             Container(
               width: 46,
               height: 46,
-              decoration:  BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent])),
+              decoration:  BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: NoorColors.accentGradient)),
               child: Icon(friday ? Icons.menu_book_rounded : Icons.nights_stay_rounded, color:  NoorColors.panel2),
             ),
             const SizedBox(width: 14),

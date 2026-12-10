@@ -345,7 +345,7 @@ class _MorePageState extends State<MorePage> {
           child: Row(children: [
             Container(width: 4, height: 16, decoration: BoxDecoration(color: NoorColors.primary, borderRadius: BorderRadius.circular(2))),
             const SizedBox(width: 8),
-            Text(title, style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, fontSize: 16, color: NoorColors.accentSoft)),
+            Text(title, style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, fontSize: 16, color: NoorColors.goldInk)),
           ]),
         ),
         LayoutBuilder(builder: (ctx, c) {
@@ -368,7 +368,7 @@ class _MorePageState extends State<MorePage> {
       children: [
         Text('المزيد',
             style: TextStyle(
-                fontFamily: 'NoorDisplay', fontSize: 30, height: 1.5, color: NoorColors.accentSoft)),
+                fontFamily: 'NoorDisplay', fontSize: 30, height: 1.5, color: NoorColors.goldInk)),
         const SizedBox(height: 12),
         if (profile != null)
           Container(
@@ -458,7 +458,7 @@ class _MorePageState extends State<MorePage> {
           child: Row(children: [
             Container(width: 4, height: 16, decoration: BoxDecoration(color: NoorColors.primary, borderRadius: BorderRadius.circular(2))),
             const SizedBox(width: 8),
-            Text('التطبيق', style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, fontSize: 16, color: NoorColors.accentSoft)),
+            Text('التطبيق', style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, fontSize: 16, color: NoorColors.goldInk)),
           ]),
         ),
         _MenuCard(
@@ -559,7 +559,7 @@ class _Tile extends StatelessWidget {
                       border: Border.all(color: NoorColors.accentSoft.withValues(alpha: 0.55), width: 1.2),
                       boxShadow: [BoxShadow(color: c.withValues(alpha: 0.35), blurRadius: 14)],
                     ),
-                    child: Center(child: NoorIcon(icon, size: 30, color: NoorColors.accentSoft)),
+                    child: Center(child: NoorIcon(icon, size: 30, color: NoorColors.goldInk)),
                   ),
                   const Spacer(),
                   Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, fontSize: 15.5)),
@@ -657,8 +657,8 @@ class _MenuCard extends StatelessWidget {
                 ),
                 child: Center(
                   child: icon != null
-                      ? NoorIcon(icon!, size: 24, color: NoorColors.accentSoft)
-                      : Icon(materialIcon, size: 22, color: NoorColors.accentSoft),
+                      ? NoorIcon(icon!, size: 24, color: NoorColors.goldInk)
+                      : Icon(materialIcon, size: 22, color: NoorColors.goldInk),
                 ),
               ),
               const SizedBox(width: 14),
@@ -1271,12 +1271,12 @@ class _AboutCard extends StatelessWidget {
             ),
             child: Column(children: [
                Text('تصميم وتطوير',
-                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, color: NoorColors.accentSoft)),
+                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, color: NoorColors.goldInk)),
               const SizedBox(height: 2),
               _goldText('سيف كامل',
                   const TextStyle(fontFamily: 'Amiri', fontSize: 30, fontWeight: FontWeight.w900, height: 1.25)),
                Text('مطوّر تطبيق نُور',
-                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: NoorColors.accentSoft)),
+                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: NoorColors.goldInk)),
               const SizedBox(height: 14),
               InkWell(
                 borderRadius: BorderRadius.circular(20),

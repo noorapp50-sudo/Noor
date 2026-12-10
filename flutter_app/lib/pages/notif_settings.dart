@@ -160,7 +160,7 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
           Container(
             width: 36,
             height: 36,
-            decoration:  BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent])),
+            decoration:  BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: NoorColors.accentGradient)),
             child: Icon(icon, size: 19, color: kOnGold),
           ),
           const SizedBox(width: 10),
@@ -229,7 +229,7 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(99),
-                gradient:  LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent]),
+                gradient:  LinearGradient(colors: NoorColors.accentGradient),
               ),
               child: Text(btn, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, fontWeight: FontWeight.w800, color: NoorColors.onAccent)),
             ),
@@ -328,7 +328,7 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(99),
-            gradient: on ?  LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent]) : null,
+            gradient: on ?  LinearGradient(colors: NoorColors.accentGradient) : null,
             color: on ? null :  NoorColors.accentSoft.withValues(alpha: 0.08),
             border: Border.all(color: on ? kGold :  NoorColors.accentSoft.withValues(alpha: 0.25)),
           ),
@@ -435,7 +435,7 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          gradient: on ?  LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent]) : null,
+          gradient: on ?  LinearGradient(colors: NoorColors.accentGradient) : null,
           color: on ? null :  NoorColors.accentSoft.withValues(alpha: 0.08),
           border: Border.all(color: on ? kGold :  NoorColors.accentSoft.withValues(alpha: 0.25)),
         ),
@@ -479,7 +479,7 @@ class _GoldSwitch extends StatelessWidget {
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(99),
-        gradient: on ?  LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent]) : null,
+        gradient: on ?  LinearGradient(colors: NoorColors.accentGradient) : null,
         color: on ? null : const Color(0x33FFFFFF),
       ),
       child: AnimatedAlign(

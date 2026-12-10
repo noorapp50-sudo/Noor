@@ -285,8 +285,7 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                                     decoration: BoxDecoration(
-                                        gradient:  LinearGradient(
-                                            colors: [NoorColors.accentSoft, NoorColors.border]),
+                                        gradient:  LinearGradient(colors: NoorColors.accentGradient),
                                         borderRadius: BorderRadius.circular(18)),
                                     child:  Row(mainAxisSize: MainAxisSize.min, children: [
                                       Icon(Icons.play_arrow_rounded,

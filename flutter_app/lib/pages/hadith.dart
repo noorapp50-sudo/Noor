@@ -1159,15 +1159,15 @@ class _HadithPageState extends State<HadithPage> {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
         decoration: BoxDecoration(
-          gradient: active ?  LinearGradient(colors: [NoorColors.accentSoft, NoorColors.border]) : null,
+          gradient: active ?  LinearGradient(colors: NoorColors.accentGradient) : null,
           color: active ? null :  NoorColors.accent.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(22),
           border: Border.all(color: active ? Colors.transparent :  NoorColors.accentSoft.withValues(alpha: 0.4)),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 17, color: active ?  NoorColors.bgA : kGold),
+          Icon(icon, size: 17, color: active ?  NoorColors.onAccent : kGold),
           const SizedBox(width: 6),
-          Text(label, style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.w800, fontSize: 13, color: active ?  NoorColors.bgA : kGold)),
+          Text(label, style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.w800, fontSize: 13, color: active ?  NoorColors.onAccent : kGold)),
         ]),
       ),
     );

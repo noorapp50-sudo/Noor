@@ -166,7 +166,7 @@ Widget _group(String title, String sub, IconData icon) => Padding(
           height: 34,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient:  LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent]),
+            gradient:  LinearGradient(colors: NoorColors.accentGradient),
             boxShadow:  [BoxShadow(color: NoorColors.accent.withValues(alpha: 0.33), blurRadius: 10)],
           ),
           child: Icon(icon, size: 18, color: NoorColors.onAccent),
@@ -283,8 +283,7 @@ class _Toggle extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           gradient: on
-              ?  LinearGradient(
-                  colors: [NoorColors.accentDeep, NoorColors.border])
+              ?  LinearGradient(colors: NoorColors.accentGradient)
               : null,
           color: on ? null : const Color(0x40969696),
         ),
@@ -439,8 +438,7 @@ class _NotificationsSectionState extends State<_NotificationsSection> {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              gradient:  LinearGradient(
-                  colors: [NoorColors.accentDeep, NoorColors.border]),
+              gradient:  LinearGradient(colors: NoorColors.accentGradient),
               borderRadius: BorderRadius.circular(12),
             ),
             child:  Row(mainAxisAlignment: MainAxisAlignment.center, children: [

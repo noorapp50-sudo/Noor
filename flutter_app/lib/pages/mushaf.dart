@@ -616,7 +616,7 @@ class _MushafReaderState extends State<MushafReader> {
         child: Container(
           width: 62,
           height: 62,
-          decoration:  BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent])),
+          decoration:  BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: NoorColors.accentGradient)),
           child: Icon(_playing ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 34, color: NoorColors.onAccent),
         ),
       );

@@ -220,8 +220,7 @@ class _HijriCalendarPageState extends State<HijriCalendarPage> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
-                      gradient:  LinearGradient(
-                          colors: [NoorColors.accentSoft, NoorColors.border]),
+                      gradient:  LinearGradient(colors: NoorColors.accentGradient),
                       borderRadius: BorderRadius.circular(12)),
                   child: Text(u.$3 == 0 ? 'اليوم' : '${_ad(u.$3)} يوم',
                       style:  TextStyle(
@@ -251,7 +250,7 @@ class _HijriCalendarPageState extends State<HijriCalendarPage> {
       margin: const EdgeInsets.all(2),
       decoration: BoxDecoration(
         gradient: isToday
-            ?  LinearGradient(colors: [NoorColors.accentSoft, NoorColors.border])
+            ?  LinearGradient(colors: NoorColors.accentGradient)
             : null,
         color: isToday ? null : (white ?  NoorColors.accent.withValues(alpha: 0.13) : (fast ?  NoorColors.accent.withValues(alpha: 0.05) : null)),
         borderRadius: BorderRadius.circular(12),

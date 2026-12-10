@@ -321,7 +321,7 @@ class _HomeTrackerState extends State<HomeTracker> {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: (_prayerDone[p.$1] ?? false)
-                          ?  LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent])
+                          ?  LinearGradient(colors: NoorColors.accentGradient)
                           : null,
                       border: Border.all(color: _gold.withValues(alpha: (_prayerDone[p.$1] ?? false) ? 0 : 0.35), width: 1.5),
                     ),
