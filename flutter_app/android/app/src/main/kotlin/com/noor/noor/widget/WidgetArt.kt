@@ -363,7 +363,7 @@ object WidgetArt {
                 k.text(labels[i], cx, top + hOf(numC) + k.dp(2f) - capC.fontMetrics.ascent, capC)
                 if (i > 0) k.vline(padX + cellW * i, top, top + rowH, hairC)
             }
-            k.line(padX, top + rowH, padX + grpW, top + rowH, ruleC)
+            k.line(padX, top + rowH, padX + grpW, ruleC)
             k.text(at, padX + grpW / 2f, top + rowH + 1f + ruleGap - footC.fontMetrics.ascent, footC)
             k.text("الصلاة القادمة", w - padX, textTop - lab.fontMetrics.ascent, lab)
             k.text(name, w - padX, textTop + hOf(lab) + k.dp(8f) - nm.fontMetrics.ascent, nm)
