@@ -295,6 +295,29 @@ class _NowPlayingPageState extends State<NowPlayingPage>
   }
 }
 
+
+/// Grades the plate photo into the page's own palette: warm sepia in light,
+/// teal-green in green, warm low-chroma in dark. Desaturate toward luma, then
+/// tint, so the tower and the crescent keep their shape and their gold.
+List<double> _plateGrade() {
+  final id = NoorTheme.current.id;
+  final w = id == 'beige' ? 0.72 : (id == 'green' ? 0.58 : 0.84);
+  final kr = id == 'beige' ? 1.12 : (id == 'green' ? 0.74 : 1.07);
+  final kg = id == 'beige' ? 0.97 : (id == 'green' ? 1.10 : 0.98);
+  final kb = id == 'beige' ? 0.76 : (id == 'green' ? 0.95 : 0.88);
+  final or = id == 'beige' ? 10.0 : (id == 'green' ? -2.0 : 6.0);
+  final og = id == 'beige' ? 3.0 : (id == 'green' ? 2.0 : 1.0);
+  final ob = id == 'beige' ? -8.0 : (id == 'green' ? 4.0 : -5.0);
+  const lr = 0.2126, lg = 0.7152, lb = 0.0722;
+  final inv = 1 - w;
+  return <double>[
+    kr * (w * lr + inv), kr * (w * lg), kr * (w * lb), 0, or,
+    kg * (w * lr), kg * (w * lg + inv), kg * (w * lb), 0, og,
+    kb * (w * lr), kb * (w * lg), kb * (w * lb + inv), 0, ob,
+    0, 0, 0, 1, 0,
+  ];
+}
+
 /// The cover plate: a photograph scrimmed in the page colour, with the surah
 /// name in a pill over the lower third and the number under it.
 class _Cover extends StatelessWidget {
@@ -322,8 +345,11 @@ class _Cover extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(30),
         child: Stack(fit: StackFit.expand, children: [
-          Image.asset('assets/images/bg/bg6.webp',
-              fit: BoxFit.cover, alignment: Alignment.topCenter),
+          ColorFiltered(
+            colorFilter: ColorFilter.matrix(_plateGrade()),
+            child: Image.asset('assets/images/bg/bg6.webp',
+                fit: BoxFit.cover, alignment: Alignment.topCenter),
+          ),
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
