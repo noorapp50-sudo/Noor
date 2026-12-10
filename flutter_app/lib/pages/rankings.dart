@@ -175,7 +175,9 @@ class _RankingsPageState extends State<RankingsPage> {
     final gold = isDark ?  NoorColors.accentSoft :  NoorColors.accentDeep;
     final subText =
         isDark ? NoorColors.accentSoft.withValues(alpha: 0.55) : NoorColors.accentDeep;
-    final cardBg = NoorColors.primary.withValues(alpha: isDark ? 0.06 : 0.08);
+    // Solid cards: at 6-8% the wallpaper read straight through the stat tiles
+    // and the numerals fought the photo behind them.
+    final cardBg = context.noorCard.withValues(alpha: NoorColors.cardOpacity);
     final cardBorder =
         NoorColors.primary.withValues(alpha: isDark ? 0.2 : 0.3);
     final profile = AppScope.of(context).profile;
@@ -334,6 +336,7 @@ class _RankingsPageState extends State<RankingsPage> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
+        color: cardBg,
         gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [gold.withValues(alpha: 0.2), gold.withValues(alpha: 0.05)]),
         border: Border.all(color: gold.withValues(alpha: 0.35)),
       ),

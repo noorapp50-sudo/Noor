@@ -746,7 +746,7 @@ class _PlayerStudyState extends State<PlayerStudy> {
                             fontSize: 27,
                             height: 1.5,
                             color: NoorColors.fg.withValues(alpha: 0.78))),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 36),
                   ],
                 ),
               ),
