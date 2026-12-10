@@ -122,24 +122,37 @@ def frame(bg, m, scrim, crop_from, ink_c, radius_dp=9):
 
 
 def soft_scrim(canvas, box, light, mm, peak=None):
-    """A soft scrim behind the type zone: full where the type sits, faded out
-    over the margin around it, so the photo still reads as the card."""
-    pad = max(2, mm.dp(14))
-    l, t = int(box[0]) - pad, int(box[1]) - pad
-    r, b = int(box[2]) + pad, int(box[3]) + pad
-    w, h = max(2, r - l), max(2, b - t)
+    """The scrim behind the type, with no boundary anywhere.
+
+    The alpha is the product of two one-dimensional cosine windows, one across
+    the card and one down it. Each window reaches exactly zero on the card's own
+    edge and rises to full over a fraction of the card's own width or height,
+    so the falloff is long in proportion to the card and there is no edge to
+    see at any size: no rectangle, no inset, no tone step. The type zone only
+    supplies the peak; the geometry comes from the card.
+    """
+    import numpy as np
+
+    W, H = canvas.size
+    fx = max(1.0, W * 0.18)
+    fy = max(1.0, H * 0.30)
     col = (18, 14, 10) if light else (251, 246, 234)
     pk = peak if peak is not None else (0xA8 if light else 0xB4)
-    ins = int(pad * 0.35)
-    mask = Image.new('L', (w, h), 0)
-    ImageDraw.Draw(mask).rounded_rectangle(
-        [ins, ins, w - ins, h - ins], radius=mm.dp(12), fill=pk)
-    mask = mask.filter(ImageFilter.GaussianBlur(pad * 0.62))
-    layer = Image.new('RGBA', (w, h), col + (255,))
-    layer.putalpha(mask)
-    out = Image.new('RGBA', canvas.size, (0, 0, 0, 0))
-    out.paste(layer, (l, t), layer)
-    return Image.alpha_composite(canvas, out)
+
+    def window(n, fade):
+        d = np.clip(np.minimum(np.arange(n), n - 1 - np.arange(n)) / fade, 0.0, 1.0)
+        return 0.5 - 0.5 * np.cos(np.pi * d)
+
+    wx = window(W, fx)
+    wy = window(H, fy)
+    a = np.round(pk * np.outer(wy, wx)).astype(np.uint8)
+    a[0, :] = 0
+    a[-1, :] = 0
+    a[:, 0] = 0
+    a[:, -1] = 0
+    layer = Image.new('RGBA', (W, H), col + (255,))
+    layer.putalpha(Image.fromarray(a, 'L'))
+    return Image.alpha_composite(canvas, layer)
 
 
 def plate(canvas, box, light, radius):
@@ -463,12 +476,13 @@ for _w, _h, _t in [(155, 155, '2x2')] + SIZES:
 
 
 # ------------------------------------------------- every size, both classes
-CELL = {'phone': 73, 'tablet': 96}     # dp per launcher cell, Android 12+
-GAP = 8
+# Android's own sizing rule for a launcher cell: 73dp per cell on a phone,
+# 96dp on a tablet, minus the 16dp the launcher keeps for itself.
+CELL = {'phone': 73, 'tablet': 96}
 
 
 def cells_dp(n, cell):
-    return n * cell + (n - 1) * GAP
+    return n * cell - 16
 
 
 def labelled(path, w_dp, h_dp, caption):

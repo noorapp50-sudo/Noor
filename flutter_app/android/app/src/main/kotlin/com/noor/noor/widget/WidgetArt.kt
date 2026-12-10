@@ -128,36 +128,48 @@ object WidgetArt {
         }
 
         /**
-         * A soft scrim behind the type zone, not a surface over the photo.
-         *
-         * A plate covering the block hid the picture, which is the card. This
-         * deepens only the pixels the ink sits on and fades to nothing by the
-         * edges of the zone, so the photo still reads across the cell. It is
-         * laid out from the text block, so it follows the type at every size.
-         * Two linear gradients multiplied together: one fades top and bottom,
-         * the other left and right.
+         * The scrim behind the type: a deepening of the photo, never a surface
+         * over it. It has no boundary anywhere, so the picture still reads as
+         * the card and the card never looks like it has a panel on it.
          */
         fun scrim(l: Float, t: Float, r: Float, b: Float, pale: Boolean) {
-            val pad = dp(14f)
-            val x0 = l - pad
-            val y0 = t - pad
-            val x1 = r + pad
-            val y1 = b + pad
+            // No boundary anywhere. The alpha is the product of two one
+            // dimensional cosine windows, one across the card and one down it.
+            // Each is exactly zero on the card's own edge and climbs to full
+            // over a fraction of the card's own width and height, so the
+            // falloff scales with the cell instead of sitting at a fixed
+            // inset. Nothing the eye can find: no rectangle, no tone step, at
+            // any size. The type zone only sets the peak.
+            val cw = cv.width.toFloat()
+            val ch = cv.height.toFloat()
             val base = if (pale) 0x120E0A else 0xFBF6EA
             val peak = if (pale) 0xA8 else 0xB4
-            val full = (peak shl 24) or base
-            val clear = base
+            val n = 25
+            fun ramp(scale: Float, withPeak: Boolean): Pair<IntArray, FloatArray> {
+                val cols = IntArray(n)
+                val pos = FloatArray(n)
+                for (i in 0 until n) {
+                    val d = i.toFloat() / (n - 1)
+                    val w = 0.5 - 0.5 * Math.cos(Math.PI * d)
+                    val a = (if (withPeak) peak * w else 255f * w).toInt().coerceIn(0, 255)
+                    cols[i] = (a shl 24) or (if (withPeak) base else 0)
+                    pos[i] = d * scale + (1f - scale) * 0.5f
+                }
+                return cols to pos
+            }
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
-            val layer = cv.saveLayer(x0, y0, x1, y1, null)
-            p.shader = LinearGradient(0f, y0, 0f, y1,
-                intArrayOf(clear, full, full, clear), floatArrayOf(0f, 0.34f, 0.66f, 1f),
-                Shader.TileMode.CLAMP)
-            cv.drawRect(x0, y0, x1, y1, p)
-            p.shader = LinearGradient(x0, 0f, x1, 0f,
-                intArrayOf(clear, -0x1000000, -0x1000000, clear),
-                floatArrayOf(0f, 0.22f, 0.78f, 1f), Shader.TileMode.CLAMP)
+            val layer = cv.saveLayer(0f, 0f, cw, ch, null)
+            // Down the card: full in the middle, zero on the top and bottom edge.
+            val fx = 0.60f  // 30% of the height fades on each side
+            val (vc, vp) = ramp(fx, true)
+            p.shader = LinearGradient(0f, 0f, 0f, ch, vc, vp, Shader.TileMode.CLAMP)
+            cv.drawRect(0f, 0f, cw, ch, p)
+            // Across the card, multiplied in: zero on the left and right edge.
+            val fy = 0.36f  // 18% of the width fades on each side
+            val (hc, hp) = ramp(fy, false)
+            p.shader = LinearGradient(0f, 0f, cw, 0f, hc, hp, Shader.TileMode.CLAMP)
             p.xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN)
-            cv.drawRect(x0, y0, x1, y1, p)
+            cv.drawRect(0f, 0f, cw, ch, p)
             p.xfermode = null
             p.shader = null
             cv.restoreToCount(layer)

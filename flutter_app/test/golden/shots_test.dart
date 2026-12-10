@@ -124,6 +124,8 @@ final Map<String, Widget Function(AppState)> screens = {
   '40_mushaf': (s) => MushafReader(initialPage: 2, onBack: () {}),
   '41_mushaf_full': (s) => MushafReader(initialPage: 3, onBack: () {}),
   '42_mushaf_surah': (s) => MushafReader(initialPage: 50, onBack: () {}),
+  '43_mushaf_p3_bars_hidden': (s) => MushafReader(initialPage: 3, onBack: () {}, demoBarsHidden: true),
+  '44_mushaf_p50_bars_hidden': (s) => MushafReader(initialPage: 50, onBack: () {}, demoBarsHidden: true),
   '50_reciters_list': (s) => const RecitersPage(demoTab: 2),
 };
 

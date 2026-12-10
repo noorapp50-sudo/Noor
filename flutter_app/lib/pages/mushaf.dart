@@ -80,6 +80,9 @@ class MushafReader extends StatefulWidget {
   final int? highlightSurah, highlightAyah;
   final VoidCallback onBack;
   final void Function(int surah, int ayah)? onAyahMode;
+  /// Screenshot hook: open with the reader's top and bottom bars already
+  /// hidden, the way the page looks after the auto-hide or a tap.
+  final bool demoBarsHidden;
   const MushafReader({
     super.key,
     required this.initialPage,
@@ -87,6 +90,7 @@ class MushafReader extends StatefulWidget {
     this.highlightSurah,
     this.highlightAyah,
     this.onAyahMode,
+    this.demoBarsHidden = false,
   });
 
   @override
@@ -115,6 +119,7 @@ class _MushafReaderState extends State<MushafReader> {
   @override
   void initState() {
     super.initState();
+    if (widget.demoBarsHidden) _chrome = false;
     _page = widget.initialPage.clamp(1, 604);
     _pc = PageController(initialPage: _page - 1);
     QcfFonts.preload(_page, ahead: 4, behind: 3);
@@ -124,9 +129,11 @@ class _MushafReaderState extends State<MushafReader> {
     });
     _loadPrefs();
     _sub = _player.onPlayerComplete.listen((_) => _next());
-    Future.delayed(const Duration(milliseconds: 2600), () {
-      if (mounted) setState(() => _chrome = false);
-    });
+    if (!widget.demoBarsHidden) {
+      Future.delayed(const Duration(milliseconds: 2600), () {
+        if (mounted) setState(() => _chrome = false);
+      });
+    }
   }
 
   Future<void> _loadPrefs() async {

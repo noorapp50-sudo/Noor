@@ -67,6 +67,9 @@ void _boot(WidgetTester t, Map<String, Object> prefs) {
     'xyz.luan/audioplayers',
     'xyz.luan/audioplayers.global',
     'xyz.luan/audioplayers.global/events',
+    'com.ryanheise.just_audio.methods',
+    'com.ryanheise.just_audio.events',
+    'com.ryanheise.just_audio.events.flutter',
   ]) {
     messenger.setMockMethodCallHandler(MethodChannel(name), (c) async => null);
   }
@@ -124,9 +127,8 @@ void main() {
 
     await _shot(t, '$out/000.png');
     // the counter is the big round control in the middle of the dial
-    final dial = find.text('٣٢');
-    expect(dial, findsWidgets, reason: 'the dial shows the seeded count');
-    await t.tap(dial.first, warnIfMissed: false);
+    // the dial is a painted circle, so tap its centre rather than a Text node
+    await t.tapAt(const Offset(180, 470));
     for (var i = 1; i <= 59; i++) {
       await t.pump(const Duration(milliseconds: 33));
       await _shot(t, '$out/${i.toString().padLeft(3, '0')}.png');
@@ -139,9 +141,12 @@ void main() {
     _boot(t, {'noor_theme': 'beige'});
     final state = _state();
     await t.pumpWidget(_app(
-        AppScope(state: state, child: MushafReader(initialPage: 2, onBack: () {}))));
+        AppScope(
+            state: state,
+            child: MushafReader(
+                initialPage: 50, onBack: () {}, demoBarsHidden: true))));
     await t.pump();
-    await t.runAsync(() => Future<void>.delayed(const Duration(seconds: 2)));
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 900)));
     await t.pump(const Duration(milliseconds: 400));
 
     await _shot(t, '$out/000.png');
@@ -149,13 +154,13 @@ void main() {
     expect(pv, findsWidgets, reason: 'the mushaf is a page view');
     final box = t.getSize(pv.first);
     final g = await t.startGesture(t.getCenter(pv.first));
-    for (var i = 1; i <= 45; i++) {
-      await g.moveBy(Offset(-box.width / 45, 0));
+    for (var i = 1; i <= 30; i++) {
+      await g.moveBy(Offset(-box.width / 30, 0));
       await t.pump(const Duration(milliseconds: 33));
       await _shot(t, '$out/${i.toString().padLeft(3, '0')}.png');
     }
     await g.up();
-    for (var i = 46; i <= 89; i++) {
+    for (var i = 31; i <= 59; i++) {
       await t.pump(const Duration(milliseconds: 33));
       await _shot(t, '$out/${i.toString().padLeft(3, '0')}.png');
     }
