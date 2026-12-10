@@ -716,31 +716,37 @@ class _PlayerStudyState extends State<PlayerStudy> {
                 _rosette(kind, ayahs),
               ]),
               Expanded(
+                // The name block sits in the bottom-right corner of the
+                // artwork, lifted clear of the seek bar. The screen is RTL, so
+                // the cross-axis start edge is the right one.
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.end,
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(a.surahName,
-                    maxLines: 1,
-                    style: TextStyle(
-                        fontFamily: 'NoorTitle',
-                        fontSize: 62,
-                        height: 1.42,
-                        fontWeight: FontWeight.w700,
-                        color: ink)),
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(a.surahName,
+                          maxLines: 1,
+                          textAlign: TextAlign.start,
+                          style: TextStyle(
+                              fontFamily: 'NoorTitle',
+                              fontSize: 62,
+                              height: 1.42,
+                              fontWeight: FontWeight.w700,
+                              color: ink)),
                     ),
                     const SizedBox(height: 2),
                     Text(a.reciterName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
+                        textAlign: TextAlign.start,
                         style: TextStyle(
                             fontFamily: 'NoorTitle',
                             fontSize: 27,
                             height: 1.5,
                             color: NoorColors.fg.withValues(alpha: 0.78))),
+                    const SizedBox(height: 20),
                   ],
                 ),
               ),

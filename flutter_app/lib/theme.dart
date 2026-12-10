@@ -113,7 +113,10 @@ class NoorColors {
   /// ink on it clears the contrast floor; on dark themes it keeps the pale start.
   static List<Color> get accentGradient =>
       _t.dark ? [_t.accentSoft, _t.accent] : [_t.accentDeep, _t.accent];
-  static const double cardOpacity = 0.92;
+  /// Surface opacity, driven by the slider in Settings. It lives here because
+  /// every card reads it while it paints, so AppState writes it on load and on
+  /// every change and the whole app follows.
+  static double cardOpacity = 0.92;
   static const double radius = 16.0;
 }
 

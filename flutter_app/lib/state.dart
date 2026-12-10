@@ -103,6 +103,7 @@ class AppState extends ChangeNotifier {
     NoorTheme.current = NoorTheme.byId(themeId);
     fontScale = p.getDouble('app_font_scale') ?? 1;
     cardOpacity = p.getDouble('app_card_opacity') ?? 0.92;
+    NoorColors.cardOpacity = cardOpacity;
     bgType = p.getString('app_bg_type') ?? 'none';
     bgPreset = p.getString('app_bg_preset') ?? 'bg1';
     bgCustom = p.getString('app_bg_custom') ?? '';
@@ -127,6 +128,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> setCardOpacity(double v) async {
     cardOpacity = v;
+    NoorColors.cardOpacity = v;
     notifyListeners();
     final p = await SharedPreferences.getInstance();
     await p.setDouble('app_card_opacity', v);

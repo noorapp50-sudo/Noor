@@ -135,6 +135,11 @@ void main() {
       final state = AppState();
       state.themeId = themeId;
       state.loaded = true;
+      final op = Platform.environment['SHOT_OPACITY'];
+      if (op != null && op.isNotEmpty) {
+        state.cardOpacity = double.parse(op);
+        NoorColors.cardOpacity = state.cardOpacity;
+      }
       if (bg != null && bg.isNotEmpty) {
         state.bgType = 'preset';
         state.bgPreset = bg;
