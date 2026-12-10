@@ -4,9 +4,13 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.os.Build
 import android.text.Layout
@@ -121,6 +125,42 @@ object WidgetArt {
                 p.color = stroke
                 cv.drawRoundRect(RectF(l, t, r, b), radius, radius, p)
             }
+        }
+
+        /**
+         * A soft scrim behind the type zone, not a surface over the photo.
+         *
+         * A plate covering the block hid the picture, which is the card. This
+         * deepens only the pixels the ink sits on and fades to nothing by the
+         * edges of the zone, so the photo still reads across the cell. It is
+         * laid out from the text block, so it follows the type at every size.
+         * Two linear gradients multiplied together: one fades top and bottom,
+         * the other left and right.
+         */
+        fun scrim(l: Float, t: Float, r: Float, b: Float, pale: Boolean) {
+            val pad = dp(14f)
+            val x0 = l - pad
+            val y0 = t - pad
+            val x1 = r + pad
+            val y1 = b + pad
+            val base = if (pale) 0x120E0A else 0xFBF6EA
+            val peak = if (pale) 0xA8 else 0xB4
+            val full = (peak shl 24) or base
+            val clear = base
+            val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            val layer = cv.saveLayer(x0, y0, x1, y1, null)
+            p.shader = LinearGradient(0f, y0, 0f, y1,
+                intArrayOf(clear, full, full, clear), floatArrayOf(0f, 0.34f, 0.66f, 1f),
+                Shader.TileMode.CLAMP)
+            cv.drawRect(x0, y0, x1, y1, p)
+            p.shader = LinearGradient(x0, 0f, x1, 0f,
+                intArrayOf(clear, -0x1000000, -0x1000000, clear),
+                floatArrayOf(0f, 0.22f, 0.78f, 1f), Shader.TileMode.CLAMP)
+            p.xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN)
+            cv.drawRect(x0, y0, x1, y1, p)
+            p.xfermode = null
+            p.shader = null
+            cv.restoreToCount(layer)
         }
     }
 
@@ -250,9 +290,11 @@ object WidgetArt {
      * tablet landscape) and tall (under 0.8:1, 2x4). Type and spacing come from
      * the short side through Card.scale, so a wide cell cannot stretch them.
      *
-     * On every class but the phone's, the type sits on its own translucent
-     * plate: the photo is centre-cropped, so which part of the scene lands
-     * behind the type changes with the cell, and the ink cannot rely on it.
+     * On every class but the phone's, the type sits on a soft scrim: the photo
+     * is centre-cropped, so which part of the scene lands behind the type
+     * changes with the cell and the ink cannot rely on it. The scrim deepens
+     * the type zone and fades into the photo; it never covers the card, because
+     * the photo is the card.
      */
     fun next(c: Context, w: Int, h: Int, name: String, hours: Int, minutes: Int, seconds: Int,
              at: String, pale: Boolean, plate: Int): Bitmap {
@@ -261,7 +303,6 @@ object WidgetArt {
         val muted = if (pale) MUTED else CREAM_MUTED
         val ruleC = if (pale) 0x4D1E1710 else 0x4DFBF6EA.toInt()
         val hairC = if (pale) 0x291E1710 else 0x29FBF6EA
-        val plateC = if (pale) 0x80FBF6EA.toInt() else 0x59120E0A
 
         val ratio = w.toFloat() / h.toFloat()
         val wide = ratio >= 2.4f
@@ -281,8 +322,8 @@ object WidgetArt {
         val labels = arrayOf("ساعة", "دقيقة", "ثانية")
 
         if (wide) {
-            // One surface: the plate covers every line of type, the name and its
-            // label included, so the card reads as one group instead of a
+            // One group: the scrim sits behind every line of type, the name and
+            // its label included, so the card reads as one block instead of a
             // protected half and a bare half. The name is centred on the
             // countdown row rather than floating above it, and the gap between
             // the columns is a fixed 26dp, not a leftover hole.
@@ -297,9 +338,8 @@ object WidgetArt {
             val top = (h - grpH) / 2f
             val textH = hOf(lab) + k.dp(8f) + hOf(nm)
             val textTop = top + rowH / 2f - textH / 2f
-            val pp = k.dp(10f)
-            k.box(padX - pp, minOf(top, textTop) - pp, w - padX + pp,
-                maxOf(top + grpH, textTop + textH) + pp, fill = plateC, radius = k.dp(10f))
+            k.scrim(padX, minOf(top, textTop), w - padX,
+                maxOf(top + grpH, textTop + textH), pale)
             for (i in 0..2) {
                 val cx = padX + cellW * i + cellW / 2f
                 k.text(two(vals[i]), cx, top - numC.fontMetrics.ascent, numC)
@@ -325,10 +365,8 @@ object WidgetArt {
         val top = (h - blockH) / 2f
         if (compact || tall) {
             // not the phone card: the crop can land anywhere, so the type gets
-            // its own plate instead of trusting the photo
-            val pp = k.dp(10f)
-            k.box(left - pp, top - pp, right + pp, top + blockH + pp,
-                fill = plateC, radius = k.dp(10f))
+            // its own scrim instead of trusting the photo
+            k.scrim(left, top, right, top + blockH, pale)
         }
         var y = top
         k.text("الصلاة القادمة", right, y - lab.fontMetrics.ascent, lab)

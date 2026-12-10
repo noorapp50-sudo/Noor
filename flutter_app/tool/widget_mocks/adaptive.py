@@ -121,6 +121,27 @@ def frame(bg, m, scrim, crop_from, ink_c, radius_dp=9):
     return canvas, (PAD, PAD), (W, H)
 
 
+def soft_scrim(canvas, box, light, mm, peak=None):
+    """A soft scrim behind the type zone: full where the type sits, faded out
+    over the margin around it, so the photo still reads as the card."""
+    pad = max(2, mm.dp(14))
+    l, t = int(box[0]) - pad, int(box[1]) - pad
+    r, b = int(box[2]) + pad, int(box[3]) + pad
+    w, h = max(2, r - l), max(2, b - t)
+    col = (18, 14, 10) if light else (251, 246, 234)
+    pk = peak if peak is not None else (0xA8 if light else 0xB4)
+    ins = int(pad * 0.35)
+    mask = Image.new('L', (w, h), 0)
+    ImageDraw.Draw(mask).rounded_rectangle(
+        [ins, ins, w - ins, h - ins], radius=mm.dp(12), fill=pk)
+    mask = mask.filter(ImageFilter.GaussianBlur(pad * 0.62))
+    layer = Image.new('RGBA', (w, h), col + (255,))
+    layer.putalpha(mask)
+    out = Image.new('RGBA', canvas.size, (0, 0, 0, 0))
+    out.paste(layer, (l, t), layer)
+    return Image.alpha_composite(canvas, out)
+
+
 def plate(canvas, box, light, radius):
     """A translucent plate behind the type. The crop changes with the cell, so
     the ink cannot rely on the photo being dark (or pale) where it lands."""
@@ -189,11 +210,9 @@ def next_card(out, w_dp, h_dp, name, h, mnt, sec, at, bg, crop_from, scrim, ligh
         top = (H - grp_h) // 2
         text_h = label.height + mm.dp(8) + nm.height
         text_top = int(top + row_h / 2 - text_h / 2)
-        pp = mm.dp(10)
-        canvas = plate(canvas,
-                       (x0 + padx - pp, y0 + min(top, text_top) - pp,
-                        x0 + W - padx + pp, y0 + max(top + grp_h, text_top + text_h) + pp),
-                       light, mm.dp(10))
+        canvas = soft_scrim(canvas,
+                       (x0 + padx, y0 + min(top, text_top),
+                        x0 + W - padx, y0 + max(top + grp_h, text_top + text_h)), light, mm)
         gd = ImageDraw.Draw(canvas, 'RGBA')
         for i, c in enumerate(cells):
             canvas.alpha_composite(c, (x0 + padx + i * cw + (cw - c.width) // 2,
@@ -243,10 +262,8 @@ def next_card(out, w_dp, h_dp, name, h, mnt, sec, at, bg, crop_from, scrim, ligh
                   y + foot.height // 2], fill=hair)
     content.alpha_composite(foot, (fx, y))
     if mm.cls != 'normal':
-        pp = mm.dp(10)
-        canvas = plate(canvas, (x0 + padx - pp, y0 + (H - body_h) // 2 - pp,
-                                x0 + W - padx + pp, y0 + (H + body_h) // 2 + pp),
-                       light, mm.dp(10))
+        canvas = soft_scrim(canvas, (x0 + padx, y0 + (H - body_h) // 2,
+                                x0 + W - padx, y0 + (H + body_h) // 2), light, mm)
     canvas.alpha_composite(content, (x0 + padx, y0 + (H - body_h) // 2))
     save(canvas, Image.new('RGBA', (1, 1), (0, 0, 0, 0)), (0, 0), out)
 
@@ -291,7 +308,10 @@ def times_card(out, w_dp, h_dp, bg, crop_from, scrim, light=True):
     rows = [('الفجر', '٥:٠٤', 'ص'), ('الظهر', '١١:٤٤', 'ص'), ('العصر', '٢:٣٠', 'م'),
             ('المغرب', '٤:٤٥', 'م'), ('العشاء', '٦:١٢', 'م')]
     fname, ftime, fper = F(PLEXB, 11.5, mm), F(PLEXB, 13, mm), F(PLEXR, 8.5, mm)
-    hh = max(title.height, hijri.height)
+    # a narrow cell cannot hold the title and the date side by side: they go on
+    # two lines instead of printing over each other
+    stacked = mm.cls == 'tall' or iw < mm.dp(170)
+    hh = (title.height + mm.dp(2) + hijri.height) if stacked else max(title.height, hijri.height)
     body_h = H - padt - padb
     rule_h = max(1, mm.dp(1.5))
     row_h = (body_h - hh - mm.dp(6) - rule_h - mm.dp(4)) // 5
@@ -299,8 +319,12 @@ def times_card(out, w_dp, h_dp, bg, crop_from, scrim, light=True):
     top = y0 + (H - block_h) // 2
     content = Image.new('RGBA', (iw, block_h), (0, 0, 0, 0))
     d = ImageDraw.Draw(content, 'RGBA')
-    content.alpha_composite(title, (iw - title.width, (hh - title.height) // 2))
-    content.alpha_composite(hijri, (0, (hh - hijri.height) // 2))
+    if stacked:
+        content.alpha_composite(title, (iw - title.width, 0))
+        content.alpha_composite(hijri, (0, title.height + mm.dp(2)))
+    else:
+        content.alpha_composite(title, (iw - title.width, (hh - title.height) // 2))
+        content.alpha_composite(hijri, (0, (hh - hijri.height) // 2))
     y = hh + mm.dp(6)
     d.rectangle([0, y, iw - 1, y + rule_h - 1], fill=ink_c)
     y += rule_h + mm.dp(4)
@@ -334,14 +358,15 @@ def ayah_card(out, w_dp, h_dp, bg, crop_from, scrim, light=True):
         k = iw / body.width
         body = body.resize((max(1, int(body.width * k)), max(1, int(body.height * k))),
                            Image.LANCZOS)
-    head_h = max(head.height, ref.height)
+    stacked = mm.cls == 'tall' or iw < mm.dp(170)
+    head_h = (head.height + mm.dp(2) + ref.height) if stacked else max(head.height, ref.height)
     foot_h = max(hij.height, city.height)
     block_h = head_h + mm.dp(10) + body.height + mm.dp(10) + foot_h
     top = y0 + (H - block_h) // 2
     content = Image.new('RGBA', (iw, block_h), (0, 0, 0, 0))
     d = ImageDraw.Draw(content, 'RGBA')
     content.alpha_composite(head, (iw - head.width, 0))
-    content.alpha_composite(ref, (0, 0))
+    content.alpha_composite(ref, (0, head.height + mm.dp(2) if stacked else 0))
     by = head_h + mm.dp(10)
     content.alpha_composite(body, ((iw - body.width) // 2, by))
     fy = by + body.height + mm.dp(10)
