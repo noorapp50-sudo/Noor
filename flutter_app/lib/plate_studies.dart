@@ -79,8 +79,8 @@ class PlateStudy extends StatelessWidget {
           Positioned.fill(child: CustomPaint(painter: _GirihPainter())),
           Center(
             child: Container(
-              width: 112,
-              height: 112,
+              width: 132,
+              height: 132,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
@@ -93,8 +93,8 @@ class PlateStudy extends StatelessWidget {
                 Text(ar(surahNumber),
                     style: TextStyle(
                         fontFamily: 'Amiri',
-                        fontSize: 44,
-                        height: 1.1,
+                        fontSize: 40,
+                        height: 1.35,
                         fontWeight: FontWeight.bold,
                         color: kGold)),
                 Text('سورة',
@@ -196,8 +196,8 @@ class PlateStudy extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  NoorColors.bg.withValues(alpha: dark ? 0.35 : 0.15),
-                  NoorColors.bg.withValues(alpha: dark ? 0.85 : 0.72),
+                  NoorColors.bg.withValues(alpha: dark ? 0.30 : 0.05),
+                  NoorColors.bg.withValues(alpha: dark ? 0.88 : 0.55),
                 ],
               ),
             ),

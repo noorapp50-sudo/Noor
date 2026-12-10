@@ -33,8 +33,11 @@ Future<void> _loadFonts() async {
 }
 
 void main() {
-  testWidgets('plate studies', (t) async {
+  setUpAll(() async {
     await _loadFonts();
+  });
+
+  testWidgets('plate studies', (t) async {
     t.view.physicalSize = const Size(900, 1400);
     t.view.devicePixelRatio = 2.0;
     addTearDown(t.view.reset);
@@ -44,8 +47,11 @@ void main() {
         await t.pumpWidget(MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: noorThemeData(),
-          home: PlateStudy(variant: v),
+          home: Scaffold(body: PlateStudy(variant: v)),
         ));
+        await t.pump();
+        await t.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 700)));
         await t.pump(const Duration(milliseconds: 300));
         await expectLater(
             find.byType(MaterialApp),
