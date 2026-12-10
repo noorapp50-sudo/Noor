@@ -181,9 +181,12 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
                 stops: const [0.0, 0.13, 0.32])
             : null,
       ),
-      child: ListView(
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 118),
-      children: [
+      // The original is a flex column on the viewport, not a scrolling page:
+      // the dial takes the height that is left over, so the stat tiles always
+      // sit above the nav bar instead of behind it. Same arithmetic here; the
+      // scroll view only engages when the stats panel is open.
+      child: LayoutBuilder(builder: (ctx, lc) {
+        return _pageBody(lc, [
         Row(children: [
            Expanded(
             child: Text('السبحة',
@@ -325,8 +328,8 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
         ),
         const SizedBox(height: 26),
         // the big counter
-        Center(
-          child: GestureDetector(
+        _dialSlot(
+          GestureDetector(
             onTapDown: (_) => setState(() => _pressing = true),
             onTapCancel: () => setState(() => _pressing = false),
             onTapUp: (_) => setState(() => _pressing = false),
@@ -397,9 +400,32 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
           const SizedBox(width: 10),
           _statTile('الإجمالي', arNum(total)),
         ]),
-      ],
-      ),
+        // the shell's floating bar: 68 tall plus its 6 and 10 margins, and air
+        const SizedBox(height: 96),
+        ]);
+      }),
     );
+  }
+
+  /// The original lays this screen out on the viewport itself, with the dial
+  /// taking whatever height is left, so nothing lands under the nav bar. When
+  /// the stats panel is open the page is taller than the screen, so it scrolls
+  /// and the dial keeps its natural size instead of being squeezed to nothing.
+  Widget _pageBody(BoxConstraints c, List<Widget> kids) {
+    final col = Padding(
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch, children: kids),
+    );
+    if (_showStats) return SingleChildScrollView(child: col);
+    return ConstrainedBox(
+        constraints: BoxConstraints(minHeight: c.maxHeight), child: col);
+  }
+
+  Widget _dialSlot(Widget dial) {
+    final box = Center(
+        child: FittedBox(fit: BoxFit.contain, child: dial));
+    return _showStats ? SizedBox(height: 340, child: box) : Expanded(child: box);
   }
 
   Widget _device(int cur, int limit, int rounds, bool dark) {
