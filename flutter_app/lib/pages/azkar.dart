@@ -186,7 +186,7 @@ class _AzkarPageState extends State<AzkarPage> {
                   ),
                 ),
                 Text(cards[i].$3, style: const TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, fontSize: 15)),
-                Text('${_doneFor(c)} / ${(kHisnItems[c.id] ?? []).length}', style: TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: context.noorMutedFg)),
+                Text('${arNum(_doneFor(c))} / ${arNum((kHisnItems[c.id] ?? []).length)}', style: TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: context.noorMutedFg)),
               ]),
             ),
           );
@@ -223,7 +223,7 @@ class _AzkarPageState extends State<AzkarPage> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(s.title, style: const TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, fontSize: 16)),
-                  Text('${s.sub}  •  ${cats.length} باب', style: TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: context.noorMutedFg)),
+                  Text('${s.sub}  •  ${arNum(cats.length)} باب', style: TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: context.noorMutedFg)),
                 ]),
               ),
               if (done > 0)
@@ -231,7 +231,7 @@ class _AzkarPageState extends State<AzkarPage> {
                   margin: const EdgeInsetsDirectional.only(end: 8),
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(color: _green.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(99)),
-                  child: Text('$done ✓', style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: _green)),
+                  child: Text('${arNum(done)} ✓', style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: _green)),
                 ),
               AnimatedRotation(turns: open ? 0.5 : 0, duration: const Duration(milliseconds: 250), child: Icon(Icons.keyboard_arrow_down_rounded, color: context.noorMutedFg)),
             ]),
@@ -262,7 +262,7 @@ class _AzkarPageState extends State<AzkarPage> {
             height: 30,
             child: CustomPaint(
               painter: _Ring(pct, pct >= 1 ? _green : _gold, 3),
-              child: Center(child: Text('$n', style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 11, color: context.noorMutedFg))),
+              child: Center(child: Text(arNum(n), style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 11, color: context.noorMutedFg))),
             ),
           ),
           const SizedBox(width: 12),
@@ -348,7 +348,7 @@ class _ItemsView extends StatelessWidget {
               height: 68,
               child: CustomPaint(
                 painter: _Ring(pct, allDone ? _green : _gold, 6),
-                child: Center(child: allDone ?  Icon(Icons.check_rounded, color: _green, size: 30) : Text('$totalDone/${items.length}', style:  TextStyle(fontFamily: 'NoorDisplay', fontSize: 15, color: NoorColors.fg))),
+                child: Center(child: allDone ?  Icon(Icons.check_rounded, color: _green, size: 30) : Text('${arNum(totalDone)}/${arNum(items.length)}', style:  TextStyle(fontFamily: 'NoorDisplay', fontSize: 15, color: NoorColors.fg))),
               ),
             ),
             const SizedBox(width: 16),
@@ -384,10 +384,10 @@ class _ItemsView extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
             decoration: BoxDecoration(color: _gold.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(99)),
-            child: Text('${idx + 1}', style:  TextStyle(fontFamily: 'NoorDisplay', fontSize: 13, color: _gold)),
+            child: Text(arNum(idx + 1), style:  TextStyle(fontFamily: 'NoorDisplay', fontSize: 13, color: _gold)),
           ),
           const Spacer(),
-          if (!single) Text('${item.count} مرات', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: context.noorMutedFg)),
+          if (!single) Text('${arNum(item.count)} مرات', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: context.noorMutedFg)),
         ]),
         const SizedBox(height: 12),
         Text(item.text, textAlign: TextAlign.center, style: TextStyle(fontFamily: 'AmiriQuran', fontSize: 20, height: 2.0, color: context.noorFg.withValues(alpha: done ? 0.55 : 1))),

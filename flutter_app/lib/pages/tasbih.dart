@@ -226,7 +226,7 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
                 textAlign: TextAlign.center,
                 style: TextStyle(fontFamily: 'AmiriQuran', fontSize: t.text.length > 24 ? 24 : 32, height: 1.7, color:  NoorColors.fg)),
             const SizedBox(height: 6),
-            Text('الهدف: ${t.limit} في كل دورة',
+            Text('الهدف: ${arNum(t.limit)} في كل دورة',
                 style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: NoorColors.accentSoft)),
           ]),
         ),
@@ -275,7 +275,7 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Text(arNum(cur),
                           style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 92, height: 1.05, color: context.noorFg)),
-                      Text('من ${t.limit}',
+                      Text('من ${arNum(t.limit)}',
                           style: TextStyle(fontFamily: 'Tajawal', fontSize: 15, color: context.noorMutedFg)),
                       const SizedBox(height: 4),
                       Icon(Icons.touch_app_rounded, size: 22, color: _gold.withValues(alpha: 0.7)),
@@ -288,11 +288,11 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
         ),
         const SizedBox(height: 26),
         Row(children: [
-          _statTile('اليوم', '$_daily'),
+          _statTile('اليوم', arNum(_daily)),
           const SizedBox(width: 10),
-          _statTile('الدورات', '$rounds'),
+          _statTile('الدورات', arNum(rounds)),
           const SizedBox(width: 10),
-          _statTile('الإجمالي', '$total'),
+          _statTile('الإجمالي', arNum(total)),
         ]),
       ],
     );
