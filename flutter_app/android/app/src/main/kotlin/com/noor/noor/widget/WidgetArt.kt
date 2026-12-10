@@ -245,39 +245,54 @@ object WidgetArt {
     fun times(c: Context, w: Int, h: Int, names: Array<String>, times: Array<String>,
               ampm: Array<String>, next: Int, hijri: String, marks: BooleanArray): Bitmap {
         val k = Card(c, w, h, R.drawable.nw_bg_times)
-        // The table takes the card's real width. A cap made a wide short card
-        // hold a narrow table hugging the middle, with its leaders gone.
-        val inner = w - 2 * k.dp(13f)
-        val left = k.dp(13f)
+        // The table takes the card's real width: a cap made a wide short card
+        // hold a narrow table hugging the middle with its leaders gone.
+        val padX = k.dp(13f)
+        val inner = w - 2 * padX
+        val left = padX
         val right = left + inner
         var y = k.dp(13f)
 
         val cap = k.paint(k.plexB, 8f, INK)
         val hij = k.paint(k.plexR, 7f, MUTED, Paint.Align.LEFT)
-        val head = maxOf(cap.fontMetrics.let { it.descent - it.ascent }, hij.fontMetrics.let { it.descent - it.ascent })
+        val head = maxOf(cap.fontMetrics.let { it.descent - it.ascent },
+            hij.fontMetrics.let { it.descent - it.ascent })
         k.text("مَوَاقِيتُ الصَّلَاة", right, k.baseline(cap, y), cap)
         k.text(hijri, left, k.baseline(hij, y), hij)
         y += head + k.dp(2f)
         k.line(left, y, right, INK, k.dp(1.5f))
-        y += k.dp(1.5f) + k.dp(1f)
+        y += k.dp(2.5f)
 
+        // A wide short card holds the five prayers as two columns of three and
+        // two. One column on a card that wide is five rows stranded at the two
+        // edges with the width unused.
+        val twoCol = (w.toFloat() / h.toFloat()) >= 2.0f &&
+            (inner / k.density / k.scale) >= 190f
+        val nRows = if (twoCol) 3 else 5
         // 6dp of air under the last row: at the smallest card it sat on the
         // bottom edge
-        val rowH = (h - k.dp(16f) - y - k.dp(6f)) / 5f
-        val name = k.paint(k.plexB, 10f, MUTED)
-        val time = k.paint(k.plexB, 10.5f, BODY)
-        val per = k.paint(k.plexR, 7f, SOFT, Paint.Align.LEFT)
-        for (i in 0..4) {
-            val cy = y + rowH * (i + 0.5f)
-            val pName = if (i == next) k.paint(k.plexB, 10f, INK) else name
-            k.text(names[i], right, cy + (pName.textSize * 0.36f), pName)
-            k.text(ampm[i], left, cy + (per.textSize * 0.36f), per)
+        val rowH = (h - y - k.dp(6f)) / nRows
+
+        // the type is sized from the row it has to sit in, so a wide short card
+        // carries its width instead of keeping the phone's type in a big card
+        val rh = rowH / k.density / k.scale
+        val nameSp = (rh * 0.42f).coerceIn(9f, 17f)
+        val timeSp = (rh * 0.52f).coerceIn(10f, 19f)
+        val perSp = (rh * 0.34f).coerceIn(7f, 12f)
+        val name = k.paint(k.plexB, nameSp, MUTED)
+        val time = k.paint(k.plexB, timeSp, BODY)
+        val per = k.paint(k.plexR, perSp, SOFT, Paint.Align.LEFT)
+
+        fun row(colL: Float, colR: Float, cy: Float, i: Int) {
+            val pName = if (i == next) k.paint(k.plexB, nameSp, INK) else name
+            k.text(names[i], colR, cy + pName.textSize * 0.36f, pName)
+            k.text(ampm[i], colL, cy + per.textSize * 0.36f, per)
             val tw = time.measureText(times[i])
-            val tx = left + k.dp(14f) + tw
-            k.text(times[i], tx, cy + (time.textSize * 0.36f), time)
+            val tx = colL + k.dp(4f) + per.measureText(ampm[i]) + tw
+            k.text(times[i], tx, cy + time.textSize * 0.36f, time)
             if (marks[i]) {
                 val p = Paint().apply { color = INK; isAntiAlias = true }
-                k.cv.drawCircle(right + k.dp(2f), cy, k.dp(1.6f), p)
+                k.cv.drawCircle(colR + k.dp(2f), cy, k.dp(1.6f), p)
             }
             // dotted leader between the name and the time
             val lp = Paint().apply {
@@ -285,8 +300,8 @@ object WidgetArt {
                 strokeWidth = k.dp(1f)
                 isAntiAlias = true
             }
-            val lx0 = tx + k.dp(8f)
-            val lx1 = right - pName.measureText(names[i]) - k.dp(8f)
+            val lx0 = tx + k.dp(7f)
+            val lx1 = colR - pName.measureText(names[i]) - k.dp(10f)
             if (lx1 > lx0) {
                 var x = lx0
                 while (x < lx1) {
@@ -294,6 +309,23 @@ object WidgetArt {
                     x += k.dp(3f)
                 }
             }
+        }
+
+        if (twoCol) {
+            val gap = k.dp(18f)
+            val colW = (inner - gap) / 2f
+            for (col in 0..1) {
+                val colR = right - col * (colW + gap)
+                val colL = colR - colW
+                val from = if (col == 0) 0 else 3
+                val to = if (col == 0) 3 else 5
+                for (i in from until to) {
+                    row(colL, colR, y + rowH * (i - from) + rowH / 2f, i)
+                }
+            }
+            k.vline(left + inner / 2f, y + k.dp(2f), y + rowH * nRows - k.dp(2f), SOFT)
+        } else {
+            for (i in 0..4) row(left, right, y + rowH * (i + 0.5f), i)
         }
         return k.bmp
     }
@@ -480,13 +512,16 @@ object WidgetArt {
         // The verse takes the largest size that fits the block in two lines.
         // A fixed size cannot: the same card is drawn for every font scale and
         // every cell, and a verse that overflows gets clipped by the host.
-        // start big and let the fit loop shrink, so a wide card carries its
-        // width instead of holding a small verse in the middle
-        var sizeSp = 22f
+        // The verse is sized to the card: grow until it fills the width it is
+        // given, and keep the largest size that still fits in two lines inside
+        // the block. A fixed size left a wide card holding a small verse.
+        var sizeSp = 9f
         var layout = verseLayout(k, verse, sizeSp, inner)
-        while (sizeSp > 9f && (layout.lineCount > 2 || layout.height > (blockBottom - blockTop))) {
-            sizeSp -= 1f
-            layout = verseLayout(k, verse, sizeSp, inner)
+        while (sizeSp < 40f) {
+            val bigger = verseLayout(k, verse, sizeSp + 1f, inner)
+            if (bigger.lineCount > 2 || bigger.height > (blockBottom - blockTop)) break
+            sizeSp += 1f
+            layout = bigger
         }
         k.cv.save()
         k.cv.translate(left, blockTop + ((blockBottom - blockTop) - layout.height) / 2f)

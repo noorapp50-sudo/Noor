@@ -367,25 +367,24 @@ def times_card(out, w_dp, h_dp, bg, crop_from, scrim, light=True):
     mut = CREAM_MUT if light else MUTED
     canvas, (x0, y0), (W, H) = frame(bg, mm, scrim, crop_from, ink_c)
     padx, padt, padb = mm.dp(14), mm.dp(11), mm.dp(12)
-    # the table takes the card's real width: a cap made a wide card hold a
-    # narrow table hugging one side, with the leaders gone
     iw = W - 2 * padx
     title = ink('مَوَاقِيتُ الصَّلَاة', F(PLEXB, 10.5, mm), ink_c)
     hijri = ink('٢٠ جمادى الآخرة ١٤٤٨', F(PLEXR, 9, mm), mut)
     rows = [('الفجر', '٥:٠٤', 'ص'), ('الظهر', '١١:٤٤', 'ص'), ('العصر', '٢:٣٠', 'م'),
             ('المغرب', '٤:٤٥', 'م'), ('العشاء', '٦:١٢', 'م')]
-    fname, ftime, fper = F(PLEXB, 11.5, mm), F(PLEXB, 13, mm), F(PLEXR, 8.5, mm)
-    # a narrow cell cannot hold the title and the date side by side: they go on
-    # two lines instead of printing over each other
     stacked = mm.cls == 'tall' or iw < mm.dp(170)
     hh = (title.height + mm.dp(2) + hijri.height) if stacked else max(title.height, hijri.height)
-    body_h = H - padt - padb
     rule_h = max(1, mm.dp(1.5))
-    # the last row keeps air under it at the smallest card, instead of sitting
-    # on the bottom edge
-    row_h = (body_h - hh - mm.dp(6) - rule_h - mm.dp(4) - mm.dp(6)) // 5
-    block_h = hh + mm.dp(6) + rule_h + mm.dp(4) + row_h * 5 + mm.dp(6)
-    top = y0 + (H - block_h) // 2
+    avail = H - padt - padb
+
+    # A wide short card holds the five prayers as two columns of three and two.
+    # One column on a card that wide is five rows stranded at the two edges with
+    # the width unused, which is what it looked like.
+    two_col = (W / float(H)) >= 2.0 and (iw / float(mm.dp(1))) >= 190
+    nrows = 3 if two_col else 5
+    row_h = (avail - hh - mm.dp(6) - rule_h - mm.dp(4) - mm.dp(6)) // nrows
+    block_h = hh + mm.dp(6) + rule_h + mm.dp(4) + row_h * nrows + mm.dp(6)
+    top = y0 + max(0, (H - block_h) // 2)
     content = Image.new('RGBA', (iw, block_h), (0, 0, 0, 0))
     d = ImageDraw.Draw(content, 'RGBA')
     if stacked:
@@ -397,16 +396,39 @@ def times_card(out, w_dp, h_dp, bg, crop_from, scrim, light=True):
     y = hh + mm.dp(6)
     d.rectangle([0, y, iw - 1, y + rule_h - 1], fill=ink_c)
     y += rule_h + mm.dp(4)
-    for i, (nm, tm, pr) in enumerate(rows):
-        cy = y + i * row_h + row_h // 2
+
+    # the type is sized from the row it has to sit in, so a wide short card
+    # carries its width instead of keeping the phone's type in a big card
+    rh_dp = row_h / float(mm.dp(1))
+    name_sp = max(9.0, min(17.0, rh_dp * 0.42))
+    time_sp = max(10.0, min(19.0, rh_dp * 0.52))
+    per_sp = max(7.0, min(12.0, rh_dp * 0.34))
+    fname, ftime, fper = F(PLEXB, name_sp, mm), F(PLEXB, time_sp, mm), F(PLEXR, per_sp, mm)
+
+    def draw_row(col_l, col_r, cy, nm, tm, pr):
         n, t, p = ink(nm, fname, mut), ink(tm, ftime, ink_c), ink(pr, fper, mut)
-        content.alpha_composite(n, (iw - n.width, cy - n.height // 2))
-        content.alpha_composite(p, (0, cy - p.height // 2))
-        tx = mm.dp(14)
+        content.alpha_composite(n, (col_r - n.width, cy - n.height // 2))
+        content.alpha_composite(p, (col_l, cy - p.height // 2))
+        tx = col_l + p.width + mm.dp(4)
         content.alpha_composite(t, (tx, cy - t.height // 2))
-        lx0, lx1 = tx + t.width + mm.dp(7), iw - n.width - mm.dp(13)
+        lx0, lx1 = tx + t.width + mm.dp(7), col_r - n.width - mm.dp(10)
         if lx1 > lx0:
-            d.rectangle([lx0, cy, lx1, cy], fill=mut[:3] + (90,))
+            d.rectangle([lx0, cy, lx1, cy], fill=mut[:3] + (110,))
+
+    if two_col:
+        gap = mm.dp(18)
+        col_w = (iw - gap) // 2
+        for col, (i0, i1) in enumerate(((0, 3), (3, 5))):
+            col_r = iw - col * (col_w + gap)
+            col_l = col_r - col_w
+            for j, i in enumerate(range(i0, i1)):
+                draw_row(col_l, col_r, y + row_h * j + row_h // 2, *rows[i])
+        if gap > 0:
+            d.rectangle([iw // 2, y + mm.dp(2), iw // 2, y + row_h * nrows - mm.dp(2)],
+                        fill=mut[:3] + (60,))
+    else:
+        for i, (nm, tm, pr) in enumerate(rows):
+            draw_row(0, iw, y + i * row_h + row_h // 2, nm, tm, pr)
     canvas.alpha_composite(content, (x0 + padx, top))
     save(canvas, Image.new('RGBA', (1, 1), (0, 0, 0, 0)), (0, 0), out)
 
@@ -430,18 +452,17 @@ def ayah_card(out, w_dp, h_dp, bg, crop_from, scrim, light=True):
     avail = H - mm.dp(16)
     # start big and let the fit loop shrink: on a wide card the verse has the
     # room to carry the width instead of sitting small in the middle
-    verse_sp = 24 if mm.cls != 'tall' else 19
+    # The verse is sized to the card: grow until it fills the width it is given
+    # (a wide card should carry the width) and stop at whatever still leaves
+    # room for the header and the footer.
+    verse_sp = 10
     body = ink('أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ', F(RUQAA, verse_sp, mm), ink_c)
-    while verse_sp > 9:
-        block_h = head_h + mm.dp(10) + body.height + mm.dp(10) + foot_h
-        if block_h <= avail and body.width <= iw:
+    while verse_sp < 40:
+        nxt = ink('أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ', F(RUQAA, verse_sp + 1, mm), ink_c)
+        if nxt.width > iw * 0.96 or (head_h + mm.dp(10) + nxt.height + mm.dp(10) + foot_h) > avail:
             break
-        verse_sp -= 1
-        body = ink('أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ', F(RUQAA, verse_sp, mm), ink_c)
-        if body.width > iw:
-            k = iw / body.width
-            body = body.resize((max(1, int(body.width * k)), max(1, int(body.height * k))),
-                               Image.LANCZOS)
+        verse_sp += 1
+        body = nxt
     block_h = head_h + mm.dp(10) + body.height + mm.dp(10) + foot_h
     top = y0 + max(mm.dp(6), (H - block_h) // 2)
     content = Image.new('RGBA', (iw, block_h), (0, 0, 0, 0))
