@@ -40,7 +40,14 @@ class _PlayerStudyState extends State<PlayerStudy> {
               ? _mushaf(a, prog)
               : widget.style == 2
                   ? _kufi(a, prog)
-                  : _night(a, prog),
+                  : widget.style == 3
+                      ? _night(a, prog)
+                      : _overlay(a, prog,
+                          art: widget.style == 4
+                              ? 'assets/images/player/night_sky.png'
+                              : 'assets/images/player/arabesque_gold.png',
+                          font: widget.style == 4 ? 'Amiri' : 'Scheherazade New',
+                          size: widget.style == 4 ? 58 : 62),
         ),
       ),
     );
@@ -568,6 +575,134 @@ class _PlayerStudyState extends State<PlayerStudy> {
                 ],
               ),
             ],
+          ),
+        ),
+      ]);
+    });
+  }
+
+  // ------------------------------------- 4/5: name inside the picture
+  Widget _overlay(NoorAudio a, double prog,
+      {required String art, required String font, required double size}) {
+    const ink = Color(0xFFF3EADA);
+    return LayoutBuilder(builder: (ctx, box) {
+      final photoH = box.maxHeight * 0.78;
+      return Column(children: [
+        SizedBox(
+          height: photoH,
+          width: double.infinity,
+          child: Stack(fit: StackFit.expand, children: [
+            Image.asset(art, fit: BoxFit.cover, alignment: Alignment.topCenter),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    const Color(0xCC0A0E14),
+                    const Color(0x260A0E14),
+                    const Color(0x8C0A0E14),
+                    const Color(0xEE0A0E14),
+                    const Color(0xFA0A0E14),
+                  ],
+                  stops: const [0.0, 0.18, 0.45, 0.70, 1.0],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(38, 12, 38, 26),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(children: [
+                    Icon(Icons.keyboard_arrow_down_rounded,
+                        size: 28, color: ink),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 3),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(99),
+                        color: const Color(0x660A0E14),
+                        border: Border.all(
+                            color: const Color(0x99C9A24A)),
+                      ),
+                      child: Text('مكية · ${ar(a.surahNum ?? 0)}',
+                          style: TextStyle(
+                              fontFamily: 'Tajawal',
+                              fontSize: 10.5,
+                              color: ink)),
+                    ),
+                  ]),
+                  const Spacer(),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(a.surahName,
+                        style: TextStyle(
+                            fontFamily: font,
+                            fontSize: size,
+                            height: 1.5,
+                            fontWeight: FontWeight.w700,
+                            color: ink,
+                            shadows: const [
+                              Shadow(
+                                  color: Color(0x66000000),
+                                  blurRadius: 18,
+                                  offset: Offset(0, 3)),
+                            ])),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(a.reciterName,
+                      style: TextStyle(
+                          fontFamily: 'Tajawal',
+                          fontSize: 12.5,
+                          color: ink.withValues(alpha: 0.85))),
+                ],
+              ),
+            ),
+          ]),
+        ),
+        Expanded(
+          child: Container(
+            color: NoorColors.bg,
+            padding: const EdgeInsets.fromLTRB(38, 18, 38, 22),
+            child: Column(children: [
+              _seek(prog, h: 4),
+              const SizedBox(height: 6),
+              Row(children: [
+                Text(_t(a.position),
+                    style: TextStyle(
+                        fontFamily: 'Tajawal',
+                        fontSize: 11,
+                        color: NoorColors.mutedFg)),
+                const Spacer(),
+                Text(_t(a.duration),
+                    style: TextStyle(
+                        fontFamily: 'Tajawal',
+                        fontSize: 11,
+                        color: NoorColors.mutedFg)),
+              ]),
+              const Spacer(),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _glass(Icons.repeat_rounded),
+                  _glass(Icons.skip_next_rounded, size: 28),
+                  Container(
+                    width: 74,
+                    height: 74,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: NoorColors.accent,
+                    ),
+                    child: Icon(Icons.pause_rounded,
+                        size: 36, color: NoorColors.onAccent),
+                  ),
+                  _glass(Icons.skip_previous_rounded, size: 28),
+                  _glass(Icons.queue_music_rounded),
+                ],
+              ),
+            ]),
           ),
         ),
       ]);

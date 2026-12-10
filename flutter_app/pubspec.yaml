@@ -82,6 +82,7 @@ flutter:
           weight: 700
 
   assets:
+    - assets/images/player/
     - assets/images/
     - assets/images/bg/
     - assets/images/flags/

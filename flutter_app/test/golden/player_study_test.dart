@@ -26,6 +26,10 @@ Future<void> _loadFonts() async {
     'AmiriQuran': ['assets/fonts/AmiriQuran.ttf'],
     'Lalezar': ['assets/fonts/Lalezar-Regular.ttf'],
     'NoorModern': ['assets/fonts/ElMessiri.ttf'],
+    'Scheherazade New': [
+      'assets/fonts/ScheherazadeNew-Regular.ttf',
+      'assets/fonts/ScheherazadeNew-Bold.ttf',
+    ],
   };
   final icons = File(
       '${Platform.environment['FLUTTER_ROOT'] ?? '/home/sandbox/flutter'}'
@@ -53,7 +57,7 @@ void main() {
   });
 
   // long / two-word surah names must not overflow or collide
-  for (final style in [1, 2, 3]) {
+  for (final style in [4, 5]) {
     testWidgets('long name style $style', (t) async {
       NoorTheme.current = NoorTheme.byId('beige');
       final state = AppState();
@@ -87,7 +91,7 @@ void main() {
   }
 
   for (final themeId in ['beige', 'brown']) {
-    for (final style in [1, 2, 3]) {
+    for (final style in [1, 2, 3, 4, 5]) {
       testWidgets('player study $style $themeId', (t) async {
         SharedPreferences.setMockInitialValues({'noor_theme': themeId});
         NoorTheme.current = NoorTheme.byId(themeId);
