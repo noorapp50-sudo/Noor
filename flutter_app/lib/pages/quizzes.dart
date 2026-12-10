@@ -46,12 +46,12 @@ class QuizCategory {
 }
 
 final _catGrads = <int, List<Color>>{
-  1: [NoorColors.accentSoft, NoorColors.accentDeep],
-  2: [NoorColors.accent, NoorColors.accentDeep],
-  3: [NoorColors.accentSoft, NoorColors.accent],
+  1: [NoorColors.accent, NoorColors.accentDeep],
+  2: [NoorColors.accentDeep, NoorColors.accent],
+  3: [NoorColors.accent2, NoorColors.accentDeep],
   4: [NoorColors.accentDeep, NoorColors.accent2],
   5: [NoorColors.accent, NoorColors.accent2],
-  6: [NoorColors.accentSoft, NoorColors.accentDeep],
+  6: [NoorColors.accentDeep, NoorColors.accent],
 };
 
 const _levelNames = <String, String>{

@@ -53,7 +53,7 @@ Widget goldText(String s, TextStyle st) {
   // On the light themes the ink runs from deep gold to the text colour: a pale
   // gold gradient on a cream page is unreadable.
   final stops = NoorTheme.current.dark
-      ? [NoorColors.fg, NoorColors.accentSoft, NoorColors.border]
+      ? [NoorColors.accentSoft, NoorColors.fg, NoorColors.accent]
       : [NoorColors.accentDeep, NoorColors.accent, NoorColors.fg];
   return Text(
     s,
