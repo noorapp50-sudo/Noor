@@ -303,8 +303,9 @@ Widget noorSearch(String hint, ValueChanged<String> onChanged) => TextField(
 PreferredSizeWidget noorHeroBar(BuildContext context, String title,
     {String subtitle = '', IconData? icon}) {
   final top = MediaQuery.of(context).padding.top;
+  // 14 top pad + 40 back row + 10 + 63 title/subtitle + 18 bottom pad = 145
   return PreferredSize(
-    preferredSize: Size.fromHeight(top + 142),
+    preferredSize: Size.fromHeight(top + 152),
     child: Padding(
       padding: EdgeInsets.only(top: top),
       child: NoorHero(title: title, subtitle: subtitle, icon: icon),
