@@ -14,6 +14,7 @@ import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.TypefaceSpan
 import android.util.JsonReader
+import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -325,8 +326,38 @@ private fun safeArt(c: Context, w: Int, h: Int, plate: Int, dark: Boolean,
 abstract class BaseWidget : AppWidgetProvider() {
     /** One RemoteViews per instance, because each instance has its own cell size. */
     abstract fun build(c: Context, id: Int): RemoteViews
+
+    /**
+     * Print the cell the launcher says this instance occupies, so the real size
+     * on a real tablet can be read instead of guessed. Read it with
+     * `adb logcat -s NoorWidgetSize`.
+     */
+    private fun logSize(c: Context, m: AppWidgetManager, id: Int, whenIt: String) {
+        try {
+            val o = m.getAppWidgetOptions(id)
+            val minW = o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
+            val minH = o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0
+            val maxW = o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0) ?: 0
+            val maxH = o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) ?: 0
+            val dm = c.resources.displayMetrics
+            val cfg = c.resources.configuration
+            // The API reports dp, not a grid. These are the cells Android's own
+            // 73dp rule implies for the reported width and height.
+            val cols = if (minW > 0) (minW + 16) / 73 else 0
+            val rows = if (minH > 0) (minH + 16) / 73 else 0
+            Log.i("NoorWidgetSize", "$whenIt id=$id minDp=${minW}x$minH maxDp=${maxW}x$maxH " +
+                "impliedCells=${cols}x$rows density=${dm.density} " +
+                "screen=${cfg.screenWidthDp}x${cfg.screenHeightDp}dp")
+        } catch (t: Throwable) {
+            Log.w("NoorWidgetSize", "could not read the options: $t")
+        }
+    }
+
     override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) {
         for (id in ids) {
+            // The options callback does not fire again for a widget that is
+            // already placed, so the first build of each instance logs too.
+            if (loggedSizes.add(id)) logSize(c, m, id, "first-build")
             val rv = try {
                 build(c, id)
             } catch (t: Throwable) {
@@ -359,9 +390,15 @@ abstract class BaseWidget : AppWidgetProvider() {
     /** The user resized the card: redraw at the new size. */
     override fun onAppWidgetOptionsChanged(
         c: Context, m: AppWidgetManager, id: Int, options: android.os.Bundle) {
+        logSize(c, m, id, "resize")
         m.updateAppWidget(id, build(c, id))
     }
     override fun onEnabled(c: Context) { WidgetCore.scheduleNext(c) }
+
+    private companion object {
+        /** Instances already logged in this process, so the log stays readable. */
+        val loggedSizes: MutableSet<Int> = java.util.Collections.synchronizedSet(HashSet<Int>())
+    }
 }
 
 /** The five times, printed as a ruled table with dotted leaders. */
