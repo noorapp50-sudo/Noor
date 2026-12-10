@@ -273,9 +273,10 @@ List<Color> noorBgScrimColors() {
       ? const [Color(0x8C000000), Color(0xB3000000)]
       : [
           // Light used to frost the photo at 86 to 95 percent of the page
-          // colour, which all but erased it. The cards over it are opaque now,
-          // so the photo can carry at 60 to 78.
-          t.bg.withValues(alpha: 0.60),
-          t.bg.withValues(alpha: 0.78),
+          // colour, which all but erased it, then at 60 to 78, which still read
+          // as a flat page. The cards are opaque, so the photo can carry at 40
+          // to 62 and still leave the dark ink on it legible.
+          t.bg.withValues(alpha: 0.40),
+          t.bg.withValues(alpha: 0.62),
         ];
 }
