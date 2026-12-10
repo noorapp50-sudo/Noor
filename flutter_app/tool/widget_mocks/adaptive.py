@@ -121,6 +121,16 @@ def frame(bg, m, scrim, crop_from, ink_c, radius_dp=9):
     return canvas, (PAD, PAD), (W, H)
 
 
+def plate(canvas, box, light, radius):
+    """A translucent plate behind the type. The crop changes with the cell, so
+    the ink cannot rely on the photo being dark (or pale) where it lands."""
+    l, t, r, b = box
+    fill = (251, 246, 234, 0x80) if not light else (18, 14, 10, 0x59)
+    layer = Image.new('RGBA', canvas.size, (0, 0, 0, 0))
+    ImageDraw.Draw(layer, 'RGBA').rounded_rectangle([l, t, r, b], radius=radius, fill=fill)
+    return Image.alpha_composite(canvas, layer)
+
+
 def save(canvas, content, at, out):
     canvas.alpha_composite(content, at)
     canvas.convert('RGB').save(out)
@@ -162,34 +172,39 @@ def next_card(out, w_dp, h_dp, name, h, mnt, sec, at, bg, crop_from, scrim, ligh
         return c
 
     if mm.cls == 'wide':
-        # the text keeps a column of its own on the right; the countdown gets the
-        # rest. Each cell is sized to its own ink and the three are centred as a
-        # group, so nothing is pulled apart to fill the width.
-        padx = mm.dp(20)
-        colw = int(W * 0.34)
-        gap = mm.dp(20)
-        lw = W - 2 * padx - colw - gap             # the cells' region
+        # One group on the left: the three cells, their labels, complete dividers
+        # and the adhan line under them. The name keeps a column on the right,
+        # and the gap between the two is a fixed gap, not a hole left over.
+        padx = mm.dp(22)
+        colw = int(W * 0.32)
+        gap = mm.dp(26)
+        lw = W - 2 * padx - colw - gap
         cwid = max(max(dig[i].width, unit[i].width) for i in range(3))
         cells = [cell(i, cwid) for i in range(3)]
         cw = lw // 3
-        blockw = cw * 3
         row_h = max(c.height for c in cells)
-        row = Image.new('RGBA', (blockw, row_h), (0, 0, 0, 0))
+        rule_h = mm.dp(8)
+        grp_h = row_h + 1 + rule_h + foot.height
+        grp = Image.new('RGBA', (cw * 3, grp_h), (0, 0, 0, 0))
+        gd = ImageDraw.Draw(grp, 'RGBA')
         for i, c in enumerate(cells):
-            row.alpha_composite(c, (i * cw + (cw - c.width) // 2, (row_h - c.height) // 2))
-        dd = ImageDraw.Draw(row, 'RGBA')
-        for i in (1, 2):
-            dd.rectangle([i * cw, mm.dp(3), i * cw, row_h - mm.dp(3)], fill=hair)
+            grp.alpha_composite(c, (i * cw + (cw - c.width) // 2, (row_h - c.height) // 2))
+        for i in (1, 2):                      # both dividers, full row height
+            gd.rectangle([i * cw, 0, i * cw, row_h - 1], fill=hair)
+        gd.rectangle([0, row_h, cw * 3 - 1, row_h], fill=rule)
+        grp.alpha_composite(foot, ((cw * 3 - foot.width) // 2, row_h + 1 + rule_h))
 
-        # label, name, adhan line: one stack with real gaps, centred as a column
-        text_h = label.height + mm.dp(8) + nm.height + mm.dp(14) + foot.height
+        text_h = label.height + mm.dp(8) + nm.height
         text = Image.new('RGBA', (colw, text_h), (0, 0, 0, 0))
-        ty = 0
-        for im, g in ((label, mm.dp(8)), (nm, mm.dp(14)), (foot, 0)):
-            text.alpha_composite(im, (colw - im.width, ty))
-            ty += im.height + g
+        text.alpha_composite(label, (colw - label.width, 0))
+        text.alpha_composite(nm, (colw - nm.width, label.height + mm.dp(8)))
+
+        pp = mm.dp(10)
+        canvas = plate(canvas, (x0 + padx - pp, y0 + (H - grp_h) // 2 - pp,
+                                x0 + padx + cw * 3 + pp, y0 + (H + grp_h) // 2 + pp),
+                       light, mm.dp(10))
+        canvas.alpha_composite(grp, (x0 + padx, y0 + (H - grp_h) // 2))
         canvas.alpha_composite(text, (x0 + W - padx - colw, y0 + (H - text_h) // 2))
-        canvas.alpha_composite(row, (x0 + padx + (lw - blockw) // 2, y0 + (H - row_h) // 2))
         save(canvas, Image.new('RGBA', (1, 1), (0, 0, 0, 0)), (0, 0), out)
         return
 
@@ -224,6 +239,11 @@ def next_card(out, w_dp, h_dp, name, h, mnt, sec, at, bg, crop_from, scrim, ligh
     dd.rectangle([fx + foot.width + mm.dp(6), y + foot.height // 2, inner - 1,
                   y + foot.height // 2], fill=hair)
     content.alpha_composite(foot, (fx, y))
+    if mm.cls != 'normal':
+        pp = mm.dp(10)
+        canvas = plate(canvas, (x0 + padx - pp, y0 + (H - body_h) // 2 - pp,
+                                x0 + W - padx + pp, y0 + (H + body_h) // 2 + pp),
+                       light, mm.dp(10))
     canvas.alpha_composite(content, (x0 + padx, y0 + (H - body_h) // 2))
     save(canvas, Image.new('RGBA', (1, 1), (0, 0, 0, 0)), (0, 0), out)
 

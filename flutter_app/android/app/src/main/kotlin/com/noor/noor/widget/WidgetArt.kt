@@ -245,9 +245,11 @@ object WidgetArt {
      * Four size classes, read off the cell's own aspect ratio: compact (square,
      * 2x2 and 4x4), normal (about 2:1, the phone 4x2), wide (over 2.4:1, a
      * tablet landscape) and tall (under 0.8:1, 2x4). Type and spacing come from
-     * the short side through [Card.scale], and the countdown cells are sized to
-     * their own ink and centred, so a wide card gets a composed row instead of
-     * three numbers pulled apart across the width.
+     * the short side through Card.scale, so a wide cell cannot stretch them.
+     *
+     * On every class but the phone's, the type sits on its own translucent
+     * plate: the photo is centre-cropped, so which part of the scene lands
+     * behind the type changes with the cell, and the ink cannot rely on it.
      */
     fun next(c: Context, w: Int, h: Int, name: String, hours: Int, minutes: Int, seconds: Int,
              at: String, pale: Boolean, plate: Int): Bitmap {
@@ -256,6 +258,7 @@ object WidgetArt {
         val muted = if (pale) MUTED else CREAM_MUTED
         val ruleC = if (pale) 0x4D1E1710 else 0x4DFBF6EA.toInt()
         val hairC = if (pale) 0x291E1710 else 0x29FBF6EA
+        val plateC = if (pale) 0x80FBF6EA.toInt() else 0x59120E0A
 
         val ratio = w.toFloat() / h.toFloat()
         val wide = ratio >= 2.4f
@@ -268,35 +271,42 @@ object WidgetArt {
         val numC = k.paint(k.plexB, numSp, ink, Paint.Align.CENTER)
         val capC = k.paint(k.plexR, 7f, muted, Paint.Align.CENTER)
         val foot = k.paint(k.plexB, 8.5f, muted)
+        val footC = k.paint(k.plexB, 8.5f, muted, Paint.Align.CENTER)
         fun hOf(p: Paint) = p.fontMetrics.descent - p.fontMetrics.ascent
 
         val vals = intArrayOf(hours, minutes, seconds)
         val labels = arrayOf("ساعة", "دقيقة", "ثانية")
 
         if (wide) {
-            // the name keeps a column of its own on the right; the countdown sits
-            // in the rest, its cells sized to their ink instead of stretched
-            val padX = k.dp(20f)
-            val colW = w * 0.34f
-            val gap = k.dp(20f)
-            val region = w - 2 * padX - colW - gap
-            val cellW = region / 3f
-            val cellH = hOf(numC) + k.dp(2f) + hOf(capC)
-            val rowTop = (h - cellH) / 2f
+            // One group on the left: the three cells, their labels, both
+            // dividers, a rule, and the adhan line under it. The name keeps a
+            // column of its own on the right, so the space between them is a
+            // deliberate gap rather than a hole left over.
+            val padX = k.dp(22f)
+            val colW = w * 0.32f
+            val gap = k.dp(26f)
+            val grpW = w - 2 * padX - colW - gap
+            val cellW = grpW / 3f
+            val rowH = hOf(numC) + k.dp(2f) + hOf(capC)
+            val ruleGap = k.dp(8f)
+            val grpH = rowH + 1f + ruleGap + hOf(foot)
+            val top = (h - grpH) / 2f
+            val pp = k.dp(10f)
+            k.box(padX - pp, top - pp, padX + grpW + pp, top + grpH + pp,
+                fill = plateC, radius = k.dp(10f))
             for (i in 0..2) {
                 val cx = padX + cellW * i + cellW / 2f
-                k.text(two(vals[i]), cx, rowTop - numC.fontMetrics.ascent, numC)
-                k.text(labels[i], cx, rowTop + hOf(numC) + k.dp(2f) - capC.fontMetrics.ascent, capC)
-                if (i > 0) k.vline(padX + cellW * i, rowTop + k.dp(3f), rowTop + cellH - k.dp(3f), hairC)
+                k.text(two(vals[i]), cx, top - numC.fontMetrics.ascent, numC)
+                k.text(labels[i], cx, top + hOf(numC) + k.dp(2f) - capC.fontMetrics.ascent, capC)
+                if (i > 0) k.vline(padX + cellW * i, top, top + rowH, hairC)
             }
-            val colRight = w - padX
-            val blockH = hOf(lab) + k.dp(8f) + hOf(nm) + k.dp(14f) + hOf(foot)
-            var y = (h - blockH) / 2f
-            k.text("الصلاة القادمة", colRight, y - lab.fontMetrics.ascent, lab)
-            y += hOf(lab) + k.dp(8f)
-            k.text(name, colRight, y - nm.fontMetrics.ascent, nm)
-            y += hOf(nm) + k.dp(14f)
-            k.text(at, colRight, y - foot.fontMetrics.ascent, foot)
+            k.line(padX, top + rowH, padX + grpW, top + rowH, ruleC)
+            k.text(at, padX + grpW / 2f, top + rowH + 1f + ruleGap - footC.fontMetrics.ascent, footC)
+
+            val textH = hOf(lab) + k.dp(8f) + hOf(nm)
+            val ty = (h - textH) / 2f
+            k.text("الصلاة القادمة", w - padX, ty - lab.fontMetrics.ascent, lab)
+            k.text(name, w - padX, ty + hOf(lab) + k.dp(8f) - nm.fontMetrics.ascent, nm)
             return k.bmp
         }
 
@@ -309,7 +319,15 @@ object WidgetArt {
         val topGap = k.dp(if (tall) 10f else 8f)
         val cellIn = hOf(numC) + k.dp(2f) + hOf(capC)
         val blockH = hOf(lab) + topGap + hOf(nm) + k.dp(4f) + 1f + cellH + 1f + k.dp(6f) + hOf(foot)
-        var y = (h - blockH) / 2f
+        val top = (h - blockH) / 2f
+        if (compact || tall) {
+            // not the phone card: the crop can land anywhere, so the type gets
+            // its own plate instead of trusting the photo
+            val pp = k.dp(10f)
+            k.box(left - pp, top - pp, right + pp, top + blockH + pp,
+                fill = plateC, radius = k.dp(10f))
+        }
+        var y = top
         k.text("الصلاة القادمة", right, y - lab.fontMetrics.ascent, lab)
         y += hOf(lab) + topGap
         k.text(name, right, y - nm.fontMetrics.ascent, nm)
@@ -319,9 +337,9 @@ object WidgetArt {
         val cellW = inner / 3f
         for (i in 0..2) {
             val cx = left + cellW * i + cellW / 2f
-            val top = y + (cellH - cellIn) / 2f
-            k.text(two(vals[i]), cx, top - numC.fontMetrics.ascent, numC)
-            k.text(labels[i], cx, top + hOf(numC) + k.dp(2f) - capC.fontMetrics.ascent, capC)
+            val cellTop = y + (cellH - cellIn) / 2f
+            k.text(two(vals[i]), cx, cellTop - numC.fontMetrics.ascent, numC)
+            k.text(labels[i], cx, cellTop + hOf(numC) + k.dp(2f) - capC.fontMetrics.ascent, capC)
             if (i > 0) k.vline(left + cellW * i, y + k.dp(3f), y + cellH - k.dp(3f), hairC)
         }
         y += cellH
@@ -331,7 +349,7 @@ object WidgetArt {
         val fw = foot.measureText(at)
         k.line(left, y + hOf(foot) / 2f, fx - fw / 2f - k.dp(6f), hairC)
         k.line(fx + fw / 2f + k.dp(6f), y + hOf(foot) / 2f, right, hairC)
-        k.text(at, fx, y - foot.fontMetrics.ascent, foot.apply { textAlign = Paint.Align.CENTER })
+        k.text(at, fx, y - footC.fontMetrics.ascent, footC)
         return k.bmp
     }
 
