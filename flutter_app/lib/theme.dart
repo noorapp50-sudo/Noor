@@ -40,14 +40,18 @@ class NoorTheme {
     bgA: Color(0xFF1A1208), bgB: Color(0xFF0F0C07), bgC: Color(0xFF0B0806), panel: Color(0xFF2C1E16), panel2: Color(0xFF2A1D0C), hue: 32, sat: 0.55,
     onAccent: Color(0xFF1A1208), images: 'brown', tasbih: 'brown',
     paper: Color(0xFF1A1208), paperInk: Color(0xFFF1E6C8));
+  // Rebuilt from the ground up: one flat opaque page surface, solid white
+  // cards, a single bronze accent. bgA/bgB/bgC all equal bg on purpose, so the
+  // per-page wash gradients collapse into that flat surface instead of layering
+  // three creams over each other.
   static const beige = ThemeSpec(
-    id: 'beige', nameAr: 'بيج', dark: false,
-    bg: Color(0xFFFDFBF2), fg: Color(0xFF2A1E18), card: Color(0xFFFFFFFF), secondary: Color(0xFFEBE6E0),
-    mutedFg: Color(0xFF6B5748), border: Color(0xFFCBB18A),
-    accent: Color(0xFF8A5E22), accentSoft: Color(0xFFC79A5C), accentDeep: Color(0xFF6F4A18), accent2: Color(0xFFB8893A),
-    bgA: Color(0xFFFBF5EA), bgB: Color(0xFFF6EEDF), bgC: Color(0xFFF0E5D2), panel: Color(0xFFF8F2E6), panel2: Color(0xFFF2E9D8), hue: 32, sat: 0.55,
+    id: 'beige', nameAr: 'فاتح', dark: false,
+    bg: Color(0xFFF8F5EE), fg: Color(0xFF241B13), card: Color(0xFFFFFFFF), secondary: Color(0xFFF0EAE0),
+    mutedFg: Color(0xFF6E5F4E), border: Color(0xFFE3D9C7),
+    accent: Color(0xFF94661F), accentSoft: Color(0xFFDFC28C), accentDeep: Color(0xFF6B4514), accent2: Color(0xFFB0842F),
+    bgA: Color(0xFFF8F5EE), bgB: Color(0xFFF8F5EE), bgC: Color(0xFFF8F5EE), panel: Color(0xFFFFFFFF), panel2: Color(0xFFF1EBDF), hue: 32, sat: 0.55,
     onAccent: Color(0xFFFFFFFF), images: 'beige', tasbih: 'beige',
-    paper: Color(0xFFFDFBF2), paperInk: Color(0xFF2A1E12));
+    paper: Color(0xFFFFFDF7), paperInk: Color(0xFF241B13));
   static const white = ThemeSpec(
     id: 'white', nameAr: 'أبيض', dark: false,
     bg: Color(0xFFFFFFFF), fg: Color(0xFF14231C), card: Color(0xFFF6F8F7), secondary: Color(0xFFEAF0EC),
@@ -113,6 +117,13 @@ class NoorColors {
   /// ink on it clears the contrast floor; on dark themes it keeps the pale start.
   static List<Color> get accentGradient =>
       _t.dark ? [_t.accentSoft, _t.accent] : [_t.accentDeep, _t.accent];
+  /// Card surface fill. On dark themes depth comes from two close dark tones;
+  /// on light themes it is one flat white so cards stop reading as tan mud.
+  static List<Color> get surfaceGradient =>
+      _t.dark ? [_t.panel, _t.bgA] : [_t.card, _t.card];
+  /// The same idea for cards built from the secondary tone.
+  static List<Color> get cardGradient =>
+      _t.dark ? [_t.secondary, _t.bgA] : [_t.card, _t.card];
   /// Surface opacity, driven by the slider in Settings. It lives here because
   /// every card reads it while it paints, so AppState writes it on load and on
   /// every change and the whole app follows.

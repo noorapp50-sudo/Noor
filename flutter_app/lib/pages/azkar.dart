@@ -173,7 +173,10 @@ class _AzkarPageState extends State<AzkarPage> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(26),
-                gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [_gold.withValues(alpha: 0.22), context.noorCard]),
+                color: context.isDark ? null : context.noorCard,
+                gradient: context.isDark
+                    ? LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [_gold.withValues(alpha: 0.22), context.noorCard])
+                    : null,
                 border: Border.all(color: pct >= 1 ? _green.withValues(alpha: 0.6) : _gold.withValues(alpha: 0.28)),
               ),
               child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -339,7 +342,7 @@ class _ItemsView extends StatelessWidget {
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(26),
-            gradient:  LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [NoorColors.panel, NoorColors.bgA]),
+            gradient:  LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: NoorColors.surfaceGradient),
             border: Border.all(color: _gold.withValues(alpha: 0.4)),
           ),
           child: Row(children: [

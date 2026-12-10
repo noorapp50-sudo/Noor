@@ -36,7 +36,7 @@ Widget _panel(Widget child, {EdgeInsets? padding}) => Container(
         gradient:  LinearGradient(
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
-            colors: [NoorColors.panel, NoorColors.bgA]),
+            colors: NoorColors.surfaceGradient),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.25)),
         boxShadow:  [BoxShadow(color: Color(0x55000000), blurRadius: 16, offset: Offset(0, 7))],

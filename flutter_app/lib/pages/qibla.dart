@@ -233,7 +233,7 @@ class _QiblaPageState extends State<QiblaPage> {
               height: 112,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient:  LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [NoorColors.secondary, NoorColors.bgA]),
+                gradient:  LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: NoorColors.cardGradient),
                 border: Border.all(color: kGold, width: 1.6),
                 boxShadow:  [BoxShadow(color: Color(0x88000000), blurRadius: 14, offset: Offset(0, 6))],
               ),
@@ -329,7 +329,7 @@ class _DialPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3;
     final face = Paint()
-      ..shader =  RadialGradient(colors: [NoorColors.panel, NoorColors.bgB], stops: [0.5, 1])
+      ..shader =  RadialGradient(colors: NoorColors.surfaceGradient, stops: [0.5, 1])
           .createShader(Rect.fromCircle(center: c, radius: R));
     canvas.drawCircle(c, R - 2, face);
     canvas.drawCircle(c, R - 2, ring);

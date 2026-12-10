@@ -213,7 +213,7 @@ class _HadithCardState extends State<_HadithCard> {
                           gradient:  LinearGradient(
                               begin: Alignment.topRight,
                               end: Alignment.bottomLeft,
-                              colors: [NoorColors.secondary, NoorColors.bgA]),
+                              colors: NoorColors.cardGradient),
                           border: Border.all(color: kGold, width: 1.2),
                           boxShadow:  [
                             BoxShadow(color: NoorColors.accent.withValues(alpha: 0.27), blurRadius: 10)
@@ -999,7 +999,7 @@ class _GlobalSearchState extends State<_GlobalSearch> {
                   Color.lerp(selectedBg, Colors.black, 0.35)!
                 ])
               :  LinearGradient(
-                  colors: [NoorColors.panel, NoorColors.bgA]),
+                  colors: NoorColors.surfaceGradient),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
               color: selected

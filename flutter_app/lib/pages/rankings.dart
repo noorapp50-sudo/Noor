@@ -337,7 +337,12 @@ class _RankingsPageState extends State<RankingsPage> {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
         color: cardBg,
-        gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [gold.withValues(alpha: 0.2), gold.withValues(alpha: 0.05)]),
+        gradient: LinearGradient(
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+            colors: context.isDark
+                ? [gold.withValues(alpha: 0.2), gold.withValues(alpha: 0.05)]
+                : [gold.withValues(alpha: 0.08), gold.withValues(alpha: 0.0)]),
         border: Border.all(color: gold.withValues(alpha: 0.35)),
       ),
       child: Row(children: [

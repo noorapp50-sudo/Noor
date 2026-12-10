@@ -520,11 +520,15 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = NoorColors.primary;
+    final dark = context.isDark;
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 14, offset: const Offset(0, 6)),
+          BoxShadow(
+              color: Colors.black.withValues(alpha: dark ? 0.35 : 0.06),
+              blurRadius: 14,
+              offset: const Offset(0, 6)),
           BoxShadow(color: c.withValues(alpha: 0.05), blurRadius: 12),
         ],
       ),
@@ -537,16 +541,24 @@ class _Tile extends StatelessWidget {
           child: Ink(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: c.withValues(alpha: 0.28)),
-              gradient: LinearGradient(
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
-                colors: [Color.lerp(context.noorCard, c, 0.16)!, context.noorCard, NoorColors.bgB],
-                stops: const [0, 0.55, 1],
-              ),
+              border: Border.all(color: c.withValues(alpha: dark ? 0.28 : 0.16)),
+              // Light themes get one flat white surface; the gold wash only
+              // reads as depth on the dark ones.
+              color: dark ? null : context.noorCard,
+              gradient: dark
+                  ? LinearGradient(
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                      colors: [Color.lerp(context.noorCard, c, 0.16)!, context.noorCard, NoorColors.bgB],
+                      stops: const [0, 0.55, 1],
+                    )
+                  : null,
             ),
             child: Stack(children: [
-              Positioned.fill(child: CustomPaint(painter: _TileOrnament(c))),
+              Positioned.fill(
+                  child: Opacity(
+                      opacity: dark ? 1 : 0.5,
+                      child: CustomPaint(painter: _TileOrnament(c)))),
               Padding(
                 padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -555,9 +567,17 @@ class _Tile extends StatelessWidget {
                     height: 50,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: RadialGradient(colors: [c.withValues(alpha: 0.35), c.withValues(alpha: 0.08)]),
-                      border: Border.all(color: NoorColors.accentSoft.withValues(alpha: 0.55), width: 1.2),
-                      boxShadow: [BoxShadow(color: c.withValues(alpha: 0.35), blurRadius: 14)],
+                      gradient: RadialGradient(colors: dark
+                          ? [c.withValues(alpha: 0.35), c.withValues(alpha: 0.08)]
+                          : [c.withValues(alpha: 0.14), c.withValues(alpha: 0.04)]),
+                      border: Border.all(
+                          color: NoorColors.accentSoft.withValues(alpha: dark ? 0.55 : 0.7),
+                          width: 1.2),
+                      boxShadow: [
+                        BoxShadow(
+                            color: c.withValues(alpha: dark ? 0.35 : 0.10),
+                            blurRadius: 14)
+                      ],
                     ),
                     child: Center(child: NoorIcon(icon, size: 30, color: NoorColors.goldInk)),
                   ),
@@ -1231,7 +1251,7 @@ class _AboutCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       decoration: BoxDecoration(
-                        gradient:  LinearGradient(colors: [NoorColors.panel, NoorColors.bgA]),
+                        gradient:  LinearGradient(colors: NoorColors.surfaceGradient),
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.33)),
                       ),

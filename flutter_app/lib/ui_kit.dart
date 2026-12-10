@@ -114,7 +114,7 @@ class NoorHero extends StatelessWidget {
               ? (NoorTheme.current.dark
                   ? [NoorColors.card.withValues(alpha: 0.8), NoorColors.bgB.withValues(alpha: 0.85)]
                   : [NoorColors.bg.withValues(alpha: 0.9), NoorColors.panel])
-              :  [NoorColors.panel, NoorColors.bgB],
+              :  NoorColors.surfaceGradient,
         ),
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(30)),
         border:  Border(bottom: BorderSide(color: NoorColors.accentSoft.withValues(alpha: 0.4))),
@@ -161,7 +161,7 @@ class NoorHero extends StatelessWidget {
                       gradient:  LinearGradient(
                           begin: Alignment.topRight,
                           end: Alignment.bottomLeft,
-                          colors: [NoorColors.secondary, NoorColors.bgA]),
+                          colors: NoorColors.cardGradient),
                       border: Border.all(color: kGold, width: 1.4),
                       boxShadow:  [BoxShadow(color: NoorColors.accent.withValues(alpha: 0.33), blurRadius: 18)],
                     ),
@@ -206,7 +206,7 @@ Widget goldChip(String s, {Color? ink}) => Container(
 /// Standard card surface: gradient, gold edge, depth.
 BoxDecoration noorCardDeco({bool active = false, double radius = 22}) => BoxDecoration(
       gradient:  LinearGradient(
-          begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [NoorColors.panel, NoorColors.bgA]),
+          begin: Alignment.topRight, end: Alignment.bottomLeft, colors: NoorColors.surfaceGradient),
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(color: active ? kGold :  NoorColors.accentSoft.withValues(alpha: 0.25), width: active ? 1.6 : 1),
       boxShadow: [
@@ -302,7 +302,7 @@ Widget timelineDot(String s) => Container(
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient:  LinearGradient(colors: [NoorColors.secondary, NoorColors.bgA]),
+        gradient:  LinearGradient(colors: NoorColors.cardGradient),
         border: Border.all(color: kGold, width: 1.3),
       ),
       child: Text(s, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, fontWeight: FontWeight.w800, color: kGold)),

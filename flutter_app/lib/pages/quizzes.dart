@@ -607,7 +607,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
                               ?  [NoorColors.border, NoorColors.secondary]
                               : showRed
                                   ?  [NoorColors.border, NoorColors.panel]
-                                  :  [NoorColors.panel, NoorColors.bgA]),
+                                  :  NoorColors.surfaceGradient),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                           color: (showGreen || showRed) ? accent :  NoorColors.accentSoft.withValues(alpha: 0.25),

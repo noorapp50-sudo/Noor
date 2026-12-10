@@ -1230,7 +1230,7 @@ class _DayContextCardState extends State<DayContextCard> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
-            gradient:  LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [NoorColors.panel, NoorColors.bgA]),
+            gradient:  LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: NoorColors.surfaceGradient),
             border: Border.all(color: kGold.withValues(alpha: 0.55)),
           ),
           child: Row(children: [

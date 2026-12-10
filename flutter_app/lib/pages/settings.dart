@@ -253,7 +253,7 @@ Widget _section(
           ?  LinearGradient(
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
-              colors: [NoorColors.panel, NoorColors.bgA])
+              colors: NoorColors.surfaceGradient)
           : null,
       color: dark ? null : bg,
       borderRadius: BorderRadius.circular(24),
