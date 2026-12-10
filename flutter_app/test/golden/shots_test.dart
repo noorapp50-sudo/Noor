@@ -179,6 +179,20 @@ void main() {
         await t.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 900)));
         await t.pump(const Duration(milliseconds: 400));
+        // Asset images decode asynchronously; without this the frame can be
+        // captured with empty picture boxes. Decode what is on screen, twice
+        // over so lazily built list items are covered too.
+        for (var pass = 0; pass < 2; pass++) {
+          await t.runAsync(() async {
+            for (final el in find.byType(Image).evaluate().toList()) {
+              final w = el.widget as Image;
+              try {
+                await precacheImage(w.image, el);
+              } catch (_) {}
+            }
+          });
+          await t.pump(const Duration(milliseconds: 200));
+        }
         await expectLater(find.byType(MaterialApp),
             matchesGoldenFile('goldens/shots/${themeId}${bg == null ? '' : '_bg'}_${e.key}.png'));
       } catch (err) {
