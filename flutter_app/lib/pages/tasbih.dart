@@ -322,7 +322,16 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
                     height: 290,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      boxShadow: [BoxShadow(color: _gold.withValues(alpha: _pressing ? 0.45 : 0.22), blurRadius: _pressing ? 50 : 36)],
+                      // The glow is a gold haze; on the light themes it read as
+                      // a beige smear on cream, so light gets no glow at all.
+                      boxShadow: dark
+                          ? [
+                              BoxShadow(
+                                  color: _gold.withValues(
+                                      alpha: _pressing ? 0.45 : 0.22),
+                                  blurRadius: _pressing ? 50 : 36)
+                            ]
+                          : null,
                     ),
                   ),
                   TweenAnimationBuilder<double>(
@@ -680,7 +689,13 @@ class _TasbihRing extends CustomPainter {
     final ctr = s.center(Offset.zero);
     final r = s.width / 2 - 8;
     final rect = Rect.fromCircle(center: ctr, radius: r);
-    c.drawCircle(ctr, r, Paint()..style = PaintingStyle.stroke..strokeWidth = 8..color = gold.withValues(alpha: 0.14));
+    // Light themes need a much stronger track and tick: the same alphas that
+    // read as a soft gold ring on a dark page vanish into cream.
+    c.drawCircle(ctr, r,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 8
+          ..color = gold.withValues(alpha: dark ? 0.14 : 0.30));
     // tick marks
     final ticks = limit <= 40 ? limit : 40;
     for (var i = 0; i < ticks; i++) {
@@ -688,7 +703,13 @@ class _TasbihRing extends CustomPainter {
       final done = (i / ticks) < v;
       final p1 = ctr + Offset(math.cos(a), math.sin(a)) * (r - 14);
       final p2 = ctr + Offset(math.cos(a), math.sin(a)) * (r - 20);
-      c.drawLine(p1, p2, Paint()..strokeWidth = 1.5..color = gold.withValues(alpha: done ? 0.9 : 0.25));
+      c.drawLine(
+          p1,
+          p2,
+          Paint()
+            ..strokeWidth = 1.5
+            ..color = gold.withValues(
+                alpha: done ? 1.0 : (dark ? 0.25 : 0.45)));
     }
     if (v > 0) {
       c.drawArc(rect, -math.pi / 2, 2 * math.pi * v, false,

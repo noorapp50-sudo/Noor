@@ -74,7 +74,6 @@ class AppState extends ChangeNotifier {
 
   // App-appearance settings (keys match the web app).
   double fontScale = 1; // app_font_scale
-  double cardOpacity = 0.92; // app_card_opacity
   String bgType = 'none'; // app_bg_type: none | preset | custom
   String bgPreset = 'bg1'; // app_bg_preset
   String bgCustom = ''; // app_bg_custom (base64 data-url)
@@ -102,8 +101,6 @@ class AppState extends ChangeNotifier {
     if (themeId == 'light') themeId = 'beige';
     NoorTheme.current = NoorTheme.byId(themeId);
     fontScale = p.getDouble('app_font_scale') ?? 1;
-    cardOpacity = p.getDouble('app_card_opacity') ?? 0.92;
-    NoorColors.cardOpacity = cardOpacity;
     bgType = p.getString('app_bg_type') ?? 'none';
     bgPreset = p.getString('app_bg_preset') ?? 'bg1';
     bgCustom = p.getString('app_bg_custom') ?? '';
@@ -124,14 +121,6 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     final p = await SharedPreferences.getInstance();
     await p.setDouble('app_font_scale', v);
-  }
-
-  Future<void> setCardOpacity(double v) async {
-    cardOpacity = v;
-    NoorColors.cardOpacity = v;
-    notifyListeners();
-    final p = await SharedPreferences.getInstance();
-    await p.setDouble('app_card_opacity', v);
   }
 
   Future<void> setBgType(String v) async {

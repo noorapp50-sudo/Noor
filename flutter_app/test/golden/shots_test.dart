@@ -19,6 +19,7 @@ import 'package:noor_flutter/pages/home_tracker.dart';
 import 'package:noor_flutter/pages/quran.dart';
 import 'package:noor_flutter/pages/azkar.dart';
 import 'package:noor_flutter/pages/tasbih.dart';
+import 'package:noor_flutter/tasbih_types.dart';
 import 'package:noor_flutter/pages/rankings.dart';
 import 'package:noor_flutter/pages/more.dart';
 import 'package:noor_flutter/pages/settings.dart';
@@ -134,16 +135,17 @@ void main() {
       HomePage.testMode = true;
       NotifSettingsPage.testMode = true;
       HomeTracker.testMode = true;
-      SharedPreferences.setMockInitialValues({'noor_theme': themeId});
+      final cnt = int.tryParse(Platform.environment['SHOT_COUNT'] ?? '');
+      SharedPreferences.setMockInitialValues({
+        'noor_theme': themeId,
+        if (cnt != null) 'noor_tasbih_type_idx': 2,
+        if (cnt != null)
+          'noor_tasbih_counts': '{"${kTasbihTypes[2].id}": $cnt}',
+      });
       NoorTheme.current = NoorTheme.byId(themeId);
       final state = AppState();
       state.themeId = themeId;
       state.loaded = true;
-      final op = Platform.environment['SHOT_OPACITY'];
-      if (op != null && op.isNotEmpty) {
-        state.cardOpacity = double.parse(op);
-        NoorColors.cardOpacity = state.cardOpacity;
-      }
       if (bg != null && bg.isNotEmpty) {
         state.bgType = 'preset';
         state.bgPreset = bg;

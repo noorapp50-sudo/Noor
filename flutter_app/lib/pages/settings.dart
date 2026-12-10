@@ -101,7 +101,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     textColor: textColor,
                     subText: subText),
                 const SizedBox(height: 20),
-                _group('المظهر', 'الثيم والخط والشفافية والخلفية', Icons.palette_rounded),
+                _group('المظهر', 'الثيم والخط والخلفية', Icons.palette_rounded),
                 _ThemeSection(
                     sectionBg: sectionBg,
                     borderColor: borderColor,
@@ -109,12 +109,6 @@ class _SettingsPageState extends State<SettingsPage> {
                     subText: subText),
                 const SizedBox(height: 20),
                 _FontSection(
-                    sectionBg: sectionBg,
-                    borderColor: borderColor,
-                    textColor: textColor,
-                    subText: subText),
-                const SizedBox(height: 20),
-                _OpacitySection(
                     sectionBg: sectionBg,
                     borderColor: borderColor,
                     textColor: textColor,
@@ -568,110 +562,6 @@ class _FontSection extends StatelessWidget {
                     color: textColor)),
             const SizedBox(height: 4),
             Text('معاينة الحجم',
-                style: TextStyle(
-                    fontFamily: 'Tajawal', fontSize: 12, color: subText)),
-          ]),
-        ),
-      ]),
-    );
-  }
-}
-
-class _OpacitySection extends StatelessWidget {
-  final Color sectionBg, borderColor, textColor, subText;
-   _OpacitySection(
-      {required this.sectionBg,
-      required this.borderColor,
-      required this.textColor,
-      required this.subText});
-  @override
-  Widget build(BuildContext context) {
-    final state = activeSettingsState;
-    final dark = context.isDark;
-    final pct = (state.cardOpacity * 100).round();
-    return _section(
-      bg: sectionBg,
-      border: borderColor,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _SectionHeader(
-            icon: Icons.layers_outlined,
-            gradient:  [NoorColors.accentDeep, NoorColors.border],
-            title: 'شفافية الخانات',
-            subtitle: 'اضبط مستوى شفافية خانات التطبيق',
-            textColor: textColor,
-            subText: subText),
-        const SizedBox(height: 16),
-        Row(children: [
-          SizedBox(
-              width: 40,
-              child: Text('شفاف', maxLines: 1, softWrap: false,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontFamily: 'Tajawal',
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: subText))),
-          Expanded(
-            child: SliderTheme(
-              data: SliderTheme.of(context).copyWith(
-                activeTrackColor: NoorColors.accentDeep,
-                thumbColor: NoorColors.accentDeep,
-                trackHeight: 4,
-              ),
-              child: Slider(
-                min: 0,
-                max: 100,
-                value: pct.toDouble(),
-                onChanged: (v) => state.setCardOpacity(v / 100),
-              ),
-            ),
-          ),
-          SizedBox(
-              width: 40,
-              child: Text('صلب', maxLines: 1, softWrap: false,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontFamily: 'Tajawal',
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: subText))),
-        ]),
-        const SizedBox(height: 12),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: NoorColors.accent.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: borderColor),
-          ),
-          child: Column(children: [
-            Container(
-              width: double.infinity,
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: (dark
-                        ? NoorColors.cardDark
-                        : const Color(0xFFFFFFFF))
-                    .withValues(alpha: state.cardOpacity),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: borderColor),
-              ),
-              child: Column(children: [
-                Text('معاينة الخانة',
-                    style: TextStyle(
-                        fontFamily: 'Tajawal',
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: textColor)),
-                const SizedBox(height: 4),
-                Text('هكذا ستبدو خانات التطبيق',
-                    style: TextStyle(
-                        fontFamily: 'Tajawal', fontSize: 12, color: subText)),
-              ]),
-            ),
-            Text('الشفافية: $pct%',
                 style: TextStyle(
                     fontFamily: 'Tajawal', fontSize: 12, color: subText)),
           ]),

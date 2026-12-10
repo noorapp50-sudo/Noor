@@ -129,12 +129,9 @@ class NoorColors {
   /// Surface opacity, driven by the slider in Settings. It lives here because
   /// every card reads it while it paints, so AppState writes it on load and on
   /// every change and the whole app follows.
-  static double _cardOpacity = 0.92;
-
-  /// Surfaces that carry text must not let a chosen background photo through,
-  /// so the transparency slider only applies while the page is a flat colour.
-  static double get cardOpacity => noorPhotoActive ? 1.0 : _cardOpacity;
-  static set cardOpacity(double v) => _cardOpacity = v;
+  /// Cards are always opaque. There is no transparency setting any more: text
+  /// sat on a background photo and could not be read.
+  static const double cardOpacity = 1.0;
   static const double radius = 16.0;
 }
 
