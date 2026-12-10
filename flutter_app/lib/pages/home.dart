@@ -214,6 +214,7 @@ class _HomePageState extends State<HomePage> {
   Widget _headerBanner(Widget hijriLabel, String gregorianLabel,
       (String, DateTime)? next, Map<String, DateTime> times) {
     final img = _heroImage(times);
+    final dark = context.isDark;
     return Container(
       height: 400,
       decoration: BoxDecoration(
@@ -250,8 +251,17 @@ class _HomePageState extends State<HomePage> {
               // The bottom stops stay translucent enough that the photograph
               // itself reaches the card's bottom edge instead of flattening
               // into a black strip above it.
-              colors: [Color(0xB3000000), Color(0x33000000), Color(0x55000000), Color(0x99000000), NoorColors.card.withValues(alpha: 0.77)],
-              stops: [0.0, 0.34, 0.5, 0.7, 1.0],
+              // Light themes end in the page's own cream, fully opaque, so the
+              // photograph cannot ghost through as a milky band under the
+              // progress line. Dark themes keep the deep card tint they had.
+              // Both branches end on a solid dark strip, the way the dark
+              // themes always have: the photograph keeps its edge and the
+              // progress line sits on something deliberate instead of on a
+              // milky fade with the picture ghosting through it.
+              colors: dark
+                  ? [const Color(0xB3000000), const Color(0x33000000), const Color(0x55000000), const Color(0x99000000), NoorColors.card.withValues(alpha: 0.77)]
+                  : [const Color(0xB3000000), const Color(0x33000000), const Color(0x55000000), const Color(0x99000000), const Color(0xF2100C07)],
+              stops: const [0.0, 0.34, 0.5, 0.7, 1.0],
             ),
           ),
         ),
@@ -336,8 +346,13 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: 10),
               ShaderMask(
+                // The prayer name sits on the photograph, so it keeps a bright
+                // cream-to-gold ramp on every theme; starting at the body ink
+                // made it look washed out over the dome on light.
                 shaderCallback: (r) =>  LinearGradient(
-                        colors: [NoorColors.fg, NoorColors.accentSoft, NoorColors.accent])
+                        colors: dark
+                            ? [NoorColors.fg, NoorColors.accentSoft, NoorColors.accent]
+                            : [const Color(0xFFFFF3D6), NoorColors.accentSoft, NoorColors.accent])
                     .createShader(r),
                 child: Padding(padding: const EdgeInsets.symmetric(vertical: 18), child: Text(next.$1,
                     style:  TextStyle(
@@ -345,7 +360,12 @@ class _HomePageState extends State<HomePage> {
                         fontWeight: FontWeight.bold,
                         fontSize: 54,
                         height: 1.45,
-                        color: Colors.white))),
+                        color: Colors.white,
+                        // A soft dark edge keeps the gold letters separate from
+                        // the bright dome on the light theme.
+                        shadows: dark
+                            ? null
+                            : [Shadow(blurRadius: 10, color: Colors.black.withValues(alpha: 0.45))]))),
               ),
               Directionality(
                 textDirection: ui.TextDirection.ltr,
@@ -362,12 +382,18 @@ class _HomePageState extends State<HomePage> {
                         letterSpacing: 2,
                         fontFeatures: [FontFeature.tabularFigures()],
                         color: Colors.white,
-                        shadows: [Shadow(blurRadius: 14, color: NoorColors.accentSoft.withValues(alpha: 0.53))])),
+                        shadows: [
+                          dark
+                              ? Shadow(blurRadius: 14, color: NoorColors.accentSoft.withValues(alpha: 0.53))
+                              : Shadow(blurRadius: 12, color: Colors.black.withValues(alpha: 0.35))
+                        ])),
               ),
               const SizedBox(height: 8),
               Text('الساعة ${_fmt12(next.$2)}',
                   style:  TextStyle(
-                      fontFamily: 'Tajawal', fontSize: 14, color: Color(0xCCFFFFFF))),
+                      fontFamily: 'Tajawal',
+                      fontSize: 14,
+                      color: const Color(0xCCFFFFFF))),
               const SizedBox(height: 16),
               ClipRRect(
                 borderRadius: BorderRadius.circular(99),
@@ -375,7 +401,7 @@ class _HomePageState extends State<HomePage> {
                   minHeight: 5,
                   value: _progress(times, next.$2),
                   backgroundColor: const Color(0x33FFFFFF),
-                  valueColor:  AlwaysStoppedAnimation(NoorColors.accentSoft),
+                  valueColor: AlwaysStoppedAnimation(NoorColors.accentSoft),
                 ),
               ),
             ] else
