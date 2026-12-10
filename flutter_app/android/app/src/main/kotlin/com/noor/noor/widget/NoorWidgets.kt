@@ -451,7 +451,10 @@ class NextPrayerWidget : BaseWidget() {
             val (t, ap) = WidgetCore.time12(day.nextAt)
             val cd = WidgetCore.countdown(day.nextAt - System.currentTimeMillis())
             return WidgetArt.next(c, w, h, WidgetCore.NAMES[p], cd.h, cd.m, cd.s,
-                "الأذان $t $ap", WidgetCore.NEXT_DARK_INK[p], WidgetCore.NEXT_BG[p])
+                // The time is isolated as a left-to-right run: without the
+                // isolate the bidi pass can move the colon off the digits in an
+                // Arabic paragraph and the time reads wrong.
+                "الأذان \u2066$t\u2069 $ap", WidgetCore.NEXT_DARK_INK[p], WidgetCore.NEXT_BG[p])
         }
 
         fun cells(c: Context, leftMs: Long): RemoteViews {

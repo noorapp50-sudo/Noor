@@ -382,24 +382,72 @@ object WidgetArt {
             val gap = k.dp(26f)
             val grpW = w - 2 * padX - colW - gap
             val cellW = grpW / 3f
-            val rowH = hOf(numC) + k.dp(2f) + hOf(capC)
+
+            // Type follows the countdown's own column on a wide card. Card's
+            // scale comes from the short side, and on a 660x110 banner that
+            // left the countdown a small island in a card six times its
+            // height: the digits carried a fifth of the width the column had
+            // room for. Grow them to the column, and stop where the stack
+            // would eat the card's height.
+            val padY = k.dp(10f)
+            val digBase = k.paint(k.plexB, numSp, ink, Paint.Align.CENTER)
+                .measureText("٣٣").coerceAtLeast(1f)
+            fun wBand(f: Float): FloatArray {
+                fun hh(q: Paint) = q.fontMetrics.descent - q.fontMetrics.ascent
+                return floatArrayOf(
+                    hh(k.paint(k.plexB, numSp * f, ink, Paint.Align.CENTER)),
+                    hh(k.paint(k.plexB, 7.5f * f, ink, Paint.Align.CENTER)),
+                    hh(k.paint(k.plexB, 9f * f, ink, Paint.Align.CENTER)))
+            }
+            fun wGrpH(f: Float): Float {
+                val b = wBand(f)
+                return b[0] + k.dp(2f) + b[1] + k.dp(4f) + 1f + k.dp(8f) + b[2] + k.dp(2f)
+            }
+            var mul = (cellW * 0.58f) / digBase
+            while (mul > 1f && wGrpH(mul) > h - 2f * padY) mul -= 0.05f
+            if (mul < 1f) mul = 1f
+
+            val numW = k.paint(k.plexB, numSp * mul, ink, Paint.Align.CENTER)
+            val capW = k.paint(k.plexB, 7.5f * mul, ink, Paint.Align.CENTER)
+            val footW = k.paint(k.plexB, 9f * mul, ink, Paint.Align.CENTER)
+            var labSp = 8f * mul
+            var labW = k.paint(k.plexB, labSp, muted)
+            while (labSp > 5f && labW.measureText("الصلاة القادمة") > colW * 0.98f) {
+                labSp -= 0.25f
+                labW = k.paint(k.plexB, labSp, muted)
+            }
+            var nmSp = 27f * mul
+            var nmW = k.paint(k.aref, nmSp, ink)
+            while (nmSp > 12f && nmW.measureText(name) > colW * 0.92f) {
+                nmSp -= 0.5f
+                nmW = k.paint(k.aref, nmSp, ink)
+            }
+
+            val rowH = hOf(numW) + k.dp(2f) + hOf(capW) + k.dp(4f)
             val ruleGap = k.dp(8f)
-            val grpH = rowH + 1f + ruleGap + hOf(foot)
+            val grpH = rowH + 1f + ruleGap + hOf(footW) + k.dp(2f)
             val top = (h - grpH) / 2f
-            val textH = hOf(lab) + k.dp(8f) + hOf(nm)
+            val textH = hOf(labW) + k.dp(8f) + hOf(nmW)
             val textTop = top + rowH / 2f - textH / 2f
             k.scrim(padX, minOf(top, textTop), w - padX,
                 maxOf(top + grpH, textTop + textH), pale)
             for (i in 0..2) {
                 val cx = padX + cellW * i + cellW / 2f
-                k.text(two(vals[i]), cx, top - numC.fontMetrics.ascent, numC)
-                k.text(labels[i], cx, top + hOf(numC) + k.dp(2f) - capC.fontMetrics.ascent, capC)
-                if (i > 0) k.vline(padX + cellW * i, top, top + rowH, hairC)
+                k.text(two(vals[i]), cx, top - numW.fontMetrics.ascent, numW)
+                k.text(labels[i], cx, top + hOf(numW) + k.dp(2f) - capW.fontMetrics.ascent, capW)
+                // the divider stays beside the digits, it never runs down through the labels
+                if (i > 0) k.vline(padX + cellW * i, top + k.dp(2f), top + hOf(numW) - k.dp(2f), hairC)
             }
             k.line(padX, top + rowH, padX + grpW, ruleC)
-            k.text(at, padX + grpW / 2f, top + rowH + 1f + ruleGap - footC.fontMetrics.ascent, footC)
-            k.text("الصلاة القادمة", w - padX, textTop - lab.fontMetrics.ascent, lab)
-            k.text(name, w - padX, textTop + hOf(lab) + k.dp(8f) - nm.fontMetrics.ascent, nm)
+            val fcx = padX + grpW / 2f
+            val fyTop = top + rowH + 1f + ruleGap
+            val fwid = footW.measureText(at)
+            k.box(fcx - fwid / 2f - k.dp(6f), fyTop - k.dp(2f), fcx + fwid / 2f + k.dp(6f),
+                fyTop + hOf(footW) + k.dp(2f),
+                fill = if (pale) 0xC8FBF6EA.toInt() else 0xB3121008.toInt(), radius = k.dp(5f))
+            k.text(at, fcx, fyTop - footW.fontMetrics.ascent, footW)
+            k.text("الصلاة القادمة", w - padX, textTop - labW.fontMetrics.ascent, labW)
+            k.text(name, w - padX, textTop + hOf(labW) + k.dp(8f) - nmW.fontMetrics.ascent, nmW)
             return k.bmp
         }
 
@@ -408,58 +456,119 @@ object WidgetArt {
         val left = padX
         val right = w - padX
         val inner = right - left
-        // The stack fills the card. Every ink height is measured, so nothing can
-        // collide; the slack between the card's height and the stack goes into
-        // the gaps, which is what makes a big cell read as a big card instead of
-        // a small block floating in the middle of one.
-        val cellH = minOf(k.dp(if (tall) 38f else if (compact) 30f else 33f).toFloat(), h * 0.26f)
-        val topGap = k.dp(if (tall) 10f else 8f)
-        val cellIn = hOf(numC) + k.dp(2f) + hOf(capC)
-        val inkH = hOf(lab) + hOf(nm) + 1f + cellH + 1f + hOf(foot)
-        val padV = k.dp(9f)
-        val gapBase = topGap + k.dp(4f) + k.dp(6f)
-        val room = h - 2f * padV - inkH
-        // a gap may open up, but never into a dead band that separates the
-        // count from the name it belongs to
-        val grow = (if (gapBase > 0f && room > gapBase) room / gapBase else 1f)
-            .coerceAtMost(if (tall) 2.2f else 3.2f)
-        val g1 = topGap * grow
-        val g2 = k.dp(4f) * grow
-        val g3 = k.dp(6f) * grow
-        val blockH = inkH + g1 + g2 + g3
-        val top = (h - blockH) / 2f
+        val padV = k.dp(if (tall) 13f else 9f)
+        val baseNum = if (tall) 24f else 21f
+        val baseNm = if (tall || wide) 27f else 24f
+
+        // The stack is measured, then fitted into the card. The cell height is
+        // what the digits and their labels actually need, so the rule under the
+        // countdown can never be drawn through the labels; when a small cell
+        // cannot carry the type, the type shrinks instead of overflowing.
+        fun band(f: Float): FloatArray {
+            val n = k.paint(k.plexB, baseNum * f, ink, Paint.Align.CENTER)
+            val cp = k.paint(k.plexB, 7.5f * f, ink, Paint.Align.CENTER)
+            val lb = k.paint(k.plexB, 8f * f, muted)
+            val nm2 = k.paint(k.aref, baseNm * f, ink)
+            val ft = k.paint(k.plexB, 8.5f * f, muted, Paint.Align.CENTER)
+            fun hh(q: Paint) = q.fontMetrics.descent - q.fontMetrics.ascent
+            val cell = hh(n) + k.dp(2f) * f + hh(cp) + k.dp(5f) * f
+            return floatArrayOf(hh(lb), hh(nm2), cell, hh(ft), hh(n), hh(cp))
+        }
+        fun total(f: Float): Float {
+            val b = band(f)
+            // The stack keeps two gaps of its own: the rule under the countdown
+            // must clear the name's descender (the ruqaa ج drops below its
+            // font metrics), and the adhan pill must not be stamped onto that
+            // same rule. Both are part of what has to fit, so a short cell
+            // shrinks the type instead of closing them up.
+            return b[0] + b[1] + 1f + b[2] + 1f + b[3] + k.dp(3f) * f + k.dp(4f) * f
+        }
+        val avail = (h - 2f * padV).coerceAtLeast(1f)
+        var fit = 1f
+        while (fit > 0.45f && total(fit) > avail) fit -= 0.05f
+
+        val digW = k.paint(k.plexB, baseNum, ink, Paint.Align.CENTER).measureText("٣٣")
+        val fitW = ((inner / 3f) - k.dp(12f)) / digW
+        if (fitW < fit) fit = fitW.coerceAtLeast(0.4f)
+
+        val m = band(fit)
+        val hLab = m[0]
+        val hNm = m[1]
+        val cellH = m[2]
+        val hFoot = m[3]
+        val hNum = m[4]
+        // the caption keeps the muted tint only while it is drawn at full size;
+        // once a cell has to shrink it, the tint washes out over the skyline
+        val labP = k.paint(k.plexB, 8f * fit, if (fit < 0.98f) ink else muted)
+        val nmP = k.paint(k.aref, baseNm * fit, ink)
+        val numP = k.paint(k.plexB, baseNum * fit, ink, Paint.Align.CENTER)
+        // labels: bold, full ink (the muted tint vanished over the skyline) and
+        // shrunk until the widest one fits its own third of the card
+        var capSp = 7.5f * fit
+        var capP = k.paint(k.plexB, capSp, ink, Paint.Align.CENTER)
+        while (capSp > 4f && labels.maxOf { capP.measureText(it) } > (inner / 3f) - k.dp(6f)) {
+            capSp -= 0.25f
+            capP = k.paint(k.plexB, capSp, ink, Paint.Align.CENTER)
+        }
+        val footP = k.paint(k.plexB, 9f * fit, ink, Paint.Align.CENTER)
+
+        val slack = (avail - total(fit)).coerceAtLeast(0f)
+        val g1 = slack * (8f / 18f)
+        val g2 = slack * (4f / 18f)
+        val g3 = slack * (6f / 18f)
+        val blockH = total(fit) + slack
+        val top = padV + (avail - blockH) / 2f
         if (compact || tall) {
             // not the phone card: the crop can land anywhere, so the type gets
             // its own scrim instead of trusting the photo
             k.scrim(left, top, right, top + blockH, pale)
         }
         var y = top
-        k.text("الصلاة القادمة", right, y - lab.fontMetrics.ascent, lab)
-        y += hOf(lab) + topGap
-        k.text(name, right, y - nm.fontMetrics.ascent, nm)
-        y += hOf(nm) + g2
+        k.text("الصلاة القادمة", right, y - labP.fontMetrics.ascent, labP)
+        y += hLab + g1
+        k.text(name, right, y - nmP.fontMetrics.ascent, nmP)
+        y += hNm + g2 + k.dp(3f) * fit
         k.line(left, y, right, ruleC)
         y += 1f
         val cellW = inner / 3f
         for (i in 0..2) {
             val cx = left + cellW * i + cellW / 2f
-            val cellTop = y + (cellH - cellIn) / 2f
-            k.text(two(vals[i]), cx, cellTop - numC.fontMetrics.ascent, numC)
-            k.text(labels[i], cx, cellTop + hOf(numC) + k.dp(2f) - capC.fontMetrics.ascent, capC)
-            if (i > 0) k.vline(left + cellW * i, y + k.dp(3f), y + cellH - k.dp(3f), hairC)
+            k.text(two(vals[i]), cx, y - numP.fontMetrics.ascent, numP)
+            k.text(labels[i], cx, y + hNum + k.dp(2f) * fit - capP.fontMetrics.ascent, capP)
+            // A real colon between the cells instead of a hairline: the line
+            // ran down through the labels, and with an empty hour its two zero
+            // dots next to a rule read like a colon in the wrong place.
+            if (i > 0) {
+                val cp = k.paint(k.plexB, baseNum * fit * 0.85f, ink, Paint.Align.CENTER)
+                k.text(":", left + cellW * i, y + hNum * 0.74f, cp)
+            }
         }
         y += cellH
         k.line(left, y, right, ruleC)
-        y += 1f + g3
+        y += 1f + g3 + k.dp(4f) * fit
         val fx = (left + right) / 2f
-        val fw = foot.measureText(at)
-        val lEnd = fx - fw / 2f - k.dp(6f)
-        val rStart = fx + fw / 2f + k.dp(6f)
-        if (lEnd > left) k.line(left, y + hOf(foot) / 2f, lEnd, hairC)
-        if (rStart < right) k.line(rStart, y + hOf(foot) / 2f, right, hairC)
-        k.text(at, fx, y - footC.fontMetrics.ascent, footC)
+        // the adhan line sat faint on the dark skyline: it gets its own scrim
+        // and full ink, behind and inside the same band
+        val fw = footP.measureText(at)
+        val pillPad = k.dp(6f) * fit
+        k.box((left + right) / 2f - fw / 2f - pillPad, y - k.dp(2f) * fit,
+            (left + right) / 2f + fw / 2f + pillPad, y + hFoot + k.dp(2f) * fit,
+            fill = if (pale) 0xC8FBF6EA.toInt() else 0xB3121008.toInt(), radius = k.dp(5f) * fit)
+        val gapW = k.dp(10f) * fit + pillPad
+        // the hairlines either side of the pill are a second rule on the same
+        // row: on a cell with no slack they landed on the rule above it and the
+        // pill read as stamped across it, so they only appear when the stack has
+        // room to separate them
+        if (g3 >= k.dp(6f) * fit && fw + 2f * gapW < inner) {
+            k.line(left, y + hFoot / 2f, fx - fw / 2f - gapW, hairC)
+            k.line(fx + fw / 2f + gapW, y + hFoot / 2f, right, hairC)
+        }
+        k.text(at, fx, y - footP.fontMetrics.ascent, footP)
         return k.bmp
     }
+
+    // ----------------------------------------------------------------- ayah
+
 
     // ----------------------------------------------------------------- ayah
 
