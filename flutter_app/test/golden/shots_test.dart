@@ -125,7 +125,7 @@ void main() {
   testWidgets('screens in $themeId', (t) async {
     final failed = <String>[];
     for (final e in screens.entries) {
-      if (only != null && only.isNotEmpty && !e.key.contains(only)) continue;
+      if (only != null && only.isNotEmpty && !only.split(',').any((o) => e.key.contains(o.trim()))) continue;
       HomePage.testMode = true;
       NotifSettingsPage.testMode = true;
       HomeTracker.testMode = true;

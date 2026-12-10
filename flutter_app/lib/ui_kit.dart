@@ -281,7 +281,8 @@ Widget noorSearch(String hint, ValueChanged<String> onChanged) => TextField(
         hintStyle:  TextStyle(fontFamily: 'Tajawal', fontSize: 13.5, color: kMuted),
         prefixIcon:  Icon(Icons.search_rounded, size: 20, color: kGoldDeep),
         filled: true,
-        fillColor: const Color(0x99120D07),
+        fillColor: NoorColors.card
+            .withValues(alpha: NoorTheme.current.dark ? 0.55 : 0.92),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide:  BorderSide(color: NoorColors.accentSoft.withValues(alpha: 0.25))),
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide:  BorderSide(color: NoorColors.accentSoft.withValues(alpha: 0.25))),

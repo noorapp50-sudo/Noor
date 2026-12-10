@@ -429,7 +429,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
         ?  NoorColors.accent.withValues(alpha: 0.2)
         :  NoorColors.accent.withValues(alpha: 0.25);
     final textColor =
-        dark ?  NoorColors.mutedFg :  NoorColors.panel;
+        dark ?  NoorColors.mutedFg :  NoorColors.fg;
     final mutedColor = textColor.withValues(alpha: dark ? 0.5 : 0.45);
 
     return Scaffold(

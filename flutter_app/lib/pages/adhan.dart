@@ -151,7 +151,7 @@ class _AdhanDiagnosticPageState extends State<AdhanDiagnosticPage> {
                     margin: const EdgeInsets.only(bottom: 10),
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: NoorColors.panel,
+                      color: NoorColors.card,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                           color: e.$2 ?  NoorColors.accent.withValues(alpha: 0.33) : const Color(0x99D9534F)),

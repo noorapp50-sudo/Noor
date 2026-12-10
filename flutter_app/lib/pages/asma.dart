@@ -85,7 +85,7 @@ class _AsmaPageState extends State<AsmaPage> {
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: NoorColors.panel
+                        color: NoorColors.card
                             .withValues(alpha: NoorColors.cardOpacity),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
@@ -159,7 +159,7 @@ class _AsmaPageState extends State<AsmaPage> {
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
         decoration: BoxDecoration(
-          color: NoorColors.panel,
+          color: NoorColors.card,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         ),
         padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),

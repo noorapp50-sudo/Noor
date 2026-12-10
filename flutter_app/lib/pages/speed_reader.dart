@@ -172,10 +172,10 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
     final headerBorder =  NoorColors.accent
         .withValues(alpha: dark ? 0.15 : 0.3);
     final text =
-        dark ?  NoorColors.mutedFg : NoorColors.panel;
+        dark ?  NoorColors.mutedFg : NoorColors.fg;
     final textSec = dark
         ?  NoorColors.mutedFg.withValues(alpha: 0.4)
-        : NoorColors.panel.withValues(alpha: 0.4);
+        : NoorColors.mutedFg.withValues(alpha: 0.8);
     final btnBg =
          NoorColors.accent.withValues(alpha: dark ? 0.1 : 0.12);
     final btnBorder =  NoorColors.accent
@@ -296,11 +296,18 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
                                             NoorColors.accent)),
                               ),
                               const SizedBox(width: 16),
-                              Text(kSurahs[num - 1].name,
+                              Expanded(
+                                child: Text(kSurahs[num - 1].name,
+                                    style: TextStyle(
+                                        fontFamily: NoorFonts.serif,
+                                        fontWeight: FontWeight.bold,
+                                        color: text)),
+                              ),
+                              Text('${kSurahs[num - 1].ayahs} آية',
                                   style: TextStyle(
-                                      fontFamily: NoorFonts.serif,
-                                      fontWeight: FontWeight.bold,
-                                      color: text)),
+                                      fontFamily: NoorFonts.sans,
+                                      fontSize: 11.5,
+                                      color: textSec)),
                             ],
                           ),
                         ),

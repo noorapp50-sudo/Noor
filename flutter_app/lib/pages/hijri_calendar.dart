@@ -186,7 +186,7 @@ class _HijriCalendarPageState extends State<HijriCalendarPage> {
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: NoorColors.panel,
+                color: NoorColors.card,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color:  NoorColors.accent.withValues(alpha: 0.2)),
               ),
