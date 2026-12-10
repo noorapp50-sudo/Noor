@@ -36,6 +36,9 @@ class TasbihPage extends StatefulWidget {
   State<TasbihPage> createState() => _TasbihPageState();
 }
 
+const double _chipWidth = 96;
+const double _chipGap = 8;
+
 class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
   static const beadCount = 33;
   int _typeIndex = 0;
@@ -43,6 +46,7 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
   Map<String, int> _counts = {};
   bool _showStats = false;
   bool _pressing = false;
+  final ScrollController _chipScroll = ScrollController();
 
   @override
   void initState() {
@@ -57,6 +61,7 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _chipScroll.dispose();
     super.dispose();
   }
 
@@ -179,36 +184,79 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
         const SizedBox(height: 14),
         SizedBox(
           height: 44,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: kTasbihTypes.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 8),
-            itemBuilder: (_, i) {
-              final on = i == _typeIndex;
-              return GestureDetector(
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  setState(() => _typeIndex = i);
-                  _save();
-                },
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: on ? _gold : _gold.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(99),
-                    border: Border.all(color: on ? _gold : _gold.withValues(alpha: 0.2)),
-                  ),
-                  child: Text(kTasbihTypes[i].label,
-                      style: TextStyle(
-                          fontFamily: 'Tajawal',
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: on ? tg(0xFF163A2A) : context.noorFg.withValues(alpha: 0.8))),
-                ),
-              );
+          child: NotificationListener<ScrollEndNotification>(
+            onNotification: (n) {
+              const step = _chipWidth + _chipGap;
+              final p = n.metrics.pixels;
+              final snapped =
+                  ((p / step).round() * step).clamp(0.0, n.metrics.maxScrollExtent);
+              if ((snapped - p).abs() > 0.5 && _chipScroll.hasClients) {
+                _chipScroll.animateTo(snapped,
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOut);
+              }
+              return false;
             },
+            // Both edges dissolve instead of slicing, so a chip that is still
+            // partly off-screen reads as "there is more" rather than as a bug.
+            child: ShaderMask(
+              shaderCallback: (r) => const LinearGradient(
+                begin: Alignment.centerRight,
+                end: Alignment.centerLeft,
+                colors: [
+                  Colors.transparent,
+                  Colors.black,
+                  Colors.black,
+                  Colors.transparent,
+                ],
+                stops: [0.0, 0.028, 0.972, 1.0],
+              ).createShader(r),
+              blendMode: BlendMode.dstIn,
+              child: ListView.separated(
+                controller: _chipScroll,
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                itemCount: kTasbihTypes.length,
+                separatorBuilder: (_, __) => const SizedBox(width: _chipGap),
+                itemBuilder: (_, i) {
+                  final on = i == _typeIndex;
+                  return SizedBox(
+                    width: _chipWidth,
+                    child: GestureDetector(
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _typeIndex = i);
+                        _save();
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 220),
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        decoration: BoxDecoration(
+                          color: on ? _gold : _gold.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(99),
+                          border: Border.all(
+                              color: on ? _gold : _gold.withValues(alpha: 0.2)),
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(kTasbihTypes[i].label,
+                              maxLines: 1,
+                              softWrap: false,
+                              style: TextStyle(
+                                  fontFamily: 'Tajawal',
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.bold,
+                                  color: on
+                                      ? tg(0xFF163A2A)
+                                      : context.noorFg.withValues(alpha: 0.8))),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
           ),
         ),
         if (_showStats) ...[const SizedBox(height: 14), _statsPanel()],
