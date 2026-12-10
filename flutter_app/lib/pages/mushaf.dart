@@ -83,6 +83,11 @@ class MushafReader extends StatefulWidget {
   /// Screenshot hook: open with the reader's top and bottom bars already
   /// hidden, the way the page looks after the auto-hide or a tap.
   final bool demoBarsHidden;
+
+  /// Screenshot harnesses run without a platform audio plugin, and a player
+  /// built there floods the test with channel errors and stalls the frame
+  /// capture. The reader then simply has no player.
+  static bool testMode = false;
   const MushafReader({
     super.key,
     required this.initialPage,
@@ -109,7 +114,7 @@ class _MushafReaderState extends State<MushafReader> {
   Set<String> _marks = {};
   (int, int)? _lastRead;
   // audio
-  final AudioPlayer _player = AudioPlayer();
+  AudioPlayer? _player;
   List<(int, int)> _queue = [];
   int _qi = -1;
   bool _playing = false;
@@ -128,7 +133,10 @@ class _MushafReaderState extends State<MushafReader> {
       if (mounted) setState(() => _pages = p);
     });
     _loadPrefs();
-    _sub = _player.onPlayerComplete.listen((_) => _next());
+    if (!MushafReader.testMode) {
+      _player = AudioPlayer();
+      _sub = _player!.onPlayerComplete.listen((_) => _next());
+    }
     if (!widget.demoBarsHidden) {
       Future.delayed(const Duration(milliseconds: 2600), () {
         if (mounted) setState(() => _chrome = false);
@@ -156,7 +164,7 @@ class _MushafReaderState extends State<MushafReader> {
   @override
   void dispose() {
     _sub?.cancel();
-    _player.dispose();
+    _player?.dispose();
     _pc.dispose();
     super.dispose();
   }
@@ -231,23 +239,23 @@ class _MushafReaderState extends State<MushafReader> {
       _pc.animateToPage(pg - 1, duration: const Duration(milliseconds: 450), curve: Curves.easeOut);
     }
     try {
-      await _player.play(UrlSource(ayahAudioUrl(_reciter, a.$1, a.$2)));
+      await _player?.play(UrlSource(ayahAudioUrl(_reciter, a.$1, a.$2)));
     } catch (_) {
       setState(() => _playing = false);
     }
   }
 
   Future<void> _stopAudio() async {
-    await _player.stop();
+    await _player?.stop();
     setState(() => _playing = false);
   }
 
   Future<void> _togglePlay() async {
     if (_playing) {
-      await _player.pause();
+      await _player?.pause();
       setState(() => _playing = false);
     } else if (_queue.isNotEmpty && _qi >= 0) {
-      await _player.resume();
+      await _player?.resume();
       setState(() => _playing = true);
     } else {
       await _playFrom(_sel ?? _ayahsOfPage(_page).first);

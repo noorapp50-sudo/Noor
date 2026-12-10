@@ -39,6 +39,16 @@ Future<void> _loadFonts() async {
     'Lalezar': ['assets/fonts/Lalezar-Regular.ttf'],
     'NoorModern': ['assets/fonts/ElMessiri.ttf'],
   };
+  // Icons come from the framework's own font file, which the test binding does
+  // not register on its own: without this every Icon renders as a square.
+  final icons = File(
+      '${Platform.environment['FLUTTER_ROOT'] ?? '/home/sandbox/flutter'}'
+      '/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  if (icons.existsSync()) {
+    final l = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())));
+    await l.load();
+  }
   for (final e in map.entries) {
     final loader = FontLoader(e.key);
     for (final p in e.value) {
@@ -75,6 +85,7 @@ void _boot(WidgetTester t, Map<String, Object> prefs) {
   }
   SharedPreferences.setMockInitialValues(prefs);
   NoorTheme.current = NoorTheme.byId('beige');
+  MushafReader.testMode = true;
   NoorAudio.instance.autoPlay = false;
   t.view.physicalSize = const Size(1080, 2400);
   t.view.devicePixelRatio = 3.0;
@@ -92,15 +103,8 @@ AppState _state() {
 bool _precached = false;
 
 Future<void> _shot(WidgetTester t, String path) async {
-  if (!_precached) {
-    _precached = true;
-    for (final el in find.byType(Image).evaluate().toList()) {
-      final w = el.widget as Image;
-      try {
-        await precacheImage(w.image, el);
-      } catch (_) {}
-    }
-  }
+  // precache is skipped for the mushaf: its page carries far more images than
+  // any other screen and decoding them here stalls the capture.
   await expectLater(find.byType(MaterialApp), matchesGoldenFile(path));
 }
 
@@ -145,11 +149,16 @@ void main() {
             state: state,
             child: MushafReader(
                 initialPage: 50, onBack: () {}, demoBarsHidden: true))));
+    print('DBG pumped widget');
     await t.pump();
+    print('DBG first pump done');
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 900)));
+    print('DBG runAsync done');
     await t.pump(const Duration(milliseconds: 400));
+    print('DBG second pump done');
 
     await _shot(t, '$out/000.png');
+    print('DBG frame 000 written');
     final pv = find.byType(PageView);
     expect(pv, findsWidgets, reason: 'the mushaf is a page view');
     final box = t.getSize(pv.first);
@@ -179,9 +188,10 @@ void main() {
     await t.pump();
     await t.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
     for (var i = 0; i < 90; i++) {
-      await t.pump();
+      // Advance the clock the widget reads, not just real time: the countdown
+      // is a Timer, and pumping without advancing time leaves it frozen.
+      await t.pump(const Duration(milliseconds: 33));
       await _shot(t, '$out/${i.toString().padLeft(3, '0')}.png');
-      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 33)));
     }
     HomePage.testMode = true;
   });
