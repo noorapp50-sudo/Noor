@@ -227,7 +227,7 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
                 style: TextStyle(fontFamily: 'Amiri', fontSize: t.text.length > 24 ? 24 : 30, height: 1.9, color:  NoorColors.fg)),
             const SizedBox(height: 6),
             Text('الهدف: ${arNum(t.limit)} في كل دورة',
-                style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: NoorColors.accentSoft)),
+                style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: context.noorMutedFg)),
           ]),
         ),
         const SizedBox(height: 26),
