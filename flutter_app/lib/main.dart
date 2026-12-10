@@ -130,13 +130,13 @@ class _NoorAppState extends State<NoorApp> {
                             fit: BoxFit.cover),
                   ),
                 if (_state.hasBg)
-                  const Positioned.fill(
+                  Positioned.fill(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0x8C000000), Color(0xB3000000)],
+                          colors: noorBgScrimColors(),
                         ),
                       ),
                     ),

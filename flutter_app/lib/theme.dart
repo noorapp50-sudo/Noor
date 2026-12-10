@@ -230,3 +230,16 @@ PreferredSizeWidget noorBar(String t) => AppBar(
 /// the photo (drawn under the Navigator in main.dart) shows on every screen.
 bool noorPhotoActive = false;
 Color noorPhotoBg(Color c) => noorPhotoActive ? Colors.transparent : c;
+
+/// Scrim laid over the chosen background photo. On the dark themes it dims the
+/// photo; on the light ones it frosts it in the page colour, so dark ink stays
+/// readable instead of sitting on a dimmed photo.
+List<Color> noorBgScrimColors() {
+  final t = NoorTheme.current;
+  return t.dark
+      ? const [Color(0x8C000000), Color(0xB3000000)]
+      : [
+          t.bg.withValues(alpha: 0.86),
+          t.bg.withValues(alpha: 0.95),
+        ];
+}

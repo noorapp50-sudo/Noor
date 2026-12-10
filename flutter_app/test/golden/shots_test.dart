@@ -114,6 +114,7 @@ final Map<String, Widget Function(AppState)> screens = {
 
 void main() {
   final themeId = Platform.environment['SHOT_THEME'] ?? 'beige';
+  final bg = Platform.environment['SHOT_BG'];
   final only = Platform.environment['SHOT_ONLY'];
 
   setUpAll(() async {
@@ -133,24 +134,47 @@ void main() {
       final state = AppState();
       state.themeId = themeId;
       state.loaded = true;
+      if (bg != null && bg.isNotEmpty) {
+        state.bgType = 'preset';
+        state.bgPreset = bg;
+        noorPhotoActive = true;
+      } else {
+        noorPhotoActive = false;
+      }
       state.profile = UserProfile(
           name: 'سيف', gender: 'male', governorate: kGovernorates[21]);
       t.view.physicalSize = const Size(1233, 2673);
       t.view.devicePixelRatio = 3.0;
       addTearDown(t.view.reset);
       try {
+        Widget page = AppScope(state: state, child: e.value(state));
+        if (bg != null && bg.isNotEmpty) {
+          // Same stack main.dart puts under the whole app: photo, scrim, page.
+          page = Stack(children: [
+            Positioned.fill(
+                child: Image.asset('assets/images/bg/$bg.webp',
+                    fit: BoxFit.cover)),
+            Positioned.fill(
+                child: DecoratedBox(
+                    decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: noorBgScrimColors())))),
+            Positioned.fill(child: page),
+          ]);
+        }
         await t.pumpWidget(MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: noorThemeData(),
-          home: Scaffold(
-              body: AppScope(state: state, child: e.value(state))),
+          theme: noorThemeData(transparentScaffold: bg != null),
+          home: Scaffold(body: page),
         ));
         await t.pump();
         await t.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 900)));
         await t.pump(const Duration(milliseconds: 400));
         await expectLater(find.byType(MaterialApp),
-            matchesGoldenFile('goldens/shots/${themeId}_${e.key}.png'));
+            matchesGoldenFile('goldens/shots/${themeId}${bg == null ? '' : '_bg'}_${e.key}.png'));
       } catch (err) {
         failed.add('${e.key}: $err');
       }
