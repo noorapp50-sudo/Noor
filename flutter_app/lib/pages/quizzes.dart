@@ -45,14 +45,41 @@ class QuizCategory {
       this.id, this.arabicName, this.englishName, this.description, this.topics);
 }
 
-final _catGrads = <int, List<Color>>{
-  1: [NoorColors.accent, NoorColors.accentDeep],
-  2: [NoorColors.accentDeep, NoorColors.accent],
-  3: [NoorColors.accent2, NoorColors.accentDeep],
-  4: [NoorColors.accentDeep, NoorColors.accent2],
-  5: [NoorColors.accent, NoorColors.accent2],
-  6: [NoorColors.accentDeep, NoorColors.accent],
+/// The original app gave every quiz category its own gradient. Those six hues
+/// are kept, pulled toward the active palette so the six tiles read as one
+/// family: mixing the theme accent into some of them made three tiles pale and
+/// three saturated, which looked like the wrong gradient on half the grid.
+const _catHues = <int, (Color, Color)>{
+  1: (Color(0xFF1B4332), Color(0xFF0D2B1E)), // green
+  2: (Color(0xFF1E3A6E), Color(0xFF0F2040)), // blue
+  3: (Color(0xFF4A2040), Color(0xFF2A1030)), // plum
+  4: (Color(0xFF6B3A0F), Color(0xFF3D2008)), // amber
+  5: (Color(0xFF3A1A5C), Color(0xFF1E0D30)), // violet
+  6: (Color(0xFF14424A), Color(0xFF08222A)), // teal, pulled away from the
+  // green of 1 so the two do not read as the same tile
 };
+
+({List<Color> grad, Color ink, Color watermark}) _catTile(int id, bool dark) {
+  final hue = _catHues[id] ?? (NoorColors.panel, NoorColors.bgA);
+  if (dark) {
+    return (
+      grad: [
+        Color.lerp(hue.$1, NoorColors.panel, 0.22)!,
+        Color.lerp(hue.$2, NoorColors.bgA, 0.32)!,
+      ],
+      ink: Colors.white,
+      watermark: Colors.white,
+    );
+  }
+  return (
+    grad: [
+      Color.lerp(hue.$1, Colors.white, 0.74)!,
+      Color.lerp(hue.$2, Colors.white, 0.82)!,
+    ],
+    ink: NoorColors.fg,
+    watermark: NoorColors.fg,
+  );
+}
 
 const _levelNames = <String, String>{
   'level1': 'المستوى الأول',
@@ -334,10 +361,12 @@ class _QuizzesPageState extends State<QuizzesPage> {
                       _selectedCat = cat;
                       _screen = _Screen.topics;
                     }),
-                    child: Container(
+                    child: Builder(builder: (context) {
+                      final tile = _catTile(cat.id, dark);
+                      return Container(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                            colors: _catGrads[cat.id] ??  [NoorColors.border, NoorColors.card],
+                            colors: tile.grad,
                             begin: Alignment.topRight,
                             end: Alignment.bottomLeft),
                         borderRadius: BorderRadius.circular(22),
@@ -346,7 +375,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: Stack(children: [
-                        Positioned(left: -18, bottom: -22, child: Icon(_catIcon(cat.id), size: 110, color: Colors.white.withValues(alpha: 0.09))),
+                        Positioned(left: -18, bottom: -22, child: Icon(_catIcon(cat.id), size: 110, color: tile.watermark.withValues(alpha: dark ? 0.09 : 0.07))),
                         Padding(
                           padding: const EdgeInsets.all(14),
                           child: Column(
@@ -356,19 +385,20 @@ class _QuizzesPageState extends State<QuizzesPage> {
                               Container(
                                 width: 40,
                                 height: 40,
-                                decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x33000000), border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.53))),
-                                child: Icon(_catIcon(cat.id), size: 21, color: NoorColors.onAccent),
+                                decoration: BoxDecoration(shape: BoxShape.circle, color: dark ? const Color(0x33000000) : Colors.white.withValues(alpha: 0.55), border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.53))),
+                                child: Icon(_catIcon(cat.id), size: 21, color: tile.ink),
                               ),
                               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                 Text(cat.arabicName,
-                                    style:  TextStyle(fontFamily: 'Amiri', fontSize: 21, fontWeight: FontWeight.bold, color: NoorColors.onAccent)),
-                                Text('${arNum(cat.topics.length)} موضوع', style: TextStyle(fontFamily: NoorFonts.sans, fontSize: 12, color: NoorColors.onAccent.withValues(alpha: 0.8))),
+                                    style:  TextStyle(fontFamily: 'Amiri', fontSize: 21, fontWeight: FontWeight.bold, color: tile.ink)),
+                                Text('${arNum(cat.topics.length)} موضوع', style: TextStyle(fontFamily: NoorFonts.sans, fontSize: 12, color: tile.ink.withValues(alpha: 0.8))),
                               ]),
                             ],
                           ),
                         ),
                       ]),
-                    ),
+                      );
+                    }),
                   ),
               ],
             ),
@@ -399,6 +429,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
         );
       case _Screen.topics:
         final cat = _selectedCat!;
+        final tile = _catTile(cat.id, dark);
         return Column(
           children: [
             Container(
@@ -406,8 +437,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
               margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                    colors: _catGrads[cat.id] ??
-                         [NoorColors.border, NoorColors.card],
+                    colors: tile.grad,
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight),
                 borderRadius: BorderRadius.circular(16),
@@ -417,7 +447,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
                       fontFamily: NoorFonts.sans,
                       fontSize: 12,
                       height: 1.6,
-                      color: Colors.white.withValues(alpha: 0.8))),
+                      color: tile.ink.withValues(alpha: 0.8))),
             ),
             for (final topic in cat.topics) ...[
               GestureDetector(

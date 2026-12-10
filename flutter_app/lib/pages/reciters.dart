@@ -316,6 +316,30 @@ class _RecitersPageState extends State<RecitersPage>
     _audio.addListener(_onAudioChanged);
   }
 
+  /// Re-run the reciter fetch from the offline card: a first run without a
+  /// connection otherwise has no way forward on this tab.
+  void _retry() {
+    setState(() {
+      _loading = true;
+      _error = false;
+    });
+    _loadReciters().then((list) {
+      if (mounted) {
+        setState(() {
+          _reciters = list;
+          _loading = false;
+        });
+      }
+    }).catchError((_) {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _error = true;
+        });
+      }
+    });
+  }
+
   void _onAudioChanged() {
     if (!mounted) return;
     setState(() {});
@@ -528,7 +552,13 @@ class _RecitersPageState extends State<RecitersPage>
                   subtitle: (_reciters?.isEmpty ?? true) ? 'اختر قارئاً للاستماع' : '${arNum(_reciters!.length)} قارئ',
                   icon: Icons.headphones_rounded,
                   onBack: () => Navigator.of(context).maybePop(),
-                  bottom: noorSearch('ابحث عن قارئ...',
+                ),
+                // The search sits below the panel, not inside it: inside the
+                // hero its bottom corners were cut by the panel's rounded edge
+                // and it read as a field sliding out from under the header.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+                  child: noorSearch('ابحث عن قارئ...',
                       (v) => setState(() => _search = v)),
                 ),
                 Expanded(
@@ -552,39 +582,93 @@ class _RecitersPageState extends State<RecitersPage>
                           ],
                         )
                       : _error
-                          ? Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Container(
-                                  width: 64,
-                                  height: 64,
-                                  decoration: BoxDecoration(
-                                    color: NoorColors.accent
-                                        .withValues(alpha: 0.12),
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                        color: NoorColors.accent
-                                            .withValues(alpha: 0.3)),
+                          ? Align(
+                              // optical centre of the space under the search
+                              // field, so the empty state reads as placed
+                              alignment: const Alignment(0, -0.18),
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 24),
+                                child: Container(
+                                  constraints:
+                                      const BoxConstraints(maxWidth: 360),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 26, vertical: 30),
+                                  decoration: noorCardDeco(radius: 26),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(
+                                        width: 64,
+                                        height: 64,
+                                        decoration: BoxDecoration(
+                                          color: NoorColors.accent
+                                              .withValues(alpha: 0.12),
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                              color: NoorColors.accent
+                                                  .withValues(alpha: 0.3)),
+                                        ),
+                                        child: Icon(Icons.wifi_off,
+                                            size: 30, color: kGold),
+                                      ),
+                                      const SizedBox(height: 18),
+                                      Text('لا يوجد اتصال بالإنترنت',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                              fontFamily: NoorFonts.sans,
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 18,
+                                              color: theme
+                                                  .colorScheme.onSurface)),
+                                      const SizedBox(height: 8),
+                                      Text('تحقق من اتصالك وأعد تحميل الصفحة',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                              fontFamily: NoorFonts.sans,
+                                              fontSize: 14,
+                                              height: 1.5,
+                                              color: theme
+                                                  .colorScheme.onSurface
+                                                  .withValues(alpha: 0.6))),
+                                      const SizedBox(height: 22),
+                                      GestureDetector(
+                                        onTap: _retry,
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 22, vertical: 11),
+                                          decoration: BoxDecoration(
+                                            gradient: LinearGradient(colors: [
+                                              NoorColors.accent,
+                                              NoorColors.accentDeep
+                                            ]),
+                                            borderRadius:
+                                                BorderRadius.circular(14),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(Icons.refresh_rounded,
+                                                  size: 18,
+                                                  color: NoorColors.onAccent),
+                                              const SizedBox(width: 8),
+                                              Text('إعادة المحاولة',
+                                                  style: TextStyle(
+                                                      fontFamily:
+                                                          NoorFonts.sans,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      fontSize: 14,
+                                                      color: NoorColors
+                                                          .onAccent)),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  child: Icon(Icons.wifi_off,
-                                      size: 30, color: kGold),
                                 ),
-                                const SizedBox(height: 16),
-                                Text('لا يوجد اتصال بالإنترنت',
-                                    style: TextStyle(
-                                        fontFamily: NoorFonts.sans,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 18,
-                                        color:
-                                            theme.colorScheme.onSurface)),
-                                const SizedBox(height: 4),
-                                Text('تحقق من اتصالك وأعد تحميل الصفحة',
-                                    style: TextStyle(
-                                        fontFamily: NoorFonts.sans,
-                                        fontSize: 14,
-                                        color: theme.colorScheme.onSurface
-                                            .withValues(alpha: 0.6))),
-                              ],
+                              ),
                             )
                           : ListView(
                               padding: const EdgeInsets.all(16),
