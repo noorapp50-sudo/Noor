@@ -1,3 +1,4 @@
+import '../shell.dart';
 import '../ui_kit.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -120,7 +121,8 @@ class _MorePageState extends State<MorePage> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const RankingsPage()));
+              MaterialPageRoute(
+                  builder: (_) => const ShellChild(page: RankingsPage())));
         }
       });
     } else if (demo == 'history') {
@@ -482,8 +484,10 @@ class _MorePageState extends State<MorePage> {
           label: 'الخصائص',
           desc: 'الخلفية وحجم الخط وإعدادات التطبيق',
           gradient:  [NoorColors.border, NoorColors.border],
+          // The original routes settings inside its shell, so the bar stays.
           onTap: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => SettingsPage(state: AppScope.of(context)))),
+              builder: (_) => ShellChild(
+                  page: SettingsPage(state: AppScope.of(context))))),
         ),
         _DarkModeCard(dark: dark, onToggle: () => state.setDark(!dark)),
         const SizedBox(height: 24),

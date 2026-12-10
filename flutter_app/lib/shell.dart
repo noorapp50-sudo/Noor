@@ -95,45 +95,71 @@ class _ShellState extends State<Shell> {
                 child: IndexedStack(index: _index, children: pages),
               ),
             ),
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const MiniPlayerBar(),
-          SafeArea(
-            top: false,
-            child: Container(
-              margin: const EdgeInsets.fromLTRB(12, 6, 12, 10),
-              height: 68,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(30),
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [context.noorCard, NoorColors.bgB],
-                ),
-                border: Border.all(color: NoorColors.primary.withValues(alpha: 0.28), width: 1),
-                boxShadow: [
-                  BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 24, offset: const Offset(0, 10)),
-                  BoxShadow(color: NoorColors.primary.withValues(alpha: 0.08), blurRadius: 18),
-                ],
-              ),
-              child: Row(children: [
-                for (var i = 0; i < _items.length; i++) Expanded(child: _navItem(i)),
-              ]),
-            ),
-          ),
-        ],
+      bottomNavigationBar: NoorBottomBar(
+        index: _index,
+        onTap: (i) => setState(() => _index = i),
       ),
     );
   }
+}
 
-  Widget _navItem(int i) {
-    final active = _index == i;
+/// The floating bar on its own. It lives outside the shell so the pushed pages
+/// the original keeps inside its shell (settings and ranking are shell routes
+/// there, not full screens) can carry the same bar instead of hiding it.
+class NoorBottomBar extends StatelessWidget {
+  /// Which tab is lit. -1 lights none, which is what the original does on
+  /// settings, where the path matches no tab.
+  final int index;
+  final ValueChanged<int>? onTap;
+  const NoorBottomBar({super.key, this.index = -1, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const MiniPlayerBar(),
+        SafeArea(
+          top: false,
+          child: Container(
+            margin: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+            height: 68,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(30),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [context.noorCard, NoorColors.bgB],
+              ),
+              border: Border.all(
+                  color: NoorColors.primary.withValues(alpha: 0.28), width: 1),
+              boxShadow: [
+                BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.5),
+                    blurRadius: 24,
+                    offset: const Offset(0, 10)),
+                BoxShadow(
+                    color: NoorColors.primary.withValues(alpha: 0.08),
+                    blurRadius: 18),
+              ],
+            ),
+            child: Row(children: [
+              for (var i = 0; i < _ShellState._items.length; i++)
+                Expanded(child: _barItem(context, i)),
+            ]),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _barItem(BuildContext context, int i) {
+    final active = index == i;
     final gold = NoorColors.primary;
     final muted = context.noorMutedFg;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => setState(() => _index = i),
+      onTap: onTap == null ? null : () => onTap!(i),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -145,17 +171,33 @@ class _ShellState extends State<Shell> {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(18),
               gradient: active
-                  ? LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [NoorColors.accentSoft, gold, NoorColors.accentDeep])
+                  ? LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        NoorColors.accentSoft,
+                        gold,
+                        NoorColors.accentDeep
+                      ])
                   : null,
-              boxShadow: active ? [BoxShadow(color: gold.withValues(alpha: 0.45), blurRadius: 14, offset: const Offset(0, 3))] : null,
+              boxShadow: active
+                  ? [
+                      BoxShadow(
+                          color: gold.withValues(alpha: 0.45),
+                          blurRadius: 14,
+                          offset: const Offset(0, 3))
+                    ]
+                  : null,
             ),
             child: Center(
-              child: NoorIcon(_items[i].$1, size: active ? 22 : 21, color: active ? NoorColors.onAccent : muted),
+              child: NoorIcon(_ShellState._items[i].$1,
+                  size: active ? 22 : 21,
+                  color: active ? NoorColors.onAccent : muted),
             ),
           ),
           const SizedBox(height: 3),
           Text(
-            _items[i].$2,
+            _ShellState._items[i].$2,
             maxLines: 1,
             style: TextStyle(
               fontFamily: 'Tajawal',
@@ -166,6 +208,29 @@ class _ShellState extends State<Shell> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// A page pushed on top of the shell that keeps the bar, the way the original
+/// routes settings and ranking inside its AppShell. Tapping a tab returns to
+/// the shell and switches it, instead of stacking a second copy of a tab.
+class ShellChild extends StatelessWidget {
+  final Widget page;
+  const ShellChild({super.key, required this.page});
+
+  @override
+  Widget build(BuildContext context) {
+    final hasBg = AppScope.of(context).hasBg;
+    final body = SafeArea(bottom: false, child: page);
+    return Scaffold(
+      extendBody: true,
+      backgroundColor: hasBg ? Colors.transparent : null,
+      body: hasBg ? body : NoorPatternBackground(child: body),
+      bottomNavigationBar: NoorBottomBar(onTap: (i) {
+        AppScope.of(context).tabSwitch.value = i;
+        Navigator.of(context).popUntil((r) => r.isFirst);
+      }),
     );
   }
 }

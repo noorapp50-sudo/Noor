@@ -93,7 +93,8 @@ final Map<String, Widget Function(AppState)> screens = {
   '04_tasbih': (s) => const Shell(initialIndex: 3),
   '05_rankings': (s) => const Shell(initialIndex: 4),
   '06_more': (s) => const Shell(initialIndex: 5),
-  '07_settings': (s) => SettingsPage(state: s),
+  // settings is a shell route in the original, so it keeps the bar
+  '07_settings': (s) => ShellChild(page: SettingsPage(state: s)),
   '08_notif_settings': (s) => NotifSettingsPage(state: s),
   '09_qibla': (s) => QiblaPage(state: s, demoHeading: 120),
   '10_asma': (s) => const AsmaPage(),

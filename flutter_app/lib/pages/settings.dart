@@ -1,3 +1,4 @@
+import '../shell.dart';
 import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -428,8 +429,11 @@ class _NotificationsSectionState extends State<_NotificationsSection> {
         const SizedBox(height: 8),
         InkWell(
           onTap: () async {
+            // It is a screen of settings, and settings keeps the bar in the
+            // original, so this one does too.
             await Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => NotifSettingsPage(state: activeSettingsState)));
+                builder: (_) => ShellChild(
+                    page: NotifSettingsPage(state: activeSettingsState))));
             _reload();
           },
           child: Container(
