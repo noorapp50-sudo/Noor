@@ -586,27 +586,10 @@ class _PlayerStudyState extends State<PlayerStudy> {
 
 
   List<double> get _gradeFinal {
-    final id = NoorTheme.current.images;
-    if (id == 'green') {
-      return <double>[
-        0.44, 0.54, 0.06, 0, -6,
-        0.20, 0.98, 0.12, 0, -12,
-        0.18, 0.50, 0.40, 0, -24,
-        0, 0, 0, 1, 0,
-      ];
-    }
-    if (id == 'brown') {
-      return <double>[
-        0.71, 0.40, 0.06, 0, 2,
-        0.24, 0.87, 0.07, 0, -8,
-        0.18, 0.39, 0.39, 0, -30,
-        0, 0, 0, 1, 0,
-      ];
-    }
     return <double>[
-      0.59, 0.55, 0.11, 0, -7,
-      0.26, 0.81, 0.11, 0, -18,
-      0.22, 0.45, 0.34, 0, -32,
+      1.06, -0.03, -0.03, 0, -4,
+      -0.03, 1.06, -0.03, 0, -4,
+      -0.03, -0.03, 1.06, 0, -4,
       0, 0, 0, 1, 0,
     ];
   }
@@ -631,8 +614,14 @@ class _PlayerStudyState extends State<PlayerStudy> {
           child: Stack(fit: StackFit.expand, children: [
             ColorFiltered(
               colorFilter: ColorFilter.matrix(_gradeFinal),
-              child: Image.asset('assets/images/player/night_sky.png',
-                  fit: BoxFit.cover, alignment: Alignment.topCenter),
+              child: Image.asset(
+                  NoorTheme.current.images == 'beige'
+                      ? 'assets/images/player/player_beige.png'
+                      : NoorTheme.current.images == 'green'
+                          ? 'assets/images/player/player_green.png'
+                          : 'assets/images/player/player_brown.png',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter),
             ),
             DecoratedBox(
               decoration: BoxDecoration(
@@ -758,30 +747,46 @@ class _PlayerStudyState extends State<PlayerStudy> {
   }
 
   Widget _rosette(String kind, int ayahs) {
+    final id = NoorTheme.current.images;
+    final gold = id == 'beige';
+    final fillTop = gold
+        ? const Color(0xFF6E4E16)
+        : id == 'green'
+            ? const Color(0xFF14291C)
+            : const Color(0xFF1E130A);
+    final fillBottom = gold
+        ? const Color(0xFF3E2A0A)
+        : id == 'green'
+            ? const Color(0xFF08120C)
+            : const Color(0xFF0C0704);
+    final ring = gold ? const Color(0xFFF3E6C8) : const Color(0xFFCFA757);
+    final ink = gold ? const Color(0xFFFFFFFF) : const Color(0xFFFBF1DA);
+    final word = gold ? const Color(0xFFF9ECCD) : const Color(0xFFE4C88F);
     return SizedBox(
       width: 134,
       height: 134,
       child: CustomPaint(
-        painter: _StarPainter(),
+        painter:
+            _StarPainter(fillTop: fillTop, fillBottom: fillBottom, ring: ring),
         child: Padding(
           padding: const EdgeInsets.only(left: 7),
           child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-          Text(ar(ayahs),
-              style: const TextStyle(
-                  fontFamily: 'NoorTitle',
-                  fontSize: 41,
-                  height: 1.3,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFFFBF1DA))),
-          Text(kind,
-              style: const TextStyle(
-                  fontFamily: 'NoorTitle',
-                  fontSize: 19,
-                  height: 1.3,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFFE4C88F))),
+                Text(ar(ayahs),
+                    style: TextStyle(
+                        fontFamily: 'NoorTitle',
+                        fontSize: 41,
+                        height: 1.3,
+                        fontWeight: FontWeight.w700,
+                        color: ink)),
+                Text(kind,
+                    style: TextStyle(
+                        fontFamily: 'NoorTitle',
+                        fontSize: 19,
+                        height: 1.3,
+                        fontWeight: FontWeight.w700,
+                        color: word)),
               ]),
         ),
       ),
@@ -958,6 +963,13 @@ class _PlayerStudyState extends State<PlayerStudy> {
 
 
 class _StarPainter extends CustomPainter {
+  final Color fillTop, fillBottom, ring;
+  const _StarPainter({
+    required this.fillTop,
+    required this.fillBottom,
+    required this.ring,
+  });
+
   @override
   void paint(Canvas canvas, Size size) {
     final c = Offset(size.width / 2, size.height / 2);
@@ -970,13 +982,20 @@ class _StarPainter extends CustomPainter {
       i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
     }
     path.close();
-    canvas.drawPath(path, Paint()..color = const Color(0xF0140E08));
+    canvas.drawPath(
+        path,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [fillTop, fillBottom],
+          ).createShader(Rect.fromLTWH(0, 0, size.width, size.height)));
     canvas.drawPath(
         path,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
-          ..color = const Color(0xCCC9A24A));
+          ..strokeWidth = 1.6
+          ..color = ring);
   }
 
   @override

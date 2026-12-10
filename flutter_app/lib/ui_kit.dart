@@ -245,6 +245,28 @@ class Medallion extends StatelessWidget {
 }
 
 /// Vertical gold timeline row: [card] ——● badge.
+/// The thread between timeline dots: strongest between two rows, fading as it
+/// meets each badge, so the line reads as one continuous path rather than a
+/// stack of segments that stop dead against the circles.
+BoxDecoration _thread(bool hidden, {required bool up}) {
+  final gold = NoorColors.accentSoft;
+  const stops = [0.0, 1.0];
+  if (hidden) {
+    return const BoxDecoration();
+  }
+  return BoxDecoration(
+    gradient: LinearGradient(
+      begin: up ? Alignment.bottomCenter : Alignment.topCenter,
+      end: up ? Alignment.topCenter : Alignment.bottomCenter,
+      colors: [
+        gold.withValues(alpha: 0.10),
+        gold.withValues(alpha: 0.46),
+      ],
+      stops: stops,
+    ),
+  );
+}
+
 class TimelineRow extends StatelessWidget {
   final Widget badge;
   final Widget child;
@@ -258,9 +280,9 @@ class TimelineRow extends StatelessWidget {
         SizedBox(
           width: 46,
           child: Column(children: [
-            Expanded(flex: 0, child: Container(width: 2, height: 10, color: first ? Colors.transparent :  NoorColors.accentSoft.withValues(alpha: 0.33))),
+            Expanded(flex: 0, child: Container(width: 2, height: 10, decoration: _thread(first, up: true))),
             badge,
-            Expanded(child: Container(width: 2, color: last ? Colors.transparent :  NoorColors.accentSoft.withValues(alpha: 0.33))),
+            Expanded(child: Container(width: 2, decoration: _thread(last, up: false))),
           ]),
         ),
         Expanded(child: Padding(padding: const EdgeInsets.only(bottom: 12), child: child)),
