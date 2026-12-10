@@ -355,7 +355,17 @@ object WidgetArt {
         val hairC = if (pale) 0x291E1710 else 0x29FBF6EA
 
         val ratio = w.toFloat() / h.toFloat()
-        val wide = ratio >= 2.4f
+        // Two designed cards, picked by the space the launcher actually hands
+        // over. The phone lock is 2x2 cells (110dp minimum, the size this
+        // widget has carried since it was created), the tablet lock is 4x2
+        // (250x110dp). A tablet cell is wide in absolute terms even when its
+        // ratio sits near the phone's, so the width picks the design too, not
+        // only the ratio. Anything larger than either design still has to draw
+        // cleanly, because a launcher may hand over more than was asked for.
+        val wDp = w / k.density
+        val hDp = h / k.density
+        val tablet = wDp >= 240f && hDp >= 100f
+        val wide = ratio >= 2.4f || tablet
         val tall = ratio <= 0.80f
         val compact = !wide && !tall && ratio <= 1.35f
 

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tablet lock, same provider. res/xml-sw600dp/ swaps this in on a tablet, so
+     the picker still lists one Next prayer widget and the size follows the
+     device: 4x2 cells, 250x110dp minimum, which the drawing code renders with
+     the wide composition (countdown in its own column, name at the right).
+     resizeMode none here too: a tablet cannot resize it either. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:initialLayout="@layout/widget_art"
+    android:minWidth="250dp"
+    android:minHeight="110dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:resizeMode="none"
+    android:updatePeriodMillis="1800000"
+    android:previewImage="@drawable/nw_prev_next"
+    android:widgetCategory="home_screen"
+    android:description="@string/widget_desc_next" />
