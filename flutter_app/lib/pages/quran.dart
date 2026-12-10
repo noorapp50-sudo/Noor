@@ -12,6 +12,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../icons.dart';
 import '../quran_meta.dart';
 import '../theme.dart';
+import '../ui_kit.dart';
 import 'mushaf.dart';
 
 /// Quran screen — full port of Quran.tsx:
@@ -95,7 +96,7 @@ Widget searchSnippet(String raw, String nq, Color color) {
   final spans = <InlineSpan>[
     if (pre) const TextSpan(text: '… '),
     TextSpan(text: text.substring(from, st)),
-    TextSpan(text: text.substring(st, en), style:  TextStyle(color: NoorColors.accentSoft, fontWeight: FontWeight.w900, backgroundColor: NoorColors.accent.withValues(alpha: 0.2))),
+    TextSpan(text: text.substring(st, en), style:  TextStyle(color: kGold, fontWeight: FontWeight.w900, backgroundColor: NoorColors.accent.withValues(alpha: 0.2))),
     TextSpan(text: text.substring(en, to)),
     if (post) const TextSpan(text: ' …'),
   ];

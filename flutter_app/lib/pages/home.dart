@@ -285,7 +285,7 @@ class _HomePageState extends State<HomePage> {
                       style:  TextStyle(
                           fontFamily: 'Tajawal',
                           fontSize: 12,
-                          color: NoorColors.accentSoft,
+                          color: kGold,
                           decoration: TextDecoration.underline)),
                 ),
               ),

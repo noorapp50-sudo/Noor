@@ -813,7 +813,7 @@ class _HifzTestPageState extends State<HifzTestPage> {
               ),
             ),
              Icon(Icons.chevron_left,
-                size: 16, color: NoorColors.accent.withValues(alpha: 0.5)),
+                size: 16, color: NoorColors.mutedFg),
           ],
         ),
       ),
@@ -924,7 +924,7 @@ class _HifzTestPageState extends State<HifzTestPage> {
                 : Transform.rotate(
                     angle: pi,
                     child:  Icon(Icons.chevron_left,
-                        size: 18, color: NoorColors.accent.withValues(alpha: 0.5)),
+                        size: 18, color: NoorColors.mutedFg),
                   ),
           ],
         ),

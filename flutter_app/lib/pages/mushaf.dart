@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../quran_meta.dart';
 import '../theme.dart';
+import '../ui_kit.dart';
 import 'quran.dart' show kQuranReciters, ayahAudioUrl;
 
 /// Lazily loads the King Fahd Complex per-page glyph fonts (QCF v1).
@@ -302,7 +303,7 @@ class _MushafReaderState extends State<MushafReader> {
           Container(width: 40, height: 4, decoration: BoxDecoration(color: context.noorBorder, borderRadius: BorderRadius.circular(9))),
           const SizedBox(height: 14),
           Text('${kSurahs[s - 1].name} • الآية ${_ar(a)}',
-              style:  TextStyle(fontFamily: 'NoorTitle', fontSize: 22, color: NoorColors.accentSoft, fontWeight: FontWeight.bold)),
+              style:  TextStyle(fontFamily: 'NoorTitle', fontSize: 22, color: kGold, fontWeight: FontWeight.bold)),
           const SizedBox(height: 14),
           GridView.count(
             crossAxisCount: 3,
@@ -377,7 +378,7 @@ class _MushafReaderState extends State<MushafReader> {
             border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.2)),
           ),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-             Text('إعدادات المصحف', style: TextStyle(fontFamily: 'NoorTitle', fontSize: 22, color: NoorColors.accentSoft, fontWeight: FontWeight.bold)),
+             Text('إعدادات المصحف', style: TextStyle(fontFamily: 'NoorTitle', fontSize: 22, color: kGold, fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
             const Text('لون الورق', style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),

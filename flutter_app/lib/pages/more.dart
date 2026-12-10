@@ -723,7 +723,7 @@ class _DarkModeCard extends StatelessWidget {
                 ),
                 child: Icon(
                     dark ? Icons.nightlight_round : Icons.wb_sunny,
-                    color: NoorColors.accentSoft,
+                    color: kGold,
                     size: 22),
               ),
               const SizedBox(width: 14),

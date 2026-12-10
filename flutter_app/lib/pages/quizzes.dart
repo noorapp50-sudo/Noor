@@ -531,7 +531,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
                           ],
                         ),
                       ),
-                       Icon(Icons.chevron_left_rounded, color: NoorColors.accentSoft, size: 28),
+                       Icon(Icons.chevron_left_rounded, color: kGold, size: 28),
                     ]),
                   ),
                 );

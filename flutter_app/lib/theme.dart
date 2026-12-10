@@ -44,7 +44,7 @@ class NoorTheme {
     id: 'beige', nameAr: 'بيج', dark: false,
     bg: Color(0xFFFDFBF2), fg: Color(0xFF2A1E18), card: Color(0xFFFFFFFF), secondary: Color(0xFFEBE6E0),
     mutedFg: Color(0xFF6B5748), border: Color(0xFFCBB18A),
-    accent: Color(0xFFB0803F), accentSoft: Color(0xFFC79A5C), accentDeep: Color(0xFF8B6B3D), accent2: Color(0xFFB8893A),
+    accent: Color(0xFF8A5E22), accentSoft: Color(0xFFC79A5C), accentDeep: Color(0xFF6F4A18), accent2: Color(0xFFB8893A),
     bgA: Color(0xFFFBF5EA), bgB: Color(0xFFF6EEDF), bgC: Color(0xFFF0E5D2), panel: Color(0xFFF8F2E6), panel2: Color(0xFFF2E9D8), hue: 32, sat: 0.55,
     onAccent: Color(0xFFFFFFFF), images: 'beige', tasbih: 'beige',
     paper: Color(0xFFFDFBF2), paperInk: Color(0xFF2A1E12));

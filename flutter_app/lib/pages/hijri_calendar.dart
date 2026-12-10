@@ -207,7 +207,7 @@ class _HijriCalendarPageState extends State<HijriCalendarPage> {
                     const SizedBox(height: 2),
                     Text(u.$2,
                         style:  TextStyle(
-                            fontFamily: 'Tajawal', fontSize: 12, color: NoorColors.accent.withValues(alpha: 0.6))),
+                            fontFamily: 'Tajawal', fontSize: 12, color: NoorColors.mutedFg)),
                   ]),
                 ),
                 Container(
@@ -228,7 +228,7 @@ class _HijriCalendarPageState extends State<HijriCalendarPage> {
            Text(
               'التواريخ محسوبة بالتقويم الهجري المحلي وقد تختلف يوماً حسب رؤية الهلال. يمكنك ضبط الفرق من الصفحة الرئيسية. الأيام البيض: ١٣ و١٤ و١٥ من كل شهر. الإثنين والخميس مظللان للصيام المستحب.',
               style: TextStyle(
-                  fontFamily: 'Tajawal', fontSize: 12, height: 1.7, color: NoorColors.accent.withValues(alpha: 0.6))),
+                  fontFamily: 'Tajawal', fontSize: 12, height: 1.7, color: NoorColors.mutedFg)),
         ]),
       ),
     );
