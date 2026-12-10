@@ -17,7 +17,7 @@ class ProphetStoriesPage extends StatefulWidget {
 
 class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
   static const _dhikr =
-      'لَقَدْ كَانَ فِي قَصَصِهِمْ عِبْرَةٌ لِّأُولِي الْأَلْبَابِ ۝ يوسف: 111';
+      'لَقَدْ كَانَ فِي قَصَصِهِمْ عِبْرَةٌ لِّأُولِي الْأَلْبَابِ ۝ يوسف: ١١١';
 
   List<Map<String, dynamic>> _prophets = [];
   Map<String, dynamic>? _selected;

@@ -40,7 +40,7 @@ class _IslamicHistoryPageState extends State<IslamicHistoryPage> {
   ];
   static const _pageSize = 50;
   static const _dhikr =
-      'إِنَّ فِي ذَٰلِكَ لَذِكْرَىٰ لِمَن كَانَ لَهُ قَلْبٌ أَوْ أَلْقَى السَّمْعَ وَهُوَ شَهِيدٌ ۝ ق: 37';
+      'إِنَّ فِي ذَٰلِكَ لَذِكْرَىٰ لِمَن كَانَ لَهُ قَلْبٌ أَوْ أَلْقَى السَّمْعَ وَهُوَ شَهِيدٌ ۝ ق: ٣٧';
 
   _EraCfg _era = _eras.first;
   List<Map<String, dynamic>> _items = [];
