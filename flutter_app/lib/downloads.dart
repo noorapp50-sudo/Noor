@@ -298,6 +298,17 @@ class NoorDownloads extends ChangeNotifier {
     _dir = null;
   }
 
+  /// Test/demo hook: drive the progress ring without touching the network.
+  @visibleForTesting
+  void setProgressForTest(String key, double? pct) {
+    if (pct == null) {
+      progress.remove(key);
+    } else {
+      progress[key] = pct;
+    }
+    notifyListeners();
+  }
+
   /// Test/demo hook: record an entry without touching the network.
   @visibleForTesting
   void seed(List<NoorDownload> list) {

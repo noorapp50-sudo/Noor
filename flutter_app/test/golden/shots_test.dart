@@ -87,12 +87,12 @@ Future<void> _loadFonts() async {
 }
 
 final Map<String, Widget Function(AppState)> screens = {
-  '01_home': (s) => const HomePage(),
-  '02_quran': (s) => const QuranPage(),
-  '03_azkar': (s) => const AzkarPage(),
-  '04_tasbih': (s) => const TasbihPage(),
-  '05_rankings': (s) => const RankingsPage(),
-  '06_more': (s) => const MorePage(),
+  '01_home': (s) => const Shell(initialIndex: 0),
+  '02_quran': (s) => const Shell(initialIndex: 1),
+  '03_azkar': (s) => const Shell(initialIndex: 2),
+  '04_tasbih': (s) => const Shell(initialIndex: 3),
+  '05_rankings': (s) => const Shell(initialIndex: 4),
+  '06_more': (s) => const Shell(initialIndex: 5),
   '07_settings': (s) => SettingsPage(state: s),
   '08_notif_settings': (s) => NotifSettingsPage(state: s),
   '09_qibla': (s) => QiblaPage(state: s, demoHeading: 120),

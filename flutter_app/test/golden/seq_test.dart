@@ -11,6 +11,7 @@ import 'package:noor_flutter/pages/home.dart';
 import 'package:noor_flutter/pages/home_tracker.dart';
 import 'package:noor_flutter/pages/mushaf.dart';
 import 'package:noor_flutter/pages/notif_settings.dart';
+import 'package:noor_flutter/pages/reciters.dart';
 import 'package:noor_flutter/pages/tasbih.dart';
 import 'package:noor_flutter/state.dart';
 import 'package:noor_flutter/tasbih_types.dart';
@@ -198,5 +199,66 @@ void main() {
     }
     HomePage.clockOverride = null;
     HomePage.testMode = true;
+  });
+
+  // 5. a surah being saved: the row's ring fills, the row turns into a tick,
+  // and the saved list shows the file with its size. The progress map and the
+  // index are the app's own, driven the way the downloader drives them, so the
+  // frames are the real screens and not a mock-up.
+  testWidgets('seq_download', (t) async {
+    const out = 'goldens/seq/download';
+    _boot(t, {'noor_theme': 'beige'});
+    HomePage.testMode = true;
+    NotifSettingsPage.testMode = true;
+    HomeTracker.testMode = true;
+    NoorDownloads.dirOverride = Directory.systemTemp.createTempSync('noor_seq_');
+    final dl = NoorDownloads.instance..resetForTest();
+    const server = 'https://server8.mp3quran.net/afs/';
+    const surah = 2;
+    final key = NoorDownloads.keyFor('7', server, surah);
+    final state = _state();
+    await t.pumpWidget(_app(AppScope(
+        state: state, child: const RecitersPage(demoPhase: 'surahs'))));
+    await t.pump();
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 400)));
+    var n = 0;
+    for (var i = 0; i <= 60; i++) {
+      dl.setProgressForTest(key, i / 60);
+      await t.pump(const Duration(milliseconds: 33));
+      await _shot(t, '$out/${n.toString().padLeft(3, '0')}.png');
+      n++;
+    }
+    dl.setProgressForTest(key, null);
+    dl.seed([
+      NoorDownload(
+        key: key,
+        reciterId: '7',
+        reciterName: 'مشاري راشد العفاسي',
+        serverUrl: server,
+        surahName: 'البقرة',
+        path: '/tmp/نور/2.mp3',
+        surahNum: surah,
+        bytes: 24100000,
+        addedAt: DateTime.now().millisecondsSinceEpoch,
+      )
+    ]);
+    for (var i = 0; i < 20; i++) {
+      await t.pump(const Duration(milliseconds: 33));
+      await _shot(t, '$out/${n.toString().padLeft(3, '0')}.png');
+      n++;
+    }
+    // A new key, or the same State is reused and the tab never changes.
+    await t.pumpWidget(_app(AppScope(
+        state: state,
+        child: const RecitersPage(key: ValueKey('saved'), demoTab: 1))));
+    await t.pump();
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 400)));
+    for (var i = 0; i < 30; i++) {
+      await t.pump(const Duration(milliseconds: 33));
+      await _shot(t, '$out/${n.toString().padLeft(3, '0')}.png');
+      n++;
+    }
+    NoorDownloads.dirOverride = null;
+    dl.resetForTest();
   });
 }
