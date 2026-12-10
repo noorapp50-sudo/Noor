@@ -379,7 +379,7 @@ object WidgetArt {
         // collide; the slack between the card's height and the stack goes into
         // the gaps, which is what makes a big cell read as a big card instead of
         // a small block floating in the middle of one.
-        val cellH = minOf(k.dp(if (tall) 38f else if (compact) 30f else 33f), h * 0.26f)
+        val cellH = minOf(k.dp(if (tall) 38f else if (compact) 30f else 33f).toFloat(), h * 0.26f)
         val topGap = k.dp(if (tall) 10f else 8f)
         val cellIn = hOf(numC) + k.dp(2f) + hOf(capC)
         val inkH = hOf(lab) + hOf(nm) + 1f + cellH + 1f + hOf(foot)
