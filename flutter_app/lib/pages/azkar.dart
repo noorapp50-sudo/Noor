@@ -14,7 +14,7 @@ String _todayKey() {
   return '${n.year}-${n.month.toString().padLeft(2, '0')}-${n.day.toString().padLeft(2, '0')}';
 }
 
-final _gold = NoorColors.accentSoft;
+Color get _gold => kGold;
 const _green = Color(0xFF4ADE80);
 
 class _Section {

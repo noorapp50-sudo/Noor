@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../app_scope.dart';
 import '../hisn_data.dart';
 import '../theme.dart';
+import '../ui_kit.dart';
 
 /// مهام اليوم: new daily tracker (redesigned). 5 prayers + 9 daily tasks in
 /// four groups. Storage stays compatible with the stats/rankings readers
@@ -33,7 +34,7 @@ class _Task {
   const _Task(this.id, this.title, this.desc, this.icon, {this.goal = 1, this.tab = -1});
 }
 
-final _gold = NoorColors.accentSoft;
+Color get _gold => kGold;
 const _green = Color(0xFF4ADE80);
 
 const _prayers = <(String, String)>[

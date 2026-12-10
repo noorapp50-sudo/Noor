@@ -211,7 +211,7 @@ class _ZakatPageState extends State<ZakatPage> {
 
   Widget _head(String t) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 6, 4, 8),
-        child: Text(t, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 14, fontWeight: FontWeight.w800, color: NoorColors.accentSoft)),
+        child: Text(t, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 14, fontWeight: FontWeight.w800, color: kGold)),
       );
 
   Widget _row(String a, String b) => Padding(

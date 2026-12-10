@@ -151,7 +151,7 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
     }
   }
 
-  static final _gold = NoorColors.accentSoft;
+  static Color get _gold => kGold;
 
   @override
   Widget build(BuildContext context) {

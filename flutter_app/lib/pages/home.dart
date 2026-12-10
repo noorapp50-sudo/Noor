@@ -562,7 +562,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _prayerRow(String name, DateTime t, bool isNext, bool passed, bool last) {
-    final gold =  NoorColors.accentSoft;
+    final gold = kGold;
     final fg = context.noorFg;
     return Container(
       margin: EdgeInsets.only(bottom: last ? 0 : 8),
@@ -610,7 +610,7 @@ class _HomePageState extends State<HomePage> {
             margin: const EdgeInsetsDirectional.only(end: 8),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(color: gold.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(99)),
-            child:  Text('القادمة', style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: NoorColors.accentSoft)),
+            child: Text('القادمة', style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, fontWeight: FontWeight.w700, color: gold)),
           ),
         SizedBox(
           width: 84,

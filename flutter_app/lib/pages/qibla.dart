@@ -350,7 +350,7 @@ class _DialPainter extends CustomPainter {
     labels.forEach((deg, t) {
       final a = deg * math.pi / 180;
       final tp = TextPainter(
-        text: TextSpan(text: t, style: TextStyle(fontFamily: 'Tajawal', fontSize: 15, fontWeight: FontWeight.w900, color: deg == 0 ?  NoorColors.border :  NoorColors.accentSoft)),
+        text: TextSpan(text: t, style: TextStyle(fontFamily: 'Tajawal', fontSize: 15, fontWeight: FontWeight.w900, color: deg == 0 ? NoorColors.border : kGold)),
         textDirection: TextDirection.rtl,
       )..layout();
       canvas.save();
