@@ -44,6 +44,7 @@ import 'package:noor_flutter/pages/radio.dart';
 import 'package:noor_flutter/pages/tv.dart';
 import 'package:noor_flutter/pages/adhan.dart';
 import 'package:noor_flutter/now_playing.dart';
+import 'package:noor_flutter/shell.dart';
 
 Future<void> _loadFonts() async {
   const map = {
@@ -127,6 +128,9 @@ final Map<String, Widget Function(AppState)> screens = {
   '43_mushaf_p3_bars_hidden': (s) => MushafReader(initialPage: 3, onBack: () {}, demoBarsHidden: true),
   '44_mushaf_p50_bars_hidden': (s) => MushafReader(initialPage: 50, onBack: () {}, demoBarsHidden: true),
   '50_reciters_list': (s) => const RecitersPage(demoTab: 2),
+  // The tasbih page inside the real shell, so the nav bar and the mini player
+  // sit where they actually sit and an overlap can be seen instead of argued.
+  '60_shell_tasbih': (s) => const Shell(initialIndex: 3),
 };
 
 const _afs = 'https://server8.mp3quran.net/afs/';
