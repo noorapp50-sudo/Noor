@@ -187,12 +187,16 @@ void main() {
     await t.pumpWidget(_app(AppScope(state: state, child: const HomePage())));
     await t.pump();
     await t.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
-    for (var i = 0; i < 90; i++) {
-      // Advance the clock the widget reads, not just real time: the countdown
-      // is a Timer, and pumping without advancing time leaves it frozen.
+    // The page reads its own clock, so drive that clock from the frame index:
+    // 33ms of video per frame, and the one-second tick lands every 30 frames.
+    final base = DateTime(2026, 12, 10, 13, 18, 1);
+    HomePage.clockOverride = () => base;
+    for (var i = 0; i < 120; i++) {
+      HomePage.clockOverride = () => base.add(Duration(milliseconds: 33 * i));
       await t.pump(const Duration(milliseconds: 33));
       await _shot(t, '$out/${i.toString().padLeft(3, '0')}.png');
     }
+    HomePage.clockOverride = null;
     HomePage.testMode = true;
   });
 }

@@ -27,6 +27,11 @@ class HomePage extends StatefulWidget {
   @visibleForTesting
   static bool testMode = false;
 
+  /// Golden tests set this so the countdown advances with the harness's own
+  /// clock, one second per second of video, instead of the wall clock.
+  @visibleForTesting
+  static DateTime Function()? clockOverride;
+
   @override
   State<HomePage> createState() => _HomePageState();
 }
@@ -84,7 +89,7 @@ class _HomePageState extends State<HomePage> {
     if (profile == null || _dateOffset != 0) return;
     // The countdown runs to the same instant the alarm fires at, so it reaches
     // zero exactly when the notification and the adhan land. See PrayerClock.
-    final now = DateTime.now();
+    final now = HomePage.clockOverride?.call() ?? DateTime.now();
     final times =
         PrayerClock.effective(profile.governorate.lat, profile.governorate.lng, now);
     final next = _nextPrayer(times);
