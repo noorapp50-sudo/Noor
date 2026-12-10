@@ -21,7 +21,11 @@ double calculateQibla(double lat, double lng) {
 
 class QiblaPage extends StatefulWidget {
   final AppState state;
-  const QiblaPage({super.key, required this.state});
+
+  /// Screenshot helper: a fixed compass heading, so a still shows a settled
+  /// reading instead of the "reading the compass" state a phone would.
+  final double? demoHeading;
+  const QiblaPage({super.key, required this.state, this.demoHeading});
 
   @override
   State<QiblaPage> createState() => _QiblaPageState();
@@ -38,8 +42,9 @@ class _QiblaPageState extends State<QiblaPage> {
   void initState() {
     super.initState();
     // Screenshot/demo helper: ?qiblaheading=N fakes a heading.
-    final dh = double.tryParse(Uri.base.queryParameters['qiblaheading'] ?? '');
-    if (kIsWeb && dh != null) {
+    final dh = widget.demoHeading ??
+        double.tryParse(Uri.base.queryParameters['qiblaheading'] ?? '');
+    if (dh != null) {
       _heading = dh;
       _geoLoading = false;
     } else {
