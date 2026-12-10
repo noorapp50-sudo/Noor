@@ -678,7 +678,7 @@ class _MenuCard extends StatelessWidget {
                               color: context.noorMutedFg)),
                     ]),
               ),
-              Icon(Icons.chevron_left,
+              Icon(Icons.chevron_right_rounded,
                   size: 16,
                   color: context.noorMutedFg.withValues(alpha: 0.5)),
             ]),

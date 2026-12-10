@@ -356,7 +356,7 @@ class _DialPainter extends CustomPainter {
       canvas.save();
       final pos = Offset(c.dx + (R - 44) * math.sin(a), c.dy - (R - 44) * math.cos(a));
       canvas.translate(pos.dx, pos.dy);
-      canvas.rotate(a);
+      // Labels stay upright: the dial is fixed, so a rotated letter reads wrong.
       tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
       canvas.restore();
     });
