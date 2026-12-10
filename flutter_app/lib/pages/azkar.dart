@@ -267,7 +267,7 @@ class _AzkarPageState extends State<AzkarPage> {
           ),
           const SizedBox(width: 12),
           Expanded(child: Text(c.title, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 14, fontWeight: FontWeight.w500))),
-          Icon(Icons.chevron_right_rounded, color: context.noorMutedFg),
+          Icon(Icons.chevron_left_rounded, color: context.noorMutedFg),
         ]),
       ),
     );
