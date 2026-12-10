@@ -111,6 +111,10 @@ final Map<String, Widget Function(AppState)> screens = {
   '26_tv': (s) => const TvPage(),
   '27_adhan': (s) => const AdhanPage(prayer: 'Maghrib'),
   '28_now_playing': (s) => const NowPlayingPage(),
+  '29_hifz_question': (s) =>
+      const HifzTestPage(demoScreen: 'question', demoSurah: 1, demoTest: 0),
+  '30_hifz_results': (s) =>
+      const HifzTestPage(demoScreen: 'results', demoSurah: 1, demoTest: 0),
 };
 
 void main() {

@@ -987,7 +987,9 @@ class _HifzTestPageState extends State<HifzTestPage> {
                                 style: TextStyle(
                                     fontFamily: NoorFonts.sans,
                                     fontSize: 13,
-                                    color:  NoorColors.accentSoft)),
+                                    color: dark
+                                        ? NoorColors.accentSoft
+                                        : NoorColors.goldInk)),
                           ),
                           Expanded(
                               child: Container(
@@ -1214,21 +1216,27 @@ class _HifzTestPageState extends State<HifzTestPage> {
 
     Color bgStyle, borderStyle, textColor;
     if (!answered) {
-      bgStyle =  NoorColors.panel2;
-      borderStyle =  NoorColors.accentSoft.withValues(alpha: 0.4);
-      textColor =  NoorColors.fg;
+      bgStyle = dark ? NoorColors.panel2 : NoorColors.card;
+      borderStyle = dark
+          ? NoorColors.accentSoft.withValues(alpha: 0.4)
+          : NoorColors.accentDeep.withValues(alpha: 0.22);
+      textColor = NoorColors.fg;
     } else if (isCorrect) {
-      bgStyle =  NoorColors.secondary;
+      bgStyle = dark ? NoorColors.secondary : const Color(0x1422C55E);
       borderStyle = const Color(0xFF22C55E);
-      textColor =  NoorColors.mutedFg;
+      textColor = dark ? NoorColors.mutedFg : NoorColors.fg;
     } else if (isSelected) {
-      bgStyle =  NoorColors.panel;
+      bgStyle = dark ? NoorColors.panel : const Color(0x14EF4444);
       borderStyle = const Color(0xFFEF4444);
-      textColor =  NoorColors.mutedFg;
+      textColor = dark ? NoorColors.mutedFg : NoorColors.fg;
     } else {
-      bgStyle =  NoorColors.bgA;
-      borderStyle =  NoorColors.accentSoft.withValues(alpha: 0.15);
-      textColor =  NoorColors.accent.withValues(alpha: 0.55);
+      bgStyle = dark ? NoorColors.bgA : NoorColors.card;
+      borderStyle = dark
+          ? NoorColors.accentSoft.withValues(alpha: 0.15)
+          : NoorColors.accentDeep.withValues(alpha: 0.10);
+      textColor = dark
+          ? NoorColors.accent.withValues(alpha: 0.55)
+          : NoorColors.mutedFg;
     }
 
     return GestureDetector(
@@ -1482,7 +1490,9 @@ class _VerseWithBlank extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final baseColor = dark ?  NoorColors.accentSoft :  NoorColors.panel2;
+    // On light the verse sits on pale paper, so it needs the body ink; the
+    // pale gold that reads on a dark card disappeared here.
+    final baseColor = dark ? NoorColors.accentSoft : NoorColors.fg;
     final children = <Widget>[];
     for (var i = 0; i < words.length; i++) {
       final w = words[i];
@@ -1599,16 +1609,16 @@ class _LinenPainter extends CustomPainter {
   _LinenPainter(this.dark);
   @override
   void paint(Canvas canvas, Size size) {
-    final base = dark ?  NoorColors.bgA :  NoorColors.accentSoft;
+    final base = dark ? NoorColors.bgA : const Color(0xFFFBF7EF);
     canvas.drawRect(Offset.zero & size, Paint()..color = base);
     final warp = Paint()
       ..color = dark
           ? const Color.fromRGBO(80, 50, 20, 0.5)
-          : const Color.fromRGBO(140, 110, 70, 0.25);
+          : const Color.fromRGBO(140, 110, 70, 0.07);
     final weft = Paint()
       ..color = dark
           ? const Color.fromRGBO(80, 50, 20, 0.3)
-          : const Color.fromRGBO(140, 110, 70, 0.16);
+          : const Color.fromRGBO(140, 110, 70, 0.05);
     for (var y = 0.0; y < size.height; y += 1) {
       canvas.drawRect(Rect.fromLTWH(0, y + 0.28, size.width, 0.45), warp);
     }
