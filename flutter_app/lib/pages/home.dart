@@ -259,7 +259,7 @@ class _HomePageState extends State<HomePage> {
           padding: const EdgeInsets.fromLTRB(18, 18, 18, 22),
           child: Column(children: [
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              _roundArrow(Icons.chevron_right, () => setState(() => _dateOffset--)),
+              _roundArrow(Icons.chevron_left, () => setState(() => _dateOffset--)),
               // Flexible + min-size column: the date pill has to stay between
               // the two arrows. Unbounded, it sized past the card edge and the
               // date ran off the right of the hero.
@@ -291,7 +291,7 @@ class _HomePageState extends State<HomePage> {
                   ]),
                 ),
               ),
-              _roundArrow(Icons.chevron_left, () => setState(() => _dateOffset++)),
+              _roundArrow(Icons.chevron_right, () => setState(() => _dateOffset++)),
             ]),
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -350,7 +350,12 @@ class _HomePageState extends State<HomePage> {
               Directionality(
                 textDirection: ui.TextDirection.ltr,
                 child: Text(_countdown,
+                    // the display font substitutes Arabic-Indic digits under an
+                    // ar locale; the countdown reads as a clock, so pin it to
+                    // Latin digits the way the original and the prayer times do
+                    locale: const Locale('en'),
                     style:  TextStyle(
+                        locale: const Locale('en'),
                         fontFamily: 'NoorDisplay',
                         fontSize: 44,
                         height: 1.1,

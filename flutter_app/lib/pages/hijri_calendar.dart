@@ -134,7 +134,7 @@ class _HijriCalendarPageState extends State<HijriCalendarPage> {
             child: Column(children: [
               Row(children: [
                 IconButton(
-                    icon:  Icon(Icons.chevron_right, color: gold),
+                    icon:  Icon(Icons.chevron_left, color: gold),
                     onPressed: () => _shift(-1)),
                 Expanded(
                   child: Text('$monthName ${_ad(_y)} هـ',
@@ -146,7 +146,7 @@ class _HijriCalendarPageState extends State<HijriCalendarPage> {
                           color: NoorColors.mutedFg)),
                 ),
                 IconButton(
-                    icon:  Icon(Icons.chevron_left, color: gold),
+                    icon:  Icon(Icons.chevron_right, color: gold),
                     onPressed: () => _shift(1)),
               ]),
               const SizedBox(height: 6),
