@@ -13,6 +13,7 @@ import 'package:noor_flutter/app_scope.dart';
 import 'package:noor_flutter/state.dart';
 import 'package:noor_flutter/theme.dart';
 import 'package:noor_flutter/audio_service.dart';
+import 'package:noor_flutter/downloads.dart';
 
 import 'package:noor_flutter/pages/home.dart';
 import 'package:noor_flutter/pages/home_tracker.dart';
@@ -116,7 +117,56 @@ final Map<String, Widget Function(AppState)> screens = {
       const HifzTestPage(demoScreen: 'question', demoSurah: 1, demoTest: 0),
   '30_hifz_results': (s) =>
       const HifzTestPage(demoScreen: 'results', demoSurah: 1, demoTest: 0),
+  '31_reciters_favs': (s) => const RecitersPage(demoTab: 0),
+  '32_reciters_dl': (s) => const RecitersPage(demoTab: 1),
+  '33_reciters_surahs': (s) => const RecitersPage(demoPhase: 'surahs'),
 };
+
+const _afs = 'https://server8.mp3quran.net/afs/';
+
+/// Favourite + downloaded data for the reciter screens, so the three tabs and
+/// the per-surah download control render with content instead of an empty state.
+void _seedReciterDemo() {
+  SharedPreferences.setMockInitialValues({});
+  NoorDownloads.instance.seed([
+    NoorDownload(
+        key: NoorDownloads.keyFor('7', _afs, 18),
+        reciterId: '7',
+        reciterName: 'مشاري راشد العفاسي',
+        serverUrl: _afs,
+        surahName: 'الكهف',
+        path: '/tmp/نور/18.mp3',
+        surahNum: 18,
+        bytes: 15400000,
+        addedAt: 3),
+    NoorDownload(
+        key: NoorDownloads.keyFor('7', _afs, 36),
+        reciterId: '7',
+        reciterName: 'مشاري راشد العفاسي',
+        serverUrl: _afs,
+        surahName: 'يس',
+        path: '/tmp/نور/36.mp3',
+        surahNum: 36,
+        bytes: 8700000,
+        addedAt: 2),
+    NoorDownload(
+        key: NoorDownloads.keyFor('3', 'https://server11.mp3quran.net/sds/', 55),
+        reciterId: '3',
+        reciterName: 'عبدالرحمن السديس',
+        serverUrl: 'https://server11.mp3quran.net/sds/',
+        surahName: 'الرحمن',
+        path: '/tmp/نور/55.mp3',
+        surahNum: 55,
+        bytes: 6100000,
+        addedAt: 1),
+  ]);
+}
+
+const _demoFavReciters = '{"7-0":{"key":"7-0","reciterId":"7","name":"مشاري راشد العفاسي","server":"$_afs","moshafName":"حفص عن عاصم - مرتل","country":"الكويت"},'
+    '"10-0":{"key":"10-0","reciterId":"10","name":"محمود خليل الحصري","server":"https://server13.mp3quran.net/husr/","moshafName":"حفص عن عاصم - مرتل","country":"مصر"}}';
+
+const _demoFavSurahs = '{"18":{"surahNum":18,"surahName":"الكهف","reciterId":"7","reciterName":"مشاري راشد العفاسي","serverUrl":"$_afs"},'
+    '"36":{"surahNum":36,"surahName":"يس","reciterId":"7","reciterName":"مشاري راشد العفاسي","serverUrl":"$_afs"}}';
 
 void main() {
   final themeId = Platform.environment['SHOT_THEME'] ?? 'beige';
@@ -136,11 +186,15 @@ void main() {
       NotifSettingsPage.testMode = true;
       HomeTracker.testMode = true;
       final cnt = int.tryParse(Platform.environment['SHOT_COUNT'] ?? '');
+      final reciterDemo = e.key.startsWith('3') && e.key.contains('reciters');
+      if (reciterDemo) _seedReciterDemo();
       SharedPreferences.setMockInitialValues({
         'noor_theme': themeId,
         if (cnt != null) 'noor_tasbih_type_idx': 2,
         if (cnt != null)
           'noor_tasbih_counts': '{"${kTasbihTypes[2].id}": $cnt}',
+        if (reciterDemo) 'favorite_reciters': _demoFavReciters,
+        if (reciterDemo) 'favorite_surahs': _demoFavSurahs,
       });
       NoorTheme.current = NoorTheme.byId(themeId);
       final state = AppState();

@@ -2,6 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'downloads.dart';
 import 'quran_meta.dart';
 
 /// App-global recitation audio — port of AudioContext.tsx. A single player
@@ -25,6 +26,8 @@ class NoorAudio extends ChangeNotifier {
   Duration position = Duration.zero;
   Duration duration = Duration.zero;
   bool autoPlay = true;
+  /// True when the surah now playing came off the phone instead of the network.
+  bool playingLocal = false;
 
   static const _media = MethodChannel('noor/media');
   bool _notifShown = false;
@@ -110,6 +113,20 @@ class NoorAudio extends ChangeNotifier {
     });
   }
 
+  /// The source the player uses for a surah: the copy saved on the phone when
+  /// there is one, otherwise the stream. Kept in one place so the offline
+  /// promise is a single checkable decision rather than scattered branches.
+  static Source sourceFor({
+    required String reciterId,
+    required String serverUrl,
+    required int surahNum,
+  }) {
+    final local =
+        NoorDownloads.instance.localPath(reciterId, serverUrl, surahNum);
+    if (local != null) return DeviceFileSource(local);
+    return UrlSource('$serverUrl${surahNum.toString().padLeft(3, '0')}.mp3');
+  }
+
   Future<void> play({
     required String reciterId,
     required String reciterName,
@@ -129,9 +146,11 @@ class NoorAudio extends ChangeNotifier {
     isLoading = true;
     position = Duration.zero;
     notifyListeners();
-    final pad = surahNum.toString().padLeft(3, '0');
+    final src = sourceFor(
+        reciterId: reciterId, serverUrl: serverUrl, surahNum: surahNum);
+    playingLocal = src is DeviceFileSource;
     try {
-      await _player.play(UrlSource('$serverUrl$pad.mp3'));
+      await _player.play(src);
     } catch (_) {
       isLoading = false;
       isPlaying = false;

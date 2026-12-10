@@ -1,16 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../now_playing.dart';
 import 'package:http/http.dart' as http;
-import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../audio_service.dart';
+import '../downloads.dart';
 import '../theme.dart';
 import '../ui_kit.dart';
 import '../quran_meta.dart';
@@ -73,6 +71,22 @@ class _FavSurah {
       j['serverUrl'] as String);
 }
 
+/// Fixed list for the golden harness, where there is no network.
+const _demoReciters = <_Reciter>[
+  _Reciter(7, 'مشاري راشد العفاسي', 'الكويت', [
+    _Moshaf(7, 'حفص عن عاصم - مرتل', 'https://server8.mp3quran.net/afs/'),
+  ]),
+  _Reciter(3, 'عبدالرحمن السديس', 'السعودية', [
+    _Moshaf(3, 'حفص عن عاصم - مرتل', 'https://server11.mp3quran.net/sds/'),
+  ]),
+  _Reciter(10, 'محمود خليل الحصري', 'مصر', [
+    _Moshaf(10, 'حفص عن عاصم - مرتل', 'https://server13.mp3quran.net/husr/'),
+  ]),
+  _Reciter(12, 'ياسر الدوسري', 'السعودية', [
+    _Moshaf(12, 'حفص عن عاصم - مرتل', 'https://server11.mp3quran.net/yasser/'),
+  ]),
+];
+
 List<_Reciter>? _recitersCache;
 
 Future<List<_Reciter>> _loadReciters() async {
@@ -95,6 +109,15 @@ Future<List<_Reciter>> _loadReciters() async {
 }
 
 String _favKey(int reciterId, int moshafIdx) => '$reciterId-$moshafIdx';
+
+String _fmtSize(int bytes) {
+  if (bytes <= 0) return '';
+  final mb = bytes / (1024 * 1024);
+  if (mb >= 1) {
+    return '${arNum(mb.toStringAsFixed(1)).replaceAll('.', '\u066B')} م.ب';
+  }
+  return '${arNum((bytes / 1024).round())} ك.ب';
+}
 
 String _fmtTime(double s) {
   if (s.isNaN || !s.isFinite || s <= 0) return '0:00';
@@ -243,7 +266,11 @@ class _IslamicDiscPainter extends CustomPainter {
 enum _Phase { reciters, surahs, player }
 
 class RecitersPage extends StatefulWidget {
-  const RecitersPage({super.key});
+  /// Harness only: renders one of the three tabs, or the surah list, with a
+  /// fixed reciter list instead of the network fetch.
+  final int? demoTab;
+  final String? demoPhase;
+  const RecitersPage({super.key, this.demoTab, this.demoPhase});
   @override
   State<RecitersPage> createState() => _RecitersPageState();
 }
@@ -274,9 +301,10 @@ class _RecitersPageState extends State<RecitersPage>
   Map<String, _FavReciter> _favs = {};
   Map<int, _FavSurah> _favSurahs = {};
 
-  // download
-  bool _downloading = false;
-  int _downloadProgress = 0;
+  // 0 = المفضلين, 1 = اللي اتحمّل, 2 = العادية
+  int _tab = 2;
+
+  NoorDownloads get _dl => NoorDownloads.instance;
 
   late final AnimationController _spinCtrl = AnimationController(
       vsync: this, duration: const Duration(seconds: 12));
@@ -290,6 +318,19 @@ class _RecitersPageState extends State<RecitersPage>
       _selMoshafName = 'حفص عن عاصم - مرتل';
     }
     _loadFavorites();
+    final demo = widget.demoTab != null || widget.demoPhase != null;
+    if (widget.demoTab != null) _tab = widget.demoTab!;
+    if (widget.demoPhase == 'surahs') {
+      _phase = _Phase.surahs;
+      _selReciterId = 7;
+      _selName = 'مشاري راشد العفاسي';
+      _selServer = 'https://server8.mp3quran.net/afs/';
+      _selMoshafName = 'حفص عن عاصم - مرتل';
+    }
+    if (demo) {
+      _reciters = _demoReciters;
+      _loading = false;
+    } else {
     _loadReciters().then((list) {
       if (mounted) {
         setState(() {
@@ -305,6 +346,7 @@ class _RecitersPageState extends State<RecitersPage>
         });
       }
     });
+    }
     // Jump straight to the player phase when a recitation is already
     // running globally (e.g. opened from the mini player bar).
     if (_audio.surahNum != null) {
@@ -314,6 +356,12 @@ class _RecitersPageState extends State<RecitersPage>
     }
     if (_audio.isPlaying && !_spinCtrl.isAnimating) _spinCtrl.repeat();
     _audio.addListener(_onAudioChanged);
+    _dl.load();
+    _dl.addListener(_onDlChanged);
+  }
+
+  void _onDlChanged() {
+    if (mounted) setState(() {});
   }
 
   /// Re-run the reciter fetch from the offline card: a first run without a
@@ -353,6 +401,7 @@ class _RecitersPageState extends State<RecitersPage>
   @override
   void dispose() {
     _audio.removeListener(_onAudioChanged);
+    _dl.removeListener(_onDlChanged);
     _spinCtrl.dispose();
     super.dispose();
   }
@@ -448,62 +497,94 @@ class _RecitersPageState extends State<RecitersPage>
 
   Future<void> _togglePlay() => _audio.togglePlay();
 
-  String? get _directMp3 => _surahNum != null && _selServer.isNotEmpty
-      ? '$_selServer${_surahNum!.toString().padLeft(3, '0')}.mp3'
-      : null;
+  void _toast(String msg) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(msg, style: const TextStyle(fontFamily: NoorFonts.sans))));
+  }
+
+  /// Saves one surah of the selected reciter onto the phone. The file goes to
+  /// the app's private folder and stays inside the app; nothing is handed to
+  /// another player and nothing is written where the phone can index it.
+  Future<void> _startDownload(int surahNum) async {
+    if (_selServer.isEmpty) return;
+    final reciterId = '${_selReciterId ?? ''}';
+    final name = surahNum >= 1 && surahNum <= 114
+        ? kSurahs[surahNum - 1].name
+        : 'سورة $surahNum';
+    final key = NoorDownloads.keyFor(reciterId, _selServer, surahNum);
+    await _dl.download(
+      reciterId: reciterId,
+      reciterName: _selName,
+      serverUrl: _selServer,
+      surahNum: surahNum,
+      surahName: name,
+    );
+    if (!mounted) return;
+    _toast(_dl.errors.containsKey(key)
+        ? 'تعذّر التحميل، تأكد من الاتصال وحاول تاني'
+        : 'تم حفظ سورة $name على الجهاز — تسمعها بدون إنترنت');
+  }
 
   Future<void> _download() async {
-    final url = _directMp3;
-    if (url == null || _downloading) return;
-    final filename = '$_surahName - $_selName.mp3';
-    if (kIsWeb) {
-      await launchUrl(Uri.parse(url),
-          mode: LaunchMode.externalApplication);
-      return;
-    }
+    final num = _surahNum;
+    if (num == null) return;
+    await _startDownload(num);
+  }
+
+  /// Plays one saved surah straight from the downloaded list, without moving
+  /// the screen to that reciter's surah list.
+  Future<void> _playItem(String reciterId, String reciterName,
+      String serverUrl, int surahNum, String surahName) async {
     setState(() {
-      _downloading = true;
-      _downloadProgress = 0;
+      _selReciterId = int.tryParse(reciterId);
+      _selName = reciterName;
+      _selServer = serverUrl;
     });
-    try {
-      final req = http.Request('GET', Uri.parse(url));
-      final resp = await http.Client().send(req);
-      if (resp.statusCode != 200) throw Exception('HTTP ${resp.statusCode}');
-      final total = resp.contentLength ?? 0;
-      final bytes = <int>[];
-      var received = 0;
-      await for (final chunk in resp.stream) {
-        bytes.addAll(chunk);
-        received += chunk.length;
-        if (total > 0 && mounted) {
-          setState(() =>
-              _downloadProgress = ((received / total) * 100).round());
-        }
-      }
-      final dir = await getApplicationDocumentsDirectory();
-      final outDir = Directory('${dir.path}/نور');
-      await outDir.create(recursive: true);
-      await File('${outDir.path}/$filename').writeAsBytes(bytes);
-      if (mounted) {
-        setState(() => _downloadProgress = 100);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('✅ تم التحميل بنجاح — المستندات/نور/$filename',
-                style: const TextStyle(fontFamily: NoorFonts.sans))));
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('خطأ في التحميل، حاول مجدداً',
-                style: TextStyle(fontFamily: NoorFonts.sans))));
-      }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _downloading = false;
-          _downloadProgress = 0;
-        });
-      }
-    }
+    Navigator.of(context, rootNavigator: true)
+        .push(MaterialPageRoute(builder: (_) => const NowPlayingPage()));
+    await _audio.play(
+      reciterId: reciterId,
+      reciterName: reciterName,
+      serverUrl: serverUrl,
+      surahNum: surahNum,
+      surahName: surahName,
+    );
+  }
+
+  Future<void> _confirmDelete(NoorDownload d) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: NoorColors.card,
+        title: Text('حذف السورة من الجهاز؟',
+            style: TextStyle(
+                fontFamily: NoorFonts.sans,
+                fontWeight: FontWeight.bold,
+                color: NoorColors.fg)),
+        content: Text(
+            'سورة ${d.surahName} — ${d.reciterName}\nهتفضل متاحة للاستماع من الإنترنت.',
+            style: TextStyle(
+                fontFamily: NoorFonts.sans,
+                color: NoorColors.mutedFg,
+                height: 1.6)),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text('إلغاء',
+                  style: TextStyle(
+                      fontFamily: NoorFonts.sans,
+                      color: NoorColors.mutedFg))),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text('حذف',
+                  style: TextStyle(
+                      fontFamily: NoorFonts.sans,
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFFEF4444)))),
+        ],
+      ),
+    );
+    if (ok == true) await _dl.delete(d.key);
   }
 
   @override
@@ -553,11 +634,12 @@ class _RecitersPageState extends State<RecitersPage>
                   icon: Icons.headphones_rounded,
                   onBack: () => Navigator.of(context).maybePop(),
                 ),
+                _tabs(theme),
                 // The search sits below the panel, not inside it: inside the
                 // hero its bottom corners were cut by the panel's rounded edge
                 // and it read as a field sliding out from under the header.
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
                   child: noorSearch('ابحث عن قارئ...',
                       (v) => setState(() => _search = v)),
                 ),
@@ -672,198 +754,431 @@ class _RecitersPageState extends State<RecitersPage>
                             )
                           : ListView(
                               padding: const EdgeInsets.all(16),
-                              children: [
-                                if (favSurahsList.isNotEmpty &&
-                                    _search.trim().isEmpty) ...[
-                                  _sectionLabel(
-                                      theme,
-                                      Icons.favorite,
-                                      'السور المفضلة',
-                                      '(${favSurahsList.length})',
-                                      const Color(0xFFEF4444)),
-                                  const SizedBox(height: 8),
-                                  for (final fs in favSurahsList) ...[
-                                    Container(
-                                      padding: const EdgeInsets.all(16),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFFEF4444)
-                                            .withValues(alpha: 0.05),
-                                        borderRadius:
-                                            BorderRadius.circular(16),
-                                        border: Border.all(
-                                            color: const Color(0xFFEF4444)
-                                                .withValues(alpha: 0.2)),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            child: GestureDetector(
-                                              onTap: () {
-                                                _selectReciter(
-                                                    int.tryParse(fs
-                                                            .reciterId) ??
-                                                        0,
-                                                    fs.reciterName,
-                                                    fs.serverUrl,
-                                                    '');
-                                                _play(fs.surahNum);
-                                              },
-                                              child: Row(
-                                                children: [
-                                                  Container(
-                                                    width: 36,
-                                                    height: 36,
-                                                    decoration:
-                                                        BoxDecoration(
-                                                      color: const Color(
-                                                              0xFFEF4444)
-                                                          .withValues(
-                                                              alpha: 0.1),
-                                                      shape:
-                                                          BoxShape.circle,
-                                                    ),
-                                                    alignment:
-                                                        Alignment.center,
-                                                    child: Text(
-                                                        '${fs.surahNum}',
-                                                        style:  TextStyle(
-                                                            fontFamily:
-                                                                NoorFonts
-                                                                    .sans,
-                                                            fontWeight:
-                                                                FontWeight
-                                                                    .bold,
-                                                            fontSize: 14,
-                                                            color: Color(
-                                                                0xFFEF4444))),
-                                                  ),
-                                                  const SizedBox(
-                                                      width: 12),
-                                                  Column(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
-                                                    children: [
-                                                      Text(fs.surahName,
-                                                          style: TextStyle(
-                                                              fontFamily:
-                                                                  NoorFonts
-                                                                      .serif,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .bold,
-                                                              color: theme
-                                                                  .colorScheme
-                                                                  .onSurface)),
-                                                      Text(
-                                                          fs.reciterName,
-                                                          style: TextStyle(
-                                                              fontFamily:
-                                                                  NoorFonts
-                                                                      .sans,
-                                                              fontSize:
-                                                                  12,
-                                                              color: theme
-                                                                  .colorScheme
-                                                                  .onSurface
-                                                                  .withValues(
-                                                                      alpha:
-                                                                          0.6))),
-                                                    ],
-                                                  ),
-                                                ],
+                              children: _tab == 0
+                                  ? _favTab(theme, favsList, favSurahsList)
+                                  : _tab == 1
+                                      ? _dlTab(theme)
+                                      : [
+                                          for (final r in filtered)
+                                            for (var mi = 0;
+                                                mi < r.moshaf.length;
+                                                mi++) ...[
+                                              _reciterRow(
+                                                theme,
+                                                name: r.name,
+                                                subtitle: r.moshaf[mi].name,
+                                                fav: _isFav(r.id, mi),
+                                                onFav: () => _toggleFav(
+                                                    r, r.moshaf[mi], mi),
+                                                onTap: () => _selectReciter(
+                                                    r.id,
+                                                    r.name,
+                                                    r.moshaf[mi].server,
+                                                    r.moshaf[mi].name),
                                               ),
-                                            ),
-                                          ),
-                                          IconButton(
-                                            onPressed: () {
-                                              setState(() => _favSurahs
-                                                  .remove(fs.surahNum));
-                                              _saveFavSurahs();
-                                            },
-                                            icon:  Icon(
-                                                Icons.favorite,
-                                                color:
-                                                    Color(0xFFEF4444)),
-                                          ),
+                                              const SizedBox(height: 8),
+                                            ],
+                                          const SizedBox(height: 24),
                                         ],
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                  ],
-                                  const SizedBox(height: 8),
-                                ],
-                                if (favsList.isNotEmpty &&
-                                    _search.trim().isEmpty) ...[
-                                  _sectionLabel(
-                                      theme,
-                                      Icons.star,
-                                      'القراء المفضلين',
-                                      '(${favsList.length})',
-                                      theme.colorScheme.primary),
-                                  const SizedBox(height: 8),
-                                  for (final fav in favsList) ...[
-                                    _reciterRow(
-                                      theme,
-                                      name: fav.name,
-                                      subtitle: fav.moshafName,
-                                      fav: true,
-                                      onFav: () {
-                                        setState(() =>
-                                            _favs.remove(fav.key));
-                                        _saveFavs();
-                                      },
-                                      onTap: () => _selectReciter(
-                                          int.tryParse(fav.reciterId) ??
-                                              0,
-                                          fav.name,
-                                          fav.server,
-                                          fav.moshafName),
-                                    ),
-                                    const SizedBox(height: 8),
-                                  ],
-                                  Padding(
-                                    padding:
-                                        const EdgeInsets.fromLTRB(
-                                            4, 8, 4, 8),
-                                    child: Text('كل القراء',
-                                        style: TextStyle(
-                                            fontFamily: NoorFonts.sans,
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 14,
-                                            color: theme
-                                                .colorScheme.onSurface
-                                                .withValues(
-                                                    alpha: 0.6))),
-                                  ),
-                                ],
-                                for (final r in filtered)
-                                  for (var mi = 0;
-                                      mi < r.moshaf.length;
-                                      mi++) ...[
-                                    _reciterRow(
-                                      theme,
-                                      name: r.name,
-                                      subtitle: r.moshaf[mi].name,
-                                      fav: _isFav(r.id, mi),
-                                      onFav: () =>
-                                          _toggleFav(r, r.moshaf[mi], mi),
-                                      onTap: () => _selectReciter(
-                                          r.id,
-                                          r.name,
-                                          r.moshaf[mi].server,
-                                          r.moshaf[mi].name),
-                                    ),
-                                    const SizedBox(height: 8),
-                                  ],
-                                const SizedBox(height: 24),
-                              ],
                             ),
                 ),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  /// المفضلين / اللي اتحمّل / العادية
+  Widget _tabs(ThemeData theme) {
+    const labels = ['المفضلين', 'اللي اتحمّل', 'العادية'];
+    const icons = [
+      Icons.favorite_rounded,
+      Icons.download_done_rounded,
+      Icons.format_list_bulleted_rounded,
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: NoorColors.secondary,
+          borderRadius: BorderRadius.circular(16),
+          border:
+              Border.all(color: NoorColors.accentSoft.withValues(alpha: 0.35)),
+        ),
+        child: Row(
+          children: [
+            for (var i = 0; i < labels.length; i++)
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => setState(() => _tab = i),
+                  behavior: HitTestBehavior.opaque,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    padding: const EdgeInsets.symmetric(vertical: 9),
+                    decoration: BoxDecoration(
+                      color: _tab == i ? NoorColors.accent : Colors.transparent,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(icons[i],
+                            size: 15,
+                            color: _tab == i
+                                ? NoorColors.onAccent
+                                : NoorColors.accent),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(labels[i],
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  fontFamily: NoorFonts.sans,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12.5,
+                                  color: _tab == i
+                                      ? NoorColors.onAccent
+                                      : NoorColors.fg)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _emptyCard(ThemeData theme, IconData icon, String title, String sub) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 36, 4, 0),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+        decoration: noorCardDeco(radius: 24),
+        child: Column(
+          children: [
+            Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                color: NoorColors.accent.withValues(alpha: 0.12),
+                shape: BoxShape.circle,
+                border:
+                    Border.all(color: NoorColors.accent.withValues(alpha: 0.3)),
+              ),
+              child: Icon(icon, size: 28, color: kGold),
+            ),
+            const SizedBox(height: 16),
+            Text(title,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontFamily: NoorFonts.sans,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 17,
+                    color: theme.colorScheme.onSurface)),
+            const SizedBox(height: 8),
+            Text(sub,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontFamily: NoorFonts.sans,
+                    fontSize: 13,
+                    height: 1.6,
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6))),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _favTab(ThemeData theme, List<_FavReciter> favsList,
+      List<_FavSurah> favSurahsList) {
+    final q = _search.trim();
+    final favs =
+        favsList.where((f) => q.isEmpty || f.name.contains(q)).toList();
+    final surahs = favSurahsList
+        .where((s) =>
+            q.isEmpty || s.surahName.contains(q) || s.reciterName.contains(q))
+        .toList();
+    if (favs.isEmpty && surahs.isEmpty) {
+      return [
+        _emptyCard(
+            theme,
+            Icons.favorite_border_rounded,
+            'لا مفضلين بعد',
+            'اضغط القلب اللي جانب أي قارئ أو سورة وهتلاقيهم هنا.'),
+      ];
+    }
+    return [
+      if (surahs.isNotEmpty) ...[
+        _sectionLabel(theme, Icons.favorite, 'السور المفضلة',
+            '(${surahs.length})', const Color(0xFFEF4444)),
+        const SizedBox(height: 8),
+        for (final fs in surahs) ...[
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xFFEF4444).withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                  color: const Color(0xFFEF4444).withValues(alpha: 0.2)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () {
+                      _selectReciter(
+                          int.tryParse(fs.reciterId) ?? 0,
+                          fs.reciterName,
+                          fs.serverUrl,
+                          '');
+                      _play(fs.surahNum);
+                    },
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color:
+                                const Color(0xFFEF4444).withValues(alpha: 0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          alignment: Alignment.center,
+                          child: Text('${fs.surahNum}',
+                              style: const TextStyle(
+                                  fontFamily: NoorFonts.sans,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                  color: Color(0xFFEF4444))),
+                        ),
+                        const SizedBox(width: 12),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(fs.surahName,
+                                style: TextStyle(
+                                    fontFamily: NoorFonts.serif,
+                                    fontWeight: FontWeight.bold,
+                                    color: theme.colorScheme.onSurface)),
+                            Text(fs.reciterName,
+                                style: TextStyle(
+                                    fontFamily: NoorFonts.sans,
+                                    fontSize: 12,
+                                    color: theme.colorScheme.onSurface
+                                        .withValues(alpha: 0.6))),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: () {
+                    setState(() => _favSurahs.remove(fs.surahNum));
+                    _saveFavSurahs();
+                  },
+                  icon: const Icon(Icons.favorite, color: Color(0xFFEF4444)),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+        const SizedBox(height: 8),
+      ],
+      if (favs.isNotEmpty) ...[
+        _sectionLabel(theme, Icons.star, 'القراء المفضلين', '(${favs.length})',
+            theme.colorScheme.primary),
+        const SizedBox(height: 8),
+        for (final fav in favs) ...[
+          _reciterRow(
+            theme,
+            name: fav.name,
+            subtitle: fav.moshafName,
+            fav: true,
+            onFav: () {
+              setState(() => _favs.remove(fav.key));
+              _saveFavs();
+            },
+            onTap: () => _selectReciter(int.tryParse(fav.reciterId) ?? 0,
+                fav.name, fav.server, fav.moshafName),
+          ),
+          const SizedBox(height: 8),
+        ],
+      ],
+      const SizedBox(height: 24),
+    ];
+  }
+
+  List<Widget> _dlTab(ThemeData theme) {
+    final q = _search.trim();
+    final all = _dl.list;
+    final rows = all
+        .where((d) =>
+            q.isEmpty || d.surahName.contains(q) || d.reciterName.contains(q))
+        .toList();
+    if (rows.isEmpty) {
+      return [
+        _emptyCard(
+            theme,
+            Icons.download_for_offline_outlined,
+            all.isEmpty ? 'لا سور محفوظة بعد' : 'لا نتائج',
+            all.isEmpty
+                ? 'افتح أي قارئ واضغط سهم التحميل اللي جانب السورة، وبعدها تسمعها بدون إنترنت من هنا.'
+                : 'مفيش سورة محفوظة بالاسم ده.'),
+      ];
+    }
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+        child: Row(
+          children: [
+            Icon(Icons.download_done_rounded, size: 16, color: kGold),
+            const SizedBox(width: 8),
+            Text('${arNum(rows.length)} سورة محفوظة',
+                style: TextStyle(
+                    fontFamily: NoorFonts.sans,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                    color: theme.colorScheme.onSurface)),
+            const Spacer(),
+            Text(_fmtSize(_dl.totalBytes),
+                style: TextStyle(
+                    fontFamily: NoorFonts.sans,
+                    fontSize: 12,
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6))),
+          ],
+        ),
+      ),
+      for (final d in rows) ...[
+        Container(
+          padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+          decoration: noorCardDeco(radius: 20),
+          child: Row(
+            children: [
+              GestureDetector(
+                onTap: () => _playItem(d.reciterId, d.reciterName,
+                    d.serverUrl, d.surahNum, d.surahName),
+                behavior: HitTestBehavior.opaque,
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                        colors: [NoorColors.accentSoft, NoorColors.accent]),
+                  ),
+                  child: Icon(Icons.play_arrow_rounded,
+                      size: 22, color: NoorColors.onAccent),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => _playItem(d.reciterId, d.reciterName,
+                      d.serverUrl, d.surahNum, d.surahName),
+                  behavior: HitTestBehavior.opaque,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('سورة ${d.surahName}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontFamily: NoorFonts.serif,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 17,
+                              color: theme.colorScheme.onSurface)),
+                      Text(d.reciterName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontFamily: NoorFonts.sans,
+                              fontSize: 12,
+                              color: theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.6))),
+                    ],
+                  ),
+                ),
+              ),
+              Text(_fmtSize(d.bytes),
+                  style: TextStyle(
+                      fontFamily: NoorFonts.sans,
+                      fontSize: 11,
+                      color: theme.colorScheme.onSurface
+                          .withValues(alpha: 0.45))),
+              IconButton(
+                onPressed: () => _confirmDelete(d),
+                icon: Icon(Icons.delete_outline_rounded,
+                    size: 20,
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+      ],
+      const SizedBox(height: 24),
+    ];
+  }
+
+  /// Trailing control on a surah row: download, live progress, or a tick when
+  /// the surah is already on the phone.
+  Widget _dlControl(int surahNum) {
+    final key =
+        NoorDownloads.keyFor('${_selReciterId ?? ''}', _selServer, surahNum);
+    final pct = _dl.progress[key];
+    if (pct != null) {
+      return SizedBox(
+        width: 38,
+        height: 38,
+        child: Center(
+          child: SizedBox(
+            width: 24,
+            height: 24,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                CircularProgressIndicator(
+                  value: pct <= 0 ? null : pct,
+                  strokeWidth: 2.4,
+                  color: NoorColors.accent,
+                  backgroundColor: NoorColors.accent.withValues(alpha: 0.15),
+                ),
+                Text('${(pct * 100).round()}',
+                    style: TextStyle(
+                        fontFamily: NoorFonts.sans,
+                        fontSize: 8,
+                        fontWeight: FontWeight.bold,
+                        color: NoorColors.accent)),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    if (_dl.items.containsKey(key)) {
+      return SizedBox(
+        width: 38,
+        height: 38,
+        child: Icon(Icons.download_done_rounded,
+            size: 22, color: NoorColors.accent),
+      );
+    }
+    return GestureDetector(
+      onTap: () => _startDownload(surahNum),
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        width: 38,
+        height: 38,
+        child: Icon(Icons.download_rounded,
+            size: 22, color: NoorColors.accent.withValues(alpha: 0.85)),
       ),
     );
   }
@@ -1033,6 +1348,7 @@ class _RecitersPageState extends State<RecitersPage>
                                       ],
                                     ),
                                   ),
+                                  _dlControl(num),
                                   if (playingThis && _isPlaying)
                                      _PlayingBars()
                                   else
@@ -1059,6 +1375,11 @@ class _RecitersPageState extends State<RecitersPage>
 
   Widget _buildPlayer(BuildContext context) {
     final isDark = context.isDark;
+    final dlKey = (_surahNum != null && _selServer.isNotEmpty)
+        ? NoorDownloads.keyFor('${_selReciterId ?? ''}', _selServer, _surahNum!)
+        : null;
+    final dlPct = dlKey == null ? null : _dl.progress[dlKey];
+    final dlDone = dlKey != null && _dl.items.containsKey(dlKey);
     final playerTextMain =
         isDark ?  NoorColors.mutedFg :  NoorColors.panel2;
     final playerTextSub = isDark
@@ -1223,7 +1544,7 @@ class _RecitersPageState extends State<RecitersPage>
                               ),
                             const SizedBox(width: 12),
                             playerBtnW(
-                              _downloading
+                              dlPct != null
                                   ?  SizedBox(
                                       width: 20,
                                       height: 20,
@@ -1231,15 +1552,18 @@ class _RecitersPageState extends State<RecitersPage>
                                           CircularProgressIndicator(
                                               strokeWidth: 2,
                                               color: NoorColors.accent))
-                                  :  Icon(Icons.download,
+                                  :  Icon(
+                                      dlDone
+                                          ? Icons.download_done_rounded
+                                          : Icons.download,
                                       size: 20,
                                       color: NoorColors.accent),
-                              _downloading ? null : _download,
+                              (dlPct != null || dlDone) ? null : _download,
                               size: 42,
                             ),
                           ],
                         ),
-                        if (_downloading && _downloadProgress > 0)
+                        if (dlPct != null)
                           Padding(
                             padding: const EdgeInsets.fromLTRB(
                                 16, 12, 16, 0),
@@ -1250,8 +1574,7 @@ class _RecitersPageState extends State<RecitersPage>
                                       BorderRadius.circular(999),
                                   child:
                                       LinearProgressIndicator(
-                                    value:
-                                        _downloadProgress / 100,
+                                    value: dlPct,
                                     minHeight: 6,
                                     backgroundColor: playerTrack,
                                     valueColor:
@@ -1261,15 +1584,28 @@ class _RecitersPageState extends State<RecitersPage>
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                    _downloadProgress < 100
-                                        ? 'جاري التحميل $_downloadProgress%...'
-                                        : 'اكتمل التحميل ✓',
+                                    dlPct >= 1
+                                        ? 'اكتمل التحميل ✓'
+                                        : 'جاري التحميل ${(dlPct * 100).round()}%...',
                                     style: TextStyle(
                                         fontFamily: NoorFonts.sans,
                                         fontSize: 12,
                                         color: playerTextTime)),
                               ],
                             ),
+                          ),
+                        if (dlDone)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                            child: Text(
+                                _audio.playingLocal
+                                    ? 'محفوظة على الجهاز — تعمل بدون إنترنت'
+                                    : 'محفوظة على الجهاز',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                    fontFamily: NoorFonts.sans,
+                                    fontSize: 12,
+                                    color: playerTextTime)),
                           ),
                       ],
                     ),
