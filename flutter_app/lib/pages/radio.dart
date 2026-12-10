@@ -523,6 +523,11 @@ class RadioPage extends StatefulWidget {
 }
 
 class _RadioPageState extends State<RadioPage> {
+
+  /// The pale gold is a fill, not an ink: on the light themes the deep gold
+  /// carries the same role so labels and glyphs stay legible.
+  Color get _goldInk =>
+      context.isDark ? NoorColors.accentSoft : NoorColors.accentDeep;
   final _player = AudioPlayer();
   StreamSubscription<PlayerState>? _sub;
   int? _activeId;
@@ -667,7 +672,7 @@ class _RadioPageState extends State<RadioPage> {
                                     style:  TextStyle(
                                         fontFamily: 'Tajawal',
                                         fontSize: 13,
-                                        color: NoorColors.accentSoft)),
+                                        color: _goldInk)),
                               ),
                             ]),
                           ]),
@@ -698,7 +703,10 @@ class _RadioPageState extends State<RadioPage> {
                                       NoorColors.accent
                                     ])
                                   :  LinearGradient(colors: [
-                                      NoorColors.border,
+                                      context.isDark
+                                          ? NoorColors.border
+                                          : NoorColors.accentDeep
+                                              .withValues(alpha: 0.16),
                                       NoorColors.panel2
                                     ]),
                               border: Border.all(
@@ -716,8 +724,10 @@ class _RadioPageState extends State<RadioPage> {
                                         : Icons.play_arrow_rounded,
                                     size: 30,
                                     color: isActive
-                                        ?  NoorColors.panel2
-                                        :  NoorColors.accentSoft),
+                                        ? (context.isDark
+                                            ? NoorColors.panel2
+                                            : const Color(0xFF2A1A08))
+                                        :  _goldInk),
                           ),
                           const SizedBox(width: 14),
                           Expanded(
@@ -730,14 +740,14 @@ class _RadioPageState extends State<RadioPage> {
                                           fontSize: 16.5,
                                           fontWeight: FontWeight.w800,
                                           color: isActive
-                                              ?  NoorColors.accentSoft
+                                              ? _goldInk
                                               :  NoorColors.fg)),
                                   const SizedBox(height: 3),
                                   Text(st.subtitle,
                                       style:  TextStyle(
                                           fontFamily: 'Tajawal',
                                           fontSize: 13,
-                                          color: NoorColors.accentSoft)),
+                                          color: _goldInk)),
                                 ]),
                           ),
                           if (isPlaying) const _AnalogEq(),

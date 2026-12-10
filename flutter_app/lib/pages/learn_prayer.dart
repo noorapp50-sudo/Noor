@@ -431,7 +431,9 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
         :  NoorColors.accent.withValues(alpha: 0.25);
     final textColor =
         dark ?  NoorColors.mutedFg :  NoorColors.fg;
-    final mutedColor = textColor.withValues(alpha: dark ? 0.5 : 0.45);
+    // the pale themes need more of the ink before small text and the row
+    // chevrons stop reading as a tint
+    final mutedColor = textColor.withValues(alpha: dark ? 0.5 : 0.62);
 
     return Scaffold(
       backgroundColor: noorPhotoBg(bg),
@@ -486,7 +488,9 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                 margin: const EdgeInsets.only(bottom: 20),
                 decoration: BoxDecoration(
                   gradient:  LinearGradient(
-                      colors: [NoorColors.border, NoorColors.border],
+                      colors: context.isDark
+                          ? [NoorColors.border, NoorColors.border]
+                          : [NoorColors.accentDeep, NoorColors.accentDeep],
                       begin: Alignment.topRight,
                       end: Alignment.bottomLeft),
                   borderRadius: BorderRadius.circular(24),

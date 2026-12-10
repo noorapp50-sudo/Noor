@@ -1382,7 +1382,7 @@ class _SurahReaderState extends State<SurahReader> {
               style: TextStyle(
                   fontFamily: 'Tajawal', fontSize: 14, color: context.noorFg),
               decoration: InputDecoration(
-                hintText: 'رقم الآية (1-${widget.surah.ayahs})',
+                hintText: 'رقم الآية (من ١ إلى ${arNum(widget.surah.ayahs)})',
                 hintStyle: TextStyle(
                     fontFamily: 'Tajawal',
                     fontSize: 13,
@@ -1743,7 +1743,7 @@ class _SurahReaderState extends State<SurahReader> {
         _inlineBtn(Icons.menu_book_outlined, 'تفسير', () => _showTafsir(n)),
         _inlineBtn(Icons.copy, 'نسخ', () async {
           await Clipboard.setData(ClipboardData(
-              text: '${widget.surah.name} — الآية $n\n\n${ayahs[n - 1]}'));
+              text: '${widget.surah.name} — الآية ${arNum(n)}\n\n${ayahs[n - 1]}'));
           if (mounted) setState(() => _selected = null);
         }),
         _inlineBtn(Icons.share, 'مشاركة', () {

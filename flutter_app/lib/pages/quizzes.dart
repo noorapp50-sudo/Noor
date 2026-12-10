@@ -396,7 +396,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
               ),
             ),
             Text(
-              'قُلْ هَلْ يَسْتَوِي الَّذِينَ يَعْلَمُونَ وَالَّذِينَ لَا يَعْلَمُونَ ۝ الزمر: 9',
+              'قُلْ هَلْ يَسْتَوِي الَّذِينَ يَعْلَمُونَ وَالَّذِينَ لَا يَعْلَمُونَ ۝ الزمر: ٩',
               textAlign: TextAlign.center,
               style: TextStyle(
                   fontFamily: NoorFonts.serif,

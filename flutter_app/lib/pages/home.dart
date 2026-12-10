@@ -303,7 +303,7 @@ class _HomePageState extends State<HomePage> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Text(
-                      _hijriAdjust == 0 ? 'تعديل الهجري' : 'تعديل الهجري ${_hijriAdjust > 0 ? '+' : ''}$_hijriAdjust',
+                      _hijriAdjust == 0 ? 'تعديل الهجري' : 'تعديل الهجري ${_hijriAdjust > 0 ? '+' : '−'}${arNum(_hijriAdjust.abs())}',
                       style:  TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: Color(0xCCFFFFFF))),
                 ),
                 _adjBtn('+', () => _changeHijriAdjust(1)),
@@ -381,8 +381,8 @@ class _HomePageState extends State<HomePage> {
             ] else
               Text(
                 _dateOffset > 0
-                    ? 'مواقيت بعد $_dateOffset ${_dateOffset == 1 ? 'يوم' : 'أيام'}'
-                    : 'مواقيت قبل ${_dateOffset.abs()} ${_dateOffset.abs() == 1 ? 'يوم' : 'أيام'}',
+                    ? 'مواقيت بعد ${arNum(_dateOffset)} ${_dateOffset == 1 ? 'يوم' : 'أيام'}'
+                    : 'مواقيت قبل ${arNum(_dateOffset.abs())} ${_dateOffset.abs() == 1 ? 'يوم' : 'أيام'}',
                 style:  TextStyle(
                     fontFamily: 'NoorTitle', fontSize: 30, color: Colors.white),
               ),
@@ -688,7 +688,7 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           Text(
-            'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ ۝ البقرة: 201',
+            'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ ۝ البقرة: ٢٠١',
             textAlign: TextAlign.center,
             style: TextStyle(
                 fontFamily: 'Amiri',

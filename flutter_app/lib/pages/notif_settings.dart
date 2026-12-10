@@ -161,7 +161,7 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
             width: 36,
             height: 36,
             decoration:  BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [NoorColors.accentSoft, NoorColors.accent])),
-            child: Icon(icon, size: 19, color:  NoorColors.panel2),
+            child: Icon(icon, size: 19, color: kOnGold),
           ),
           const SizedBox(width: 10),
           Expanded(

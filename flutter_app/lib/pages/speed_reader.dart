@@ -245,7 +245,7 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
                                     fontSize: 14,
                                     color: NoorColors.accent)),
                             Text(
-                                'سورة ${_savedProgress!.surahName} - الكلمة ${_savedProgress!.wordIndex + 1}',
+                                'سورة ${_savedProgress!.surahName} - الكلمة ${arNum(_savedProgress!.wordIndex + 1)}',
                                 style: TextStyle(
                                     fontFamily: NoorFonts.sans,
                                     fontSize: 12,
@@ -362,7 +362,7 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
           children: [
             NoorHero(
               title: 'سورة ${kSurahs[_selectedSurah - 1].name}',
-              subtitle: 'آية ${currentWord?.ayah ?? 1}',
+              subtitle: 'آية ${arNum(currentWord?.ayah ?? 1)}',
               icon: Icons.auto_stories_rounded,
               onBack: () {
                 _setPlaying(false);

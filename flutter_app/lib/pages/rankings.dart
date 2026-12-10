@@ -603,7 +603,7 @@ class _RankingsPageState extends State<RankingsPage> {
                 borderRadius: BorderRadius.circular(99),
                 border: Border.all(color:  NoorColors.accent.withValues(alpha: 0.25)),
               ),
-              child: Text(_showAll ? 'آخر 13 أسبوع' : 'كل الأيام',
+              child: Text(_showAll ? 'آخر ١٣ أسبوع' : 'كل الأيام',
                   style:  TextStyle(
                       fontFamily: 'Tajawal', fontSize: 12, color: NoorColors.accent)),
             ),

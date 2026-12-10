@@ -47,7 +47,7 @@ const _prayers = <(String, String)>[
 
 const _groups = <(String, String, List<_Task>)>[
   ('النوافل', 'ما يزيدك قربًا بعد الفرض', [
-    _Task('sunan', 'السنن الرواتب', 'ركعتان قبل الفجر، و4 قبل الظهر وركعتان بعده، وركعتان بعد المغرب والعشاء', Icons.mosque_outlined),
+    _Task('sunan', 'السنن الرواتب', 'ركعتان قبل الفجر، و٤ قبل الظهر وركعتان بعده، وركعتان بعد المغرب والعشاء', Icons.mosque_outlined),
     _Task('duha', 'صلاة الضحى', 'ركعتان أو أكثر بعد شروق الشمس بربع ساعة', Icons.wb_sunny_outlined),
     _Task('witr', 'الوتر وقيام الليل', 'ختم يومك بالوتر، ولو ركعة واحدة', Icons.nightlight_outlined),
   ]),
@@ -56,7 +56,7 @@ const _groups = <(String, String, List<_Task>)>[
     _Task('evening', 'أذكار المساء', 'تكتمل تلقائيًا عند إنهاء كل الأذكار', Icons.dark_mode_outlined, tab: 2),
     _Task('salawat', 'الصلاة على النبي ﷺ', 'مائة مرة اليوم. اضغط للعدّ', Icons.favorite_border, goal: 100),
     _Task('istighfar', 'الاستغفار', 'مائة مرة اليوم. اضغط للعدّ', Icons.spa_outlined, goal: 100),
-    _Task('tasbih', 'التسبيح', '500 تسبيحة من شاشة التسبيح', Icons.blur_circular, goal: 500, tab: 3),
+    _Task('tasbih', 'التسبيح', '٥٠٠ تسبيحة من شاشة التسبيح', Icons.blur_circular, goal: 500, tab: 3),
   ]),
   ('القرآن', 'وردك مع كتاب الله', [
     _Task('wird', 'الورد القرآني', 'اقرأ وردك اليوم، ولو صفحة واحدة', Icons.menu_book_outlined, tab: 1),

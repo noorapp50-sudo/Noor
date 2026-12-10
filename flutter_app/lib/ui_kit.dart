@@ -19,6 +19,11 @@ String arNum(Object v) => '$v'.split('').map((c) {
     }).join();
 Color get kMuted => NoorColors.mutedFg;
 
+/// Ink for a glyph or label on a gold or pale fill. The dark themes used the
+/// near-black background; on the pale themes that colour is cream, so the deep
+/// accent carries it instead.
+Color get kOnGold => NoorTheme.current.dark ? NoorColors.bgA : NoorColors.accentDeep;
+
 /// One card rule for the era/prophet carousels: every card in a row uses this
 /// radius, this border width and this gap, so the picture edge, the card edge
 /// and the space to the neighbour all agree.
@@ -188,14 +193,14 @@ class NoorHero extends StatelessWidget {
   }
 }
 
-Widget goldChip(String s) => Container(
+Widget goldChip(String s, {Color? ink}) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       decoration: BoxDecoration(
         color:  NoorColors.accent.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.33)),
       ),
-      child: Text(s, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12, fontWeight: FontWeight.w700, color: kGold)),
+      child: Text(s, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12, fontWeight: FontWeight.w700, color: ink ?? kGold)),
     );
 
 /// Standard card surface: gradient, gold edge, depth.
@@ -309,7 +314,12 @@ Widget noorSearch(String hint, ValueChanged<String> onChanged) => TextField(
       style:  TextStyle(fontFamily: 'Tajawal', fontSize: 14, color: kCream),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle:  TextStyle(fontFamily: 'Tajawal', fontSize: 13.5, color: kMuted),
+        hintStyle:  TextStyle(
+            fontFamily: 'Tajawal',
+            fontSize: 13.5,
+            color: NoorTheme.current.dark
+                ? kMuted
+                : NoorColors.fg.withValues(alpha: 0.8)),
         prefixIcon:  Icon(Icons.search_rounded, size: 20, color: kGoldDeep),
         filled: true,
         fillColor: NoorColors.card

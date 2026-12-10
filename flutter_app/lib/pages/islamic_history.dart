@@ -353,7 +353,11 @@ class _IslamicHistoryPageState extends State<IslamicHistoryPage> {
             child: Stack(fit: StackFit.expand, children: [
               Image.asset('assets/images/history/${_img(item)}.webp', fit: BoxFit.cover, errorBuilder: (_, __, ___) =>  ColoredBox(color: NoorColors.panel)),
                DecoratedBox(
-                  decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.centerRight, end: Alignment.centerLeft, colors: [Color(0x00000000), NoorColors.card.withValues(alpha: 0.8)]))),
+                  decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.centerRight, end: Alignment.centerLeft, colors: [
+                    Color(0x00000000),
+                    (context.isDark ? NoorColors.card : NoorColors.panel2)
+                        .withValues(alpha: context.isDark ? 0.8 : 0.35)
+                  ]))),
             ]),
           ),
         ]),

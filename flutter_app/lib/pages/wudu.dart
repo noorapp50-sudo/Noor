@@ -95,14 +95,17 @@ class _WuduPageState extends State<WuduPage> {
   @override
   Widget build(BuildContext context) {
     final dark = context.isDark;
-    final accent = NoorColors.border;
+    // on the pale themes the hairline tan is barely a colour on cream, so the
+    // accent side of every fill and rule here is the deep gold instead
+    final accent = dark ? NoorColors.border : NoorColors.accentDeep;
     final bg = dark ?  NoorColors.bg :  NoorColors.bg;
     final cardBg = dark ?  NoorColors.card : Colors.white;
     final border =
         accent.withValues(alpha: dark ? 0.18 : 0.25);
-    final textColor =
-        dark ?  NoorColors.fg :  NoorColors.border;
-    final mutedColor = textColor.withValues(alpha: 0.5);
+    // the hairline tan is not an ink: on the pale themes body text is the
+    // theme's dark foreground, and the muted lines keep enough of it to read
+    final textColor = NoorColors.fg;
+    final mutedColor = textColor.withValues(alpha: dark ? 0.5 : 0.62);
     final headerInk = dark ?  NoorColors.accentSoft :  NoorColors.accentDeep;
 
     final current = _steps[_step];
@@ -243,8 +246,8 @@ class _WuduPageState extends State<WuduPage> {
                                       NoorColors.card
                                     ]
                                   :  [
-                                      NoorColors.fg,
-                                      NoorColors.fg
+                                      NoorColors.panel2,
+                                      NoorColors.bgC
                                     ],
                             ),
                           ),
@@ -537,8 +540,12 @@ class _WuduPageState extends State<WuduPage> {
                           gradient: _completed.contains(_step)
                               ? null
                               :  LinearGradient(colors: [
-                                  NoorColors.border,
-                                  NoorColors.border
+                                  dark
+                                      ? NoorColors.border
+                                      : NoorColors.accentDeep,
+                                  dark
+                                      ? NoorColors.border
+                                      : NoorColors.accentDeep
                                 ]),
                           color: _completed.contains(_step)
                               ? const Color(0xFF16A34A)
@@ -596,11 +603,18 @@ class _WuduPageState extends State<WuduPage> {
           width: 54,
           height: 54,
           decoration: BoxDecoration(
-            color:  NoorColors.border.withValues(alpha: 0.1),
+            color: (context.isDark
+                    ? NoorColors.border
+                    : NoorColors.accentDeep)
+                .withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: border, width: 1.5),
           ),
-          child: Icon(icon, size: 22, color:  NoorColors.border),
+          child: Icon(icon,
+              size: 22,
+              color: context.isDark
+                  ? NoorColors.border
+                  : NoorColors.accentDeep),
         ),
       ),
     );

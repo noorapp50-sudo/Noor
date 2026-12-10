@@ -739,7 +739,7 @@ class _HifzTestPageState extends State<HifzTestPage> {
           ),
         ),
         const SizedBox(height: 4),
-        Text('القمر: 17',
+        Text('القمر: ١٧',
             textAlign: TextAlign.center,
             style: TextStyle(
                 fontFamily: NoorFonts.sans, fontSize: 12, color: textSec)),
@@ -898,7 +898,7 @@ class _HifzTestPageState extends State<HifzTestPage> {
               children: [
                 Row(
                   children: [
-                    Text('الاختبار ${i + 1}',
+                    Text('الاختبار ${arNum(i + 1)}',
                         style: TextStyle(
                             fontFamily: NoorFonts.sans,
                             fontSize: 16,
@@ -1089,16 +1089,21 @@ class _HifzTestPageState extends State<HifzTestPage> {
   Widget _hfChip(String t) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
         decoration: BoxDecoration(
-          color:  NoorColors.bgA,
+          color: context.isDark
+              ? NoorColors.bgA
+              : NoorColors.accentDeep.withValues(alpha: 0.10),
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.4)),
+          border: Border.all(
+              color: context.isDark
+                  ? NoorColors.accentSoft.withValues(alpha: 0.4)
+                  : NoorColors.accentDeep.withValues(alpha: 0.45)),
         ),
         child: Text(t,
             style:  TextStyle(
                 fontFamily: NoorFonts.sans,
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
-                color: NoorColors.accentSoft)),
+                color: context.isDark ? NoorColors.accentSoft : NoorColors.accentDeep)),
       );
 
   Widget _reciterPicker(bool dark) {

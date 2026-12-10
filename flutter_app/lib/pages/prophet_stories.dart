@@ -208,12 +208,16 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
                                           fontSize: active ? 18 : 16,
                                           fontWeight: FontWeight.bold,
                                           height: 1.2,
-                                          color: active ? kGold : kCream)),
+                                          color: active
+                                              ? (context.isDark
+                                                  ? kGold
+                                                  : const Color(0xFFE9CE93))
+                                              : const Color(0xFFF4EBD9))),
                                   Text(p['title'] as String,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style:  TextStyle(
-                                          fontFamily: 'Tajawal', fontSize: 10.5, color: kMuted)),
+                                          fontFamily: 'Tajawal', fontSize: 10.5, color: const Color(0xD9E3D6BC))),
                                 ]),
                           ),
                         ]),
@@ -252,10 +256,13 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
-                                goldChip('${_ar(_read.length)} / ${_ar(_events.length)} مقروءة'),
+                                goldChip('${_ar(_read.length)} / ${_ar(_events.length)} مقروءة',
+                                    ink: context.isDark
+                                        ? null
+                                        : const Color(0xFFE9CE93)),
                                 const SizedBox(height: 6),
                                 Text('ذُكر في القرآن ${_ar((sel['quranCount'] as num).toInt())} مرة',
-                                    style:  TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kCream)),
+                                    style:  TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: const Color(0xFFF1E7D3))),
                               ]),
                           const Spacer(),
                           Column(
@@ -267,10 +274,10 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
                                         fontFamily: 'Amiri',
                                         fontSize: 28,
                                         fontWeight: FontWeight.bold,
-                                        color: kGold,
+                                        color: context.isDark ? kGold : const Color(0xFFE9CE93),
                                         shadows: [Shadow(color: Colors.black87, blurRadius: 10)])),
                                 Text(sel['title'] as String,
-                                    style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: kCream)),
+                                    style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: const Color(0xFFE9DFC9))),
                                 const SizedBox(height: 6),
                                 InkWell(
                                   onTap: () => _open(_events.length > 1 ? 1 : 0),
@@ -282,14 +289,16 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
                                             colors: [NoorColors.accentSoft, NoorColors.border]),
                                         borderRadius: BorderRadius.circular(18)),
                                     child:  Row(mainAxisSize: MainAxisSize.min, children: [
-                                      Icon(Icons.play_arrow_rounded, size: 18, color: NoorColors.bgA),
+                                      Icon(Icons.play_arrow_rounded,
+                                          size: 18,
+                                          color: const Color(0xFF2A1A08)),
                                       SizedBox(width: 4),
                                       Text('ابدأ القصة',
                                           style: TextStyle(
                                               fontFamily: 'Tajawal',
                                               fontSize: 12.5,
                                               fontWeight: FontWeight.w800,
-                                              color: NoorColors.bgA)),
+                                              color: const Color(0xFF2A1A08))),
                                     ]),
                                   ),
                                 ),
