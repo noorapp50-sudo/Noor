@@ -21,10 +21,16 @@ class WidgetBridge {
       // notification cannot disagree. The app is the single source of truth;
       // the Kotlin side only computes its own times when this is missing.
       final now = DateTime.now();
-      final today = PrayerClock.effective(
-          p.governorate.lat, p.governorate.lng, PrayerClock.dayInZone(0, now: now));
       final order = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
-      final ms = [for (final k in order) today[k]!.millisecondsSinceEpoch];
+      // Today and tomorrow: the native alarm reads this list, and with one day
+      // in it the adhan went quiet for a whole day whenever the app was not
+      // opened again.
+      final ms = <int>[];
+      for (var d = 0; d < 2; d++) {
+        final day = PrayerClock.effective(p.governorate.lat,
+            p.governorate.lng, PrayerClock.dayInZone(d, now: now));
+        ms.addAll([for (final k in order) day[k]!.millisecondsSinceEpoch]);
+      }
       final nowMs = now.millisecondsSinceEpoch;
       var nextAt = 0;
       for (final t in ms) {
@@ -33,10 +39,7 @@ class WidgetBridge {
           break;
         }
       }
-      if (nextAt == 0) {
-        nextAt = PrayerClock.effective(p.governorate.lat, p.governorate.lng,
-                PrayerClock.dayInZone(1, now: now))['fajr']!.millisecondsSinceEpoch;
-      }
+      if (nextAt == 0) nextAt = ms.last;
       await _ch.invokeMethod('setPrayerTimes', {
         'lat': p.governorate.lat,
         'lng': p.governorate.lng,

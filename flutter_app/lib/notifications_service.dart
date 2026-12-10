@@ -132,20 +132,26 @@ class NoorNotifications {
     return (adhanVoices.containsKey(v) && !fajrVoiceIds.contains(v)) ? v : 'qatami';
   }
 
+  /// The prayer-time notification. Silent on purpose: the adhan sound has one
+  /// owner, the foreground service, which plays the whole adhan and can be
+  /// stopped. A channel sound here played a second copy of the adhan a second
+  /// after the service started, which is what the two overlapping adhans were.
+  /// It still opens the adhan screen on the lock screen, and that screen starts
+  /// the service if the alarm has not already.
   static NotificationDetails adhanDetailsFor(String voice) {
     return NotificationDetails(
       android: AndroidNotificationDetails(
-        'adhan_${voice}_v2',
+        'adhan_${voice}_v3',
         'الأذان - ${adhanVoices[voice]?.$1 ?? voice}',
-        channelDescription: 'صوت الأذان عند دخول وقت الصلاة',
+        channelDescription: 'تنبيه دخول وقت الصلاة، والصوت من خدمة الأذان',
         importance: Importance.max,
         priority: Priority.max,
         icon: 'ic_stat_noor',
         color:  NoorColors.accent,
-        playSound: true,
-        sound: RawResourceAndroidNotificationSound('adhan_$voice'),
+        playSound: false,
         enableVibration: true,
         category: AndroidNotificationCategory.alarm,
+        fullScreenIntent: true,
         audioAttributesUsage: AudioAttributesUsage.alarm,
       ),
     );
@@ -250,39 +256,68 @@ class NoorNotifications {
     }
   }
 
-  Future<void> _schedulePrayers(double lat, double lng) async {
+  /// Everything the prayer scheduler would send, as data. `_schedulePrayers`
+  /// only hands these to the plugin, so a test that inspects this list is
+  /// looking at exactly what the phone is told to do.
+  Future<List<NoorNotif>> prayerPlan(double lat, double lng,
+      {int days = 14}) async {
     final prefs = await SharedPreferences.getInstance();
-    final details = _details('prayers', 'إشعارات الصلاة',
-        'تذكير بمواقيت الصلاة', Importance.max);
     final pre20 = (prefs.getString('notif_pre20') ?? 'on') == 'on';
     final pre10 = (prefs.getString('notif_pre10') ?? 'on') == 'on';
     final atTime = (prefs.getString('notif_at') ?? 'on') == 'on';
-    for (var day = 0; day < 14; day++) {
+    final adhanOn = (prefs.getString('adhan_sound') ?? 'on') == 'on';
+    final out = <NoorNotif>[];
+    for (var day = 0; day < days; day++) {
       final times = _timesForDay(lat, lng, day);
       for (final p in _prayers) {
-        final enabled = (prefs.getString(p.$4) ?? 'on') == 'on';
-        if (!enabled) continue;
+        if ((prefs.getString(p.$4) ?? 'on') != 'on') continue;
         final t = times[p.$1];
         if (t == null) continue;
         if (pre20) {
-          await _zoned(_prayerNotifId(day, p.$3, 0),
-              'صلاة ${p.$2} بعد ٢٠ دقيقة ♥️',
-              t.subtract(const Duration(minutes: 20)), '/', details);
+          out.add(NoorNotif(
+              id: _prayerNotifId(day, p.$3, 0),
+              at: t.subtract(const Duration(minutes: 20)),
+              body: 'صلاة ${p.$2} بعد ٢٠ دقيقة ♥️',
+              route: '/',
+              prayer: p.$1,
+              kind: 'pre20'));
         }
         if (pre10) {
-          await _zoned(_prayerNotifId(day, p.$3, 1),
-              'صلاة ${p.$2} بعد ١٠ دقائق ♥️',
-              t.subtract(const Duration(minutes: 10)), '/', details);
+          out.add(NoorNotif(
+              id: _prayerNotifId(day, p.$3, 1),
+              at: t.subtract(const Duration(minutes: 10)),
+              body: 'صلاة ${p.$2} بعد ١٠ دقائق ♥️',
+              route: '/',
+              prayer: p.$1,
+              kind: 'pre10'));
         }
         if (atTime) {
-          final adhanOn = (prefs.getString('adhan_sound') ?? 'on') == 'on';
-          final voice = await adhanVoiceFor(p.$1);
-          await _zoned(_prayerNotifId(day, p.$3, 2),
-              'حان الآن موعد صلاة ${p.$2} — قم للصلاة ♥️', t,
-              adhanOn ? '/adhan/${p.$1}' : '/',
-              adhanOn ? adhanDetailsFor(voice) : details);
+          out.add(NoorNotif(
+              id: _prayerNotifId(day, p.$3, 2),
+              at: t,
+              body: 'حان الآن موعد صلاة ${p.$2} — قم للصلاة ♥️',
+              route: adhanOn ? '/adhan/${p.$1}' : '/',
+              prayer: p.$1,
+              kind: 'at'));
         }
       }
+    }
+    return out;
+  }
+
+  Future<void> _schedulePrayers(double lat, double lng) async {
+    final details = _details('prayers', 'إشعارات الصلاة',
+        'تذكير بمواقيت الصلاة', Importance.max);
+    final prefs = await SharedPreferences.getInstance();
+    final adhanOn = (prefs.getString('adhan_sound') ?? 'on') == 'on';
+    for (final n in await prayerPlan(lat, lng)) {
+      if (n.kind != 'at') {
+        await _zoned(n.id, n.body, n.at, n.route, details);
+        continue;
+      }
+      final voice = await adhanVoiceFor(n.prayer);
+      await _zoned(n.id, n.body, n.at, n.route,
+          adhanOn ? adhanDetailsFor(voice) : details);
     }
   }
 
@@ -446,4 +481,27 @@ class NoorNotifications {
     await cancelDaily();
     await _scheduleDaily();
   }
+}
+
+/// One planned prayer notification: what would be sent, and when.
+class NoorNotif {
+  final int id;
+  final DateTime at;
+  final String body;
+  final String route;
+  final String prayer;
+
+  /// pre20, pre10 or at.
+  final String kind;
+  const NoorNotif({
+    required this.id,
+    required this.at,
+    required this.body,
+    required this.route,
+    required this.prayer,
+    required this.kind,
+  });
+
+  @override
+  String toString() => '$kind ${prayer} ${at.toIso8601String()} id=$id';
 }

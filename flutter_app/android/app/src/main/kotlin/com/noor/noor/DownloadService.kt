@@ -17,7 +17,9 @@ import androidx.core.app.NotificationCompat
 class DownloadService : Service() {
     companion object {
         const val CH = "noor_dl_ch"
-        const val ID = 9003
+        // 9003 is AdhanService's: sharing it made a finished download replace
+        // the adhan notification while the adhan was playing.
+        const val ID = 9004
     }
 
     override fun onCreate() {

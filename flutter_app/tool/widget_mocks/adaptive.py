@@ -234,6 +234,9 @@ def next_card(out, w_dp, h_dp, name, h, mnt, sec, at, bg, crop_from, scrim, ligh
     room = avail - ink_h
     gap_base = g_lab_nm + g_nm_rule + g_rule_foot
     grow = (room / gap_base) if (gap_base > 0 and room > gap_base) else 1.0
+    # a gap may open up, but never into a dead band that separates the count
+    # from the name it belongs to
+    grow = min(grow, 2.2 if mm.cls == 'tall' else 3.2)
     g_lab_nm = int(round(g_lab_nm * grow))
     g_nm_rule = int(round(g_nm_rule * grow))
     g_rule_foot = int(round(g_rule_foot * grow))
@@ -310,8 +313,12 @@ def next_card(out, w_dp, h_dp, name, h, mnt, sec, at, bg, crop_from, scrim, ligh
     fx = (inner - foot.width) // 2
     gd.rectangle([left, y + foot.height // 2, max(left, left + fx - mm.dp(6)),
                   y + foot.height // 2], fill=hair)
-    gd.rectangle([left + fx + foot.width + mm.dp(6), y + foot.height // 2, right - 1,
-                  y + foot.height // 2], fill=hair)
+    # A cell narrower than the footer text leaves no room for this rule; draw
+    # it only when there is a gap, and never invert the rectangle.
+    fr = left + fx + foot.width + mm.dp(6)
+    if fr < right - 1:
+        gd.rectangle([fr, y + foot.height // 2, right - 1,
+                      y + foot.height // 2], fill=hair)
     canvas.alpha_composite(foot, (left + fx, y))
     save(canvas, Image.new('RGBA', (1, 1), (0, 0, 0, 0)), (0, 0), out)
 
@@ -332,6 +339,19 @@ next_card('/downloads/adapt_next_tall.png', 155, 310, 'العصر', '٠١', '٠�
 
 # ------------------------------------------------------- times, ayah, tasbih
 RES = 'android/app/src/main/res/drawable-nodpi/'
+ASR = 'android/app/src/main/res/drawable-nodpi/nw_bg_next_asr.webp'
+TB = RES + 'nw_bg_times.webp'
+AB = RES + 'nw_bg_ayah.webp'
+SB = RES + 'nw_bg_tasbih.webp'
+
+# Android's own sizing rule for a launcher cell: 73dp per cell on a phone,
+# 96dp on a tablet, minus the 16dp the launcher keeps for itself.
+CELL = {'phone': 73, 'tablet': 96}
+
+
+def cells_dp(n, cell):
+    return n * cell - 16
+
 
 
 def _plate_if(canvas, box, mm, light):
@@ -347,10 +367,9 @@ def times_card(out, w_dp, h_dp, bg, crop_from, scrim, light=True):
     mut = CREAM_MUT if light else MUTED
     canvas, (x0, y0), (W, H) = frame(bg, mm, scrim, crop_from, ink_c)
     padx, padt, padb = mm.dp(14), mm.dp(11), mm.dp(12)
-    # a ruled table stretched across a tablet's width turns its leaders into
-    # empty lines: the table keeps a width it can carry and is centred
-    iw = min(W - 2 * padx, int(mm.h * 2.2 * S))
-    padx = (W - iw) // 2
+    # the table takes the card's real width: a cap made a wide card hold a
+    # narrow table hugging one side, with the leaders gone
+    iw = W - 2 * padx
     title = ink('مَوَاقِيتُ الصَّلَاة', F(PLEXB, 10.5, mm), ink_c)
     hijri = ink('٢٠ جمادى الآخرة ١٤٤٨', F(PLEXR, 9, mm), mut)
     rows = [('الفجر', '٥:٠٤', 'ص'), ('الظهر', '١١:٤٤', 'ص'), ('العصر', '٢:٣٠', 'م'),
@@ -362,8 +381,10 @@ def times_card(out, w_dp, h_dp, bg, crop_from, scrim, light=True):
     hh = (title.height + mm.dp(2) + hijri.height) if stacked else max(title.height, hijri.height)
     body_h = H - padt - padb
     rule_h = max(1, mm.dp(1.5))
-    row_h = (body_h - hh - mm.dp(6) - rule_h - mm.dp(4)) // 5
-    block_h = hh + mm.dp(6) + rule_h + mm.dp(4) + row_h * 5
+    # the last row keeps air under it at the smallest card, instead of sitting
+    # on the bottom edge
+    row_h = (body_h - hh - mm.dp(6) - rule_h - mm.dp(4) - mm.dp(6)) // 5
+    block_h = hh + mm.dp(6) + rule_h + mm.dp(4) + row_h * 5 + mm.dp(6)
     top = y0 + (H - block_h) // 2
     content = Image.new('RGBA', (iw, block_h), (0, 0, 0, 0))
     d = ImageDraw.Draw(content, 'RGBA')
@@ -400,17 +421,27 @@ def ayah_card(out, w_dp, h_dp, bg, crop_from, scrim, light=True):
     ref = ink('الأحزاب ٥٦', F(PLEXB, 9, mm), ink_c)
     hij = ink('٢٠ جمادى الآخرة ١٤٤٨', F(PLEXB, 9, mm), ink_c)
     city = ink('القاهرة', F(PLEXB, 9, mm), ink_c)
-    verse_sp = 17 if mm.cls != 'tall' else 19
-    body = ink('أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ', F(RUQAA, verse_sp, mm), ink_c)
-    if body.width > iw:                      # one line has to fit the cell
-        k = iw / body.width
-        body = body.resize((max(1, int(body.width * k)), max(1, int(body.height * k))),
-                           Image.LANCZOS)
     stacked = mm.cls == 'tall' or iw < mm.dp(170)
     head_h = (head.height + mm.dp(2) + ref.height) if stacked else max(head.height, ref.height)
-    foot_h = max(hij.height, city.height)
+    # the footer only sits on one line when the date, the city and a rule all
+    # fit between the margins; otherwise the two stack, right-aligned
+    foot_stacked = (city.width + hij.width + mm.dp(24)) > iw
+    foot_h = (hij.height + mm.dp(2) + city.height) if foot_stacked else max(hij.height, city.height)
+    avail = H - mm.dp(16)
+    verse_sp = 17 if mm.cls != 'tall' else 19
+    body = ink('أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ', F(RUQAA, verse_sp, mm), ink_c)
+    while verse_sp > 9:
+        block_h = head_h + mm.dp(10) + body.height + mm.dp(10) + foot_h
+        if block_h <= avail and body.width <= iw:
+            break
+        verse_sp -= 1
+        body = ink('أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ', F(RUQAA, verse_sp, mm), ink_c)
+        if body.width > iw:
+            k = iw / body.width
+            body = body.resize((max(1, int(body.width * k)), max(1, int(body.height * k))),
+                               Image.LANCZOS)
     block_h = head_h + mm.dp(10) + body.height + mm.dp(10) + foot_h
-    top = y0 + (H - block_h) // 2
+    top = y0 + max(mm.dp(6), (H - block_h) // 2)
     content = Image.new('RGBA', (iw, block_h), (0, 0, 0, 0))
     d = ImageDraw.Draw(content, 'RGBA')
     content.alpha_composite(head, (iw - head.width, 0))
@@ -418,13 +449,17 @@ def ayah_card(out, w_dp, h_dp, bg, crop_from, scrim, light=True):
     by = head_h + mm.dp(10)
     content.alpha_composite(body, ((iw - body.width) // 2, by))
     fy = by + body.height + mm.dp(10)
-    content.alpha_composite(hij, (iw - hij.width, fy))
-    content.alpha_composite(city, (0, fy))
-    ly = fy + hij.height // 2
-    ax0, ax1 = city.width + mm.dp(7), iw - hij.width - mm.dp(7)
-    if ax1 > ax0:
-        d.rectangle([ax0, ly, ax1, ly],
-                    fill=(228, 213, 188, 90) if light else (111, 99, 80, 90))
+    if foot_stacked:
+        content.alpha_composite(hij, (iw - hij.width, fy))
+        content.alpha_composite(city, (iw - city.width, fy + hij.height + mm.dp(2)))
+    else:
+        content.alpha_composite(hij, (iw - hij.width, fy))
+        content.alpha_composite(city, (0, fy))
+        ly = fy + hij.height // 2
+        ax0, ax1 = city.width + mm.dp(7), iw - hij.width - mm.dp(7)
+        if ax1 > ax0:
+            d.rectangle([ax0, ly, ax1, ly],
+                        fill=(228, 213, 188, 90) if light else (111, 99, 80, 90))
     canvas.alpha_composite(content, (x0 + padx, top))
     save(canvas, Image.new('RGBA', (1, 1), (0, 0, 0, 0)), (0, 0), out)
 
@@ -442,26 +477,51 @@ def tasbih_card(out, w_dp, h_dp, bg, crop_from, scrim, light=True):
                        mm, light)
     content = Image.new('RGBA', (iw, H - mm.dp(28)), (0, 0, 0, 0))
     d = ImageDraw.Draw(content, 'RGBA')
-    dhikr = ink('سُبْحَانَ اللَّهِ', F(RUQAA, 12, mm), ink_c)
-    cy = mm.dp(9)
-    content.alpha_composite(dhikr, ((iw - dhikr.width) // 2, cy - dhikr.height // 2))
-    chev = mm.dp(9)
-    for cx in (0, iw - chev):
-        d.ellipse([cx, cy - chev // 2, cx + chev, cy + chev // 2],
-                  outline=mut[:3] + (130,), width=1)
-    y = max(mm.dp(19), dhikr.height) + mm.dp(4)
+    # The box is derived from the height that is left after the button, and the
+    # count is centred inside it. Small cells drop the dhikr line and the target
+    # chip instead of letting the count fall out of its own box.
     btn = mm.dp(24)
+    dhikr = ink('سُبْحَانَ اللَّهِ', F(RUQAA, 12, mm), ink_c)
+    chev = mm.dp(9)
+    head_h = max(mm.dp(19), dhikr.height) + mm.dp(4)
+    box_top = head_h
     box_bottom = content.height - mm.dp(16) - btn - mm.dp(4)
-    d.rectangle([0, y + mm.dp(2), iw - 1, box_bottom], outline=(30, 23, 16, 0x6B), width=1)
-    count = ink('٣٣', F(PLEXB, 24, mm), ink_c)
-    cyy = (y + mm.dp(2) + box_bottom) // 2
-    content.alpha_composite(count, ((iw - count.width) // 2, cyy - count.height // 2))
-    target = ink('الهدف ٣٣', F(PLEXB, 8, mm), mut)
-    tw = target.width + mm.dp(14)
-    th = target.height + mm.dp(2)
-    px = (iw - tw) // 2
-    d.rectangle([px, y + mm.dp(2), px + tw, y + mm.dp(2) + th], fill=(251, 246, 234, 255))
-    content.alpha_composite(target, (px + mm.dp(7), y + mm.dp(3)))
+    # the dhikr line is the widget's identity, so it always stays; only the
+    # target chip and the chevrons drop when the cell is short
+    show_chip = box_bottom - box_top >= mm.dp(46)
+    show_head = True
+    if show_head:
+        cy = mm.dp(9)
+        content.alpha_composite(dhikr, ((iw - dhikr.width) // 2, cy - dhikr.height // 2))
+        if iw > dhikr.width + 2 * chev + mm.dp(30):
+            for cx, right in ((0, False), (iw - chev, True)):
+                d.ellipse([cx, cy - chev // 2, cx + chev, cy + chev // 2],
+                          fill=(255, 255, 255, 0x24), outline=mut[:3] + (150,), width=1)
+                g = ink('\u2039' if right else '\u203a', F(PLEXB, 9, mm), ink_c)
+                content.alpha_composite(g, (cx + (chev - g.width) // 2,
+                                            cy - g.height // 2))
+    box_h = max(mm.dp(26), box_bottom - box_top)
+    box_bottom = box_top + box_h
+    # a dark rule on a dark plate is invisible: the hairline has to follow the theme
+    box_line = (30, 23, 16, 0x6B) if light else (251, 246, 234, 0x59)
+    d.rectangle([0, box_top, iw - 1, box_bottom], outline=box_line, width=1)
+    # the count shrinks to fit its box rather than spilling out of it
+    size = 24
+    while size > 9:
+        count = ink('٣٣', F(PLEXB, size, mm), ink_c)
+        if count.height <= box_h - mm.dp(6) and count.width <= iw - mm.dp(10):
+            break
+        size -= 1
+    count = ink('٣٣', F(PLEXB, size, mm), ink_c)
+    content.alpha_composite(count, ((iw - count.width) // 2,
+                                    box_top + (box_h - count.height) // 2))
+    if show_chip:
+        target = ink('الهدف ٣٣', F(PLEXB, 8, mm), mut)
+        tw = target.width + mm.dp(14)
+        th = target.height + mm.dp(2)
+        px = (iw - tw) // 2
+        d.rectangle([px, box_top, px + tw, box_top + th], fill=(251, 246, 234, 255))
+        content.alpha_composite(target, (px + mm.dp(7), box_top + mm.dp(1)))
     canvas.alpha_composite(content, (x0 + padx, y0 + mm.dp(14)))
     # the «سبّح» row
     by = y0 + H - mm.dp(16) - btn
@@ -476,50 +536,43 @@ def tasbih_card(out, w_dp, h_dp, bg, crop_from, scrim, light=True):
     save(canvas, Image.new('RGBA', (1, 1), (0, 0, 0, 0)), (0, 0), out)
 
 
-TB = RES + 'nw_bg_times.webp'
-AB = RES + 'nw_bg_ayah.webp'
-SB = RES + 'nw_bg_tasbih.webp'
-SIZES = [(250, 110, '4x2'), (250, 250, '4x4'), (420, 150, 'wide'), (155, 310, 'tall')]
-for _w, _h, _t in SIZES:
-    times_card('/downloads/adapt_times_%s.png' % _t, _w, _h, TB, 0.20, WASH, light=False)
-for _w, _h, _t in SIZES:
-    ayah_card('/downloads/adapt_ayah_%s.png' % _t, _w, _h, AB, 0.40, WASH, light=False)
-for _w, _h, _t in [(155, 155, '2x2')] + SIZES:
-    tasbih_card('/downloads/adapt_tasbih_%s.png' % _t, _w, _h, SB, 0.45, SHADE)
+if __name__ == '__main__':   # the demo set; importing this module renders nothing
+    SIZES = [(250, 110, '4x2'), (250, 250, '4x4'), (420, 150, 'wide'), (155, 310, 'tall')]
+    for _w, _h, _t in SIZES:
+        times_card('/downloads/adapt_times_%s.png' % _t, _w, _h, TB, 0.20, WASH, light=False)
+    for _w, _h, _t in SIZES:
+        ayah_card('/downloads/adapt_ayah_%s.png' % _t, _w, _h, AB, 0.40, WASH, light=False)
+    for _w, _h, _t in [(155, 155, '2x2')] + SIZES:
+        tasbih_card('/downloads/adapt_tasbih_%s.png' % _t, _w, _h, SB, 0.45, SHADE)
 
 
-# ------------------------------------------------- every size, both classes
-# Android's own sizing rule for a launcher cell: 73dp per cell on a phone,
-# 96dp on a tablet, minus the 16dp the launcher keeps for itself.
-CELL = {'phone': 73, 'tablet': 96}
+    # ------------------------------------------------- every size, both classes
+    # Android's own sizing rule for a launcher cell: 73dp per cell on a phone,
+    # 96dp on a tablet, minus the 16dp the launcher keeps for itself.
 
 
-def cells_dp(n, cell):
-    return n * cell - 16
+    def labelled(path, w_dp, h_dp, caption):
+        tmp = '/tmp/_wm.png'
+        next_card(tmp, w_dp, h_dp, 'العصر', '٠١', '٠٧', '١٢', 'الأذان ٣:٢٣ م',
+                  ASR, 0.66, SHADE, light=True)
+        im = Image.open(tmp).convert('RGBA')
+        bar = 46
+        out = Image.new('RGBA', (im.width, im.height + bar), CANVAS_BG + (255,))
+        out.alpha_composite(im, (0, 0))
+        f = ImageFont.truetype(R + PLEXB, 30)
+        ImageDraw.Draw(out).text((im.width / 2, im.height + bar / 2), caption,
+                                 font=f, fill=(228, 213, 188, 255), anchor='mm')
+        out.save(path)
 
 
-def labelled(path, w_dp, h_dp, caption):
-    tmp = '/tmp/_wm.png'
-    next_card(tmp, w_dp, h_dp, 'العصر', '٠١', '٠٧', '١٢', 'الأذان ٣:٢٣ م',
-              ASR, 0.66, SHADE, light=True)
-    im = Image.open(tmp).convert('RGBA')
-    bar = 46
-    out = Image.new('RGBA', (im.width, im.height + bar), CANVAS_BG + (255,))
-    out.alpha_composite(im, (0, 0))
-    f = ImageFont.truetype(R + PLEXB, 30)
-    ImageDraw.Draw(out).text((im.width / 2, im.height + bar / 2), caption,
-                             font=f, fill=(228, 213, 188, 255), anchor='mm')
-    out.save(path)
+    def matrix():
+        for dev, maxn in (('phone', 5), ('tablet', 6)):
+            for cw in range(2, maxn + 1):
+                for ch in range(2, maxn + 1):
+                    wd = cells_dp(cw, CELL[dev])
+                    hd = cells_dp(ch, CELL[dev])
+                    labelled('/downloads/wm_%s_%dx%d.png' % (dev, cw, ch), wd, hd,
+                             '%s  %dx%d  %dx%ddp' % (dev, cw, ch, wd, hd))
 
 
-def matrix():
-    for dev, maxn in (('phone', 5), ('tablet', 6)):
-        for cw in range(2, maxn + 1):
-            for ch in range(2, maxn + 1):
-                wd = cells_dp(cw, CELL[dev])
-                hd = cells_dp(ch, CELL[dev])
-                labelled('/downloads/wm_%s_%dx%d.png' % (dev, cw, ch), wd, hd,
-                         '%s  %dx%d  %dx%ddp' % (dev, cw, ch, wd, hd))
-
-
-matrix()
+    matrix()

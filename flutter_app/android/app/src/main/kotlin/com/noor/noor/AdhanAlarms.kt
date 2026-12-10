@@ -95,10 +95,13 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
             // the alarm that just fired is the nearest stored time that has passed
             val idx = times.indices.filter { times[it] <= now + 5000 }
                 .maxByOrNull { times[it] } ?: 0
-            val voice = AdhanAlarms.voiceFor(ctx, idx)
-            Log.i(AdhanService.TAG, "alarm fired, prayer index $idx voice $voice")
+            // the list holds two days, so the prayer is its position within the
+            // day, not its position in the whole list
+            val p = idx % 5
+            val voice = AdhanAlarms.voiceFor(ctx, p)
+            Log.i(AdhanService.TAG, "alarm fired, prayer $p voice $voice")
             val names = listOf("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha")
-            AdhanService.start(ctx, voice, "الأذان", names.getOrElse(idx) { "Maghrib" })
+            AdhanService.start(ctx, voice, "الأذان", names.getOrElse(p) { "Maghrib" })
             AdhanAlarms.reschedule(ctx)
         } catch (e: Exception) {
             Log.e(AdhanService.TAG, "alarm handling failed", e)
