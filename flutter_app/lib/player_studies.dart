@@ -134,27 +134,45 @@ class _PlayerStudyState extends State<PlayerStudy> {
             ? null
             : (d) => onSeek((1 - d.localPosition.dx / w).clamp(0.0, 1.0)),
         child: SizedBox(
-        height: h,
-        width: w,
-        child: Stack(children: [
-          Container(
-            decoration: BoxDecoration(
-                color: NoorColors.border,
-                borderRadius: BorderRadius.circular(h)),
-          ),
-          Positioned(
-            right: 0,
-            left: w * (1 - prog),
-            top: 0,
-            bottom: 0,
-            child: Container(
+          height: h,
+          width: w,
+          child: Stack(clipBehavior: Clip.none, children: [
+            // The empty track has to be plainly empty: on the dark themes the
+            // old border colour sat too close to the accent, so a bar 11% in
+            // read as nearly full against the time under it.
+            Container(
               decoration: BoxDecoration(
-                  color: NoorColors.accent,
+                  color: NoorColors.fg.withValues(
+                      alpha: NoorTheme.current.dark ? 0.13 : 0.16),
                   borderRadius: BorderRadius.circular(h)),
             ),
-          ),
-        ]),
-      ),
+            Positioned(
+              right: 0,
+              left: w * (1 - prog),
+              top: 0,
+              bottom: 0,
+              child: Container(
+                decoration: BoxDecoration(
+                    color: NoorColors.accent,
+                    borderRadius: BorderRadius.circular(h)),
+              ),
+            ),
+            if (onSeek != null)
+              Positioned(
+                right: (w * prog - 5).clamp(0.0, w - 10),
+                top: -(10 - h) / 2,
+                child: Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: NoorColors.accent,
+                    border: Border.all(color: NoorColors.bg, width: 1.5),
+                  ),
+                ),
+              ),
+          ]),
+        ),
       );
     });
   }
