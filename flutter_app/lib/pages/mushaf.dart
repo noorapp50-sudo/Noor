@@ -791,7 +791,7 @@ class _MushafPage extends StatelessWidget {
         width: fh * 8.74,
         height: fh,
         child: Stack(alignment: Alignment.center, fit: StackFit.expand, children: [
-          Image.asset('assets/images/v2/sura_frame.png', fit: BoxFit.fill, color: ink, colorBlendMode: BlendMode.srcIn),
+          Image.asset('assets/images/v2/sura_frame.webp', fit: BoxFit.fill, color: ink, colorBlendMode: BlendMode.srcIn),
           Center(
             child: Row(mainAxisSize: MainAxisSize.min, textDirection: TextDirection.rtl, children: [
               Text('surah', style: TextStyle(fontFamily: 'QCFSura', fontSize: fh * 0.62, color: ink, height: 1.0)),

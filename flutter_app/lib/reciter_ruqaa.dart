@@ -12,7 +12,7 @@ class ReciterRuqaa extends StatelessWidget {
       child: Scaffold(
         backgroundColor: const Color(0xFF0A0E14),
         body: Stack(fit: StackFit.expand, children: [
-          Image.asset('assets/images/player/night_sky.png',
+          Image.asset('assets/images/player/night_sky.webp',
               fit: BoxFit.cover, alignment: Alignment.bottomCenter),
           const DecoratedBox(
             decoration: BoxDecoration(

@@ -53,8 +53,8 @@ class _PlayerStudyState extends State<PlayerStudy> {
                               ? _night(a, prog)
                               : _overlay(a, prog,
                                   art: widget.style == 4
-                                      ? 'assets/images/player/night_sky.png'
-                                      : 'assets/images/player/arabesque_gold.png',
+                                      ? 'assets/images/player/night_sky.webp'
+                                      : 'assets/images/player/arabesque_gold.webp',
                                   font: widget.style == 4
                                       ? 'Amiri'
                                       : 'Scheherazade New',
@@ -653,10 +653,10 @@ class _PlayerStudyState extends State<PlayerStudy> {
               colorFilter: ColorFilter.matrix(_gradeFinal),
               child: Image.asset(
                   NoorTheme.current.images == 'beige'
-                      ? 'assets/images/player/player_beige.png'
+                      ? 'assets/images/player/player_beige.webp'
                       : NoorTheme.current.images == 'green'
-                          ? 'assets/images/player/player_green.png'
-                          : 'assets/images/player/player_brown.png',
+                          ? 'assets/images/player/player_green.webp'
+                          : 'assets/images/player/player_brown.webp',
                   fit: BoxFit.cover,
                   alignment: Alignment.topCenter),
             ),

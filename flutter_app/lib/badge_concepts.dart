@@ -26,7 +26,7 @@ class BadgeConcepts extends StatelessWidget {
       child: Scaffold(
         backgroundColor: const Color(0xFF0A0E14),
         body: Stack(fit: StackFit.expand, children: [
-          Image.asset('assets/images/player/night_sky.png',
+          Image.asset('assets/images/player/night_sky.webp',
               fit: BoxFit.cover, alignment: Alignment.topCenter),
           const DecoratedBox(
             decoration: BoxDecoration(color: Color(0xE00A0E14)),
@@ -85,9 +85,9 @@ class BadgeConcepts extends StatelessWidget {
                 color: cream)),
       ),
       const SizedBox(width: 10),
-      _tile('assets/images/player/night_sky.png', 0.62, c.builder),
+      _tile('assets/images/player/night_sky.webp', 0.62, c.builder),
       const SizedBox(width: 6),
-      _tile('assets/images/player/dawn.png', 0.0, c.builder),
+      _tile('assets/images/player/dawn.webp', 0.0, c.builder),
       const SizedBox(width: 8),
       SizedBox(
         width: 92,

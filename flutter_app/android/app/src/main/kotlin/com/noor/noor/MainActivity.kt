@@ -194,6 +194,29 @@ class MainActivity : FlutterActivity() {
                         }
                         result.success(null)
                     }
+                    "rawAudioFile" -> {
+                        // One copy of each adhan sound ships in res/raw, for the
+                        // notification and the foreground service. The in-app
+                        // player needs a file path, so hand it a cache copy.
+                        val name = call.argument<String>("name") ?: ""
+                        val id = resources.getIdentifier(name, "raw", packageName)
+                        if (id == 0) {
+                            result.success(null)
+                        } else {
+                            try {
+                                val dir = java.io.File(cacheDir, "sounds").apply { mkdirs() }
+                                val out = java.io.File(dir, "$name.ogg")
+                                if (!out.exists() || out.length() == 0L) {
+                                    resources.openRawResource(id).use { inp ->
+                                        out.outputStream().use { o -> inp.copyTo(o) }
+                                    }
+                                }
+                                result.success(out.absolutePath)
+                            } catch (e: Exception) {
+                                result.success(null)
+                            }
+                        }
+                    }
                     "notifEnabled" -> result.success(
                         androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled())
                     "openExactAlarm" -> {

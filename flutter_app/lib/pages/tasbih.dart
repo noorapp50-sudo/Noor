@@ -17,7 +17,7 @@ class _BeadImgs {
     if (_started) return;
     _started = true;
     Future<ui.Image> l(String n) async {
-      final d = await rootBundle.load('assets/images/v2/$n.png');
+      final d = await rootBundle.load('assets/images/v2/$n.webp');
       return decodeImageFromList(d.buffer.asUint8List());
     }
     wood = await l('bead_wood');

@@ -196,7 +196,7 @@ class _LoadingScreen extends StatelessWidget {
                   BoxShadow(color: NoorColors.accent.withValues(alpha: 0.4), blurRadius: 32),
                 ],
               ),
-              child: Image.asset('assets/images/logo.png'),
+              child: Image.asset('assets/images/logo.webp'),
             ),
             const SizedBox(height: 16),
             ShaderMask(

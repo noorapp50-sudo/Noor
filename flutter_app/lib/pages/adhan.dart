@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../adhan_player.dart';
 import '../notifications_service.dart';
+import '../sys_bridge.dart';
 import '../theme.dart';
 import '../ui_kit.dart';
 import 'adhan_styles.dart';
@@ -56,9 +57,15 @@ class _AdhanPageState extends State<AdhanPage> {
       }
       _viaService = false;
     }
-    try {
-      await _p?.play(AssetSource('audio/adhan/$v.ogg'));
-    } catch (_) {}
+    // The adhan files ship once, as android res/raw: that is what the
+    // notification and the foreground service already play. The cache copy
+    // below is the same resource, so there is no second set in assets.
+    final raw = await NoorSys.rawAudioFile('adhan_$v');
+    if (raw != null) {
+      try {
+        await _p?.play(DeviceFileSource(raw));
+      } catch (_) {}
+    }
   }
 
   @override
@@ -241,7 +248,8 @@ class _AdhanVoicePageState extends State<AdhanVoicePage> {
     }
     await _p.stop();
     setState(() => _playing = id);
-    await _p.play(AssetSource('audio/adhan/$id.ogg'));
+    final raw = await NoorSys.rawAudioFile('adhan_$id');
+    if (raw != null) await _p.play(DeviceFileSource(raw));
   }
 
   Widget _row(String id) {

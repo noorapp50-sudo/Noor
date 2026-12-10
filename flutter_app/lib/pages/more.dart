@@ -1197,7 +1197,7 @@ class _AboutCard extends StatelessWidget {
                     boxShadow:  [BoxShadow(color: NoorColors.accent.withValues(alpha: 0.4), blurRadius: 44, spreadRadius: 2)],
                   ),
                   child: ClipOval(
-                    child: Image.asset('assets/images/logo-full.png', width: 112, height: 112, fit: BoxFit.cover,
+                    child: Image.asset('assets/images/logo-full.webp', width: 112, height: 112, fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) => const SizedBox(width: 112, height: 112)),
                   ),
                 ),

@@ -132,7 +132,7 @@ class _SplashScreenState extends State<SplashScreen>
                         angle: (1 - logoT) * -0.5,
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(48),
-                          child: Image.asset('assets/images/logo-full.png',
+                          child: Image.asset('assets/images/logo-full.webp',
                               width: 250, height: 250),
                         ),
                       ),

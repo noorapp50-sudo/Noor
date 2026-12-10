@@ -16,6 +16,17 @@ class NoorSys {
     }
   }
 
+  /// Copies a res/raw sound into the app cache and returns the file path, so
+  /// the in-app player plays the same single copy the notification uses.
+  static Future<String?> rawAudioFile(String name) async {
+    if (!isAndroid) return null;
+    try {
+      return await _ch.invokeMethod<String>('rawAudioFile', {'name': name});
+    } catch (_) {
+      return null;
+    }
+  }
+
   static Future<void> _call(String m) async {
     if (!isAndroid) return;
     try {

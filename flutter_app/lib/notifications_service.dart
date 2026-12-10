@@ -103,7 +103,7 @@ class NoorNotifications {
   }
 
   /// Adhan voices: id -> (Arabic label, short credit). Files live in
-  /// assets/audio/adhan/<id>.ogg and android res/raw/adhan_<id>.ogg.
+  /// android res/raw/adhan_<id>.ogg, the only copy of the adhan sounds.
   static const _kiwi = 'مكتبة Kiwifu/adhan-mp3 (بلا ترخيص موثق، للاستخدام الشخصي)';
   static const adhanVoices = <String, (String, String)>{
     'qatami': ('الشيخ ناصر القطامي', _kiwi),
