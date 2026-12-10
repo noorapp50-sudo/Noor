@@ -47,7 +47,7 @@ class TvPage extends StatelessWidget {
     final border =
          NoorColors.accent.withValues(alpha: dark ? 0.15 : 0.2);
     final textPrimary =
-        dark ?  NoorColors.accentSoft :  NoorColors.border;
+        dark ?  NoorColors.accentSoft :  NoorColors.fg;
     final textSec =
         dark ?  NoorColors.accentDeep :  NoorColors.accentDeep;
 
@@ -109,7 +109,9 @@ class TvPage extends StatelessWidget {
                                   height: 56,
                                   decoration: BoxDecoration(
                                     gradient: LinearGradient(
-                                        colors: ch.grad,
+                                        colors: dark
+                                            ? ch.grad
+                                            : [NoorColors.accentDeep, NoorColors.accentDeep],
                                         begin: Alignment.topLeft,
                                         end: Alignment.bottomRight),
                                     borderRadius:

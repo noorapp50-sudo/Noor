@@ -103,6 +103,7 @@ class _WuduPageState extends State<WuduPage> {
     final textColor =
         dark ?  NoorColors.fg :  NoorColors.border;
     final mutedColor = textColor.withValues(alpha: 0.5);
+    final headerInk = dark ?  NoorColors.accentSoft :  NoorColors.accentDeep;
 
     final current = _steps[_step];
     final total = _steps.length;
@@ -129,7 +130,7 @@ class _WuduPageState extends State<WuduPage> {
                         shape: BoxShape.circle,
                       ),
                       child:  Icon(Icons.arrow_back,
-                          size: 18, color: NoorColors.accentSoft),
+                          size: 18, color: headerInk),
                     ),
                   ),
                   Column(
@@ -160,7 +161,7 @@ class _WuduPageState extends State<WuduPage> {
                               fontFamily: 'Tajawal',
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
-                              color: NoorColors.accentSoft)),
+                              color: headerInk)),
                     ),
                   ),
                 ],

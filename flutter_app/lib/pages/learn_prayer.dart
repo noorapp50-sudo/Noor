@@ -550,7 +550,9 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                             width: 40,
                             height: 40,
                             decoration: BoxDecoration(
-                              color: _prayers[i].color.withValues(alpha: 0.16),
+                              color: context.isDark
+                                  ? _prayers[i].color.withValues(alpha: 0.16)
+                                  : NoorColors.accentDeep.withValues(alpha: 0.92),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Center(

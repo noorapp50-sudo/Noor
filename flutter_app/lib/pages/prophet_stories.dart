@@ -242,7 +242,9 @@ class _ProphetStoriesPageState extends State<ProphetStoriesPage> {
                               gradient: LinearGradient(
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
-                                  colors: [Color(0x33000000), NoorColors.card.withValues(alpha: 0.9)]))),
+                                  colors: context.isDark
+                                      ? [const Color(0x33000000), NoorColors.card.withValues(alpha: 0.9)]
+                                      : [const Color(0xB3160F07), const Color(0xE6160F07)]))),
                       Padding(
                         padding: const EdgeInsets.all(14),
                         child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
