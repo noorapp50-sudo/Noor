@@ -182,7 +182,9 @@ Widget _group(String title, String sub, IconData icon) => Padding(
                     fontFamily: 'Tajawal',
                     fontSize: 12,
                     color: NoorColors.fg,
-                    shadows: [Shadow(color: Color(0xCC000000), blurRadius: 8)])),
+                    shadows: NoorTheme.current.dark
+                        ? [const Shadow(color: Color(0xCC000000), blurRadius: 8)]
+                        : null)),
           ]),
         ),
       ]),
@@ -250,10 +252,14 @@ Widget _section(
       color: dark ? null : bg,
       borderRadius: BorderRadius.circular(24),
       border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.25)),
-      boxShadow:  [
-        BoxShadow(color: Color(0x55000000), blurRadius: 18, offset: Offset(0, 8)),
-        BoxShadow(color: NoorColors.accentSoft.withValues(alpha: 0.06), blurRadius: 0, spreadRadius: 0),
-      ],
+      // Flat on light: the hairline border carries the edge. A dark shadow
+      // under a pale card reads as a grey band along its bottom on cream.
+      boxShadow: NoorTheme.current.dark
+          ? [
+              const BoxShadow(color: Color(0x55000000), blurRadius: 18, offset: Offset(0, 8)),
+              BoxShadow(color: NoorColors.accentSoft.withValues(alpha: 0.06), blurRadius: 0, spreadRadius: 0),
+            ]
+          : null,
     ),
     child: child,
   );

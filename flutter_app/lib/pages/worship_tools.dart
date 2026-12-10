@@ -39,7 +39,9 @@ Widget _panel(Widget child, {EdgeInsets? padding}) => Container(
             colors: NoorColors.surfaceGradient),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.25)),
-        boxShadow:  [BoxShadow(color: Color(0x55000000), blurRadius: 16, offset: Offset(0, 7))],
+        boxShadow: NoorTheme.current.dark
+            ? [const BoxShadow(color: Color(0x55000000), blurRadius: 16, offset: Offset(0, 7))]
+            : null,
       ),
       child: child,
     );
