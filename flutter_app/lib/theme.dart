@@ -129,7 +129,12 @@ class NoorColors {
   /// Surface opacity, driven by the slider in Settings. It lives here because
   /// every card reads it while it paints, so AppState writes it on load and on
   /// every change and the whole app follows.
-  static double cardOpacity = 0.92;
+  static double _cardOpacity = 0.92;
+
+  /// Surfaces that carry text must not let a chosen background photo through,
+  /// so the transparency slider only applies while the page is a flat colour.
+  static double get cardOpacity => noorPhotoActive ? 1.0 : _cardOpacity;
+  static set cardOpacity(double v) => _cardOpacity = v;
   static const double radius = 16.0;
 }
 
@@ -218,7 +223,7 @@ PreferredSizeWidget noorBar(String t) => AppBar(
           gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: noorPhotoActive ? [Color(0xCC2B2113), Color(0xB314100A)] : [Color(0xFF2B2113), Color(0xFF14100A)]),
+              colors: [Color(0xFF2B2113), Color(0xFF14100A)]),
           border: Border(bottom: BorderSide(color: Color(0x55E8C98F))),
         ),
       ),
@@ -254,6 +259,14 @@ PreferredSizeWidget noorBar(String t) => AppBar(
 bool noorPhotoActive = false;
 Color noorPhotoBg(Color c) => noorPhotoActive ? Colors.transparent : c;
 
+/// Pages whose title sits straight on the page (no hero card) keep a band of
+/// the page colour behind it, so the title still reads over a photo.
+List<Color> noorTitleBand() => [
+      NoorColors.bg.withValues(alpha: 0.94),
+      NoorColors.bg.withValues(alpha: 0.5),
+      Colors.transparent,
+    ];
+
 /// Scrim laid over the chosen background photo. On the dark themes it dims the
 /// photo; on the light ones it frosts it in the page colour, so dark ink stays
 /// readable instead of sitting on a dimmed photo.
@@ -262,7 +275,10 @@ List<Color> noorBgScrimColors() {
   return t.dark
       ? const [Color(0x8C000000), Color(0xB3000000)]
       : [
-          t.bg.withValues(alpha: 0.86),
-          t.bg.withValues(alpha: 0.95),
+          // Light used to frost the photo at 86 to 95 percent of the page
+          // colour, which all but erased it. The cards over it are opaque now,
+          // so the photo can carry at 60 to 78.
+          t.bg.withValues(alpha: 0.60),
+          t.bg.withValues(alpha: 0.78),
         ];
 }

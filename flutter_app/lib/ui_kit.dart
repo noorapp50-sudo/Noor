@@ -112,8 +112,8 @@ class NoorHero extends StatelessWidget {
           end: Alignment.bottomCenter,
           colors: noorPhotoActive
               ? (NoorTheme.current.dark
-                  ? [NoorColors.card.withValues(alpha: 0.8), NoorColors.bgB.withValues(alpha: 0.85)]
-                  : [NoorColors.bg.withValues(alpha: 0.9), NoorColors.panel])
+                  ? [NoorColors.card, NoorColors.bgB]
+                  : [NoorColors.bg, NoorColors.panel])
               :  NoorColors.surfaceGradient,
         ),
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(30)),

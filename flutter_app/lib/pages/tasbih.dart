@@ -168,18 +168,31 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
     final frac = cur / t.limit;
     final dark = context.isDark;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
+    // The shell extends the body under the floating nav bar, so the last row
+    // of tiles needs room for the bar plus its margins. The band keeps the
+    // title readable when a photo background is behind the page.
+    return Container(
+      decoration: BoxDecoration(
+        gradient: noorPhotoActive
+            ? LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: noorTitleBand(),
+                stops: const [0.0, 0.13, 0.32])
+            : null,
+      ),
+      child: ListView(
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 118),
       children: [
         Row(children: [
            Expanded(
             child: Text('السبحة',
                 style: TextStyle(fontFamily: 'NoorTitle', fontSize: 32, fontWeight: FontWeight.bold, color: _gold)),
           ),
-          _roundBtn(Icon(Icons.bar_chart_rounded, size: 22, color: _showStats ? tg(0xFF163A2A) : _gold),
-              _showStats ? _gold : _gold.withValues(alpha: 0.12), () => setState(() => _showStats = !_showStats)),
+          _roundBtn(Icons.bar_chart_rounded, _showStats,
+              () => setState(() => _showStats = !_showStats)),
           const SizedBox(width: 10),
-          _roundBtn( Icon(Icons.refresh_rounded, size: 22, color: _gold), _gold.withValues(alpha: 0.12), _confirmReset),
+          _roundBtn(Icons.refresh_rounded, false, _confirmReset),
         ]),
         const SizedBox(height: 14),
         SizedBox(
@@ -238,12 +251,13 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
                           alignment: Alignment.center,
                           padding: const EdgeInsets.symmetric(horizontal: 8),
                           decoration: BoxDecoration(
-                            color: on ? _gold : _gold.withValues(alpha: 0.08),
+                            color: on ? NoorColors.accent : context.noorCard,
                             borderRadius: BorderRadius.circular(99),
                             border: Border.all(
                                 color: on
-                                    ? _gold
-                                    : _gold.withValues(alpha: 0.2)),
+                                    ? NoorColors.accent
+                                    : NoorColors.accent
+                                        .withValues(alpha: 0.3)),
                           ),
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
@@ -255,9 +269,9 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.bold,
                                     color: on
-                                        ? tg(0xFF163A2A)
+                                        ? NoorColors.onAccent
                                         : context.noorFg
-                                            .withValues(alpha: 0.8))),
+                                            .withValues(alpha: 0.85))),
                           ),
                         ),
                       ),
@@ -275,8 +289,8 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(26),
-            gradient:  LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [NoorColors.card.withValues(alpha: 0.93), NoorColors.card.withValues(alpha: 0.93)]),
-            border: Border.all(color: _gold.withValues(alpha: 0.4)),
+            color: context.noorCard.withValues(alpha: NoorColors.cardOpacity),
+            border: Border.all(color: context.noorBorder),
           ),
           child: Column(children: [
             Text(t.text,
@@ -353,6 +367,7 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
           _statTile('الإجمالي', arNum(total)),
         ]),
       ],
+      ),
     );
   }
 
@@ -418,27 +433,36 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 20),
           decoration: BoxDecoration(
-            color: context.noorCard,
+            color: context.noorCard.withValues(alpha: NoorColors.cardOpacity),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: _gold.withValues(alpha: 0.16)),
+            border: Border.all(color: NoorColors.accent.withValues(alpha: 0.18)),
           ),
           child: Column(children: [
             // Blank rather than a lone ٠: at 24pt an Arabic-Indic zero reads
             // as a bullet, not a count.
-            Text(v == '٠' ? '–' : v, style:  TextStyle(fontFamily: 'NoorDisplay', fontSize: 24, color: _gold)),
+            Text(v == '٠' ? '–' : v, style:  TextStyle(fontFamily: 'NoorDisplay', fontSize: 24, color: NoorColors.accent)),
             const SizedBox(height: 2),
             Text(label, style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: context.noorMutedFg)),
           ]),
         ),
       );
 
-  Widget _roundBtn(Widget icon, Color bg, VoidCallback onTap) {
+  Widget _roundBtn(IconData icon, bool active, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-        child: icon,
+        padding: const EdgeInsets.all(9),
+        decoration: BoxDecoration(
+          color: active ? NoorColors.accent : context.noorCard,
+          shape: BoxShape.circle,
+          border: Border.all(
+              color: active
+                  ? NoorColors.accent
+                  : NoorColors.accent.withValues(alpha: 0.35)),
+        ),
+        child: Icon(icon,
+            size: 22,
+            color: active ? NoorColors.onAccent : NoorColors.accent),
       ),
     );
   }

@@ -70,9 +70,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final dark = context.isDark;
     final hasBg = state.hasBg;
     final sectionBg = hasBg
-        ? (dark
-            ?  NoorColors.card.withValues(alpha: 0.88)
-            :  NoorColors.accentSoft.withValues(alpha: 0.92))
+        ? (dark ? NoorColors.card : NoorColors.accentSoft)
         : (dark ?  Color(0x0AFFFFFF) :  NoorColors.accent.withValues(alpha: 0.06));
     final borderColor =
         dark ?  NoorColors.accent.withValues(alpha: 0.2) :  NoorColors.accent.withValues(alpha: 0.3);

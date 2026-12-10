@@ -200,8 +200,12 @@ class _RankingsPageState extends State<RankingsPage> {
         gradient: RadialGradient(
           center: Alignment.center,
           radius: 1.2,
-          colors: noorPhotoActive ? const [Colors.transparent, Colors.transparent, Colors.transparent] : wash,
-          stops: const [0.0, 0.6, 1.0],
+          // A photo shows through the page, but the title sits straight on it,
+          // so the top of the page keeps a band of the page colour behind it.
+          colors: noorPhotoActive ? noorTitleBand() : wash,
+          stops: noorPhotoActive
+              ? const [0.0, 0.13, 0.32]
+              : const [0.0, 0.6, 1.0],
         ),
       ),
       child: !_loaded
@@ -337,12 +341,20 @@ class _RankingsPageState extends State<RankingsPage> {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
         color: cardBg,
+        // The tint is laid over the card colour rather than replacing it, so
+        // the card stays readable when a background photo is behind it.
         gradient: LinearGradient(
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
             colors: context.isDark
-                ? [gold.withValues(alpha: 0.2), gold.withValues(alpha: 0.05)]
-                : [gold.withValues(alpha: 0.08), gold.withValues(alpha: 0.0)]),
+                ? [
+                    Color.alphaBlend(gold.withValues(alpha: 0.2), cardBg),
+                    Color.alphaBlend(gold.withValues(alpha: 0.05), cardBg),
+                  ]
+                : [
+                    Color.alphaBlend(gold.withValues(alpha: 0.08), cardBg),
+                    Color.alphaBlend(gold.withValues(alpha: 0.0), cardBg),
+                  ]),
         border: Border.all(color: gold.withValues(alpha: 0.35)),
       ),
       child: Row(children: [
