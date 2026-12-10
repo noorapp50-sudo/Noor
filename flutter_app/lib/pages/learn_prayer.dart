@@ -462,7 +462,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                     color:  NoorColors.accent.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
-                  child:  Icon(Icons.arrow_forward,
+                  child:  Icon(Icons.arrow_back,
                       size: 18, color: NoorColors.accent),
                 ),
               ),
@@ -584,7 +584,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                   ),
                 ),
               const SizedBox(height: 10),
-              Text('الخطوات ($total خطوة)',
+              Text('الخطوات (${arNum(total)} خطوة)',
                   style: TextStyle(
                       fontFamily: 'Tajawal',
                       fontSize: 13,
@@ -679,7 +679,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                     color:  NoorColors.accent.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
-                  child:  Icon(Icons.arrow_forward,
+                  child:  Icon(Icons.arrow_back,
                       size: 18, color: NoorColors.accent),
                 ),
               ),
@@ -1002,7 +1002,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
           child: Row(
             children: [
-              _navBtn(Icons.arrow_forward, _step > 0,
+              _navBtn(Icons.arrow_back, _step > 0,
                   () => setState(() => _step--), border),
               const SizedBox(width: 10),
               Expanded(
@@ -1038,7 +1038,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                 ),
               ),
               const SizedBox(width: 10),
-              _navBtn(Icons.arrow_back, _step < total - 1,
+              _navBtn(Icons.arrow_forward, _step < total - 1,
                   () => setState(() => _step++), border),
             ],
           ),

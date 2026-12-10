@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme.dart';
+import '../ui_kit.dart';
 
 /// دليل الوضوء — port of WuduGuide.tsx.
 class WuduPage extends StatefulWidget {
@@ -127,8 +128,8 @@ class _WuduPageState extends State<WuduPage> {
                         color: accent.withValues(alpha: 0.12),
                         shape: BoxShape.circle,
                       ),
-                      child:  Icon(Icons.arrow_forward,
-                          size: 18, color: accent),
+                      child:  Icon(Icons.arrow_back,
+                          size: 18, color: NoorColors.accentSoft),
                     ),
                   ),
                   Column(
@@ -139,7 +140,7 @@ class _WuduPageState extends State<WuduPage> {
                               fontSize: 18,
                               fontWeight: FontWeight.w900,
                               color: textColor)),
-                      Text('${_step + 1} / $total',
+                      Text('${arNum(_step + 1)} / ${arNum(total)}',
                           style: TextStyle(
                               fontFamily: 'Tajawal',
                               fontSize: 11,
@@ -154,12 +155,12 @@ class _WuduPageState extends State<WuduPage> {
                       shape: BoxShape.circle,
                     ),
                     child: Center(
-                      child: Text('${_completed.length}/$total',
+                      child: Text('${arNum(_completed.length)}/${arNum(total)}',
                           style:  TextStyle(
                               fontFamily: 'Tajawal',
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
-                              color: accent)),
+                              color: NoorColors.accentSoft)),
                     ),
                   ),
                 ],
@@ -321,7 +322,7 @@ class _WuduPageState extends State<WuduPage> {
                                     shape: BoxShape.circle,
                                   ),
                                   child: Center(
-                                    child: Text('${_step + 1}',
+                                    child: Text(arNum(_step + 1),
                                         style:  TextStyle(
                                             fontFamily: 'Tajawal',
                                             fontSize: 14,
@@ -457,7 +458,7 @@ class _WuduPageState extends State<WuduPage> {
                                           shape: BoxShape.circle,
                                         ),
                                         child: Center(
-                                          child: Text('${i + 1}',
+                                          child: Text(arNum(i + 1),
                                               style:  TextStyle(
                                                   fontFamily: 'Tajawal',
                                                   fontSize: 11,
@@ -518,7 +519,7 @@ class _WuduPageState extends State<WuduPage> {
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
               child: Row(
                 children: [
-                  _navBtn(Icons.arrow_forward, _step > 0,
+                  _navBtn(Icons.arrow_back, _step > 0,
                       () => setState(() => _step--), border),
                   const SizedBox(width: 10),
                   Expanded(
@@ -571,7 +572,7 @@ class _WuduPageState extends State<WuduPage> {
                   ),
                   const SizedBox(width: 10),
                   _navBtn(
-                      Icons.arrow_back,
+                      Icons.arrow_forward,
                       _step < total - 1,
                       () => setState(() => _step++),
                       border),

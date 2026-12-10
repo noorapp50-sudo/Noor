@@ -61,7 +61,7 @@ class TvPage extends StatelessWidget {
               children: [
                 NoorHero(
                   title: 'القنوات الإسلامية',
-                  subtitle: '${_channels.length} قنوات بث مباشر',
+                  subtitle: '${arNum(_channels.length)} قنوات بث مباشر',
                   icon: Icons.live_tv_rounded,
                   onBack: () => Navigator.of(context).maybePop(),
                 ),
