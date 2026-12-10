@@ -559,13 +559,15 @@ class _RecitersPageState extends State<RecitersPage>
                                   width: 64,
                                   height: 64,
                                   decoration: BoxDecoration(
-                                    color: theme.colorScheme.error
-                                        .withValues(alpha: 0.1),
+                                    color: NoorColors.accent
+                                        .withValues(alpha: 0.12),
                                     shape: BoxShape.circle,
+                                    border: Border.all(
+                                        color: NoorColors.accent
+                                            .withValues(alpha: 0.3)),
                                   ),
                                   child: Icon(Icons.wifi_off,
-                                      size: 32,
-                                      color: theme.colorScheme.error),
+                                      size: 30, color: kGold),
                                 ),
                                 const SizedBox(height: 16),
                                 Text('لا يوجد اتصال بالإنترنت',

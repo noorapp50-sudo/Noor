@@ -274,14 +274,10 @@ class _WuduPageState extends State<WuduPage> {
                                   padding: const EdgeInsets.all(5),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(18),
-                                    gradient:  LinearGradient(
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                      colors: [
-                                        NoorColors.fg,
-                                        NoorColors.fg
-                                      ],
-                                    ),
+                                    color: NoorColors.card,
+                                    border: Border.all(
+                                        color: NoorColors.accent
+                                            .withValues(alpha: 0.25)),
                                     boxShadow: [
                                       BoxShadow(
                                           color: Colors.black

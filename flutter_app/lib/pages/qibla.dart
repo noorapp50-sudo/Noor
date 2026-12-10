@@ -282,7 +282,9 @@ class _QiblaPageState extends State<QiblaPage> {
           const SizedBox(width: 6),
           Expanded(
             child: Text(
-                'موقعك: ${_ar(coords.$1.toStringAsFixed(3))}°، ${_ar(coords.$2.toStringAsFixed(3))}°${usingProfile ? '  (من الملف الشخصي، اسمح بالموقع للدقة)' : ''}',
+                // coordinates stay Latin: Arabic-Indic digits with a degree sign
+                // reorder into nonsense inside a right-to-left run
+                'موقعك: ${coords.$1.toStringAsFixed(3)}°، ${coords.$2.toStringAsFixed(3)}°${usingProfile ? '  (من الملف الشخصي، اسمح بالموقع للدقة)' : ''}',
                 style:  TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kMuted)),
           ),
         ]),
