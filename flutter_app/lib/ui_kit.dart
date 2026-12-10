@@ -118,7 +118,12 @@ class NoorHero extends StatelessWidget {
         ),
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(30)),
         border:  Border(bottom: BorderSide(color: NoorColors.accentSoft.withValues(alpha: 0.4))),
-        boxShadow:  [BoxShadow(color: Color(0x66000000), blurRadius: 18, offset: Offset(0, 8))],
+        // The 40% black shadow that gives the hero depth on dark themes reads
+        // as a grey band under the card on cream, so light themes separate by
+        // the hairline border alone.
+        boxShadow: NoorTheme.current.dark
+            ? [const BoxShadow(color: Color(0x66000000), blurRadius: 18, offset: Offset(0, 8))]
+            : null,
       ),
       child: ClipRRect(
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(30)),
