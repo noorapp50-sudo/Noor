@@ -868,7 +868,7 @@ class _BookList extends StatelessWidget {
               padding: const EdgeInsets.all(14),
               child: Row(
                 children: [
-                   Icon(Icons.chevron_left_rounded, size: 24, color: kGoldDeep),
+                   Icon(Icons.chevron_right_rounded, size: 24, color: kGoldDeep),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Column(

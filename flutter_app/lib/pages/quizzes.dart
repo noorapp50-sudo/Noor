@@ -362,7 +362,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
                               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                 Text(cat.arabicName,
                                     style:  TextStyle(fontFamily: 'Amiri', fontSize: 21, fontWeight: FontWeight.bold, color: NoorColors.onAccent)),
-                                Text('${cat.topics.length} موضوع', style: TextStyle(fontFamily: NoorFonts.sans, fontSize: 12, color: NoorColors.onAccent.withValues(alpha: 0.8))),
+                                Text('${arNum(cat.topics.length)} موضوع', style: TextStyle(fontFamily: NoorFonts.sans, fontSize: 12, color: NoorColors.onAccent.withValues(alpha: 0.8))),
                               ]),
                             ],
                           ),
@@ -449,7 +449,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
                           ],
                         ),
                       ),
-                      Icon(Icons.chevron_left,
+                      Icon(Icons.chevron_right,
                           size: 16,
                           color:  NoorColors.accent
                               .withValues(alpha: 0.6)),
@@ -531,7 +531,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
                           ],
                         ),
                       ),
-                       Icon(Icons.chevron_left_rounded, color: kGold, size: 28),
+                       Icon(Icons.chevron_right_rounded, color: kGold, size: 28),
                     ]),
                   ),
                 );

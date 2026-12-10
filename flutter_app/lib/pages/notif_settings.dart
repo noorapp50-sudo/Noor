@@ -350,7 +350,7 @@ class _NotifSettingsPageState extends State<NotifSettingsPage> with WidgetsBindi
                 Text(sub, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 11.5, color: kMuted)),
               ]),
             ),
-             Icon(Icons.chevron_left_rounded, color: kGold),
+             Icon(Icons.chevron_right_rounded, color: kGold),
           ]),
         ),
       );

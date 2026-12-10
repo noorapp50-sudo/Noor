@@ -59,7 +59,7 @@ class _ZakatPageState extends State<ZakatPage> {
   static final _labels = {
     'cash': 'النقد والمدخرات (في اليد والبنك)',
     'gold': 'وزن الذهب (جرام)',
-    'goldPrice': 'سعر جرام الذهب عيار 24 اليوم',
+    'goldPrice': 'سعر جرام الذهب عيار ٢٤ اليوم',
     'silver': 'وزن الفضة (جرام)',
     'silverPrice': 'سعر جرام الفضة اليوم',
     'trade': 'عروض التجارة (قيمة البضاعة)',
@@ -113,7 +113,7 @@ class _ZakatPageState extends State<ZakatPage> {
         appBar: noorHeroBar(context, 'حاسبة الزكاة', subtitle: 'احسب زكاة مالك بالنصاب', icon: Icons.calculate_rounded),
         body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 30), children: [
           _panel(Text(
-              'اكتب ما تملكه الآن. الزكاة 2.5٪ على المال الذي بلغ النصاب ومرّ عليه عام هجري كامل. الأسعار تكتبها أنت لأن التطبيق يعمل بلا إنترنت.',
+              'اكتب ما تملكه الآن. الزكاة ٢٫٥٪ على المال الذي بلغ النصاب ومرّ عليه عام هجري كامل. الأسعار تكتبها أنت لأن التطبيق يعمل بلا إنترنت.',
               style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, height: 1.7, color: context.noorMutedFg))),
           _head('المال والمدخرات'),
           _panel(Column(children: [_field('cash')])),
@@ -496,7 +496,7 @@ class _ReadingPlanPageState extends State<ReadingPlanPage> {
                     child: CircularProgressIndicator(
                         value: pct, strokeWidth: 9, backgroundColor:  NoorColors.accent.withValues(alpha: 0.13), color: _gold)),
                 Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text('${_arDigits('${(pct * 100).round()}')}٪',
+                  Text(pct == 0 ? '—' : '${_arDigits('${(pct * 100).round()}')}٪',
                       style:  TextStyle(fontFamily: 'Amiri', fontSize: 30, fontWeight: FontWeight.bold, color: _gold)),
                   Text('${_arDigits('$_read')} من ${_arDigits('$_total')} صفحة',
                       style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: context.noorMutedFg)),

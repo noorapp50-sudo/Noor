@@ -294,7 +294,7 @@ class _SpeedReaderPageState extends State<SpeedReaderPage> {
                                   shape: BoxShape.circle,
                                 ),
                                 alignment: Alignment.center,
-                                child: Text('$num',
+                                child: Text(arNum(num),
                                     style:  TextStyle(
                                         fontFamily: NoorFonts.sans,
                                         fontSize: 12,

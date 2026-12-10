@@ -576,7 +576,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                               ],
                             ),
                           ),
-                           Icon(Icons.chevron_left,
+                           Icon(Icons.chevron_right,
                               size: 20, color: mutedColor),
                         ],
                       ),

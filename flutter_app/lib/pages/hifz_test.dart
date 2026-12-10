@@ -771,7 +771,7 @@ class _HifzTestPageState extends State<HifzTestPage> {
                 color:  NoorColors.accent.withValues(alpha: 0.12),
               ),
               alignment: Alignment.center,
-              child: Text('$surahNum',
+              child: Text(arNum(surahNum),
                   style:  TextStyle(
                       fontFamily: NoorFonts.sans,
                       fontSize: 14,
@@ -802,8 +802,8 @@ class _HifzTestPageState extends State<HifzTestPage> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${surah.count} آية • ${stats.total} اختبار'
-                    '${stats.done > 0 ? ' • أكملت ${stats.done} من ${stats.total}' : ''}',
+                    '${arNum(surah.count)} آية • ${arNum(stats.total)} اختبار'
+                    '${stats.done > 0 ? ' • أكملت ${arNum(stats.done)} من ${arNum(stats.total)}' : ''}',
                     style: TextStyle(
                         fontFamily: NoorFonts.sans,
                         fontSize: 12,
@@ -812,7 +812,7 @@ class _HifzTestPageState extends State<HifzTestPage> {
                 ],
               ),
             ),
-             Icon(Icons.chevron_left,
+             Icon(Icons.chevron_right,
                 size: 16, color: NoorColors.mutedFg),
           ],
         ),
@@ -857,7 +857,7 @@ class _HifzTestPageState extends State<HifzTestPage> {
                       fontSize: 26,
                       color: NoorColors.accentSoft)),
               const SizedBox(height: 4),
-              Text('${surah.count} آية • $tests اختبار',
+              Text('${arNum(surah.count)} آية • ${arNum(tests)} اختبار',
                   style: TextStyle(
                       fontFamily: NoorFonts.sans,
                       fontSize: 12,

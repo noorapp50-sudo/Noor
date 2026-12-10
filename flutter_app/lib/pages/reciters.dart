@@ -525,7 +525,7 @@ class _RecitersPageState extends State<RecitersPage>
               children: [
                 NoorHero(
                   title: 'القراء والاستماع',
-                  subtitle: '${arNum(_reciters?.length ?? 0)} قارئ',
+                  subtitle: (_reciters?.isEmpty ?? true) ? 'اختر قارئاً للاستماع' : '${arNum(_reciters!.length)} قارئ',
                   icon: Icons.headphones_rounded,
                   onBack: () => Navigator.of(context).maybePop(),
                   bottom: noorSearch('ابحث عن قارئ...',
@@ -861,7 +861,7 @@ class _RecitersPageState extends State<RecitersPage>
                     : theme.colorScheme.onSurface
                         .withValues(alpha: 0.5)),
           ),
-          Icon(Icons.chevron_left,
+          Icon(Icons.chevron_right,
               color:
                   theme.colorScheme.onSurface.withValues(alpha: 0.5)),
         ],
