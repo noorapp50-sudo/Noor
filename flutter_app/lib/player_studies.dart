@@ -1,0 +1,533 @@
+import 'dart:math';
+import 'package:flutter/material.dart';
+import 'theme.dart';
+import 'ui_kit.dart';
+import 'audio_service.dart';
+
+/// Three player styles, each with its own typographic voice and its own layout
+/// logic. Studies only: nothing here is wired into the app yet.
+class PlayerStudy extends StatefulWidget {
+  final int style; // 1 mushaf, 2 kufi, 3 night
+  const PlayerStudy({super.key, required this.style});
+  @override
+  State<PlayerStudy> createState() => _PlayerStudyState();
+}
+
+class _PlayerStudyState extends State<PlayerStudy> {
+  static String _t(Duration d) {
+    final s = d.inSeconds;
+    return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+  }
+
+  static const _ar = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  static String ar(Object v) => '$v'.split('').map((c) {
+        final i = int.tryParse(c);
+        return i == null ? c : _ar[i];
+      }).join();
+
+  @override
+  Widget build(BuildContext context) {
+    final a = NoorAudio.instance;
+    final prog = a.duration.inMilliseconds > 0
+        ? (a.position.inMilliseconds / a.duration.inMilliseconds).clamp(0.0, 1.0)
+        : 0.0;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: NoorColors.bg,
+        body: SafeArea(
+          child: widget.style == 1
+              ? _mushaf(a, prog)
+              : widget.style == 2
+                  ? _kufi(a, prog)
+                  : _night(a, prog),
+        ),
+      ),
+    );
+  }
+
+  List<double> get _grade {
+    final id = NoorTheme.current.images;
+    if (id == 'green') {
+      return <double>[
+        0.44, 0.52, 0.08, 0, 2,
+        0.19, 0.76, 0.11, 0, 5,
+        0.18, 0.44, 0.40, 0, 0,
+        0, 0, 0, 1, 0,
+      ];
+    }
+    if (id == 'brown') {
+      return <double>[
+        0.60, 0.34, 0.05, 0, 12,
+        0.20, 0.74, 0.06, 0, 3,
+        0.15, 0.33, 0.33, 0, -12,
+        0, 0, 0, 1, 0,
+      ];
+    }
+    return <double>[
+      0.50, 0.47, 0.09, 0, 14,
+      0.22, 0.69, 0.09, 0, 4,
+      0.19, 0.38, 0.29, 0, -8,
+      0, 0, 0, 1, 0,
+    ];
+  }
+
+  Widget _photo({double radius = 22, double? height, double? width}) {
+    final dark = NoorTheme.current.dark;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: SizedBox(
+        height: height,
+        width: width,
+        child: Stack(fit: StackFit.expand, children: [
+          ColorFiltered(
+            colorFilter: ColorFilter.matrix(_grade),
+            child: Image.asset('assets/images/bg/bg6.webp',
+                fit: BoxFit.cover, alignment: Alignment.topCenter),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  NoorColors.bg.withValues(alpha: dark ? 0.20 : 0.06),
+                  NoorColors.bg.withValues(alpha: dark ? 0.78 : 0.55),
+                ],
+              ),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _seek(double prog, {double h = 4}) {
+    return LayoutBuilder(builder: (ctx, box) {
+      final w = box.maxWidth;
+      return SizedBox(
+        height: h,
+        width: w,
+        child: Stack(children: [
+          Container(
+            decoration: BoxDecoration(
+                color: NoorColors.border,
+                borderRadius: BorderRadius.circular(h)),
+          ),
+          Positioned(
+            right: 0,
+            left: w * (1 - prog),
+            top: 0,
+            bottom: 0,
+            child: Container(
+              decoration: BoxDecoration(
+                  color: NoorColors.accent,
+                  borderRadius: BorderRadius.circular(h)),
+            ),
+          ),
+        ]),
+      );
+    });
+  }
+
+  // ------------------------------------------------------- 1: mushaf, calligraphic
+  Widget _mushaf(NoorAudio a, double prog) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 18),
+      child: Column(
+        children: [
+          Row(children: [
+            Icon(Icons.keyboard_arrow_down_rounded,
+                size: 28, color: NoorColors.mutedFg),
+            const Spacer(),
+            Text('يتم التشغيل الآن',
+                style: TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 11,
+                    color: NoorColors.mutedFg)),
+            const Spacer(),
+            Icon(Icons.format_list_bulleted_rounded,
+                size: 20, color: NoorColors.mutedFg),
+          ]),
+          const Spacer(flex: 3),
+          _photo(radius: 24, width: 268, height: 268),
+          const SizedBox(height: 26),
+          Text('سورة ${a.surahName}',
+              style: TextStyle(
+                  fontFamily: 'NoorTitle',
+                  fontSize: 34,
+                  height: 1.5,
+                  color: NoorColors.fg)),
+          const SizedBox(height: 2),
+          Text(a.reciterName,
+              style: TextStyle(
+                  fontFamily: 'Tajawal',
+                  fontSize: 13,
+                  color: NoorColors.mutedFg)),
+          const SizedBox(height: 12),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            for (final t in ['مكية', '${ar(110)} آيات', 'الجزء ${ar(15)}'])
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 5),
+                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(99),
+                  border: Border.all(color: NoorColors.border),
+                ),
+                child: Text(t,
+                    style: TextStyle(
+                        fontFamily: 'Tajawal',
+                        fontSize: 10.5,
+                        color: NoorColors.mutedFg)),
+              ),
+          ]),
+          const Spacer(flex: 4),
+          _seek(prog, h: 3),
+          const SizedBox(height: 7),
+          Row(children: [
+            Text(_t(a.position),
+                style: TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 11,
+                    color: NoorColors.mutedFg)),
+            const Spacer(),
+            Text(_t(a.duration),
+                style: TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 11,
+                    color: NoorColors.mutedFg)),
+          ]),
+          const SizedBox(height: 26),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(Icons.skip_previous_rounded,
+                size: 30, color: NoorColors.mutedFg),
+            const SizedBox(width: 34),
+            Container(
+              width: 70,
+              height: 70,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: NoorColors.accent, width: 1.6),
+              ),
+              child: Icon(Icons.pause_rounded,
+                  size: 34, color: NoorColors.accent),
+            ),
+            const SizedBox(width: 34),
+            Icon(Icons.skip_next_rounded, size: 30, color: NoorColors.mutedFg),
+          ]),
+          const SizedBox(height: 22),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Container(
+              width: 34,
+              height: 19,
+              padding: const EdgeInsets.all(2),
+              alignment: Alignment.centerLeft,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(99),
+                color: NoorColors.accent.withValues(alpha: 0.9),
+              ),
+              child: Container(
+                width: 15,
+                height: 15,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: NoorColors.onAccent,
+                ),
+              ),
+            ),
+            const SizedBox(width: 9),
+            Text('التشغيل التلقائي',
+                style: TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 11.5,
+                    color: NoorColors.mutedFg)),
+          ]),
+        ],
+      ),
+    );
+  }
+
+  // ----------------------------------------------------------- 2: kufi, geometric
+  Widget _kufi(NoorAudio a, double prog) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: [
+            Container(
+              width: 54,
+              height: 54,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                color: NoorColors.accent.withValues(alpha: 0.14),
+                border:
+                    Border.all(color: NoorColors.accent.withValues(alpha: 0.45)),
+              ),
+              child: Text(ar(a.surahNum ?? 0),
+                  style: TextStyle(
+                      fontFamily: 'NoorDisplay',
+                      fontSize: 24,
+                      height: 1.35,
+                      color: kGold)),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('سورة ${a.surahName}',
+                      style: TextStyle(
+                          fontFamily: 'NoorDisplay',
+                          fontSize: 26,
+                          height: 1.4,
+                          fontWeight: FontWeight.w700,
+                          color: NoorColors.fg)),
+                  Text('${a.reciterName} · مكية',
+                      style: TextStyle(
+                          fontFamily: 'Tajawal',
+                          fontSize: 11.5,
+                          color: NoorColors.mutedFg)),
+                ],
+              ),
+            ),
+            Icon(Icons.more_horiz_rounded, color: NoorColors.mutedFg),
+          ]),
+          const SizedBox(height: 18),
+          Expanded(child: _photo(radius: 18)),
+          const SizedBox(height: 18),
+          // segmented progress: twelve blocks, filled from the right
+          SizedBox(
+            height: 26,
+            child: LayoutBuilder(builder: (ctx, box) {
+              const n = 12;
+              final gap = 4.0;
+              final w = (box.maxWidth - gap * (n - 1)) / n;
+              final filled = (prog * n).ceil();
+              return Row(
+                children: [
+                  for (var i = 0; i < n; i++)
+                    Container(
+                      width: w,
+                      height: i < filled ? 22 : 8,
+                      margin: EdgeInsets.only(left: i == n - 1 ? 0 : gap),
+                      decoration: BoxDecoration(
+                        color: i < filled
+                            ? NoorColors.accent
+                            : NoorColors.border,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
+                ],
+              );
+            }),
+          ),
+          const SizedBox(height: 6),
+          Row(children: [
+            Text(_t(a.position),
+                style: TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 11,
+                    color: NoorColors.mutedFg)),
+            const Spacer(),
+            Text(_t(a.duration),
+                style: TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 11,
+                    color: NoorColors.mutedFg)),
+          ]),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
+            decoration: BoxDecoration(
+              color: NoorColors.card,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: NoorColors.border),
+            ),
+            child: Row(children: [
+              Expanded(
+                  child: Center(
+                      child: Icon(Icons.skip_next_rounded,
+                          size: 26, color: NoorColors.mutedFg))),
+              Container(
+                width: 58,
+                height: 58,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: NoorColors.accent,
+                ),
+                child: Icon(Icons.pause_rounded,
+                    size: 30, color: NoorColors.onAccent),
+              ),
+              Expanded(
+                  child: Center(
+                      child: Icon(Icons.skip_previous_rounded,
+                          size: 26, color: NoorColors.mutedFg))),
+            ]),
+          ),
+          const SizedBox(height: 12),
+          Row(children: [
+            Text('التشغيل التلقائي',
+                style: TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 11.5,
+                    color: NoorColors.mutedFg)),
+            const Spacer(),
+            Text('قائمة القراء',
+                style: TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 11.5,
+                    color: NoorColors.mutedFg)),
+          ]),
+        ],
+      ),
+    );
+  }
+
+  // -------------------------------------------------------------- 3: night, over art
+  Widget _night(NoorAudio a, double prog) {
+    final dark = NoorTheme.current.dark;
+    final ink = NoorColors.fg;
+    return LayoutBuilder(builder: (ctx, box) {
+      final photoH = box.maxHeight * 0.72;
+      return Stack(children: [
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: photoH,
+          child: Stack(fit: StackFit.expand, children: [
+            ColorFiltered(
+              colorFilter: ColorFilter.matrix(_grade),
+              child: Image.asset('assets/images/bg/bg6.webp',
+                  fit: BoxFit.cover, alignment: Alignment.topCenter),
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    NoorColors.bg.withValues(alpha: dark ? 0.55 : 0.45),
+                    NoorColors.bg.withValues(alpha: 0.0),
+                    NoorColors.bg.withValues(alpha: 0.0),
+                    NoorColors.bg,
+                  ],
+                  stops: const [0.0, 0.35, 0.72, 1.0],
+                ),
+              ),
+            ),
+          ]),
+        ),
+        Positioned(
+          top: photoH - 30,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  NoorColors.bg.withValues(alpha: 0.0),
+                  NoorColors.bg.withValues(alpha: 0.0),
+                  NoorColors.bg,
+                ],
+                stops: const [0.0, 0.12, 0.22],
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 10, 24, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                Icon(Icons.keyboard_arrow_down_rounded, size: 28, color: ink),
+                const Spacer(),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(99),
+                    color: NoorColors.bg.withValues(alpha: 0.45),
+                    border: Border.all(
+                        color: NoorColors.accent.withValues(alpha: 0.6)),
+                  ),
+                  child: Text('مكية · ${ar(a.surahNum ?? 0)}',
+                      style: TextStyle(
+                          fontFamily: 'Tajawal', fontSize: 10.5, color: ink)),
+                ),
+              ]),
+              const Spacer(),
+              Text('الكهف',
+                  style: TextStyle(
+                      fontFamily: 'Lalezar',
+                      fontSize: 68,
+                      height: 1.2,
+                      color: ink)),
+              Text(a.reciterName,
+                  style: TextStyle(
+                      fontFamily: 'Tajawal',
+                      fontSize: 13,
+                      color: NoorColors.mutedFg)),
+              const SizedBox(height: 26),
+              _seek(prog, h: 4),
+              const SizedBox(height: 6),
+              Row(children: [
+                Text(_t(a.position),
+                    style: TextStyle(
+                        fontFamily: 'Tajawal',
+                        fontSize: 11,
+                        color: NoorColors.mutedFg)),
+                const Spacer(),
+                Text(_t(a.duration),
+                    style: TextStyle(
+                        fontFamily: 'Tajawal',
+                        fontSize: 11,
+                        color: NoorColors.mutedFg)),
+              ]),
+              const SizedBox(height: 18),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _glass(Icons.repeat_rounded),
+                  _glass(Icons.skip_next_rounded, size: 28),
+                  Container(
+                    width: 74,
+                    height: 74,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: NoorColors.accent,
+                    ),
+                    child: Icon(Icons.pause_rounded,
+                        size: 36, color: NoorColors.onAccent),
+                  ),
+                  _glass(Icons.skip_previous_rounded, size: 28),
+                  _glass(Icons.queue_music_rounded),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ]);
+    });
+  }
+
+  Widget _glass(IconData icon, {double size = 22}) {
+    final ink = NoorColors.fg;
+    return Container(
+      width: 46,
+      height: 46,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: NoorColors.card,
+        border: Border.all(color: NoorColors.border),
+      ),
+      child: Icon(icon, size: size, color: NoorColors.mutedFg),
+    );
+  }
+}
