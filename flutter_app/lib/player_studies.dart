@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'theme.dart';
 import 'ui_kit.dart';
 import 'audio_service.dart';
+import 'quran_meta.dart';
 
 /// Three player styles, each with its own typographic voice and its own layout
 /// logic. Studies only: nothing here is wired into the app yet.
@@ -40,6 +41,8 @@ class _PlayerStudyState extends State<PlayerStudy> {
               ? _mushaf(a, prog)
               : widget.style == 2
                   ? _kufi(a, prog)
+                  : widget.style == 6
+                      ? _final(a, prog)
                   : widget.style == 3
                       ? _night(a, prog)
                       : _overlay(a, prog,
@@ -581,6 +584,210 @@ class _PlayerStudyState extends State<PlayerStudy> {
     });
   }
 
+
+  List<double> get _gradeFinal {
+    final id = NoorTheme.current.images;
+    if (id == 'green') {
+      return <double>[
+        0.44, 0.54, 0.06, 0, -6,
+        0.20, 0.98, 0.12, 0, -12,
+        0.18, 0.50, 0.40, 0, -24,
+        0, 0, 0, 1, 0,
+      ];
+    }
+    if (id == 'brown') {
+      return <double>[
+        0.71, 0.40, 0.06, 0, 2,
+        0.24, 0.87, 0.07, 0, -8,
+        0.18, 0.39, 0.39, 0, -30,
+        0, 0, 0, 1, 0,
+      ];
+    }
+    return <double>[
+      0.59, 0.55, 0.11, 0, -7,
+      0.26, 0.81, 0.11, 0, -18,
+      0.22, 0.45, 0.34, 0, -32,
+      0, 0, 0, 1, 0,
+    ];
+  }
+
+  // ------------------------------------- 6: style 3 base, all Aref Ruqaa,
+  // rosette badge. The one he chose.
+  Widget _final(NoorAudio a, double prog) {
+    final dark = NoorTheme.current.dark;
+    final ink = NoorColors.fg;
+    final num = a.surahNum ?? 1;
+    final meta = num >= 1 && num <= kSurahs.length ? kSurahs[num - 1] : null;
+    final ayahs = meta?.ayahs ?? 0;
+    final kind = (meta?.revelation ?? '') == 'Meccan' ? 'مكية' : 'مدنية';
+    return LayoutBuilder(builder: (ctx, box) {
+      final photoH = box.maxHeight * 0.74;
+      return Stack(children: [
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: photoH,
+          child: Stack(fit: StackFit.expand, children: [
+            ColorFiltered(
+              colorFilter: ColorFilter.matrix(_gradeFinal),
+              child: Image.asset('assets/images/player/night_sky.png',
+                  fit: BoxFit.cover, alignment: Alignment.topCenter),
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    NoorColors.bg.withValues(alpha: dark ? 0.55 : 0.45),
+                    NoorColors.bg.withValues(alpha: 0.0),
+                    NoorColors.bg.withValues(alpha: 0.0),
+                    NoorColors.bg,
+                  ],
+                  stops: const [0.0, 0.35, 0.72, 1.0],
+                ),
+              ),
+            ),
+          ]),
+        ),
+        Positioned(
+          top: photoH - 30,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  NoorColors.bg.withValues(alpha: 0.0),
+                  NoorColors.bg.withValues(alpha: 0.0),
+                  NoorColors.bg,
+                ],
+                stops: const [0.0, 0.12, 0.22],
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(38, 10, 38, 26),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Icon(Icons.keyboard_arrow_down_rounded,
+                      size: 28, color: ink),
+                ),
+                const Spacer(),
+                _rosette(kind, ayahs),
+              ]),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(a.surahName,
+                    maxLines: 1,
+                    style: TextStyle(
+                        fontFamily: 'NoorTitle',
+                        fontSize: 62,
+                        height: 1.42,
+                        fontWeight: FontWeight.w700,
+                        color: ink)),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(a.reciterName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontFamily: 'NoorTitle',
+                            fontSize: 27,
+                            height: 1.5,
+                            color: NoorColors.fg.withValues(alpha: 0.78))),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 22),
+              _seek(prog, h: 4),
+              const SizedBox(height: 6),
+              Row(children: [
+                Text(_t(a.position),
+                    style: TextStyle(
+                        fontFamily: 'Tajawal',
+                        fontSize: 11,
+                        color: NoorColors.mutedFg)),
+                const Spacer(),
+                Text(_t(a.duration),
+                    style: TextStyle(
+                        fontFamily: 'Tajawal',
+                        fontSize: 11,
+                        color: NoorColors.mutedFg)),
+              ]),
+              const SizedBox(height: 18),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _glass(Icons.repeat_rounded),
+                  _glass(Icons.skip_next_rounded, size: 28),
+                  Container(
+                    width: 74,
+                    height: 74,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: NoorColors.accent,
+                    ),
+                    child: Icon(Icons.pause_rounded,
+                        size: 36, color: NoorColors.onAccent),
+                  ),
+                  _glass(Icons.skip_previous_rounded, size: 28),
+                  _glass(Icons.queue_music_rounded),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ]);
+    });
+  }
+
+  Widget _rosette(String kind, int ayahs) {
+    return SizedBox(
+      width: 134,
+      height: 134,
+      child: CustomPaint(
+        painter: _StarPainter(),
+        child: Padding(
+          padding: const EdgeInsets.only(left: 7),
+          child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+          Text(ar(ayahs),
+              style: const TextStyle(
+                  fontFamily: 'NoorTitle',
+                  fontSize: 41,
+                  height: 1.3,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFFFBF1DA))),
+          Text(kind,
+              style: const TextStyle(
+                  fontFamily: 'NoorTitle',
+                  fontSize: 19,
+                  height: 1.3,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFFE4C88F))),
+              ]),
+        ),
+      ),
+    );
+  }
+
   // ------------------------------------- 4/5: name inside the picture
   Widget _overlay(NoorAudio a, double prog,
       {required String art, required String font, required double size}) {
@@ -747,4 +954,31 @@ class _PlayerStudyState extends State<PlayerStudy> {
       child: Icon(icon, size: size, color: NoorColors.mutedFg),
     );
   }
+}
+
+
+class _StarPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height / 2);
+    final r = size.width / 2;
+    final path = Path();
+    for (var i = 0; i < 16; i++) {
+      final a = pi / 8 * i - pi / 2;
+      final rr = i.isEven ? r : r * 0.74;
+      final p = Offset(c.dx + rr * cos(a), c.dy + rr * sin(a));
+      i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
+    }
+    path.close();
+    canvas.drawPath(path, Paint()..color = const Color(0xF0140E08));
+    canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = const Color(0xCCC9A24A));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

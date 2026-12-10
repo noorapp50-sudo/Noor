@@ -486,7 +486,7 @@ class _QuranPageState extends State<QuranPage> {
             for (final j in _juzData)
               _indexTile(
                 title: j.name,
-                subtitle: '${kSurahs[j.surah - 1].name} — الآية ${j.ayah}',
+                subtitle: '${kSurahs[j.surah - 1].name} — الآية ${arNum(j.ayah)}',
                 onTap: () => _openSurah(j.surah, j.ayah),
               ),
           ],
@@ -499,7 +499,7 @@ class _QuranPageState extends State<QuranPage> {
               _indexTile(
                 title: 'الحزب ${h.hizb}',
                 subtitle:
-                    '${kSurahs[h.surah - 1].name} — الآية ${h.ayah} (جزء ${h.juz})',
+                    '${kSurahs[h.surah - 1].name} — الآية ${arNum(h.ayah)} (جزء ${arNum(h.juz)})',
                 onTap: () => _openSurah(h.surah, h.ayah),
               ),
           ],
@@ -703,7 +703,7 @@ class _QuranPageState extends State<QuranPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${kSurahs[(r['s'] as int) - 1].name} — الآية ${r['a']}',
+                        '${kSurahs[(r['s'] as int) - 1].name} — الآية ${arNum(r['a'] as int)}',
                         style: TextStyle(
                             fontFamily: 'Tajawal',
                             fontSize: 11,
@@ -1748,7 +1748,7 @@ class _SurahReaderState extends State<SurahReader> {
         }),
         _inlineBtn(Icons.share, 'مشاركة', () {
           Share.share(
-              '${widget.surah.name} — الآية $n\n\n${ayahs[n - 1]}\n\n📱 من تطبيق نور');
+              '${widget.surah.name} — الآية ${arNum(n)}\n\n${ayahs[n - 1]}\n\n📱 من تطبيق نور');
           setState(() => _selected = null);
         }),
         GestureDetector(

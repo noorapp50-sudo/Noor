@@ -582,7 +582,7 @@ class _HifzTestPageState extends State<HifzTestPage> {
               NoorHero(
                 title: headerTitle,
                 subtitle: _screen == 'question'
-                    ? 'سؤال ${_qIndex + 1} من ${_questions.length} • الاختبار ${_selectedTest + 1}'
+                    ? 'سؤال ${arNum(_qIndex + 1)} من ${arNum(_questions.length)} • الاختبار ${arNum(_selectedTest + 1)}'
                     : _screen == 'surahs'
                         ? 'اختبر حفظك بإكمال الآيات'
                         : '',
@@ -909,7 +909,7 @@ class _HifzTestPageState extends State<HifzTestPage> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'الآيات $rangeStart – $rangeEnd • ${rangeEnd - rangeStart + 1} سؤال'
+                  'الآيات ${arNum(rangeStart)} – ${arNum(rangeEnd)} • ${arNum(rangeEnd - rangeStart + 1)} سؤال'
                   '${rating != null ? ' • اضغط لإعادة الاختبار' : ''}',
                   style: TextStyle(
                       fontFamily: NoorFonts.sans,

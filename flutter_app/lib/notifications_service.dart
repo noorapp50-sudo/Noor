@@ -266,12 +266,12 @@ class NoorNotifications {
         if (t == null) continue;
         if (pre20) {
           await _zoned(_prayerNotifId(day, p.$3, 0),
-              'صلاة ${p.$2} بعد 20 دقيقة ♥️',
+              'صلاة ${p.$2} بعد ٢٠ دقيقة ♥️',
               t.subtract(const Duration(minutes: 20)), '/', details);
         }
         if (pre10) {
           await _zoned(_prayerNotifId(day, p.$3, 1),
-              'صلاة ${p.$2} بعد 10 دقائق ♥️',
+              'صلاة ${p.$2} بعد ١٠ دقائق ♥️',
               t.subtract(const Duration(minutes: 10)), '/', details);
         }
         if (atTime) {

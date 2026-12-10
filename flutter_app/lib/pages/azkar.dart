@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../theme.dart';
+import '../ui_kit.dart';
 import '../hisn_data.dart';
 
 String _todayKey() {
@@ -414,7 +415,7 @@ class _ItemsView extends StatelessWidget {
                     child: Center(
                       child: done
                           ?  Icon(Icons.check_rounded, color: NoorColors.bg, size: 30)
-                          : Text('${item.count - cur}', style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 24, color: NoorColors.onAccent)),
+                          : Text(arNum(item.count - cur), style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 24, color: NoorColors.onAccent)),
                     ),
                   ),
                 ),
@@ -423,7 +424,7 @@ class _ItemsView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        Text(done ? 'مكتمل' : (single ? 'اضغط عند القراءة' : 'المتبقي ${item.count - cur} من ${item.count}'),
+        Text(done ? 'مكتمل' : (single ? 'اضغط عند القراءة' : 'المتبقي ${arNum(item.count - cur)} من ${arNum(item.count)}'),
             style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: done ? _green : context.noorMutedFg)),
       ]),
     );

@@ -441,7 +441,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
                                     fontSize: 14,
                                     color: textPrimary)),
                             const SizedBox(height: 2),
-                            Text('3 مستويات',
+                            Text('${arNum(3)} مستويات',
                                 style: TextStyle(
                                     fontFamily: NoorFonts.sans,
                                     fontSize: 12,
@@ -523,7 +523,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
                                     fontSize: 19,
                                     color: Colors.white)),
                             const SizedBox(height: 4),
-                            Text('${count < 20 ? count : 20} سؤال • الإجابات من موقع الدرر السنية',
+                            Text('${arNum(count < 20 ? count : 20)} سؤال • الإجابات من موقع الدرر السنية',
                                 style: TextStyle(
                                     fontFamily: NoorFonts.sans,
                                     fontSize: 12.5,

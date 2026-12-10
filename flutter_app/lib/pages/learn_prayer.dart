@@ -705,7 +705,7 @@ class _LearnPrayerPageState extends State<LearnPrayerPage> {
                               color: textColor)),
                     ],
                   ),
-                  Text('خطوة ${_step + 1} من $total',
+                  Text('خطوة ${arNum(_step + 1)} من ${arNum(total)}',
                       style: TextStyle(
                           fontFamily: 'Tajawal',
                           fontSize: 11,

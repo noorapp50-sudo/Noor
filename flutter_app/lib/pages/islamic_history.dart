@@ -25,17 +25,17 @@ class _IslamicHistoryPageState extends State<IslamicHistoryPage> {
   static final _eras = <_EraCfg>[
     _EraCfg('seerah', 'السيرة النبوية', 'من المولد الشريف حتى الوفاة الشريفة',
         [NoorColors.border, NoorColors.card], 1, 142),
-    _EraCfg('rashidun', 'الخلفاء الراشدون', 'من 11 إلى 40 هـ',
+    _EraCfg('rashidun', 'الخلفاء الراشدون', 'من ١١ إلى ٤٠ هـ',
         [NoorColors.border, NoorColors.secondary], 1, 118),
-    _EraCfg('umayyad', 'الدولة الأموية', 'من 41 إلى 132 هـ',
+    _EraCfg('umayyad', 'الدولة الأموية', 'من ٤١ إلى ١٣٢ هـ',
         [NoorColors.border, NoorColors.panel2], 1, 217),
-    _EraCfg('abbasid', 'الدولة العباسية', 'من 132 إلى 656 هـ',
+    _EraCfg('abbasid', 'الدولة العباسية', 'من ١٣٢ إلى ٦٥٦ هـ',
         [Color(0xFF3A1A5C), NoorColors.card], 4, 1932),
-    _EraCfg('ayyubid', 'الدولة الأيوبية', 'من 567 إلى 648 هـ',
+    _EraCfg('ayyubid', 'الدولة الأيوبية', 'من ٥٦٧ إلى ٦٤٨ هـ',
         [NoorColors.border, NoorColors.panel2], 1, 207),
-    _EraCfg('mamluk', 'دولة المماليك', 'من 648 إلى 923 هـ',
+    _EraCfg('mamluk', 'دولة المماليك', 'من ٦٤٨ إلى ٩٢٣ هـ',
         [NoorColors.border, NoorColors.panel2], 2, 870),
-    _EraCfg('ottoman', 'الدولة العثمانية', 'من 699 إلى 1342 هـ',
+    _EraCfg('ottoman', 'الدولة العثمانية', 'من ٦٩٩ إلى ١٣٤٢ هـ',
         [NoorColors.secondary, NoorColors.bg], 3, 1489),
   ];
   static const _pageSize = 50;
@@ -380,9 +380,9 @@ String _fmtDate(String raw) {
   if (hy != null) {
     final before = hy.contains('ق');
     final n = hy.replaceAll(RegExp(r'[^0-9]'), '');
-    out.add(before ? '\u202D$n\u202C ق.هـ' : '\u202D$n\u202C هـ');
+    out.add(before ? '${arNum(n)} ق.هـ' : '${arNum(n)} هـ');
   }
   if (mo != null && mo.isNotEmpty) out.add(mo);
-  if (gy != null) out.add('\u202D${gy.replaceAll(RegExp(r'[^0-9]'), '')}\u202C م');
+  if (gy != null) out.add('${arNum(gy.replaceAll(RegExp(r'[^0-9]'), ''))} م');
   return out.join(' · ');
 }

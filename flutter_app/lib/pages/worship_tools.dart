@@ -154,7 +154,7 @@ class _ZakatPageState extends State<ZakatPage> {
             const SizedBox(height: 8),
             Row(children: [
               ChoiceChip(
-                label: const Text('الذهب (85 جرام)', style: TextStyle(fontFamily: 'Tajawal')),
+                label: Text('الذهب (${arNum(85)} جرام)', style: const TextStyle(fontFamily: 'Tajawal')),
                 selected: _byGold,
                 selectedColor: _gold,
                           side:  BorderSide(color: NoorColors.accent.withValues(alpha: 0.4)),
@@ -167,7 +167,7 @@ class _ZakatPageState extends State<ZakatPage> {
               ),
               const SizedBox(width: 8),
               ChoiceChip(
-                label: const Text('الفضة (595 جرام)', style: TextStyle(fontFamily: 'Tajawal')),
+                label: Text('الفضة (${arNum(595)} جرام)', style: const TextStyle(fontFamily: 'Tajawal')),
                 selected: !_byGold,
                 selectedColor: _gold,
                           side:  BorderSide(color: NoorColors.accent.withValues(alpha: 0.4)),

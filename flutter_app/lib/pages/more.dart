@@ -43,14 +43,14 @@ class _MorePageState extends State<MorePage> {
   String _q = '';
   static final _menu = <(String, String, String, List<Color>)>[
     // icon, label, desc, gradient
-    (NoorIcons.prayerSteps, 'تعلم الصلاة', 'خطوات الصلاة كاملة بالنص والتشكيل والشرح • 14 خطوة', [NoorColors.border, NoorColors.border]),
-    (NoorIcons.wudu, 'الوضوء', 'دليل مفصل لأركان وسنن الوضوء • 10 خطوات', [Color(0xFF1E4D7B), NoorColors.secondary]),
-    (NoorIcons.hifz, 'اختبار الحفظ', 'اختبر حفظك لكل آيات القرآن الكريم • 6236 آية', [NoorColors.border, NoorColors.bg]),
+    (NoorIcons.prayerSteps, 'تعلم الصلاة', 'خطوات الصلاة كاملة بالنص والتشكيل والشرح • ${arNum(14)} خطوة', [NoorColors.border, NoorColors.border]),
+    (NoorIcons.wudu, 'الوضوء', 'دليل مفصل لأركان وسنن الوضوء • ${arNum(10)} خطوات', [Color(0xFF1E4D7B), NoorColors.secondary]),
+    (NoorIcons.hifz, 'اختبار الحفظ', 'اختبر حفظك لكل آيات القرآن الكريم • ${arNum(6236)} آية', [NoorColors.border, NoorColors.bg]),
     (NoorIcons.hadith, 'الأحاديث الشريفة', 'أحاديث النبي ﷺ من كبار المصادر', [NoorColors.border, NoorColors.border]),
     (NoorIcons.scroll, 'التاريخ الإسلامي', 'من السيرة النبوية حتى الدولة العثمانية', [NoorColors.border, NoorColors.panel2]),
     (NoorIcons.islamicStar, 'قصص الأنبياء', 'قصص الأنبياء لابن كثير • تحقيق د. مصطفى عبد الواحد', [NoorColors.border, NoorColors.card]),
     (NoorIcons.shieldHeart, 'سنن النبي ﷺ', 'اقتداءً بهدي المصطفى في يومك', [NoorColors.border, NoorColors.card]),
-    (NoorIcons.quranBook, 'الاختبارات الإسلامية', '5820 سؤال في 6 تخصصات شرعية', [Color(0xFF3A1A5C), NoorColors.card]),
+    (NoorIcons.quranBook, 'الاختبارات الإسلامية', '${arNum(5820)} سؤال في ${arNum(6)} تخصصات شرعية', [Color(0xFF3A1A5C), NoorColors.card]),
     (NoorIcons.qiblaCompass, 'تحديد القبلة', 'بوصلة ذكية لاتجاه الكعبة المشرفة', [Color(0xFF1E4D7B), NoorColors.secondary]),
     (NoorIcons.radio, 'الإذاعات الإسلامية', 'إذاعة القرآن الكريم وكبار القراء', [NoorColors.border, NoorColors.border]),
     (NoorIcons.tv, 'القنوات الإسلامية', 'بث مباشر لقناة القرآن والسنة وغيرها', [NoorColors.secondary, NoorColors.bg]),
@@ -58,7 +58,7 @@ class _MorePageState extends State<MorePage> {
     (NoorIcons.scroll, 'حاسبة الزكاة', 'احسب زكاة مالك بالنصاب • بلا إنترنت', [NoorColors.border, NoorColors.panel2]),
     (NoorIcons.prayerSteps, 'قضاء الفوائت', 'تتبّع صلواتك وصيامك الفائت وسدّده', [Color(0xFF1E4D7B), NoorColors.secondary]),
     (NoorIcons.quranBook, 'خطة القراءة والختمة', 'ورد يومي يوصلك لختمة القرآن في المدة التي تختارها', [NoorColors.border, NoorColors.border]),
-    (NoorIcons.islamicStar, 'أسماء الله الحسنى', '99 اسماً مع معانيها وشرحها', [NoorColors.accentDeep, NoorColors.border]),
+    (NoorIcons.islamicStar, 'أسماء الله الحسنى', '${arNum(99)} اسماً مع معانيها وشرحها', [NoorColors.accentDeep, NoorColors.border]),
     (NoorIcons.headphones, 'القراء والاستماع', 'استمع للقرآن كاملاً بأصوات كبار القراء', [NoorColors.border, NoorColors.secondary]),
     (NoorIcons.smartReader, 'قارئ التدبر الذكي', 'تدبر القرآن كلمةً بكلمة', [NoorColors.border, NoorColors.panel]),
   ];

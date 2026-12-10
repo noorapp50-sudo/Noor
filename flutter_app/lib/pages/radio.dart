@@ -590,7 +590,7 @@ class _RadioPageState extends State<RadioPage> {
     }
     final playing = _status == _Status.playing;
     final statusText = active == null
-        ? 'اختر محطة لتبدأ الاستماع'
+        ? 'اضغط أي محطة للبدء'
         : _status == _Status.loading
             ? 'جارٍ الاتصال بالبث...'
             : _status == _Status.error
@@ -605,7 +605,7 @@ class _RadioPageState extends State<RadioPage> {
             title: 'الإذاعات الإسلامية',
             subtitle: 'استمع واخشع',
             icon: Icons.radio_rounded,
-            chips: const ['٦ محطات', 'بث مباشر ٢٤/٧'],
+            chips: const ['٦ محطات', 'بث على مدار الساعة'],
             onBack: () => Navigator.of(context).maybePop(),
           ),
           Expanded(
@@ -640,7 +640,7 @@ class _RadioPageState extends State<RadioPage> {
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(active?.name ?? 'لا توجد محطة قيد التشغيل',
+                            Text(active?.name ?? 'اختر محطة للاستماع',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style:  TextStyle(

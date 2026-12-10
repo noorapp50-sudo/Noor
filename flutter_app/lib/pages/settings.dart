@@ -391,7 +391,7 @@ class _NotificationsSectionState extends State<_NotificationsSection> {
             icon: Icons.notifications_outlined,
             gradient:  [NoorColors.accentDeep, NoorColors.border],
             title: 'الاشعارات',
-            subtitle: 'مجدولة لمدة 35 يوم — تعمل بدون نت وبدون انترنت',
+            subtitle: 'مجدولة لمدة ${arNum(35)} يوم • تعمل بدون إنترنت',
             textColor: widget.textColor,
             subText: widget.subText),
         const SizedBox(height: 12),

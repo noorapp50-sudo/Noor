@@ -1041,7 +1041,7 @@ class _NextOccasionCardState extends State<NextOccasionCard> {
     final o = _o;
     if (o == null) return const SizedBox.shrink();
     final d = o.$3;
-    final when = d == 0 ? 'اليوم' : d == 1 ? 'غداً' : d == 2 ? 'بعد يومين' : d <= 10 ? 'بعد \u202D$d\u202C أيام' : 'بعد \u202D$d\u202C يوماً';
+    final when = d == 0 ? 'اليوم' : d == 1 ? 'غداً' : d == 2 ? 'بعد يومين' : d <= 10 ? 'بعد ${arNum(d)} أيام' : 'بعد ${arNum(d)} يوماً';
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: GestureDetector(

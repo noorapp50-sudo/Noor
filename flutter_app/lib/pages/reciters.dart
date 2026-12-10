@@ -525,7 +525,7 @@ class _RecitersPageState extends State<RecitersPage>
               children: [
                 NoorHero(
                   title: 'القراء والاستماع',
-                  subtitle: '${_reciters?.length ?? 0} قارئ',
+                  subtitle: '${arNum(_reciters?.length ?? 0)} قارئ',
                   icon: Icons.headphones_rounded,
                   onBack: () => Navigator.of(context).maybePop(),
                   bottom: noorSearch('ابحث عن قارئ...',
@@ -941,7 +941,7 @@ class _RecitersPageState extends State<RecitersPage>
                                                 color: playingThis
                                                     ?  NoorColors.accentSoft
                                                     :  NoorColors.fg)),
-                                        Text('${kSurahs[num - 1].ayahs} آية',
+                                        Text('${arNum(kSurahs[num - 1].ayahs)} آية',
                                             style:  TextStyle(
                                                 fontFamily: NoorFonts.sans,
                                                 fontSize: 12.5,
