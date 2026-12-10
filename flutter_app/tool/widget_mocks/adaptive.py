@@ -171,6 +171,13 @@ def block(items, width):
 
 # --------------------------------------------------------------- next prayer
 def next_card(out, w_dp, h_dp, name, h, mnt, sec, at, bg, crop_from, scrim, light=False):
+    """The next-prayer card as a measured stack of slots.
+
+    Every element gets its own height from its real ink box and every gap is a
+    fixed number of dp, so nothing can overlap anything: the rules sit in the
+    gaps between slots, never across a glyph. If the stack is taller than the
+    cell, the type shrinks until it fits instead of colliding.
+    """
     mm = M(w_dp, h_dp)
     ink_c = CREAM if light else INK
     muted = CREAM_MUT if light else MUTED
@@ -178,108 +185,118 @@ def next_card(out, w_dp, h_dp, name, h, mnt, sec, at, bg, crop_from, scrim, ligh
     hair = CREAM_HAIR if light else HAIR
     canvas, (x0, y0), (W, H) = frame(bg, mm, scrim, crop_from, ink_c)
 
-    label = ink('الصلاة القادمة', F(PLEXB, 8, mm), muted)
-    nm = ink(name, F(RUQAA, 24 if mm.cls not in ('tall', 'wide') else 27, mm), ink_c)
-    foot = ink(at, F(PLEXB, 8.5, mm), muted)
-    dig = [ink(t, F(PLEXB, 21 if mm.cls != 'tall' else 24, mm), ink_c) for t in (h, mnt, sec)]
-    unit = [ink(u, F(PLEXR, 7, mm), muted) for u in ('ساعة', 'دقيقة', 'ثانية')]
+    padx = mm.dp(22) if mm.cls == 'wide' else mm.padx()
+    inner = W - 2 * padx
+    avail = H - 2 * mm.dp(14)
 
-    def cell(i, cw):
-        """One countdown cell: the number over its unit, centred, never stretched."""
-        gap = mm.dp(2)
-        c = Image.new('RGBA', (cw, max(dig[i].height, 1) + gap + unit[i].height), (0, 0, 0, 0))
-        c.alpha_composite(dig[i], ((cw - dig[i].width) // 2, 0))
-        c.alpha_composite(unit[i], ((cw - unit[i].width) // 2, dig[i].height + gap))
-        return c
+    g_lab_nm, g_nm_rule, g_rule_num, g_num_unit, g_unit_rule, g_rule_foot = (
+        mm.dp(6), mm.dp(7), mm.dp(7), mm.dp(3), mm.dp(7), mm.dp(7))
+    if mm.cls == 'tall':
+        g_lab_nm, g_nm_rule, g_rule_num, g_unit_rule, g_rule_foot = (
+            mm.dp(5), mm.dp(6), mm.dp(6), mm.dp(6), mm.dp(6))
+
+    nm_sp = 27 if mm.cls in ('tall', 'wide') else 24
+    num_sp = 24 if mm.cls == 'tall' else 21
+    t = 1.0
+    for _ in range(8):
+        lab = ink('الصلاة القادمة', F(PLEXB, 8 * t, mm), muted)
+        nm = ink(name, F(RUQAA, nm_sp * t, mm), ink_c)
+        dig = [ink(v, F(PLEXB, num_sp * t, mm), ink_c) for v in (h, mnt, sec)]
+        unit = [ink(u, F(PLEXR, 7 * t, mm), muted) for u in ('ساعة', 'دقيقة', 'ثانية')]
+        foot = ink(at, F(PLEXB, 8.5 * t, mm), muted)
+        num_h = max(d.height for d in dig)
+        unit_h = max(u.height for u in unit)
+        grp_h = num_h + g_num_unit + unit_h
+        stack = (lab.height + g_lab_nm + nm.height + g_nm_rule + 1 + g_rule_num
+                 + grp_h + g_unit_rule + 1 + g_rule_foot + foot.height)
+        if stack <= avail or t < 0.55:
+            break
+        t = max(0.55, t * min(0.97, (avail / stack) ** 0.5))
 
     if mm.cls == 'wide':
-        # One surface: the plate covers every line of type, العصر and its label
-        # included, so the card reads as one group rather than two halves. العصر
-        # is centred on the countdown row instead of floating above it, and the
-        # gap between the columns is a fixed 26dp, not a leftover hole.
-        padx = mm.dp(22)
         colw = int(W * 0.30)
-        gap = mm.dp(26)
-        grpW = W - 2 * padx - colw - gap
-        cwid = max(max(dig[i].width, unit[i].width) for i in range(3))
-        cells = [cell(i, cwid) for i in range(3)]
-        cw = grpW // 3
-        row_h = max(c.height for c in cells)
-        rule_gap = mm.dp(8)
-        grp_h = row_h + 1 + rule_gap + foot.height
-        top = (H - grp_h) // 2
-        text_h = label.height + mm.dp(8) + nm.height
-        text_top = int(top + row_h / 2 - text_h / 2)
-        canvas = soft_scrim(canvas,
-                       (x0 + padx, y0 + min(top, text_top),
-                        x0 + W - padx, y0 + max(top + grp_h, text_top + text_h)), light, mm)
+        gapc = mm.dp(26)
+        grpW = inner - colw - gapc
+        top = y0 + (H - stack) // 2
+        num_top = top + lab.height + g_lab_nm + nm.height + g_nm_rule + 1 + g_rule_num
+        num_c = num_top + num_h / 2
+        nm_top = int(num_c - nm.height / 2)
+        lab_top = nm_top - g_lab_nm - lab.height
+        box_top = min(top, lab_top)
+        box_bot = max(top + stack, nm_top + nm.height)
+        canvas = soft_scrim(canvas, (x0 + padx, y0 + box_top - mm.dp(2),
+                                     x0 + W - padx, y0 + box_bot + mm.dp(2)), light, mm)
         gd = ImageDraw.Draw(canvas, 'RGBA')
-        for i, c in enumerate(cells):
-            canvas.alpha_composite(c, (x0 + padx + i * cw + (cw - c.width) // 2,
-                                       y0 + top + (row_h - c.height) // 2))
+        gx = x0 + padx
+        cw = grpW // 3
+        for i, d in enumerate(dig):
+            cx = gx + i * cw + cw // 2
+            canvas.alpha_composite(d, (cx - d.width // 2, y0 + num_top + (num_h - d.height) // 2))
+            u = unit[i]
+            canvas.alpha_composite(u, (cx - u.width // 2,
+                                       y0 + num_top + num_h + g_num_unit + (unit_h - u.height) // 2))
         for i in (1, 2):
-            gd.rectangle([x0 + padx + i * cw, y0 + top, x0 + padx + i * cw, y0 + top + row_h - 1],
-                         fill=hair)
-        gd.rectangle([x0 + padx, y0 + top + row_h, x0 + padx + cw * 3 - 1, y0 + top + row_h],
-                     fill=rule)
-        canvas.alpha_composite(foot, (x0 + padx + (cw * 3 - foot.width) // 2,
-                                      y0 + top + row_h + 1 + rule_gap))
-        canvas.alpha_composite(label, (x0 + W - padx - label.width, y0 + text_top))
-        canvas.alpha_composite(nm, (x0 + W - padx - nm.width,
-                                    y0 + text_top + label.height + mm.dp(8)))
+            xx = gx + i * cw
+            gd.rectangle([xx, y0 + num_top, xx, y0 + num_top + grp_h - 1], fill=hair)
+        ry = y0 + num_top + grp_h + g_unit_rule
+        gd.rectangle([gx, ry, gx + grpW - 1, ry], fill=rule)
+        fy = ry + 1 + g_rule_foot
+        canvas.alpha_composite(foot, (gx + (grpW - foot.width) // 2, fy))
+        rx = x0 + W - padx
+        canvas.alpha_composite(nm, (rx - nm.width, y0 + nm_top))
+        canvas.alpha_composite(lab, (rx - lab.width, y0 + lab_top))
         save(canvas, Image.new('RGBA', (1, 1), (0, 0, 0, 0)), (0, 0), out)
         return
 
-    # stacked classes: compact, normal, tall
-    padx = mm.padx()
-    inner = W - 2 * padx
-    cellh = mm.dp(33 if mm.cls == 'normal' else (38 if mm.cls == 'tall' else 30))
-    cells = [cell(i, inner // 3) for i in range(3)]
-    row_h = max(c.height for c in cells)
-    top_gap = mm.dp(8 if mm.cls != 'tall' else 10)
-    head = Image.new('RGBA', (inner, label.height + top_gap + nm.height), (0, 0, 0, 0))
-    head.alpha_composite(label, (inner - label.width, 0))
-    head.alpha_composite(nm, (inner - nm.width, label.height + top_gap))
-    body_h = head.height + 1 + cellh + 1 + mm.dp(6) + foot.height
-    content = Image.new('RGBA', (inner, body_h), (0, 0, 0, 0))
-    content.alpha_composite(head, (0, 0))
-    y = head.height
-    dd = ImageDraw.Draw(content, 'RGBA')
-    dd.rectangle([0, y, inner - 1, y], fill=rule)
-    y += 1
+    top = y0 + (H - stack) // 2
+    if mm.cls != 'normal':          # the phone 4x2 card stays exactly as it was
+        canvas = soft_scrim(canvas, (x0 + padx, top - mm.dp(2), x0 + W - padx,
+                                     top + stack + mm.dp(2)), light, mm)
+    gd = ImageDraw.Draw(canvas, 'RGBA')
+    left = x0 + padx
+    right = x0 + W - padx
+    y = top
+    canvas.alpha_composite(lab, (right - lab.width, y))
+    y += lab.height + g_lab_nm
+    canvas.alpha_composite(nm, (right - nm.width, y))
+    y += nm.height + g_nm_rule
+    gd.rectangle([left, y, right - 1, y], fill=rule)
+    y += 1 + g_rule_num
+    num_top = y
     cw = inner // 3
-    for i, c in enumerate(cells):
-        content.alpha_composite(c, (i * cw + (cw - c.width) // 2, y + (cellh - c.height) // 2))
+    for i, d in enumerate(dig):
+        cx = left + i * cw + cw // 2
+        canvas.alpha_composite(d, (cx - d.width // 2, num_top + (num_h - d.height) // 2))
+        u = unit[i]
+        canvas.alpha_composite(u, (cx - u.width // 2,
+                                   num_top + num_h + g_num_unit + (unit_h - u.height) // 2))
         if i < 2:
-            xx = (i + 1) * cw
-            dd.rectangle([xx, y + mm.dp(3), xx, y + cellh - mm.dp(3)], fill=hair)
-    y += cellh
-    dd.rectangle([0, y, inner - 1, y], fill=rule)
-    y += 1 + mm.dp(6)
+            xx = left + (i + 1) * cw
+            gd.rectangle([xx, num_top, xx, num_top + grp_h - 1], fill=hair)
+    y = num_top + grp_h + g_unit_rule
+    gd.rectangle([left, y, right - 1, y], fill=rule)
+    y += 1 + g_rule_foot
     fx = (inner - foot.width) // 2
-    dd.rectangle([0, y + foot.height // 2, max(0, fx - mm.dp(6)), y + foot.height // 2], fill=hair)
-    dd.rectangle([fx + foot.width + mm.dp(6), y + foot.height // 2, inner - 1,
+    gd.rectangle([left, y + foot.height // 2, max(left, left + fx - mm.dp(6)),
                   y + foot.height // 2], fill=hair)
-    content.alpha_composite(foot, (fx, y))
-    if mm.cls != 'normal':
-        canvas = soft_scrim(canvas, (x0 + padx, y0 + (H - body_h) // 2,
-                                x0 + W - padx, y0 + (H + body_h) // 2), light, mm)
-    canvas.alpha_composite(content, (x0 + padx, y0 + (H - body_h) // 2))
+    gd.rectangle([left + fx + foot.width + mm.dp(6), y + foot.height // 2, right - 1,
+                  y + foot.height // 2], fill=hair)
+    canvas.alpha_composite(foot, (left + fx, y))
     save(canvas, Image.new('RGBA', (1, 1), (0, 0, 0, 0)), (0, 0), out)
 
 
 ASR = 'android/app/src/main/res/drawable-nodpi/nw_bg_next_asr.webp'
 
 next_card('/downloads/adapt_next_2x2.png', 155, 155, 'العصر', '٠١', '٠٧', '١٢',
-          'الأذان ٣:٢٣ م', ASR, 0.34, SHADE, light=True)
+          'الأذان ٣:٢٣ م', ASR, 0.66, SHADE, light=True)
 next_card('/downloads/adapt_next_4x2.png', 250, 110, 'العصر', '٠١', '٠٧', '١٢',
           'الأذان ٣:٢٣ م', ASR, 0.34, SHADE, light=True)
 next_card('/downloads/adapt_next_4x4.png', 250, 250, 'العصر', '٠١', '٠٧', '١٢',
-          'الأذان ٣:٢٣ م', ASR, 0.34, SHADE, light=True)
+          'الأذان ٣:٢٣ م', ASR, 0.66, SHADE, light=True)
 next_card('/downloads/adapt_next_wide.png', 420, 150, 'العصر', '٠١', '٠٧', '١٢',
-          'الأذان ٣:٢٣ م', ASR, 0.34, SHADE, light=True)
+          'الأذان ٣:٢٣ م', ASR, 0.66, SHADE, light=True)
 next_card('/downloads/adapt_next_tall.png', 155, 310, 'العصر', '٠١', '٠٧', '١٢',
-          'الأذان ٣:٢٣ م', ASR, 0.34, SHADE, light=True)
+          'الأذان ٣:٢٣ م', ASR, 0.66, SHADE, light=True)
 
 
 # ------------------------------------------------------- times, ayah, tasbih
