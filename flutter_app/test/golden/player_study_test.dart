@@ -52,6 +52,40 @@ void main() {
     await initializeDateFormatting('ar');
   });
 
+  // long / two-word surah names must not overflow or collide
+  for (final style in [1, 2, 3]) {
+    testWidgets('long name style $style', (t) async {
+      NoorTheme.current = NoorTheme.byId('beige');
+      final state = AppState();
+      state.themeId = 'beige';
+      state.loaded = true;
+      noorPhotoActive = false;
+      t.view.physicalSize = const Size(1233, 2673);
+      t.view.devicePixelRatio = 3.0;
+      addTearDown(t.view.reset);
+      final a = NoorAudio.instance
+        ..reciterId = '7'
+        ..reciterName = 'مشاري راشد العفاسي'
+        ..surahNum = 102
+        ..surahName = 'التكاثر'
+        ..isPlaying = true
+        ..position = const Duration(minutes: 3, seconds: 42)
+        ..duration = const Duration(minutes: 33, seconds: 10);
+      await t.pumpWidget(MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: noorThemeData(),
+        home: AppScope(state: state, child: PlayerStudy(style: style)),
+      ));
+      await t.pump();
+      await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 700)));
+      await t.pump(const Duration(milliseconds: 300));
+      await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/player/long${style}_beige.png'));
+    });
+  }
+
   for (final themeId in ['beige', 'brown']) {
     for (final style in [1, 2, 3]) {
       testWidgets('player study $style $themeId', (t) async {

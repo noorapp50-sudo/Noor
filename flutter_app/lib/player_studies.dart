@@ -152,12 +152,29 @@ class _PlayerStudyState extends State<PlayerStudy> {
           const Spacer(flex: 3),
           _photo(radius: 24, width: 268, height: 268),
           const SizedBox(height: 26),
-          Text('سورة ${a.surahName}',
-              style: TextStyle(
-                  fontFamily: 'NoorTitle',
-                  fontSize: 34,
-                  height: 1.5,
-                  color: NoorColors.fg)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text('سورة',
+                  style: TextStyle(
+                      fontFamily: 'NoorTitle',
+                      fontSize: 34,
+                      height: 1.5,
+                      color: NoorColors.fg)),
+              const SizedBox(width: 14),
+              Text(a.surahName,
+                  style: TextStyle(
+                      fontFamily: 'NoorTitle',
+                      fontSize: 34,
+                      height: 1.5,
+                      color: NoorColors.fg)),
+            ],
+          ),
+          ),
           const SizedBox(height: 2),
           Text(a.reciterName,
               style: TextStyle(
@@ -181,7 +198,25 @@ class _PlayerStudyState extends State<PlayerStudy> {
                         color: NoorColors.mutedFg)),
               ),
           ]),
-          const Spacer(flex: 4),
+          const Spacer(),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 26),
+            child: _ornament(),
+          ),
+          const SizedBox(height: 16),
+          Text('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontFamily: 'AmiriQuran',
+                  fontSize: 24,
+                  height: 1.9,
+                  color: NoorColors.mutedFg)),
+          const SizedBox(height: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 26),
+            child: _ornament(),
+          ),
+          const Spacer(),
           _seek(prog, h: 3),
           const SizedBox(height: 7),
           Row(children: [
@@ -277,13 +312,31 @@ class _PlayerStudyState extends State<PlayerStudy> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('سورة ${a.surahName}',
-                      style: TextStyle(
-                          fontFamily: 'NoorDisplay',
-                          fontSize: 26,
-                          height: 1.4,
-                          fontWeight: FontWeight.w700,
-                          color: NoorColors.fg)),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Text('سورة',
+                            style: TextStyle(
+                                fontFamily: 'NoorDisplay',
+                                fontSize: 26,
+                                height: 1.4,
+                                fontWeight: FontWeight.w700,
+                                color: NoorColors.fg)),
+                        const SizedBox(width: 11),
+                        Text(a.surahName,
+                            style: TextStyle(
+                                fontFamily: 'NoorDisplay',
+                                fontSize: 26,
+                                height: 1.4,
+                                fontWeight: FontWeight.w700,
+                                color: NoorColors.fg)),
+                      ],
+                    ),
+                  ),
                   Text('${a.reciterName} · مكية',
                       style: TextStyle(
                           fontFamily: 'Tajawal',
@@ -441,7 +494,7 @@ class _PlayerStudyState extends State<PlayerStudy> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(24, 10, 24, 24),
+          padding: const EdgeInsets.fromLTRB(38, 10, 38, 26),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -463,12 +516,16 @@ class _PlayerStudyState extends State<PlayerStudy> {
                 ),
               ]),
               const Spacer(),
-              Text('الكهف',
-                  style: TextStyle(
-                      fontFamily: 'Lalezar',
-                      fontSize: 68,
-                      height: 1.2,
-                      color: ink)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(a.surahName,
+                    style: TextStyle(
+                        fontFamily: 'NoorModern',
+                        fontSize: 54,
+                        height: 1.45,
+                        fontWeight: FontWeight.w700,
+                        color: ink)),
+              ),
               Text(a.reciterName,
                   style: TextStyle(
                       fontFamily: 'Tajawal',
@@ -515,6 +572,31 @@ class _PlayerStudyState extends State<PlayerStudy> {
         ),
       ]);
     });
+  }
+
+  Widget _ornament() {
+    return Row(children: [
+      Expanded(
+        child: Container(
+            height: 1,
+            color: NoorColors.accent.withValues(alpha: 0.55)),
+      ),
+      const SizedBox(width: 8),
+      Transform.rotate(
+        angle: pi / 4,
+        child: Container(
+          width: 6,
+          height: 6,
+          color: NoorColors.accent.withValues(alpha: 0.75),
+        ),
+      ),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Container(
+            height: 1,
+            color: NoorColors.accent.withValues(alpha: 0.55)),
+      ),
+    ]);
   }
 
   Widget _glass(IconData icon, {double size = 22}) {
