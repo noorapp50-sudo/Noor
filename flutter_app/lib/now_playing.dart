@@ -68,7 +68,7 @@ class _NowPlayingPageState extends State<NowPlayingPage>
                           height: art,
                           child: _Cover(
                             number: has ? _ar(a.surahNum!) : null,
-                            playing: a.isPlaying,
+                            surahName: has ? a.surahName : '',
                             glow: glow,
                           ),
                         ),
@@ -296,132 +296,98 @@ class _NowPlayingPageState extends State<NowPlayingPage>
   }
 }
 
-/// The cover plate: a soft gradient card, a fine star ornament, and the surah
-/// number in a medallion. It breathes while the recitation plays.
+/// The cover plate: a photograph scrimmed in the page colour, with the surah
+/// name in a pill over the lower third and the number under it.
 class _Cover extends StatelessWidget {
-  const _Cover({required this.number, required this.playing, required this.glow});
+  const _Cover(
+      {required this.number, required this.surahName, required this.glow});
   final String? number;
-  final bool playing;
+  final String surahName;
   final double glow;
 
   @override
   Widget build(BuildContext context) {
+    final dark = NoorTheme.current.dark;
+    final has = number != null;
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(34),
-        gradient: LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: [
-            NoorColors.accentSoft.withValues(alpha: 0.30),
-            NoorColors.card,
-          ],
-        ),
-        border: Border.all(color: NoorColors.accent.withValues(alpha: 0.20)),
+        borderRadius: BorderRadius.circular(30),
         boxShadow: [
           BoxShadow(
               color: NoorColors.accent.withValues(alpha: glow),
-              blurRadius: 44,
-              spreadRadius: 2,
-              offset: const Offset(0, 18)),
+              blurRadius: 42,
+              spreadRadius: 1,
+              offset: const Offset(0, 16)),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(34),
-        child: Stack(
-          children: [
-            Positioned.fill(
-                child: CustomPaint(
-                    painter: _OrnamentPainter(playing ? 1.0 : 0.0))),
-            Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 96,
-                    height: 96,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: NoorColors.accent.withValues(alpha: 0.10),
-                      border: Border.all(
-                          color: NoorColors.accent.withValues(alpha: 0.35)),
-                    ),
-                    child: Text(number ?? '﷽',
-                        style: TextStyle(
-                            fontFamily: 'Amiri',
-                            fontSize: number == null ? 34 : 40,
-                            height: 1.2,
-                            fontWeight: FontWeight.bold,
-                            color: NoorColors.accent)),
-                  ),
-                  const SizedBox(height: 16),
-                  Text('نور',
-                      style: TextStyle(
-                          fontFamily: 'NoorTitle',
-                          fontSize: 22,
-                          color: NoorColors.mutedFg)),
+        borderRadius: BorderRadius.circular(30),
+        child: Stack(fit: StackFit.expand, children: [
+          Image.asset('assets/images/bg/bg14.webp', fit: BoxFit.cover),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  NoorColors.bg.withValues(alpha: dark ? 0.16 : 0.04),
+                  NoorColors.bg.withValues(alpha: dark ? 0.74 : 0.50),
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(
+                    color: NoorColors.accent.withValues(alpha: 0.45)),
+              ),
+            ),
+          ),
+          Align(
+            alignment: const Alignment(0, 0.55),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(999),
+                  color: NoorColors.bg.withValues(alpha: 0.55),
+                  border: Border.all(
+                      color: NoorColors.accent.withValues(alpha: 0.55)),
+                ),
+                child: Text(has ? 'سورة $surahName' : 'اختر سورة للبدء',
+                    style: TextStyle(
+                        fontFamily: 'Amiri',
+                        fontSize: 20,
+                        height: 1.5,
+                        fontWeight: FontWeight.bold,
+                        color: NoorColors.fg)),
+              ),
+              if (has) ...[
+                const SizedBox(height: 8),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(999),
+                    color: NoorColors.bg.withValues(alpha: 0.45),
+                    border: Border.all(
+                        color: NoorColors.accent.withValues(alpha: 0.35)),
+                  ),
+                  child: Text('$number • مكية',
+                      style: TextStyle(
+                          fontFamily: 'Tajawal',
+                          fontSize: 11,
+                          color: NoorColors.fg)),
+                ),
+              ],
+            ]),
+          ),
+        ]),
       ),
     );
   }
 }
 
-class _OrnamentPainter extends CustomPainter {
-  _OrnamentPainter(this.t);
-  final double t;
-
-  @override
-  void paint(Canvas canvas, Size s) {
-    final c = s.center(Offset.zero);
-    final r = s.width / 2;
-    final line = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0
-      ..color = NoorColors.accent.withValues(alpha: 0.16);
-
-    canvas.drawCircle(c, r * 0.92, line);
-    canvas.drawCircle(c, r * 0.80,
-        line..color = NoorColors.accent.withValues(alpha: 0.15));
-
-    // sixteen point star, faint
-    for (var layer = 0; layer < 2; layer++) {
-      final path = Path();
-      final R = r * (layer == 0 ? 0.74 : 0.62);
-      for (var i = 0; i < 16; i++) {
-        final ang = i * pi / 8 + layer * pi / 16;
-        final rad = i.isEven ? R : R * 0.78;
-        final p = Offset(cos(ang) * rad, sin(ang) * rad) + c;
-        i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
-      }
-      path.close();
-      canvas.drawPath(
-          path,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.1
-            ..color = NoorColors.accent.withValues(alpha: 0.19));
-    }
-
-    // tick ring
-    for (var i = 0; i < 48; i++) {
-      final ang = i * pi / 24;
-      final long = i % 4 == 0;
-      final p1 = Offset(cos(ang), sin(ang)) * (r * 0.86) + c;
-      final p2 = Offset(cos(ang), sin(ang)) * (r * (long ? 0.79 : 0.825)) + c;
-      canvas.drawLine(
-          p1,
-          p2,
-          Paint()
-            ..strokeWidth = long ? 1.4 : 0.9
-            ..color = NoorColors.accent.withValues(alpha: long ? 0.32 : 0.17));
-    }
-  }
-
-  @override
-  bool shouldRepaint(_OrnamentPainter o) => o.t != t;
-}
