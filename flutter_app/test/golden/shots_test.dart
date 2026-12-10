@@ -169,6 +169,10 @@ void main() {
         await t.pumpWidget(MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: noorThemeData(transparentScaffold: bg != null),
+          // main.dart wraps the whole app in RTL; without this the harness
+          // lays every screen out left-to-right and the renders are mirrored.
+          builder: (ctx, child) => Directionality(
+              textDirection: TextDirection.rtl, child: child!),
           home: Scaffold(body: page),
         ));
         await t.pump();

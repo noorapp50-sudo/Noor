@@ -609,7 +609,7 @@ class _QuranPageState extends State<QuranPage> {
                                     color: context.noorFg)),
                             const SizedBox(height: 2),
                             Text(
-                              '${s.revelation == 'Meccan' ? 'مكية' : 'مدنية'} • ${s.ayahs} آية',
+                              '${s.revelation == 'Meccan' ? 'مكية' : 'مدنية'} • ${arNum(s.ayahs)} ${s.ayahs >= 3 && s.ayahs <= 10 ? 'آيات' : 'آية'}',
                               style: TextStyle(
                                   fontFamily: 'Tajawal',
                                   fontSize: 12,
@@ -887,7 +887,7 @@ class SurahNumberMarker extends StatelessWidget {
                   size: size * 0.3, color: NoorColors.primary),
             ),
           Text(
-            '$number',
+            arNum(number),
             style: TextStyle(
                 fontFamily: 'Tajawal',
                 fontSize: size * 0.32,
@@ -1233,7 +1233,7 @@ class _SurahReaderState extends State<SurahReader> {
                       fontWeight: FontWeight.bold,
                       color: context.noorFg)),
               Text(
-                '${s.revelation == 'Meccan' ? 'مكية' : 'مدنية'} • ${s.ayahs} آية • الجزء $_juzOfSurah',
+                '${s.revelation == 'Meccan' ? 'مكية' : 'مدنية'} • ${arNum(s.ayahs)} ${s.ayahs >= 3 && s.ayahs <= 10 ? 'آيات' : 'آية'} • الجزء ${arNum(_juzOfSurah)}',
                 style: TextStyle(
                     fontFamily: 'Tajawal',
                     fontSize: 12,

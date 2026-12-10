@@ -140,9 +140,11 @@ class _HomePageState extends State<HomePage> {
     HijriCalendar.language = 'ar';
     final h = HijriCalendar.fromDate(
         displayDate.add(Duration(days: _hijriAdjust)));
-    final hijriLabel = '${h.hDay} ${h.longMonthName} ${h.hYear} هـ';
-    final gregorianLabel =
-        DateFormat('EEEE، d MMMM y', 'ar').format(displayDate);
+    // Separate runs, not one string: a leading digit in an RTL line gets
+    // pushed to the far left, so "1 رجب 1448 هـ" rendered with the day last.
+    final hijriLabel = _hijriRuns(h);
+    final gregorianLabel = arNum(
+        DateFormat('EEEE، d MMMM y', 'ar').format(displayDate));
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 24, 16, 96),
@@ -186,7 +188,31 @@ class _HomePageState extends State<HomePage> {
     return (now.difference(prev).inSeconds / total).clamp(0.0, 1.0);
   }
 
-  Widget _headerBanner(String hijriLabel, String gregorianLabel,
+  Widget _hijriRuns(HijriCalendar h) {
+    const style = TextStyle(
+        fontFamily: 'Tajawal',
+        fontWeight: FontWeight.bold,
+        fontSize: 15,
+        color: Colors.white,
+        shadows: [Shadow(blurRadius: 8, color: Colors.black54)]);
+    // Forced RTL: the hero card wraps its clock in an LTR Directionality, and
+    // that ancestor was laying these runs out in logical order.
+    return Directionality(
+      textDirection: ui.TextDirection.rtl,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Text(arNum(h.hDay), style: style),
+          const SizedBox(width: 5),
+          Text(h.longMonthName, style: style),
+          const SizedBox(width: 5),
+          Text('${arNum(h.hYear)} هـ', style: style),
+        ]),
+      ),
+    );
+  }
+
+  Widget _headerBanner(Widget hijriLabel, String gregorianLabel,
       (String, DateTime)? next, Map<String, DateTime> times) {
     final img = _heroImage(times);
     return Container(
@@ -243,13 +269,7 @@ class _HomePageState extends State<HomePage> {
                   border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.3)),
                 ),
                 child: Column(children: [
-                Text(hijriLabel,
-                    style:  TextStyle(
-                        fontFamily: 'Tajawal',
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                        color: Colors.white,
-                        shadows: [Shadow(blurRadius: 8, color: Colors.black54)])),
+                hijriLabel,
                 const SizedBox(height: 2),
                 Text(gregorianLabel,
                     style:  TextStyle(
