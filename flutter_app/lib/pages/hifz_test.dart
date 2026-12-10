@@ -1615,14 +1615,12 @@ class _LinenPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final base = dark ? NoorColors.bgA : const Color(0xFFFBF7EF);
     canvas.drawRect(Offset.zero & size, Paint()..color = base);
-    final warp = Paint()
-      ..color = dark
-          ? const Color.fromRGBO(80, 50, 20, 0.5)
-          : const Color.fromRGBO(140, 110, 70, 0.07);
-    final weft = Paint()
-      ..color = dark
-          ? const Color.fromRGBO(80, 50, 20, 0.3)
-          : const Color.fromRGBO(140, 110, 70, 0.05);
+    // The weave takes its tint from the active theme. A fixed brown weave at
+    // half opacity used to sit over every dark theme, which turned this card
+    // into a dark olive-brown box on the green theme (and on gray).
+    final tint = NoorColors.linen;
+    final warp = Paint()..color = tint.withValues(alpha: dark ? 0.5 : 0.07);
+    final weft = Paint()..color = tint.withValues(alpha: dark ? 0.3 : 0.05);
     for (var y = 0.0; y < size.height; y += 1) {
       canvas.drawRect(Rect.fromLTWH(0, y + 0.28, size.width, 0.45), warp);
     }

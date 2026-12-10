@@ -1230,8 +1230,7 @@ class _RecitersPageState extends State<RecitersPage>
                                       child:
                                           CircularProgressIndicator(
                                               strokeWidth: 2,
-                                              color: Color(
-                                                  0xFFC19A6B)))
+                                              color: NoorColors.accent))
                                   :  Icon(Icons.download,
                                       size: 20,
                                       color: NoorColors.accent),
@@ -1323,12 +1322,10 @@ class _RecitersPageState extends State<RecitersPage>
                                           decoration:
                                               BoxDecoration(
                                             gradient:
-                                                const LinearGradient(
+                                                LinearGradient(
                                                     colors: [
-                                                  Color(
-                                                      0xFFC19A6B),
-                                                  Color(
-                                                      0xFF8A6A3A)
+                                                  NoorColors.accent,
+                                                  NoorColors.accentDeep
                                                 ]),
                                             borderRadius:
                                                 BorderRadius
@@ -1394,8 +1391,7 @@ class _RecitersPageState extends State<RecitersPage>
                                       ]),
                                   boxShadow: [
                                     BoxShadow(
-                                        color: const Color(
-                                                0xFFC19A6B)
+                                        color: NoorColors.accent
                                             .withValues(
                                                 alpha: 0.4),
                                         blurRadius: 30),
@@ -1459,8 +1455,7 @@ class _RecitersPageState extends State<RecitersPage>
                                 Icon(Icons.repeat,
                                     size: 16,
                                     color: _autoPlay
-                                        ? const Color(
-                                            0xFFC19A6B)
+                                        ? NoorColors.accent
                                         : playerTextTime),
                                 const SizedBox(width: 8),
                                 Text('تلاوة متتالية',
@@ -1471,8 +1466,7 @@ class _RecitersPageState extends State<RecitersPage>
                                         fontWeight:
                                             FontWeight.bold,
                                         color: _autoPlay
-                                            ? const Color(
-                                                0xFFC19A6B)
+                                            ? NoorColors.accent
                                             : playerTextTime)),
                                 const SizedBox(width: 8),
                                 Container(
@@ -1481,14 +1475,12 @@ class _RecitersPageState extends State<RecitersPage>
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     color: _autoPlay
-                                        ? const Color(
-                                            0xFFC19A6B)
+                                        ? NoorColors.accent
                                         : Colors.transparent,
                                     boxShadow: _autoPlay
                                         ? [
                                             BoxShadow(
-                                                color: const Color(
-                                                        0xFFC19A6B)
+                                                color: NoorColors.accent
                                                     .withValues(
                                                         alpha:
                                                             0.7),

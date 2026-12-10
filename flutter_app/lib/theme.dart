@@ -12,6 +12,7 @@ class ThemeSpec {
   final String images; // asset folder key: assets/images/themes/<images>/
   final String tasbih; // device finish: green | brown | beige | white | gray
   final Color paper, paperInk; // mushaf page
+  final Color linen; // weave tint for the verse-card linen texture
   const ThemeSpec({
     required this.id, required this.nameAr, required this.dark,
     required this.bg, required this.fg, required this.card, required this.secondary,
@@ -19,7 +20,7 @@ class ThemeSpec {
     required this.accent, required this.accentSoft, required this.accentDeep, required this.accent2,
     required this.bgA, required this.bgB, required this.bgC, required this.hue, required this.sat, required this.panel, required this.panel2,
     required this.onAccent, required this.images, required this.tasbih,
-    required this.paper, required this.paperInk,
+    required this.paper, required this.paperInk, required this.linen,
   });
 }
 
@@ -31,7 +32,7 @@ class NoorTheme {
     accent: Color(0xFFCBA45E), accentSoft: Color(0xFFE9CE93), accentDeep: Color(0xFF96723F), accent2: Color(0xFFC8991A),
     bgA: Color(0xFF0E2C20), bgB: Color(0xFF081A13), panel: Color(0xFF123226), panel2: Color(0xFF16412F), bgC: Color(0xFF05110C), hue: -1, sat: 1,
     onAccent: Color(0xFF07170F), images: 'green', tasbih: 'green',
-    paper: Color(0xFF0F2A1F), paperInk: Color(0xFFF1E6C8));
+    paper: Color(0xFF0F2A1F), paperInk: Color(0xFFF1E6C8), linen: Color(0xFF2A5C44));
   static const brown = ThemeSpec(
     id: 'brown', nameAr: 'بني', dark: true,
     bg: Color(0xFF181311), fg: Color(0xFFFDFBF2), card: Color(0xFF241D19), secondary: Color(0xFF2C2421),
@@ -39,7 +40,7 @@ class NoorTheme {
     accent: Color(0xFFC19A6B), accentSoft: Color(0xFFE8C98A), accentDeep: Color(0xFF8B6B3D), accent2: Color(0xFFC8991A),
     bgA: Color(0xFF1A1208), bgB: Color(0xFF0F0C07), bgC: Color(0xFF0B0806), panel: Color(0xFF2C1E16), panel2: Color(0xFF2A1D0C), hue: 32, sat: 0.55,
     onAccent: Color(0xFF1A1208), images: 'brown', tasbih: 'brown',
-    paper: Color(0xFF1A1208), paperInk: Color(0xFFF1E6C8));
+    paper: Color(0xFF1A1208), paperInk: Color(0xFFF1E6C8), linen: Color(0xFF503214));
   // Rebuilt from the ground up: one flat opaque page surface, solid white
   // cards, a single bronze accent. bgA/bgB/bgC all equal bg on purpose, so the
   // per-page wash gradients collapse into that flat surface instead of layering
@@ -51,7 +52,7 @@ class NoorTheme {
     accent: Color(0xFF94661F), accentSoft: Color(0xFFDFC28C), accentDeep: Color(0xFF6B4514), accent2: Color(0xFFB0842F),
     bgA: Color(0xFFF8F5EE), bgB: Color(0xFFF8F5EE), bgC: Color(0xFFF8F5EE), panel: Color(0xFFFFFFFF), panel2: Color(0xFFF1EBDF), hue: 32, sat: 0.55,
     onAccent: Color(0xFFFFFFFF), images: 'beige', tasbih: 'beige',
-    paper: Color(0xFFFFFDF7), paperInk: Color(0xFF241B13));
+    paper: Color(0xFFFFFDF7), paperInk: Color(0xFF241B13), linen: Color(0xFF8C6E46));
   static const white = ThemeSpec(
     id: 'white', nameAr: 'أبيض', dark: false,
     bg: Color(0xFFFFFFFF), fg: Color(0xFF14231C), card: Color(0xFFF6F8F7), secondary: Color(0xFFEAF0EC),
@@ -59,7 +60,7 @@ class NoorTheme {
     accent: Color(0xFF1F7A56), accentSoft: Color(0xFF2E9A6E), accentDeep: Color(0xFF145C40), accent2: Color(0xFFB8893A),
     bgA: Color(0xFFF7FAF8), bgB: Color(0xFFF1F7F3), bgC: Color(0xFFEBF3EE), hue: -1, sat: 1, panel: Color(0xFFF3F8F5), panel2: Color(0xFFEAF2ED),
     onAccent: Color(0xFFFFFFFF), images: 'white', tasbih: 'white',
-    paper: Color(0xFFFFFFFF), paperInk: Color(0xFF111111));
+    paper: Color(0xFFFFFFFF), paperInk: Color(0xFF111111), linen: Color(0xFF8C6E46));
   static const gray = ThemeSpec(
     id: 'gray', nameAr: 'رمادي', dark: true,
     bg: Color(0xFF16181B), fg: Color(0xFFF2F3F4), card: Color(0xFF1F2226), secondary: Color(0xFF272B30),
@@ -67,7 +68,7 @@ class NoorTheme {
     accent: Color(0xFFB9C2CB), accentSoft: Color(0xFFDDE3E8), accentDeep: Color(0xFF7D8892), accent2: Color(0xFFC9A55C),
     bgA: Color(0xFF1F2328), bgB: Color(0xFF121417), bgC: Color(0xFF0C0E10), hue: 210, sat: 0.06, panel: Color(0xFF2E343B), panel2: Color(0xFF262B31),
     onAccent: Color(0xFF121417), images: 'gray', tasbih: 'gray',
-    paper: Color(0xFF1F2328), paperInk: Color(0xFFE9ECEF));
+    paper: Color(0xFF1F2328), paperInk: Color(0xFFE9ECEF), linen: Color(0xFF3A4148));
   static const all = [green, brown, beige, white, gray];
   static ThemeSpec current = brown;
   static ThemeSpec byId(String? id) => id == 'light' ? beige : id == 'dark' ? brown : all.firstWhere((t) => t.id == id, orElse: () => brown);
@@ -112,6 +113,7 @@ class NoorColors {
   static Color get onAccent => _t.onAccent;
   /// Gold-role ink: pale gold on dark themes, deep gold on light ones, so gold
   /// text and icons stay readable on cream pages.
+  static Color get linen => _t.linen;
   static Color get goldInk => _t.dark ? _t.accentSoft : _t.accentDeep;
   /// Fill gradient for accent surfaces. On light themes it runs deep so white
   /// ink on it clears the contrast floor; on dark themes it keeps the pale start.
