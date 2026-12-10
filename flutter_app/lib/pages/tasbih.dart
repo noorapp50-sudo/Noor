@@ -190,7 +190,8 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
                 style: TextStyle(fontFamily: 'NoorTitle', fontSize: 32, fontWeight: FontWeight.bold, color: _gold)),
           ),
           _roundBtn(Icons.bar_chart_rounded, _showStats,
-              () => setState(() => _showStats = !_showStats)),
+              () => setState(() => _showStats = !_showStats),
+              secondary: true),
           const SizedBox(width: 10),
           _roundBtn(Icons.refresh_rounded, false, _confirmReset),
         ]),
@@ -250,14 +251,34 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
                           duration: const Duration(milliseconds: 220),
                           alignment: Alignment.center,
                           padding: const EdgeInsets.symmetric(horizontal: 8),
+                          // The original's pills: the active one is a gold
+                          // gradient with white ink, the rest are a 13 percent
+                          // gold wash with brown ink, never the card colour.
                           decoration: BoxDecoration(
-                            color: on ? NoorColors.accent : context.noorCard,
+                            gradient: on
+                                ? const LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [Color(0xFFC19A6B), Color(0xFFA07A4A)],
+                                  )
+                                : null,
+                            color: on
+                                ? null
+                                : NoorColors.accent.withValues(alpha: 0.13),
                             borderRadius: BorderRadius.circular(99),
                             border: Border.all(
                                 color: on
-                                    ? NoorColors.accent
-                                    : NoorColors.accent
-                                        .withValues(alpha: 0.3)),
+                                    ? const Color(0xFFC19A6B)
+                                    : NoorColors.accent.withValues(alpha: 0.35),
+                                width: 1.5),
+                            boxShadow: on
+                                ? [
+                                    const BoxShadow(
+                                        color: Color(0x40C19A6B),
+                                        blurRadius: 8,
+                                        offset: Offset(0, 2)),
+                                  ]
+                                : null,
                           ),
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
@@ -269,9 +290,10 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.bold,
                                     color: on
-                                        ? NoorColors.onAccent
-                                        : context.noorFg
-                                            .withValues(alpha: 0.85))),
+                                        ? Colors.white
+                                        : (NoorTheme.current.dark
+                                            ? NoorColors.accent
+                                            : const Color(0xFF7A4F1E)))),
                           ),
                         ),
                       ),
@@ -456,18 +478,21 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
         ),
       );
 
-  Widget _roundBtn(IconData icon, bool active, VoidCallback onTap) {
+  Widget _roundBtn(IconData icon, bool active, VoidCallback onTap,
+      {bool secondary = false}) {
+    // The original draws these as flat circles with no ring: the stats toggle
+    // on the secondary fill, the reset on a 12 percent gold wash.
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(9),
         decoration: BoxDecoration(
-          color: active ? NoorColors.accent : context.noorCard,
+          color: active
+              ? NoorColors.accent
+              : (secondary
+                  ? NoorColors.secondary
+                  : NoorColors.accent.withValues(alpha: 0.12)),
           shape: BoxShape.circle,
-          border: Border.all(
-              color: active
-                  ? NoorColors.accent
-                  : NoorColors.accent.withValues(alpha: 0.35)),
         ),
         child: Icon(icon,
             size: 22,
