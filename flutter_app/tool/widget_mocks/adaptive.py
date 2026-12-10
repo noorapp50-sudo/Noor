@@ -260,3 +260,153 @@ next_card('/downloads/adapt_next_wide.png', 420, 150, 'العصر', '٠١', '٠�
           'الأذان ٣:٢٣ م', ASR, 0.34, SHADE, light=True)
 next_card('/downloads/adapt_next_tall.png', 155, 310, 'العصر', '٠١', '٠٧', '١٢',
           'الأذان ٣:٢٣ م', ASR, 0.34, SHADE, light=True)
+
+
+# ------------------------------------------------------- times, ayah, tasbih
+RES = 'android/app/src/main/res/drawable-nodpi/'
+
+
+def _plate_if(canvas, box, mm, light):
+    """The type plate, on the whole inner area: the same box the Kotlin draws."""
+    pp = mm.dp(10)
+    return plate(canvas, (box[0] - pp, box[1] - pp, box[2] + pp, box[3] + pp),
+                 light, mm.dp(10))
+
+
+def times_card(out, w_dp, h_dp, bg, crop_from, scrim, light=True):
+    mm = M(w_dp, h_dp)
+    ink_c = CREAM if light else INK
+    mut = CREAM_MUT if light else MUTED
+    canvas, (x0, y0), (W, H) = frame(bg, mm, scrim, crop_from, ink_c)
+    padx, padt, padb = mm.dp(14), mm.dp(11), mm.dp(12)
+    # a ruled table stretched across a tablet's width turns its leaders into
+    # empty lines: the table keeps a width it can carry and is centred
+    iw = min(W - 2 * padx, int(mm.h * 2.2 * S))
+    padx = (W - iw) // 2
+    title = ink('مَوَاقِيتُ الصَّلَاة', F(PLEXB, 10.5, mm), ink_c)
+    hijri = ink('٢٠ جمادى الآخرة ١٤٤٨', F(PLEXR, 9, mm), mut)
+    rows = [('الفجر', '٥:٠٤', 'ص'), ('الظهر', '١١:٤٤', 'ص'), ('العصر', '٢:٣٠', 'م'),
+            ('المغرب', '٤:٤٥', 'م'), ('العشاء', '٦:١٢', 'م')]
+    fname, ftime, fper = F(PLEXB, 11.5, mm), F(PLEXB, 13, mm), F(PLEXR, 8.5, mm)
+    hh = max(title.height, hijri.height)
+    body_h = H - padt - padb
+    rule_h = max(1, mm.dp(1.5))
+    row_h = (body_h - hh - mm.dp(6) - rule_h - mm.dp(4)) // 5
+    block_h = hh + mm.dp(6) + rule_h + mm.dp(4) + row_h * 5
+    top = y0 + (H - block_h) // 2
+    content = Image.new('RGBA', (iw, block_h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(content, 'RGBA')
+    content.alpha_composite(title, (iw - title.width, (hh - title.height) // 2))
+    content.alpha_composite(hijri, (0, (hh - hijri.height) // 2))
+    y = hh + mm.dp(6)
+    d.rectangle([0, y, iw - 1, y + rule_h - 1], fill=ink_c)
+    y += rule_h + mm.dp(4)
+    for i, (nm, tm, pr) in enumerate(rows):
+        cy = y + i * row_h + row_h // 2
+        n, t, p = ink(nm, fname, mut), ink(tm, ftime, ink_c), ink(pr, fper, mut)
+        content.alpha_composite(n, (iw - n.width, cy - n.height // 2))
+        content.alpha_composite(p, (0, cy - p.height // 2))
+        tx = mm.dp(14)
+        content.alpha_composite(t, (tx, cy - t.height // 2))
+        lx0, lx1 = tx + t.width + mm.dp(7), iw - n.width - mm.dp(13)
+        if lx1 > lx0:
+            d.rectangle([lx0, cy, lx1, cy], fill=mut[:3] + (90,))
+    canvas.alpha_composite(content, (x0 + padx, top))
+    save(canvas, Image.new('RGBA', (1, 1), (0, 0, 0, 0)), (0, 0), out)
+
+
+def ayah_card(out, w_dp, h_dp, bg, crop_from, scrim, light=True):
+    mm = M(w_dp, h_dp)
+    ink_c = CREAM if light else INK
+    canvas, (x0, y0), (W, H) = frame(bg, mm, scrim, crop_from, ink_c)
+    padx = mm.dp(16)
+    iw = W - 2 * padx
+    head = ink('آيَةُ اليَوم', F(PLEXB, 9, mm), ink_c)
+    ref = ink('الأحزاب ٥٦', F(PLEXB, 9, mm), ink_c)
+    hij = ink('٢٠ جمادى الآخرة ١٤٤٨', F(PLEXB, 9, mm), ink_c)
+    city = ink('القاهرة', F(PLEXB, 9, mm), ink_c)
+    verse_sp = 17 if mm.cls != 'tall' else 19
+    body = ink('أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ', F(RUQAA, verse_sp, mm), ink_c)
+    if body.width > iw:                      # one line has to fit the cell
+        k = iw / body.width
+        body = body.resize((max(1, int(body.width * k)), max(1, int(body.height * k))),
+                           Image.LANCZOS)
+    head_h = max(head.height, ref.height)
+    foot_h = max(hij.height, city.height)
+    block_h = head_h + mm.dp(10) + body.height + mm.dp(10) + foot_h
+    top = y0 + (H - block_h) // 2
+    content = Image.new('RGBA', (iw, block_h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(content, 'RGBA')
+    content.alpha_composite(head, (iw - head.width, 0))
+    content.alpha_composite(ref, (0, 0))
+    by = head_h + mm.dp(10)
+    content.alpha_composite(body, ((iw - body.width) // 2, by))
+    fy = by + body.height + mm.dp(10)
+    content.alpha_composite(hij, (iw - hij.width, fy))
+    content.alpha_composite(city, (0, fy))
+    ly = fy + hij.height // 2
+    ax0, ax1 = city.width + mm.dp(7), iw - hij.width - mm.dp(7)
+    if ax1 > ax0:
+        d.rectangle([ax0, ly, ax1, ly],
+                    fill=(228, 213, 188, 90) if light else (111, 99, 80, 90))
+    canvas.alpha_composite(content, (x0 + padx, top))
+    save(canvas, Image.new('RGBA', (1, 1), (0, 0, 0, 0)), (0, 0), out)
+
+
+def tasbih_card(out, w_dp, h_dp, bg, crop_from, scrim, light=True):
+    """Mirrors WidgetArt.tasbih: dhikr and chevrons, the ruled count box with the
+    target chip on its top edge, then the «سبّح» row."""
+    mm = M(w_dp, h_dp)
+    ink_c = CREAM if light else INK
+    mut = CREAM_MUT if light else MUTED
+    canvas, (x0, y0), (W, H) = frame(bg, mm, scrim, crop_from, ink_c)
+    padx = mm.dp(15)
+    iw = W - 2 * padx
+    canvas = _plate_if(canvas, (x0 + padx, y0 + mm.dp(6), x0 + padx + iw, y0 + H - mm.dp(6)),
+                       mm, light)
+    content = Image.new('RGBA', (iw, H - mm.dp(28)), (0, 0, 0, 0))
+    d = ImageDraw.Draw(content, 'RGBA')
+    dhikr = ink('سُبْحَانَ اللَّهِ', F(RUQAA, 12, mm), ink_c)
+    cy = mm.dp(9)
+    content.alpha_composite(dhikr, ((iw - dhikr.width) // 2, cy - dhikr.height // 2))
+    chev = mm.dp(9)
+    for cx in (0, iw - chev):
+        d.ellipse([cx, cy - chev // 2, cx + chev, cy + chev // 2],
+                  outline=mut[:3] + (130,), width=1)
+    y = max(mm.dp(19), dhikr.height) + mm.dp(4)
+    btn = mm.dp(24)
+    box_bottom = content.height - mm.dp(16) - btn - mm.dp(4)
+    d.rectangle([0, y + mm.dp(2), iw - 1, box_bottom], outline=(30, 23, 16, 0x6B), width=1)
+    count = ink('٣٣', F(PLEXB, 24, mm), ink_c)
+    cyy = (y + mm.dp(2) + box_bottom) // 2
+    content.alpha_composite(count, ((iw - count.width) // 2, cyy - count.height // 2))
+    target = ink('الهدف ٣٣', F(PLEXB, 8, mm), mut)
+    tw = target.width + mm.dp(14)
+    th = target.height + mm.dp(2)
+    px = (iw - tw) // 2
+    d.rectangle([px, y + mm.dp(2), px + tw, y + mm.dp(2) + th], fill=(251, 246, 234, 255))
+    content.alpha_composite(target, (px + mm.dp(7), y + mm.dp(3)))
+    canvas.alpha_composite(content, (x0 + padx, y0 + mm.dp(14)))
+    # the «سبّح» row
+    by = y0 + H - mm.dp(16) - btn
+    b = Image.new('RGBA', (iw, btn), (0, 0, 0, 0))
+    ImageDraw.Draw(b, 'RGBA').rounded_rectangle(
+        [0, 0, iw - 1, btn - 1], radius=mm.dp(6), fill=(255, 255, 255, 0x33),
+        outline=(251, 246, 234, 0x55), width=1)
+    canvas.alpha_composite(b, (x0 + padx, by))
+    word = ink('سبّح', F(PLEXB, 12, mm), ink_c)
+    canvas.alpha_composite(word, (x0 + padx + (iw - word.width) // 2,
+                                  by + (btn - word.height) // 2))
+    save(canvas, Image.new('RGBA', (1, 1), (0, 0, 0, 0)), (0, 0), out)
+
+
+TB = RES + 'nw_bg_times.webp'
+AB = RES + 'nw_bg_ayah.webp'
+SB = RES + 'nw_bg_tasbih.webp'
+SIZES = [(250, 110, '4x2'), (250, 250, '4x4'), (420, 150, 'wide'), (155, 310, 'tall')]
+for _w, _h, _t in SIZES:
+    times_card('/downloads/adapt_times_%s.png' % _t, _w, _h, TB, 0.20, WASH, light=False)
+for _w, _h, _t in SIZES:
+    ayah_card('/downloads/adapt_ayah_%s.png' % _t, _w, _h, AB, 0.40, WASH, light=False)
+for _w, _h, _t in [(155, 155, '2x2')] + SIZES:
+    tasbih_card('/downloads/adapt_tasbih_%s.png' % _t, _w, _h, SB, 0.45, SHADE)

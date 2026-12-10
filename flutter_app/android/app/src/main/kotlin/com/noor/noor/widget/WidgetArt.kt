@@ -188,9 +188,12 @@ object WidgetArt {
     fun times(c: Context, w: Int, h: Int, names: Array<String>, times: Array<String>,
               ampm: Array<String>, next: Int, hijri: String, marks: BooleanArray): Bitmap {
         val k = Card(c, w, h, R.drawable.nw_bg_times)
-        val padX = k.dp(13f)
-        val left = padX
-        val right = w - padX
+        // A ruled table stretched across a tablet's width turns its dotted
+        // leaders into empty lines, so the table keeps a width it can carry and
+        // is centred in the cell.
+        val inner = minOf(w - 2 * k.dp(13f), k.dp(h / k.density / k.scale * 2.2f))
+        val left = (w - inner) / 2f
+        val right = left + inner
         var y = k.dp(13f)
 
         val cap = k.paint(k.plexB, 8f, INK)
