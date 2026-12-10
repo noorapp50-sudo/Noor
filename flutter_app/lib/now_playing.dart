@@ -142,39 +142,38 @@ class _NowPlayingPageState extends State<NowPlayingPage>
       padding: const EdgeInsets.symmetric(horizontal: 26),
       child: Column(
         children: [
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              trackHeight: 4,
-              activeTrackColor: NoorColors.accent,
-              inactiveTrackColor: NoorColors.border,
-              thumbColor: NoorColors.accent,
-              overlayColor: NoorColors.accent.withValues(alpha: 0.12),
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
-              overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
-              trackShape: const RoundedRectSliderTrackShape(),
-            ),
-            child: Slider(
-              value: prog,
-              onChanged: has ? a.seekFraction : null,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Row(
-              children: [
-                Text(_t(a.position),
-                    style: TextStyle(
-                        fontFamily: 'Tajawal',
-                        fontSize: 12.5,
-                        color: NoorColors.mutedFg)),
-                const Spacer(),
-                Text(_t(a.duration),
-                    style: TextStyle(
-                        fontFamily: 'Tajawal',
-                        fontSize: 12.5,
-                        color: NoorColors.mutedFg)),
-              ],
-            ),
+          LayoutBuilder(builder: (ctx, box) {
+            void seek(double dx) {
+              final f = 1 - (dx / box.maxWidth).clamp(0.0, 1.0);
+              a.seekFraction(f);
+            }
+
+            return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: has ? (d) => seek(d.localPosition.dx) : null,
+              onHorizontalDragUpdate:
+                  has ? (d) => seek(d.localPosition.dx) : null,
+              child: SizedBox(
+                height: 30,
+                width: double.infinity,
+                child: CustomPaint(painter: _SeekPainter(prog)),
+              ),
+            );
+          }),
+          Row(
+            children: [
+              Text(_t(a.position),
+                  style: TextStyle(
+                      fontFamily: 'Tajawal',
+                      fontSize: 12.5,
+                      color: NoorColors.mutedFg)),
+              const Spacer(),
+              Text(_t(a.duration),
+                  style: TextStyle(
+                      fontFamily: 'Tajawal',
+                      fontSize: 12.5,
+                      color: NoorColors.mutedFg)),
+            ],
           ),
         ],
       ),
@@ -323,15 +322,16 @@ class _Cover extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(30),
         child: Stack(fit: StackFit.expand, children: [
-          Image.asset('assets/images/bg/bg14.webp', fit: BoxFit.cover),
+          Image.asset('assets/images/bg/bg6.webp',
+              fit: BoxFit.cover, alignment: Alignment.topCenter),
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  NoorColors.bg.withValues(alpha: dark ? 0.16 : 0.04),
-                  NoorColors.bg.withValues(alpha: dark ? 0.74 : 0.50),
+                  NoorColors.bg.withValues(alpha: dark ? 0.14 : 0.02),
+                  NoorColors.bg.withValues(alpha: dark ? 0.70 : 0.38),
                 ],
               ),
             ),
@@ -391,3 +391,40 @@ class _Cover extends StatelessWidget {
   }
 }
 
+
+/// Seek bar drawn by hand: the track runs edge to edge inside the label inset,
+/// fills from the right for Arabic, and the thumb sits at exactly that fraction.
+class _SeekPainter extends CustomPainter {
+  _SeekPainter(this.prog);
+  final double prog;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    const h = 4.0;
+    final y = s.height / 2;
+    final w = s.width;
+    final r = Radius.circular(h / 2);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromLTWH(0, y - h / 2, w, h), r),
+        Paint()..color = NoorColors.border);
+    final filled = w * prog.clamp(0.0, 1.0);
+    if (filled > 0) {
+      canvas.drawRRect(
+          RRect.fromRectAndRadius(
+              Rect.fromLTWH(w - filled, y - h / 2, filled, h), r),
+          Paint()..color = NoorColors.accent);
+    }
+    final tx = w - filled;
+    canvas.drawCircle(Offset(tx, y), 7, Paint()..color = NoorColors.accent);
+    canvas.drawCircle(
+        Offset(tx, y),
+        7,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = NoorColors.card);
+  }
+
+  @override
+  bool shouldRepaint(_SeekPainter o) => o.prog != prog;
+}
