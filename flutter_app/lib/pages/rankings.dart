@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme.dart';
+import '../ui_kit.dart';
 import '../icons.dart';
 import '../app_scope.dart';
 import '../hisn_data.dart';
@@ -205,10 +206,14 @@ class _RankingsPageState extends State<RankingsPage> {
           ? Center(
               child: CircularProgressIndicator(color: NoorColors.primary))
           : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 24, 16, 112),
+              padding: const EdgeInsets.fromLTRB(16, 44, 16, 112),
               children: [
                 Text('إحصائياتي',
-                    style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 30, color: gold)),
+                    style: TextStyle(
+                        fontFamily: 'NoorDisplay',
+                        fontSize: 30,
+                        height: 1.5,
+                        color: gold)),
                 if (profile != null)
                   Text('${profile.name} · ${profile.governorate.name}',
                       style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, color: subText)),
@@ -223,8 +228,8 @@ class _RankingsPageState extends State<RankingsPage> {
                         icon: NoorIcon(NoorIcons.tasbih,
                             size: 20, color: NoorColors.primary),
                         label: 'إجمالي التسبيحات',
-                        value: '$totalTasbeeh',
-                        sub: 'اليوم: $todayTasbeeh',
+                        value: arNum(totalTasbeeh),
+                        sub: 'اليوم: ${arNum(todayTasbeeh)}',
                         gold: gold,
                         subText: subText,
                         cardBg: cardBg,
@@ -233,7 +238,7 @@ class _RankingsPageState extends State<RankingsPage> {
                         icon: Icon(Icons.menu_book,
                             size: 18, color: NoorColors.primary),
                         label: 'ختمات القرآن',
-                        value: '$_quranCompletions',
+                        value: arNum(_quranCompletions),
                         sub: _quranCompletions == 0 ? 'في الطريق' : 'ماشاء الله',
                         gold: gold,
                         subText: subText,
@@ -243,7 +248,7 @@ class _RankingsPageState extends State<RankingsPage> {
                         icon: Icon(Icons.local_fire_department,
                             size: 18, color: NoorColors.primary),
                         label: 'أيام الأذكار',
-                        value: '$_azkarStreak',
+                        value: arNum(_azkarStreak),
                         sub: 'يوم متواصل',
                         gold: gold,
                         subText: subText,
@@ -253,8 +258,8 @@ class _RankingsPageState extends State<RankingsPage> {
                         icon: Icon(Icons.star,
                             size: 18, color: NoorColors.primary),
                         label: 'تدبّر القرآن',
-                        value: '$_tadabburStreak',
-                        sub: 'آخر سورة: $_lastSurah',
+                        value: arNum(_tadabburStreak),
+                        sub: 'آخر سورة: ${arNum(_lastSurah)}',
                         gold: gold,
                         subText: subText,
                         cardBg: cardBg,
@@ -295,7 +300,7 @@ class _RankingsPageState extends State<RankingsPage> {
                                     fontFamily: 'Amiri',
                                     fontSize: 14,
                                     color: subText)),
-                            Text('${top.value}',
+                            Text(arNum(top.value),
                                 style: TextStyle(
                                     fontFamily: 'Tajawal',
                                     fontSize: 18,
@@ -340,8 +345,8 @@ class _RankingsPageState extends State<RankingsPage> {
             painter: _ScoreRing(frac, gold),
             child: Center(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text('$sc', style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 38, color: gold, height: 1.0)),
-                Text('من 8', style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: subText)),
+                Text(arNum(sc), style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 38, color: gold, height: 1.0)),
+                Text('من ${arNum(8)}', style: TextStyle(fontFamily: 'Tajawal', fontSize: 11, color: subText)),
               ]),
             ),
           ),
@@ -355,8 +360,8 @@ class _RankingsPageState extends State<RankingsPage> {
                 style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: subText)),
             const SizedBox(height: 10),
             Wrap(spacing: 8, runSpacing: 6, children: [
-              _chip('تسبيح $tasbeeh', gold),
-              _chip('أذكار $_azkarStreak يوم', gold),
+              _chip('تسبيح ${arNum(tasbeeh)}', gold),
+              _chip('أذكار ${arNum(_azkarStreak)} يوم', gold),
             ]),
           ]),
         ),
@@ -480,7 +485,7 @@ class _RankingsPageState extends State<RankingsPage> {
                 Text(e.value,
                     style: TextStyle(
                         fontFamily: 'Tajawal', fontSize: 12, color: subText)),
-                Text('${_totals[e.key]}',
+                Text(arNum(_totals[e.key] ?? 0),
                     style: TextStyle(
                         fontFamily: 'Tajawal',
                         fontSize: 12,

@@ -274,7 +274,7 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
                     ),
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Text(arNum(cur),
-                          style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 92, height: 1.05, color: context.noorFg)),
+                          style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 64, height: 1.05, color: context.noorFg)),
                       Text('من ${arNum(t.limit)}',
                           style: TextStyle(fontFamily: 'Tajawal', fontSize: 15, color: context.noorMutedFg)),
                       const SizedBox(height: 4),

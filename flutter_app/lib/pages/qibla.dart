@@ -268,7 +268,7 @@ class _QiblaPageState extends State<QiblaPage> {
       decoration: noorCardDeco(),
       child: Column(children: [
         Row(children: [
-          stat('${_ar(km.round())} كم', 'المسافة إلى مكة', Icons.route_rounded),
+          stat('${_ar(km.round())}\u00A0 كم', 'المسافة إلى مكة', Icons.route_rounded),
           Container(width: 1, height: 52, color:  NoorColors.accentSoft.withValues(alpha: 0.2)),
           stat('\u202D${_ar(q.round())}°', 'زاوية القبلة', Icons.explore_rounded),
           Container(width: 1, height: 52, color:  NoorColors.accentSoft.withValues(alpha: 0.2)),
@@ -346,7 +346,7 @@ class _DialPainter extends CustomPainter {
       final n = Offset(c.dx + (R - 8 - len) * math.sin(a), c.dy - (R - 8 - len) * math.cos(a));
       canvas.drawLine(o, n, p);
     }
-    const labels = {0: 'ش', 90: 'شرق', 180: 'ج', 270: 'غرب'};
+    const labels = {0: 'ش', 90: 'ق', 180: 'ج', 270: 'غ'};
     labels.forEach((deg, t) {
       final a = deg * math.pi / 180;
       final tp = TextPainter(

@@ -114,9 +114,9 @@ class _AzkarPageState extends State<AzkarPage> {
     final secs = [..._sections, if (rest.isNotEmpty) _Section('أدعية متنوعة', 'باقي أبواب حصن المسلم', Icons.auto_awesome_outlined, rest)];
     final q = _q.trim();
     return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 110),
+      padding: const EdgeInsets.fromLTRB(18, 40, 18, 110),
       children: [
-         Text('الأذكار', style: TextStyle(fontFamily: 'NoorTitle', fontSize: 34, fontWeight: FontWeight.bold, color: _gold)),
+         Text('الأذكار', style: TextStyle(fontFamily: 'NoorTitle', fontSize: 34, height: 1.5, fontWeight: FontWeight.bold, color: _gold)),
         Text('من حصن المسلم، وتتجدد كل يوم تلقائيًا', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: context.noorMutedFg)),
         const SizedBox(height: 14),
         TextField(
@@ -162,15 +162,15 @@ class _AzkarPageState extends State<AzkarPage> {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: cards.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        separatorBuilder: (_, __) => const SizedBox(width: 10),
         itemBuilder: (_, i) {
           final c = _byId[cards[i].$1]!;
           final pct = _pct(c);
           return GestureDetector(
             onTap: () => setState(() => _selected = c),
             child: Container(
-              width: 128,
-              padding: const EdgeInsets.all(14),
+              width: 118,
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(26),
                 gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [_gold.withValues(alpha: 0.22), context.noorCard]),
@@ -267,7 +267,7 @@ class _AzkarPageState extends State<AzkarPage> {
           ),
           const SizedBox(width: 12),
           Expanded(child: Text(c.title, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 14, fontWeight: FontWeight.w500))),
-          Icon(Icons.chevron_left_rounded, color: context.noorMutedFg),
+          Icon(Icons.chevron_right_rounded, color: context.noorMutedFg),
         ]),
       ),
     );

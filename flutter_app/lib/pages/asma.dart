@@ -76,7 +76,7 @@ class _AsmaPageState extends State<AsmaPage> {
                     crossAxisCount: 2,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 12,
-                    childAspectRatio: 1.15),
+                    childAspectRatio: 0.92),
                 itemCount: filtered.length,
                 itemBuilder: (_, i) {
                   final item = filtered[i];
@@ -103,7 +103,7 @@ class _AsmaPageState extends State<AsmaPage> {
                               shape: BoxShape.circle,
                             ),
                             child: Center(
-                              child: Text('${item.$1}',
+                              child: Text(arNum(item.$1),
                                   style: TextStyle(
                                       fontFamily: 'Tajawal',
                                       fontSize: 12,
@@ -112,13 +112,19 @@ class _AsmaPageState extends State<AsmaPage> {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          Text(item.$2,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                  fontFamily: 'Amiri',
-                                  fontSize: 21,
-                                  height: 1.3,
-                                  color: NoorColors.primary)),
+                          SizedBox(
+                            height: 34,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(item.$2,
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                      fontFamily: 'Amiri',
+                                      fontSize: 22,
+                                      height: 1.3,
+                                      color: NoorColors.primary)),
+                            ),
+                          ),
                           const SizedBox(height: 2),
                           Text(item.$3,
                               style: TextStyle(

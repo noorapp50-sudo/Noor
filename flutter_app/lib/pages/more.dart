@@ -364,9 +364,11 @@ class _MorePageState extends State<MorePage> {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 110),
+      padding: const EdgeInsets.fromLTRB(16, 40, 16, 110),
       children: [
-        Text('المزيد', style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 30, color: NoorColors.accentSoft)),
+        Text('المزيد',
+            style: TextStyle(
+                fontFamily: 'NoorDisplay', fontSize: 30, height: 1.5, color: NoorColors.accentSoft)),
         const SizedBox(height: 12),
         if (profile != null)
           Container(

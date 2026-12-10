@@ -165,10 +165,10 @@ class NoorHero extends StatelessWidget {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     goldText(title,
-                        const TextStyle(fontFamily: 'Amiri', fontSize: 34, fontWeight: FontWeight.bold, height: 1.15)),
+                        const TextStyle(fontFamily: 'Amiri', fontSize: 34, fontWeight: FontWeight.bold, height: 1.35)),
                     if (subtitle.isNotEmpty)
                       Padding(
-                        padding: const EdgeInsets.only(top: 6),
+                        padding: const EdgeInsets.only(top: 10),
                         child: Text(subtitle,
                             style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: kMuted)),
                       ),
@@ -325,12 +325,13 @@ Widget noorSearch(String hint, ValueChanged<String> onChanged) => TextField(
 PreferredSizeWidget noorHeroBar(BuildContext context, String title,
     {String subtitle = '', IconData? icon}) {
   final top = MediaQuery.of(context).padding.top;
-  // 14 top pad + 40 back row + 10 + 63 title/subtitle + 18 bottom pad = 145
+  // 14 top pad + 40 back row + 10 + 71 title/subtitle + 18 bottom pad = 153
   return PreferredSize(
-    preferredSize: Size.fromHeight(top + 152),
+    preferredSize: Size.fromHeight(top + 160),
     child: Padding(
       padding: EdgeInsets.only(top: top),
       child: NoorHero(title: title, subtitle: subtitle, icon: icon),
     ),
   );
 }
+
