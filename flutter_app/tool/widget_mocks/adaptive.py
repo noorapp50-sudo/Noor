@@ -217,18 +217,23 @@ def next_card(out, w_dp, h_dp, name, h, mnt, sec, at, bg, crop_from, scrim, ligh
         colw = int(W * 0.30)
         gapc = mm.dp(26)
         grpW = inner - colw - gapc
-        top = y0 + (H - stack) // 2
-        num_top = top + lab.height + g_lab_nm + nm.height + g_nm_rule + 1 + g_rule_num
-        num_c = num_top + num_h / 2
-        nm_top = int(num_c - nm.height / 2)
+        # The countdown block is its own band: top rule, numbers, unit labels,
+        # bottom rule, adhan line. It is centred on the card, and العصر is
+        # centred on the band, so the two halves read as one row across it.
+        blk_h = 1 + g_rule_num + grp_h + g_unit_rule + 1 + g_rule_foot + foot.height
+        top = y0 + (H - blk_h) // 2
+        num_top = top + 1 + g_rule_num
+        blk_c = top + blk_h / 2
+        nm_top = int(blk_c - nm.height / 2)
         lab_top = nm_top - g_lab_nm - lab.height
         box_top = min(top, lab_top)
-        box_bot = max(top + stack, nm_top + nm.height)
+        box_bot = max(top + blk_h, nm_top + nm.height)
         canvas = soft_scrim(canvas, (x0 + padx, y0 + box_top - mm.dp(2),
                                      x0 + W - padx, y0 + box_bot + mm.dp(2)), light, mm)
         gd = ImageDraw.Draw(canvas, 'RGBA')
         gx = x0 + padx
         cw = grpW // 3
+        gd.rectangle([gx, top, gx + grpW - 1, top], fill=rule)
         for i, d in enumerate(dig):
             cx = gx + i * cw + cw // 2
             canvas.alpha_composite(d, (cx - d.width // 2, y0 + num_top + (num_h - d.height) // 2))
@@ -249,7 +254,7 @@ def next_card(out, w_dp, h_dp, name, h, mnt, sec, at, bg, crop_from, scrim, ligh
         return
 
     top = y0 + (H - stack) // 2
-    if mm.cls != 'normal':          # the phone 4x2 card stays exactly as it was
+    if (w_dp, h_dp) != (250, 110):   # the phone 4x2 card stays exactly as it was
         canvas = soft_scrim(canvas, (x0 + padx, top - mm.dp(2), x0 + W - padx,
                                      top + stack + mm.dp(2)), light, mm)
     gd = ImageDraw.Draw(canvas, 'RGBA')
@@ -455,3 +460,39 @@ for _w, _h, _t in SIZES:
     ayah_card('/downloads/adapt_ayah_%s.png' % _t, _w, _h, AB, 0.40, WASH, light=False)
 for _w, _h, _t in [(155, 155, '2x2')] + SIZES:
     tasbih_card('/downloads/adapt_tasbih_%s.png' % _t, _w, _h, SB, 0.45, SHADE)
+
+
+# ------------------------------------------------- every size, both classes
+CELL = {'phone': 73, 'tablet': 96}     # dp per launcher cell, Android 12+
+GAP = 8
+
+
+def cells_dp(n, cell):
+    return n * cell + (n - 1) * GAP
+
+
+def labelled(path, w_dp, h_dp, caption):
+    tmp = '/tmp/_wm.png'
+    next_card(tmp, w_dp, h_dp, 'العصر', '٠١', '٠٧', '١٢', 'الأذان ٣:٢٣ م',
+              ASR, 0.66, SHADE, light=True)
+    im = Image.open(tmp).convert('RGBA')
+    bar = 46
+    out = Image.new('RGBA', (im.width, im.height + bar), CANVAS_BG + (255,))
+    out.alpha_composite(im, (0, 0))
+    f = ImageFont.truetype(R + PLEXB, 30)
+    ImageDraw.Draw(out).text((im.width / 2, im.height + bar / 2), caption,
+                             font=f, fill=(228, 213, 188, 255), anchor='mm')
+    out.save(path)
+
+
+def matrix():
+    for dev, maxn in (('phone', 5), ('tablet', 6)):
+        for cw in range(2, maxn + 1):
+            for ch in range(2, maxn + 1):
+                wd = cells_dp(cw, CELL[dev])
+                hd = cells_dp(ch, CELL[dev])
+                labelled('/downloads/wm_%s_%dx%d.png' % (dev, cw, ch), wd, hd,
+                         '%s  %dx%d  %dx%ddp' % (dev, cw, ch, wd, hd))
+
+
+matrix()
