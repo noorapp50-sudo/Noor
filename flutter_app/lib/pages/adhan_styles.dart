@@ -2,15 +2,29 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
-/// This screen is always a dark photograph, so its ink is fixed here instead
-/// of coming from the theme. On the pale theme the theme's ink is dark and the
-/// screen went unreadable; these are the values the dark themes already used.
-const _ink = Color(0xFFF7F1E3);
-const _gold = Color(0xFFE8C98A);
-const _muted = Color(0xFFA39C8F);
-const _panel = Color(0xFF2C1E16);
-const _secondary = Color(0xFF2C2421);
-const _border = Color(0xFF3B302B);
+import '../theme.dart';
+
+/// Ink for the styles that sit on a bright photograph (white marble, olive on
+/// a white wall). Dark themes keep the theme's own dark ink; the pale theme's
+/// is cream and would vanish on a white photo, so it gets a fixed dark set.
+const _creamDarkInk = Color(0xFF2C1E16);
+const _creamDarkSecondary = Color(0xFF2C2421);
+const _creamDarkEdge = Color(0xFF3B302B);
+
+/// Ink for the dark photographs. On the dark themes this screen keeps each
+/// theme's own ink, exactly as it looked before. The pale theme's ink is dark
+/// and vanished into the photo, so it gets this fixed cream instead.
+const _creamInk = Color(0xFFF7F1E3);
+const _creamGold = Color(0xFFE8C98A);
+const _creamMuted = Color(0xFFA39C8F);
+
+bool get _dark => NoorTheme.current.dark;
+Color get _darkInk => _dark ? NoorColors.panel : _creamDarkInk;
+Color get _darkSecondary => _dark ? NoorColors.secondary : _creamDarkSecondary;
+Color get _darkEdge => _dark ? NoorColors.border : _creamDarkEdge;
+Color get _ink => _dark ? NoorColors.fg : _creamInk;
+Color get _gold => _dark ? NoorColors.accentSoft : _creamGold;
+Color get _muted => _dark ? NoorColors.mutedFg : _creamMuted;
 
 /// One visual style of the adhan screen.
 class _Spec {
@@ -98,7 +112,7 @@ class AdhanStyle extends StatelessWidget {
     'Isha': 'العشاء',
   };
 
-  static  List<_Spec> _specs = [
+  static List<_Spec> get _specs => [
     // 01 فجر — misty first light over the Nile
     _Spec(
       bg: 'assets/images/adhan/p15_01.webp',
@@ -131,8 +145,8 @@ class AdhanStyle extends StatelessWidget {
     // 04 ظهيرة — white marble at high noon
     _Spec(
       bg: 'assets/images/adhan/p15_04.webp',
-      ink: _panel,
-      accent: _border,
+      ink: _darkInk,
+      accent: _darkEdge,
       scrim: [_gold.withValues(alpha: 0.25), _gold.withValues(alpha: 0.55), _gold.withValues(alpha: 0.4)],
       stops: [0.0, 0.45, 1.0],
       nameSize: 92,
@@ -142,13 +156,13 @@ class AdhanStyle extends StatelessWidget {
     // 05 زيتون — olive tree on a white wall
     _Spec(
       bg: 'assets/images/adhan/p15_05.webp',
-      ink: _secondary,
-      accent: _border,
+      ink: _darkSecondary,
+      accent: _darkEdge,
       scrim: [_gold.withValues(alpha: 0.2), _gold.withValues(alpha: 0.5), _gold.withValues(alpha: 0.35)],
       stops: [0.0, 0.45, 1.0],
       nameSize: 90,
       label: 'أَذَانُ',
-      labelInk: _secondary,
+      labelInk: _darkSecondary,
     ),
     // 06
     _Spec(
@@ -181,8 +195,8 @@ class AdhanStyle extends StatelessWidget {
     // 09
     _Spec(
       bg: 'assets/images/adhan/p15_09.webp',
-      ink: _panel,
-      accent: _border,
+      ink: _darkInk,
+      accent: _darkEdge,
       scrim: [_gold.withValues(alpha: 0.2), _gold.withValues(alpha: 0.55), _gold.withValues(alpha: 0.35)],
       stops: [0.0, 0.45, 1.0],
       nameSize: 92,
