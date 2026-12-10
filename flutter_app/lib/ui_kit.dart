@@ -214,10 +214,14 @@ BoxDecoration noorCardDeco({bool active = false, double radius = 22}) => BoxDeco
           begin: Alignment.topRight, end: Alignment.bottomLeft, colors: NoorColors.surfaceGradient),
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(color: active ? kGold :  NoorColors.accentSoft.withValues(alpha: 0.25), width: active ? 1.6 : 1),
-      boxShadow: [
-         BoxShadow(color: Color(0x55000000), blurRadius: 14, offset: Offset(0, 6)),
-        if (active)  BoxShadow(color: NoorColors.accent.withValues(alpha: 0.27), blurRadius: 18),
-      ],
+      // Cards sit flat on light themes: the hairline border carries the edge,
+      // and the dark-theme drop shadow would read as grey dirt on cream.
+      boxShadow: NoorTheme.current.dark
+          ? [
+              const BoxShadow(color: Color(0x55000000), blurRadius: 14, offset: Offset(0, 6)),
+              if (active) BoxShadow(color: NoorColors.accent.withValues(alpha: 0.27), blurRadius: 18),
+            ]
+          : null,
     );
 
 /// Round medallion with a letter or icon.

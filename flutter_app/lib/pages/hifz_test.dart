@@ -301,7 +301,9 @@ String _ratingLabel(int correct, int total) {
   if (rating == 'متوسط') {
     return (
       bg: const Color(0x26EAB308),
-      text:  NoorColors.border,
+      text: NoorTheme.current.dark
+          ? const Color(0xFFEAB308)
+          : const Color(0xFF7A5E00),
       border: const Color(0x66EAB308)
     );
   }
@@ -598,7 +600,9 @@ class _HifzTestPageState extends State<HifzTestPage> {
                           minHeight: 6,
                           value: (_qIndex + (_selectedChoice != null ? 1 : 0)) /
                               _questions.length,
-                          backgroundColor: Colors.white24,
+                          backgroundColor: dark
+                              ? NoorColors.accentSoft.withValues(alpha: 0.18)
+                              : NoorColors.accentDeep.withValues(alpha: 0.15),
                           valueColor:  AlwaysStoppedAnimation(
                               NoorColors.accentSoft),
                         ),
@@ -1297,7 +1301,7 @@ class _HifzTestPageState extends State<HifzTestPage> {
                     border: Border.all(color: const Color(0xAA22C55E))),
                 child: Column(
                   children: [
-                    Text('$finalScore',
+                    Text(arNum(finalScore),
                         style:  TextStyle(
                             fontFamily: NoorFonts.sans,
                             fontSize: 30,
@@ -1321,7 +1325,7 @@ class _HifzTestPageState extends State<HifzTestPage> {
                     border: Border.all(color: const Color(0xAAEF4444))),
                 child: Column(
                   children: [
-                    Text('${_questions.length - finalScore}',
+                    Text(arNum(_questions.length - finalScore),
                         style:  TextStyle(
                             fontFamily: NoorFonts.sans,
                             fontSize: 30,
@@ -1348,7 +1352,7 @@ class _HifzTestPageState extends State<HifzTestPage> {
                Icon(Icons.emoji_events_rounded,
                   size: 52, color: NoorColors.accentSoft),
               const SizedBox(height: 16),
-              Text('\u202D$finalScore / ${_questions.length}\u202C',
+              Text('\u202D${arNum(finalScore)} / ${arNum(_questions.length)}\u202C',
                   style:  TextStyle(
                       fontFamily: NoorFonts.sans,
                       fontSize: 38,
@@ -1402,7 +1406,7 @@ class _HifzTestPageState extends State<HifzTestPage> {
                       : const Color(0xFFEF4444),
                 ),
                 alignment: Alignment.center,
-                child: Text('${i + 1}',
+                child: Text(arNum(i + 1),
                     style:  TextStyle(
                         fontFamily: NoorFonts.sans,
                         fontSize: 12,
@@ -1428,7 +1432,7 @@ class _HifzTestPageState extends State<HifzTestPage> {
             child:  Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.rotate_left_rounded, size: 20, color: NoorColors.onAccent),
+                Icon(Icons.refresh, size: 20, color: NoorColors.onAccent),
                 SizedBox(width: 8),
                 Text('أعد الاختبار',
                     style: TextStyle(
@@ -1453,7 +1457,7 @@ class _HifzTestPageState extends State<HifzTestPage> {
                     fontFamily: NoorFonts.sans,
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
-                    color: NoorColors.accentSoft)),
+                    color: NoorColors.goldInk)),
           ),
         ),
       ],
