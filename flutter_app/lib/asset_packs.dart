@@ -75,6 +75,35 @@ class AssetPacks extends ChangeNotifier {
     return left;
   }
 
+  /// Whole minutes left for one pack, counted from that pack's own remaining
+  /// bytes and the speed actually measured. The packs download one after the
+  /// other, so the Quran gate must not add the audio's bytes to the fonts'
+  /// wait. Null while there is no speed to divide by yet.
+  int? minutesLeftOf(String id) {
+    NoorPack? pack;
+    for (final p in kPacks) {
+      if (p.id == id) pack = p;
+    }
+    if (pack == null) return null;
+    if (stateOf(id) == PackState.ready) return 0;
+    final left = (pack.bytes - haveOf(id)).clamp(0, pack.bytes);
+    if (left <= 0) return 0;
+    final s = _speed;
+    if (s < 1024) return null;
+    final mins = (left / s / 60).ceil();
+    return mins < 1 ? 1 : mins;
+  }
+
+  /// Test hook: put the gate in a downloading state without a network, so a
+  /// render can show the real sentence and a real number.
+  @visibleForTesting
+  void debugSeed({PackState? state, int? have, double? speed}) {
+    if (state != null) _state['qcf'] = state;
+    if (have != null) _have['qcf'] = have;
+    if (speed != null) _speed = speed;
+    notifyListeners();
+  }
+
   /// Whole minutes left, from the bytes that are actually left and the speed
   /// actually measured. Null while there is no speed to divide by yet.
   int? get minutesLeft {

@@ -19,7 +19,7 @@ class QuranGate extends StatelessWidget {
       builder: (_, __) {
         if (packs.quranReady) return child;
         final state = packs.stateOf('qcf');
-        final mins = packs.minutesLeft;
+        final mins = packs.minutesLeftOf('qcf');
         final failed = state == PackState.failed;
         final done = packs.haveOf('qcf');
         final total = 52930433;
@@ -40,7 +40,7 @@ class QuranGate extends StatelessWidget {
                         ? 'مش قادرين ننزّل خطوط المصحف'
                         : mins == null
                             ? 'بنحضّر المصحف…'
-                            : 'المصحف هيكون جاهز بعد ~${_ar(mins)} ${mins == 1 ? 'دقيقة' : 'دقايق'}',
+                            : 'المصحف هيكون جاهز بعد حوالي ${_ar(mins)} ${mins == 1 ? 'دقيقة' : 'دقايق'}',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         fontFamily: 'Tajawal',
