@@ -5,10 +5,10 @@ name: App capture (emulator)
 on:
   workflow_dispatch:
     inputs:
-      apk_url:
-        description: 'APK to install (a public noor-builds asset URL)'
-        required: true
-        default: 'https://github.com/noorapp50-sudo/noor-builds/releases/download/v3.5.0-test16/app-release.apk'
+      note:
+        description: 'Why this run exists (free text)'
+        required: false
+        default: 'capture walk'
 
 permissions:
   contents: read
@@ -20,12 +20,31 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: flutter-rebuild
 
-      - name: Download the APK
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+
+      - name: Build the capture APK
+        working-directory: flutter_app
         run: |
-          curl -sL -o app.apk "${{ inputs.apk_url }}"
-          ls -l app.apk
-          sha256sum app.apk
+          flutter pub get
+          # CAPTURE_FLOW only ever exists in this build; the release workflow
+          # never passes it, so a published APK always has it compiled out.
+          flutter build apk --release --target-platform android-x64 --dart-define=CAPTURE_FLOW=1
+          cp build/app/outputs/flutter-apk/app-release.apk ../app.apk
+          ls -l ../app.apk
 
       - name: Enable KVM
         run: |
@@ -62,9 +81,29 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: flutter-rebuild
 
-      - name: Download the APK
-        run: curl -sL -o app.apk "${{ inputs.apk_url }}" && ls -l app.apk
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+
+      - name: Build the capture APK
+        working-directory: flutter_app
+        run: |
+          flutter pub get
+          flutter build apk --release --target-platform android-x64 --dart-define=CAPTURE_FLOW=1
+          cp build/app/outputs/flutter-apk/app-release.apk ../app.apk
+          ls -l ../app.apk
 
       - name: Enable KVM
         run: |
