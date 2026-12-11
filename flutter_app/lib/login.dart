@@ -2,6 +2,7 @@ import 'theme.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'state.dart';
+import 'character.dart';
 
 final _ink = NoorColors.panel2;
 final _brown = NoorColors.border;
@@ -100,10 +101,6 @@ class _LoginScreenState extends State<LoginScreen> {
       );
 
   // ───────── step 1 ─────────
-  String get _pose => _gender == 'female'
-      ? 'assets/images/char/girl/pose-hello.png'
-      : 'assets/images/char/boy/pose-hello.png';
-
   Widget _nameScreen() {
     final ready = _nameCtrl.text.trim().isNotEmpty;
     return SingleChildScrollView(
@@ -132,13 +129,7 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(height: 2),
         const Text('خلّينا نتعرّف عليك الأول.',
             style: TextStyle(fontFamily: 'Tajawal', fontSize: 14, color: _cMuted)),
-        SizedBox(
-          height: 286,
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 220),
-            child: Image.asset(_pose, key: ValueKey('pose-$_gender'), fit: BoxFit.contain),
-          ),
-        ),
+        const SizedBox(height: 286, child: CharacterBody(height: 286)),
         const SizedBox(height: 6),
         const Align(
           alignment: Alignment.centerRight,
@@ -174,7 +165,10 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget _charCard(String g, String label, String face) {
     final sel = _gender == g;
     return GestureDetector(
-      onTap: () => setState(() => _gender = g),
+      onTap: () => setState(() {
+        _gender = g;
+        CharacterController.instance.setGender(g);
+      }),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),

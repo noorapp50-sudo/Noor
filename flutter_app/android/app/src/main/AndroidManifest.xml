@@ -76,6 +76,13 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_tasbih_info" />
         </receiver>
+        <receiver android:name=".widget.CharacterWidget" android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.noor.noor.widget.CHAR_NEXT" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_char_info" />
+        </receiver>
         <receiver android:name=".widget.WidgetRefreshReceiver" android:exported="false" />
         <receiver android:name=".widget.NoorTickReceiver" android:exported="false" />
         <receiver android:name=".AdhanAlarmReceiver" android:exported="false" />

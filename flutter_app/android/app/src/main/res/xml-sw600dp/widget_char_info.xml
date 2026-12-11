@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The character on a tablet: 2x3 cells, 110x170dp minimum. Same provider,
+     same sprite canvas, so the face swap still cannot move the body. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:initialLayout="@layout/widget_art"
+    android:minWidth="110dp"
+    android:minHeight="170dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="3"
+    android:resizeMode="none"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen"
+    android:description="@string/widget_desc_char" />

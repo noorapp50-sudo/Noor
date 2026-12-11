@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../theme.dart';
 import '../ui_kit.dart';
+import '../character.dart';
 
 /// الاختبارات الإسلامية — port of IslamicQuizzes.tsx.
 
@@ -199,6 +200,9 @@ class _QuizzesPageState extends State<QuizzesPage> {
   void _handleAnswer(int idx) {
     if (_selected != null) return;
     final correct = _questions[_qIndex].answers[idx].t == 1;
+    // The character answers with the player: laughing on a right answer, sad on
+    // a wrong one. Same controller the welcome screen uses.
+    CharacterController.instance.reactToAnswer(correct);
     setState(() {
       _selected = idx;
       if (correct) _score++;

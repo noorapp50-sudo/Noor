@@ -4,4 +4,5 @@
     <string name="widget_desc_next">الصلاة القادمة وعدّاد تنازلي</string>
     <string name="widget_desc_ayah">آية جديدة كل يوم</string>
     <string name="widget_desc_tasbih">عدّاد تسبيح بلمسة واحدة</string>
+    <string name="widget_desc_char">شخصية نور معاك على الشاشة</string>
 </resources>
