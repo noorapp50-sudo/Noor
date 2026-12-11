@@ -688,82 +688,95 @@ object WidgetArt {
 
     fun tasbih(c: Context, w: Int, h: Int, dhikr: String, count: String, target: String): Bitmap {
         val k = Card(c, w, h, R.drawable.nw_bg_tasbih)
-        val padX = k.dp(15f)
+        val padX = k.dp(13f)
         val left = padX
         val right = w - padX
-        var y = k.dp(14f)
+        var y = k.dp(12f)
 
-        // The two chevrons read as controls, not decoration: a filled disc with
-        // a chevron inside, clear of the dhikr, and dropped rather than touching
-        // it when the cell is narrow.
-        val dh = k.paint(k.aref, 12f, CREAM, Paint.Align.CENTER)
-        val cy = y + k.dp(9f)
-        val discR = k.dp(6.5f)
-        val dhikrW = dh.measureText(dhikr)
-        if (right - left > dhikrW + 4f * discR + k.dp(30f)) {
-            val disc = Paint().apply { color = 0x24FFFFFF; isAntiAlias = true }
-            val ring = Paint().apply {
-                color = 0x96FBF6EA.toInt(); style = Paint.Style.STROKE
-                strokeWidth = k.dp(1f); isAntiAlias = true
-            }
-            val glyph = Paint().apply {
-                color = CREAM; style = Paint.Style.STROKE
-                strokeWidth = k.dp(1.2f); isAntiAlias = true
-                strokeCap = Paint.Cap.ROUND
-            }
-            val gx = discR * 0.34f
-            val gy = discR * 0.42f
-            // right disc points left, the direction the strip advances in RTL
-            val rcx = right - discR
-            k.cv.drawCircle(rcx, cy, discR, disc)
-            k.cv.drawCircle(rcx, cy, discR, ring)
-            k.cv.drawLine(rcx + gx, cy - gy, rcx - gx, cy, glyph)
-            k.cv.drawLine(rcx - gx, cy, rcx + gx, cy + gy, glyph)
-            val lcx = left + discR
-            k.cv.drawCircle(lcx, cy, discR, disc)
-            k.cv.drawCircle(lcx, cy, discR, ring)
-            k.cv.drawLine(lcx - gx, cy - gy, lcx + gx, cy, glyph)
-            k.cv.drawLine(lcx + gx, cy, lcx - gx, cy + gy, glyph)
+        // The two chevrons read as controls, not decoration. They point OUTWARD
+        // now: an RTL strip advances to the left, so the left disc steps forward
+        // and the right disc steps back. Drawn inward they faced each other and
+        // read as the wrong pair.
+        val discR = k.dp(7f)
+        val lcx = left + discR
+        val rcx = right - discR
+        // the dhikr is sized to the gap between the discs, so the arrows stay on
+        // every cell instead of being dropped when the name is wide
+        val gap = (rcx - discR) - (lcx + discR) - k.dp(10f)
+        var dhSp = 12f
+        var dh = k.paint(k.aref, dhSp, CREAM, Paint.Align.CENTER)
+        while (dhSp > 7f && dh.measureText(dhikr) > gap) {
+            dhSp -= 0.5f
+            dh = k.paint(k.aref, dhSp, CREAM, Paint.Align.CENTER)
         }
+        val dhH = dh.fontMetrics.let { it.descent - it.ascent }
+        val cy = y + maxOf(dhH, discR * 2f) / 2f
 
-        k.text(dhikr, (left + right) / 2f, cy + dh.textSize * 0.34f, dh)
-        y += maxOf(k.dp(19f), dh.fontMetrics.let { it.descent - it.ascent }) + k.dp(4f)
+        val disc = Paint().apply { color = 0x24FFFFFF; isAntiAlias = true }
+        val ring = Paint().apply {
+            color = 0x96FBF6EA.toInt(); style = Paint.Style.STROKE
+            strokeWidth = k.dp(1f); isAntiAlias = true
+        }
+        val glyph = Paint().apply {
+            color = CREAM; style = Paint.Style.STROKE
+            strokeWidth = k.dp(1.2f); isAntiAlias = true
+            strokeCap = Paint.Cap.ROUND
+        }
+        val gx = discR * 0.34f
+        val gy = discR * 0.42f
+        // left disc: apex to the left, the way the strip advances
+        k.cv.drawCircle(lcx, cy, discR, disc)
+        k.cv.drawCircle(lcx, cy, discR, ring)
+        k.cv.drawLine(lcx + gx, cy - gy, lcx - gx, cy, glyph)
+        k.cv.drawLine(lcx - gx, cy, lcx + gx, cy + gy, glyph)
+        // right disc: apex to the right, back towards the start
+        k.cv.drawCircle(rcx, cy, discR, disc)
+        k.cv.drawCircle(rcx, cy, discR, ring)
+        k.cv.drawLine(rcx - gx, cy - gy, rcx + gx, cy, glyph)
+        k.cv.drawLine(rcx + gx, cy, rcx - gx, cy + gy, glyph)
 
-        val btn = k.dp(24f)
-        // The target label sits on its own cream plate BETWEEN the dhikr and the
-        // count box. Drawn at the box's top edge it covered the count, which is
-        // centred in that box: the plate is placed first and the box starts
-        // below it, so the two cannot land on each other at any cell size.
-        val tp = k.paint(k.plexB, 8f, MUTED, Paint.Align.CENTER)
-        val tw = tp.measureText(target) + k.dp(14f)
-        val th = (tp.fontMetrics.descent - tp.fontMetrics.ascent) + k.dp(2f)
-        val plateLeft = (left + right) / 2f - tw / 2f
-        val plateTop = y + k.dp(2f)
-        k.box(plateLeft, plateTop, plateLeft + tw, plateTop + th, fill = PLATE)
-        k.text(target, (left + right) / 2f, k.baseline(tp, plateTop + k.dp(1f)), tp)
-        val boxTop = plateTop + th + k.dp(3f)
-        val boxBottom = h - k.dp(16f) - btn - k.dp(4f)
-        // a hairline that follows the card: a dark rule on a dark plate was
-        // invisible, which is how the count came to look like it had no box
-        k.box(left, boxTop, right, boxBottom, stroke = 0x59FBF6EA, radius = 0f)
+        k.text(dhikr, (left + right) / 2f, cy - (dh.fontMetrics.ascent + dh.fontMetrics.descent) / 2f, dh)
+        y = cy + maxOf(dhH, discR * 2f) / 2f + k.dp(6f)
 
-        // the count is sized to the box it sits in instead of spilling out of it
-        var countSp = 24f
-        var countPaint = k.paint(k.plexB, countSp, CREAM, Paint.Align.CENTER)
+        // The target plate is gone. It carried one short number and took the
+        // height the count needs, so the count box now runs from under the dhikr
+        // to the button and the count is sized to fill it.
+        val btn = k.dp(26f)
+        val boxTop = y
+        val boxBottom = h - k.dp(13f) - btn - k.dp(7f)
         val boxH = boxBottom - boxTop
-        while (countSp > 9f &&
-            countPaint.fontMetrics.let { it.descent - it.ascent } > boxH - k.dp(6f)) {
-            countSp -= 1f
-            countPaint = k.paint(k.plexB, countSp, CREAM, Paint.Align.CENTER)
+        val boxW = right - left
+        k.box(left, boxTop, right, boxBottom, fill = 0x1CFFFFFF, stroke = 0x66FBF6EA, radius = k.dp(9f))
+
+        // Sized by the ink of the digits, not by the font's line box: the line
+        // box is about twice the height of the digits, which is why the first
+        // pass left a large box with a small number floating in the middle.
+        var countSp = 10f
+        var cp = k.paint(k.plexB, countSp, CREAM, Paint.Align.CENTER)
+        val ink = Rect()
+        val inkH = boxH * 0.56f
+        val inkW = boxW - k.dp(16f)
+        while (countSp < 200f) {
+            val nx = k.paint(k.plexB, countSp + 1f, CREAM, Paint.Align.CENTER)
+            nx.getTextBounds(count, 0, count.length, ink)
+            if (ink.height() > inkH || nx.measureText(count) > inkW) break
+            countSp += 1f
+            cp = nx
         }
-        val countBaseline = (boxTop + boxBottom) / 2f + countPaint.textSize * 0.36f
-        k.text(count, (left + right) / 2f, countBaseline, countPaint)
+        while (countSp > 8f && cp.measureText(count) > inkW) {
+            countSp -= 1f
+            cp = k.paint(k.plexB, countSp, CREAM, Paint.Align.CENTER)
+        }
+        cp.getTextBounds(count, 0, count.length, ink)
+        k.text(count, (left + right) / 2f,
+            (boxTop + boxBottom) / 2f - (ink.top + ink.bottom) / 2f, cp)
 
         // the button plate and its label
-        val by = h - k.dp(16f) - btn
-        k.box(left, by, right, by + btn, fill = 0x33FFFFFF, stroke = 0x55FBF6EA, radius = k.dp(6f))
-        val bp = k.paint(k.plexB, 12f, CREAM, Paint.Align.CENTER)
-        k.text("سبّح", (left + right) / 2f, by + btn / 2f + bp.textSize * 0.36f, bp)
+        val by = h - k.dp(13f) - btn
+        k.box(left, by, right, by + btn, fill = 0x33FFFFFF, stroke = 0x55FBF6EA, radius = k.dp(7f))
+        val bp = k.paint(k.plexB, 13f, CREAM, Paint.Align.CENTER)
+        k.text("سبّح", (left + right) / 2f,
+            by + btn / 2f - (bp.fontMetrics.ascent + bp.fontMetrics.descent) / 2f, bp)
         return k.bmp
     }
 

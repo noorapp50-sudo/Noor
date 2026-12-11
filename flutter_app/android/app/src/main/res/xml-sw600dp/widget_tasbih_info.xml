@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Locked to one size: 2x2 cells, a compact near-square tile.
-     A phone cell is 72.5x137.5dp and a tablet cell 152x112dp, so
-     these cells are the shape each widget's content needs, not a copied
-     default. resizeMode none: the launcher cannot resize it. targetCell is the
+<!-- Locked to one size: 2x3 cells, the square-ish tile the card is designed for.
+     The tablet cell is 152x112dp, so two columns by three rows is 304x336dp,
+     the closest shape to square this grid offers (2x2 is 304x224 and reads
+     wide). resizeMode none: the launcher cannot resize it. targetCell is the
      Android 12+ path and minWidth/minHeight are the fallback for older
      releases. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:initialLayout="@layout/widget_art"
     android:minWidth="110dp"
-    android:minHeight="110dp"
+    android:minHeight="170dp"
     android:targetCellWidth="2"
-    android:targetCellHeight="2"
+    android:targetCellHeight="3"
     android:resizeMode="none"
     android:updatePeriodMillis="1800000"
     android:previewImage="@drawable/nw_prev_tasbih"
