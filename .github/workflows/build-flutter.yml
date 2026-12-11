@@ -84,10 +84,9 @@ jobs:
 
       - name: Build release APK
         working-directory: flutter_app
-        # Two ABIs: arm64 for phones, x64 so the emulator can run it. The
-        # earlier single-ABI build packaged only the arm64 engine, so the app
-        # died on its first frame on an x86_64 device.
-        run: flutter build apk --release --target-platform android-arm64,android-x64
+        # Every ABI: 32-bit ARM for old phones, arm64 for current ones, x64 so
+        # an emulator can run it. One APK that installs anywhere.
+        run: flutter build apk --release --target-platform android-arm,android-arm64,android-x64
 
       - name: Report what came out
         working-directory: flutter_app
@@ -98,6 +97,30 @@ jobs:
           echo "--- signing certificate ---"
           BT=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/*/ 2>/dev/null | tail -1)
           "${BT}apksigner" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep -i "certificate" || echo "apksigner not found"
+
+      - name: ABI audit
+        working-directory: flutter_app
+        run: |
+          python3 - <<'PY'
+          import zipfile, collections
+          z = zipfile.ZipFile("build/app/outputs/flutter-apk/app-release.apk")
+          libs = collections.defaultdict(set)
+          for n in z.namelist():
+              p = n.split("/")
+              if p[0] == "lib" and len(p) == 3:
+                  libs[p[2]].add(p[1])
+          abis = sorted({a for s in libs.values() for a in s})
+          print("ABIs present:", abis)
+          bad = 0
+          for lib, have in sorted(libs.items()):
+              missing = [a for a in abis if a not in have]
+              if missing:
+                  bad += 1
+                  print("MISSING", lib, "has", sorted(have), "missing", missing)
+              else:
+                  print("ok", lib, sorted(have))
+          print("libraries missing an ABI:", bad)
+          PY
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

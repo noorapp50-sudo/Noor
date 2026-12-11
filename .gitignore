@@ -53,3 +53,4 @@ Thumbs.db
 noor-signing-info.txt
 *.jks
 *.keystore
+flutter_app/test/golden/failures/
