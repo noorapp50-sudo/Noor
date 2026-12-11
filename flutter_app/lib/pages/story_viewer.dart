@@ -1,3 +1,4 @@
+import '../asset_packs.dart';
 import '../theme.dart';
 import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
@@ -86,12 +87,9 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
   Future<void> _prepare(int i) async {
     await _ap.stop();
     final key = widget.audioKey(widget.events[i]);
-    bool ok = true;
-    try {
-      await rootBundle.load('assets/$key');
-    } catch (_) {
-      ok = false;
-    }
+    // The narration lives in the downloaded audio pack, not in the APK.
+    final file = AssetPacks.instance.fileFor(key);
+    final ok = file != null;
     if (!mounted) return;
     setState(() {
       _hasAudio = ok;
@@ -99,7 +97,7 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
       _dur = Duration.zero;
     });
     if (ok) {
-      await _ap.setSource(AssetSource(key));
+      await _ap.setSource(DeviceFileSource(file.path));
       await _ap.setPlaybackRate(_speed);
     }
   }

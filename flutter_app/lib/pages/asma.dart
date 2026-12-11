@@ -2,6 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../asma_data.dart';
+import '../asset_packs.dart';
 import '../theme.dart';
 import '../ui_kit.dart';
 import 'quran.dart' show normalizeArabic;
@@ -266,14 +267,15 @@ class _NameAudioButtonState extends State<_NameAudioButton> {
   bool _playing = false;
 
   String get _key =>
-      'assets/audio/names/${widget.index.toString().padLeft(2, '0')}.m4a';
+      'audio/names/${widget.index.toString().padLeft(2, '0')}.m4a';
 
   @override
   void initState() {
     super.initState();
-    rootBundle.load(_key).then((_) {
-      if (mounted) setState(() => _has = true);
-    }).catchError((_) {});
+    // The clip lives in the downloaded audio pack, not in the APK.
+    if (AssetPacks.instance.fileFor(_key) != null) {
+      setState(() => _has = true);
+    }
     _player.onPlayerComplete.listen((_) {
       if (mounted) setState(() => _playing = false);
     });
@@ -291,7 +293,9 @@ class _NameAudioButtonState extends State<_NameAudioButton> {
       setState(() => _playing = false);
     } else {
       setState(() => _playing = true);
-      await _player.play(AssetSource(_key.replaceFirst('assets/', '')));
+      final f = AssetPacks.instance.fileFor(_key);
+      if (f == null) return;
+      await _player.play(DeviceFileSource(f.path));
     }
   }
 

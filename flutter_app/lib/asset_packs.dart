@@ -231,10 +231,7 @@ class AssetPacks extends ChangeNotifier {
       if (name.contains('..') || name.startsWith('/')) continue;
       final out = File('${dir.path}/$name');
       out.parent.createSync(recursive: true);
-      final outStream = out.openWrite();
-      await outStream.addStream(entry.content as Stream<List<int>>);
-      await outStream.flush();
-      await outStream.close();
+      out.writeAsBytesSync(entry.content as List<int>);
     }
     await input.close();
   }

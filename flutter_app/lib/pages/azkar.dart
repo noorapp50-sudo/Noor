@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:audioplayers/audioplayers.dart';
+import '../asset_packs.dart';
 import '../character.dart';
 import '../character_coach.dart';
 import '../theme.dart';
@@ -471,14 +472,14 @@ class _DuaAudioState extends State<_DuaAudio> {
   bool _has = false;
   bool _playing = false;
 
-  String get _key => 'assets/audio/duas/${widget.clip}.m4a';
+  String get _key => 'audio/duas/${widget.clip}.m4a';
 
   @override
   void initState() {
     super.initState();
-    rootBundle.load(_key).then((_) {
-      if (mounted) setState(() => _has = true);
-    }).catchError((_) {});
+    // The clip lives in the downloaded audio pack, not in the APK.
+    final f = AssetPacks.instance.fileFor(_key);
+    if (f != null) setState(() => _has = true);
   }
 
   @override
@@ -497,7 +498,9 @@ class _DuaAudioState extends State<_DuaAudio> {
       setState(() => _playing = false);
     } else {
       setState(() => _playing = true);
-      await p.play(AssetSource(_key.replaceFirst('assets/', '')));
+      final f = AssetPacks.instance.fileFor(_key);
+      if (f == null) return;
+      await p.play(DeviceFileSource(f.path));
     }
   }
 
