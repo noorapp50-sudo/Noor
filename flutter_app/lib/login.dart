@@ -197,8 +197,11 @@ class _LoginScreenState extends State<LoginScreen> {
       onTap: () => setState(() {
         _gender = g;
         CharacterController.instance.setGender(g);
-        CharacterController.instance.show(CharacterState.pickCompanion);
-        _coach = null;
+        // The welcome screen keeps the greeting pose whichever companion is
+        // chosen: the girl was left pointing while the boy waved, because the
+        // choice state carries the explaining pose.
+        CharacterController.instance.show(CharacterState.welcome);
+        _coach = 'gender';
       }),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
