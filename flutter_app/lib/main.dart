@@ -15,6 +15,7 @@ import 'login.dart';
 import 'shell.dart';
 import 'app_scope.dart';
 import 'asset_packs.dart';
+import 'character_coach.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -162,6 +163,16 @@ class _NoorAppState extends State<NoorApp> {
                     ),
                   ),
                 Positioned.fill(child: child ?? const SizedBox.shrink()),
+                // The coach floats over whatever is on screen instead of being
+                // a row inside each page, and carries its own تخطي.
+                Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: IgnorePointer(
+                      ignoring: false,
+                      child: const FloatingCoach(),
+                    )),
               ]),
             ),
           ),

@@ -150,3 +150,102 @@ class _ShadowedFigure extends StatelessWidget {
     );
   }
 }
+
+
+/// The coach as the page sees it: the figure and its words FLOATING above the
+/// screen, not sitting inside the page's own column. It rides over whatever is
+/// on screen, keeps the figure anchored at the bottom corner, and carries a
+/// تخطي button so the person can put it away and get on with it.
+class FloatingCoach extends StatelessWidget {
+  const FloatingCoach({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = CharacterController.instance;
+    return AnimatedBuilder(
+      animation: c,
+      builder: (_, __) {
+        final msg = c.message;
+        if (msg == null) return const SizedBox.shrink();
+        final dark = context.isDark;
+        final cardColor = dark ? context.noorCard : Colors.white;
+        final titleColor = dark ? NoorColors.accentSoft : const Color(0xFF6B482B);
+        final bodyColor = dark ? context.noorFg : const Color(0xFF33241A);
+        // It floats above the Navigator, so nothing above it provides a
+        // Material: without this the words paint yellow and underlined.
+        return Material(
+          type: MaterialType.transparency,
+          child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 92),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.max,
+              children: [
+                Expanded(
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.fromLTRB(16, 12, 12, 10),
+                    decoration: BoxDecoration(
+                      color: cardColor,
+                      borderRadius: BorderRadius.circular(22),
+                      boxShadow: const [
+                        BoxShadow(
+                            color: Color(0x336B482B),
+                            blurRadius: 24,
+                            offset: Offset(0, 10)),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(msg,
+                            style: TextStyle(
+                                fontFamily: 'Tajawal',
+                                fontSize: 13.5,
+                                height: 1.5,
+                                color: bodyColor)),
+                        const SizedBox(height: 6),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: GestureDetector(
+                            onTap: c.rest,
+                            behavior: HitTestBehavior.opaque,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: NoorColors.accent.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(99),
+                                border: Border.all(
+                                    color: NoorColors.accent
+                                        .withValues(alpha: 0.35)),
+                              ),
+                              child: Text('تخطي',
+                                  style: TextStyle(
+                                      fontFamily: 'Tajawal',
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: titleColor)),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                SizedBox(
+                  width: 104,
+                  child: _ShadowedFigure(asset: c.poseAsset, dark: dark),
+                ),
+              ],
+            ),
+          ),
+          ),
+        );
+      },
+    );
+  }
+}

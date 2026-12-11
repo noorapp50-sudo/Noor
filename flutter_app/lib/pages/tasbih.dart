@@ -408,7 +408,7 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
           const SizedBox(width: 10),
           _statTile('الإجمالي', arNum(total)),
         ]),
-        CharacterLine(title: 'السبحة'),
+        const SizedBox.shrink(),
         // the shell's floating bar: 68 tall plus its 6 and 10 margins, and air
         const SizedBox(height: 96),
         ]);

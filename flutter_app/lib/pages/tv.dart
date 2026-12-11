@@ -316,7 +316,7 @@ class _VideoPlayerPageState extends State<_VideoPlayerPage> {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: CharacterLine(title: 'القناة'),
+              child: const SizedBox.shrink(),
             ),
             NoorHero(
               title: widget.channel.name,

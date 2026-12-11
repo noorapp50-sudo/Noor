@@ -888,7 +888,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
                         color: NoorColors.accentSoft)),
               ),
             ),
-            CharacterLine(title: 'نتيجتك'),
+            const SizedBox.shrink(),
           ],
         );
     }

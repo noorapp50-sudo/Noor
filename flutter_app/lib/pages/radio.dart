@@ -623,7 +623,7 @@ class _RadioPageState extends State<RadioPage> {
         child: Column(children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: CharacterLine(title: 'الإذاعة'),
+            child: const SizedBox.shrink(),
           ),
           NoorHero(
             title: 'الإذاعات الإسلامية',

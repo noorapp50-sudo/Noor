@@ -406,7 +406,7 @@ class _QuranPageState extends State<QuranPage> {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: CharacterLine(title: 'القرآن'),
+          child: const SizedBox.shrink(),
         ),
         const SizedBox(height: 16),
         // Header: icon + title + download-moshaf button

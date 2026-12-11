@@ -156,7 +156,7 @@ class _HomePageState extends State<HomePage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 24, 16, 96),
       children: [
-        CharacterLine(title: 'نور'),
+        const SizedBox.shrink(),
         _headerBanner(hijriLabel, gregorianLabel, next, times),
         const SizedBox(height: 20),
         _prayerGrid(times, next?.$1, profile),

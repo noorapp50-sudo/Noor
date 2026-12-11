@@ -142,7 +142,7 @@ class _QiblaPageState extends State<QiblaPage> {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: CharacterLine(title: 'القبلة'),
+          child: const SizedBox.shrink(),
         ),
         Expanded(
           child: _geoLoading && _geoCoords == null
