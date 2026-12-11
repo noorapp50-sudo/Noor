@@ -217,13 +217,13 @@ class CharacterController extends ChangeNotifier {
     if (i <= 8) {
       final mood = _moodNames[i - 1];
       if (look.pose == 'pose-hello') {
-        return 'assets/images/char/$folder/extra/welcome-$i-$mood.png';
+        return 'assets/images/char/$folder/extra/welcome-$i-$mood.webp';
       }
       if (look.pose == 'pose-point') {
-        return 'assets/images/char/$folder/extra/explain-$i-$mood.png';
+        return 'assets/images/char/$folder/extra/explain-$i-$mood.webp';
       }
     }
-    return 'assets/images/char/$folder/expressions/${look.face}.png';
+    return 'assets/images/char/$folder/expressions/${look.face}.webp';
   }
 
   /// A close-up for the small round portrait, taken from the full-body sprite's
