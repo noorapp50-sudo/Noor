@@ -559,7 +559,10 @@ class TasbihWidget : BaseWidget() {
      */
     override fun build(c: Context, id: Int): RemoteViews {
         val px = WidgetCore.px(c, id, 110, 110)
-        val rv = RemoteViews(c.packageName, R.layout.widget_art)
+        // Not widget_art: that face has no click targets of its own, so the two
+        // chevrons drawn on it could only add a bead. This layout lays two
+        // targets over the arrows and leaves the rest of the face to the counter.
+        val rv = RemoteViews(c.packageName, R.layout.widget_art_tasbih)
         val t = try {
             TasbihStore.current(c)
         } catch (e: Throwable) {
@@ -574,6 +577,16 @@ class TasbihWidget : BaseWidget() {
             WidgetArt.tasbih(c, px[0], px[1], dhikr, shown, target)
         })
         rv.setOnClickPendingIntent(R.id.art, pi(c, ACTION_ADD, 1))
+        rv.setOnClickPendingIntent(R.id.next, pi(c, ACTION_NEXT, 2))
+        rv.setOnClickPendingIntent(R.id.prev, pi(c, ACTION_PREV, 3))
+        // The drawing centres a square of the cell's short side; the two targets
+        // sit in that square, so give the square the same size here.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val density = c.resources.displayMetrics.density
+            val side = minOf(px[0], px[1]) / density
+            rv.setViewLayoutWidth(R.id.square, side, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
+            rv.setViewLayoutHeight(R.id.square, side, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
+        }
         return rv
     }
 }
