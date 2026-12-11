@@ -2,9 +2,11 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:noor_flutter/app_scope.dart';
 import 'package:noor_flutter/character.dart';
@@ -12,6 +14,8 @@ import 'package:noor_flutter/character_coach.dart';
 import 'package:noor_flutter/state.dart';
 import 'package:noor_flutter/theme.dart';
 import 'package:noor_flutter/pages/home.dart';
+import 'package:noor_flutter/pages/home_tracker.dart';
+import 'package:noor_flutter/shell.dart';
 
 Future<void> _loadFonts() async {
   const map = {
@@ -62,27 +66,45 @@ void main() {
     CharacterController.instance.setGender('male');
   });
 
-  testWidgets('the coach floats over the page', (t) async {
-    t.view.physicalSize = const Size(1080, 2400);
+  testWidgets('the coach floats over the home screen', (t) async {
+    HomePage.testMode = true;
+    HomeTracker.testMode = true;
+    t.view.physicalSize = const Size(1233, 2673);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
+    await initializeDateFormatting('ar');
     final s = AppState();
     s.themeId = 'brown';
+    s.loaded = true;
+    s.profile = UserProfile(
+        name: 'سيف', gender: 'male', governorate: kGovernorates[21]);
     CharacterController.instance.show(CharacterState.tasbihOpen);
+    // The real app's shape, from lib/main.dart: AppScope above the Navigator,
+    // the coach stacked over the Navigator's child in the builder.
     await t.pumpWidget(AppScope(
       state: s,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: noorThemeData(),
-        builder: (c, ch) =>
-            Directionality(textDirection: TextDirection.rtl, child: ch!),
-        home: const Stack(children: [
-          Positioned.fill(child: HomePage()),
-          Positioned(left: 0, right: 0, bottom: 0, child: FloatingCoach()),
-        ]),
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar')],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        builder: (c, ch) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: Stack(children: [
+            Positioned.fill(child: ch ?? const SizedBox.shrink()),
+            const Positioned(
+                left: 0, right: 0, bottom: 0, child: FloatingCoach()),
+          ]),
+        ),
+        home: const Shell(initialIndex: 0),
       ),
     ));
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < 10; i++) {
       await t.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 400)));
       await t.pump(const Duration(milliseconds: 200));
