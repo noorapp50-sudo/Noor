@@ -338,7 +338,7 @@ private fun remember(c: Context, t: Throwable) {
     } catch (_: Throwable) { }
 }
 
-private fun safeArt(c: Context, w: Int, h: Int, plate: Int, dark: Boolean,
+internal fun safeArt(c: Context, w: Int, h: Int, plate: Int, dark: Boolean,
                     block: () -> android.graphics.Bitmap): android.graphics.Bitmap =
     try {
         WidgetArt.fit(block())
