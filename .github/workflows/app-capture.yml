@@ -36,6 +36,11 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Gradle memory for the runner
+        run: |
+          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8/; s/^org.gradle.workers.max=.*/org.gradle.workers.max=2/' flutter_app/android/gradle.properties
+          grep jvmargs flutter_app/android/gradle.properties
+
       - name: Build the capture APK
         working-directory: flutter_app
         run: |
@@ -96,6 +101,11 @@ jobs:
           flutter-version: '3.50.2'
           channel: stable
           cache: true
+
+      - name: Gradle memory for the runner
+        run: |
+          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8/; s/^org.gradle.workers.max=.*/org.gradle.workers.max=2/' flutter_app/android/gradle.properties
+          grep jvmargs flutter_app/android/gradle.properties
 
       - name: Build the capture APK
         working-directory: flutter_app
