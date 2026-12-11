@@ -9,6 +9,7 @@ import '../prayer_clock.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../character_coach.dart';
 import '../theme.dart';
 import '../icons.dart';
 import '../state.dart';
@@ -155,6 +156,7 @@ class _HomePageState extends State<HomePage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 24, 16, 96),
       children: [
+        CharacterLine(title: 'نور'),
         _headerBanner(hijriLabel, gregorianLabel, next, times),
         const SizedBox(height: 20),
         _prayerGrid(times, next?.$1, profile),

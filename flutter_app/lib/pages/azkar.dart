@@ -128,6 +128,7 @@ class _AzkarPageState extends State<AzkarPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 40, 18, 110),
       children: [
+        CharacterLine(title: 'الأذكار'),
          Text('الأذكار', style: TextStyle(fontFamily: 'NoorTitle', fontSize: 34, height: 1.5, fontWeight: FontWeight.bold, color: _gold)),
         Text('من حصن المسلم، وتتجدد كل يوم تلقائيًا', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: context.noorMutedFg)),
         const SizedBox(height: 14),

@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../ui_kit.dart';
 import 'package:audioplayers/audioplayers.dart';
+import '../character.dart';
+import '../character_coach.dart';
 import '../theme.dart';
 import '../icons.dart';
 
@@ -541,6 +543,7 @@ class _RadioPageState extends State<RadioPage> {
       if (!mounted) return;
       if (s == PlayerState.playing) {
         setState(() => _status = _Status.playing);
+        CharacterController.instance.rest();
       }
     });
   }
@@ -556,10 +559,22 @@ class _RadioPageState extends State<RadioPage> {
   Future<void> _playStation(_Station s, int idx) async {
     if (_disposed) return;
     if (idx >= s.urls.length) {
-      if (mounted) setState(() => _status = _Status.error);
+      if (mounted) {
+        setState(() => _status = _Status.error);
+        CharacterController.instance.show(CharacterState.netError);
+      }
       return;
     }
-    if (mounted) setState(() => _status = _Status.loading);
+    if (mounted) {
+      setState(() => _status = _Status.loading);
+      // Only a stream that takes its time earns the line; a quick connect
+      // never shows it.
+      Future.delayed(const Duration(seconds: 4), () {
+        if (mounted && _status == _Status.loading) {
+          CharacterController.instance.show(CharacterState.loadingSlow);
+        }
+      });
+    }
     try {
       await _player.play(UrlSource(s.urls[idx]));
     } catch (_) {
@@ -606,6 +621,10 @@ class _RadioPageState extends State<RadioPage> {
       body: SafeArea(
         bottom: false,
         child: Column(children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: CharacterLine(title: 'الإذاعة'),
+          ),
           NoorHero(
             title: 'الإذاعات الإسلامية',
             subtitle: 'استمع واخشع',

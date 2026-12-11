@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../character.dart';
 import '../quran_meta.dart';
 import '../theme.dart';
 import '../ui_kit.dart';
@@ -134,18 +133,6 @@ class _MushafReaderState extends State<MushafReader> {
       if (mounted) setState(() => _pages = p);
     });
     _loadPrefs();
-    // The first time the reader is opened the character says how it moves;
-    // the line clears itself after a few seconds instead of sitting on the page.
-    SharedPreferences.getInstance().then((p) {
-      if (p.getBool('noor_mushaf_seen') ?? false) return;
-      p.setBool('noor_mushaf_seen', true);
-      final c = CharacterController.instance;
-      c.show(CharacterState.quranFirst);
-      final line = CharacterController.map[CharacterState.quranFirst]!.text;
-      Future.delayed(const Duration(seconds: 4), () {
-        if (c.message == line) c.rest();
-      });
-    });
     if (!MushafReader.testMode) {
       _player = AudioPlayer();
       _sub = _player!.onPlayerComplete.listen((_) => _next());

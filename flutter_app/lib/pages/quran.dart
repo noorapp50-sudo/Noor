@@ -11,6 +11,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../icons.dart';
 import '../quran_meta.dart';
+import '../character.dart';
+import '../character_coach.dart';
 import '../theme.dart';
 import '../ui_kit.dart';
 import 'mushaf.dart';
@@ -253,6 +255,18 @@ class _QuranPageState extends State<QuranPage> {
     super.initState();
     _loadBookmark();
     Future.delayed(const Duration(seconds: 2), () { if (mounted) _ensureSearchIndex(); });
+    // The character greets the reader once, the first time this tab is opened,
+    // and then leaves the page alone.
+    SharedPreferences.getInstance().then((p) {
+      if (p.getBool('noor_quran_first_line') ?? false) return;
+      p.setBool('noor_quran_first_line', true);
+      final c = CharacterController.instance;
+      c.show(CharacterState.quranFirst);
+      final line = CharacterController.map[CharacterState.quranFirst]!.text;
+      Future.delayed(const Duration(seconds: 4), () {
+        if (c.message == line) c.rest();
+      });
+    });
     // Screenshot/demo helper: ?surah=N&ayah=M opens the reader directly.
     if (kIsWeb) {
       final qs = Uri.base.queryParameters['qsearch'];
@@ -390,6 +404,10 @@ class _QuranPageState extends State<QuranPage> {
     }
     return Column(
       children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: CharacterLine(title: 'القرآن'),
+        ),
         const SizedBox(height: 16),
         // Header: icon + title + download-moshaf button
         Padding(

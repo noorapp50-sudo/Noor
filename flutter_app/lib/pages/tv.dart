@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
+import '../character.dart';
+import '../character_coach.dart';
 import '../theme.dart';
 import '../ui_kit.dart';
 
@@ -277,7 +279,10 @@ class _VideoPlayerPageState extends State<_VideoPlayerPage> {
       if (!mounted) return;
       setState(() => _status = 'playing');
     } catch (_) {
-      if (mounted) setState(() => _status = 'error');
+      if (mounted) {
+        setState(() => _status = 'error');
+        CharacterController.instance.show(CharacterState.netError);
+      }
     }
   }
 
@@ -289,6 +294,12 @@ class _VideoPlayerPageState extends State<_VideoPlayerPage> {
 
   Future<void> _retry() async {
     setState(() => _status = 'loading');
+    // Only a slow stream earns the line.
+    Future.delayed(const Duration(seconds: 4), () {
+      if (mounted && _status == 'loading') {
+        CharacterController.instance.show(CharacterState.loadingSlow);
+      }
+    });
     await _ctrl?.dispose();
     _ctrl = null;
     await _init();
@@ -303,6 +314,10 @@ class _VideoPlayerPageState extends State<_VideoPlayerPage> {
       body: SafeArea(
         child: Column(
           children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: CharacterLine(title: 'القناة'),
+            ),
             NoorHero(
               title: widget.channel.name,
               subtitle: _status == 'playing'

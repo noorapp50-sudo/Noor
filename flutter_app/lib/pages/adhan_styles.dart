@@ -2,6 +2,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
+import '../character.dart';
 import '../theme.dart';
 
 /// Ink for the styles that sit on a bright photograph (white marble, olive on
@@ -273,6 +274,20 @@ class AdhanStyle extends StatelessWidget {
           _background(),
           _scrim(),
           SafeArea(child: _stack(context, name, k, el)),
+          // The character is present here as a face only, small, in the corner
+          // the composition leaves empty: the prayer screen keeps its design.
+          Positioned(
+            left: 14,
+            top: 14,
+            child: SafeArea(
+              child: IgnorePointer(
+                child: Opacity(
+                  opacity: 0.92,
+                  child: CharacterFace(size: 54),
+                ),
+              ),
+            ),
+          ),
         ]),
       ),
     );
