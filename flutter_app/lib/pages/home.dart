@@ -247,7 +247,7 @@ class _HomePageState extends State<HomePage> {
           duration: const Duration(milliseconds: 900),
           child: SizedBox.expand(
             key: ValueKey(img),
-            child: Image.asset('assets/images/v2/home_$img.jpg',
+            child: Image.asset('assets/images/v2/home_$img.webp',
                 fit: BoxFit.cover, alignment: Alignment.topCenter),
           ),
         ),
