@@ -51,7 +51,7 @@ class CharacterWidget : BaseWidget() {
         val px = WidgetCore.px(c, id, 110, 110)
         val rv = RemoteViews(c.packageName, R.layout.widget_art)
         val p = WidgetCore.prefs(c)
-        val gender = try { p.getString(K_GENDER, "male") } ?: "male"
+        val gender = p.getString(K_GENDER, "male") ?: "male"
         val idx = p.getInt(K_FACE, 0).coerceIn(0, FACES.size - 1)
         val face = FACES[idx]
         rv.setOnClickPendingIntent(R.id.art, pi(c))
