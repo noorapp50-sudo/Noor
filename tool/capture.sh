@@ -21,10 +21,12 @@ dismiss_anr() {
 
 # The keyboard covers the lower half and eats every tap that follows it.
 hide_keyboard() {
-  adb shell input keyevent 4 || true
-  sleep 1
-  adb shell input keyevent 111 || true
-  sleep 1
+  # Only press back when a keyboard is actually up: with none, back closes the
+  # app, which is what killed the previous run at the first screen.
+  if adb shell dumpsys input_method | grep -q "mInputShown=true"; then
+    adb shell input keyevent 4 || true
+    sleep 1
+  fi
 }
 
 shot() { adb exec-out screencap -p > "shots/$1.png"; }
