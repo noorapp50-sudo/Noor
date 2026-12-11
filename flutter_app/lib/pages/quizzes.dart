@@ -194,6 +194,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
       _score = 0;
       _answers.clear();
       _screen = _Screen.quiz;
+      CharacterController.instance.show(CharacterState.quizStart);
     });
   }
 

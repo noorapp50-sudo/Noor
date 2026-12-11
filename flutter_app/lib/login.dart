@@ -34,6 +34,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
+    CharacterController.instance.show(CharacterState.welcome);
     // Screenshot helper (web only): ?loginstep=city
     if (kIsWeb && Uri.base.queryParameters['loginstep'] == 'city') {
       _step = 'city';
@@ -108,7 +109,10 @@ class _LoginScreenState extends State<LoginScreen> {
       child: Column(children: [
         Row(children: [
           GestureDetector(
-            onTap: () => setState(() => _step = 'city'),
+            onTap: () {
+              CharacterController.instance.show(CharacterState.govIntro);
+              setState(() => _step = 'city');
+            },
             behavior: HitTestBehavior.opaque,
             child: const Padding(
               padding: EdgeInsets.symmetric(vertical: 8, horizontal: 4),
@@ -168,6 +172,7 @@ class _LoginScreenState extends State<LoginScreen> {
       onTap: () => setState(() {
         _gender = g;
         CharacterController.instance.setGender(g);
+        CharacterController.instance.show(CharacterState.pickCompanion);
       }),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
@@ -200,7 +205,12 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _startButton(bool ready) => GestureDetector(
-        onTap: ready ? () => setState(() => _step = 'city') : null,
+        onTap: ready
+            ? () {
+                CharacterController.instance.show(CharacterState.registerDone);
+                setState(() => _step = 'city');
+              }
+            : null,
         child: AnimatedOpacity(
           opacity: ready ? 1 : 0.55,
           duration: const Duration(milliseconds: 180),
@@ -287,7 +297,12 @@ class _LoginScreenState extends State<LoginScreen> {
             border: Border.all(color: _line, width: 1.5),
           ),
           child: TextField(
-            onChanged: (v) => setState(() => _q = v.trim()),
+            onChanged: (v) {
+              setState(() => _q = v.trim());
+              final hits = kGovernorates.where((g) => g.name.contains(_q)).length;
+              CharacterController.instance.show(
+                  hits == 0 ? CharacterState.govNoResult : CharacterState.govIntro);
+            },
             style:  TextStyle(fontFamily: 'Tajawal', fontSize: 15, color: _ink),
             decoration: InputDecoration(
               hintText: 'ابحث عن محافظتك',
@@ -316,7 +331,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _govCard(Governorate gov) {
     return GestureDetector(
-      onTap: () => _finish(gov),
+      onTap: () {
+        CharacterController.instance.show(CharacterState.govConfirmed);
+        _finish(gov);
+      },
       child: Container(
         decoration: BoxDecoration(
           color:  NoorColors.fg,
