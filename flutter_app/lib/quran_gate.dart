@@ -21,6 +21,9 @@ class QuranGate extends StatelessWidget {
         final state = packs.stateOf('qcf');
         final mins = packs.minutesLeftOf('qcf');
         final failed = state == PackState.failed;
+        // While the automatic retry is still waiting out its backoff the button
+        // stays hidden: a tap there would start a second fetch on the same file.
+        final canRetry = failed && !packs.retryPending;
         final done = packs.haveOf('qcf');
         final total = 52930433;
         final pct = (done / total).clamp(0.0, 1.0);
@@ -37,7 +40,9 @@ class QuranGate extends StatelessWidget {
                   const SizedBox(height: 16),
                   Text(
                     failed
-                        ? 'مش قادرين ننزّل خطوط المصحف'
+                        ? (canRetry
+                            ? 'مش قادرين ننزّل خطوط المصحف'
+                            : 'بنحاول ننزّل تاني…')
                         : mins == null
                             ? 'بنحضّر المصحف…'
                             : 'المصحف هيكون جاهز بعد حوالي ${_ar(mins)} ${mins == 1 ? 'دقيقة' : 'دقايق'}',
@@ -51,7 +56,9 @@ class QuranGate extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text(
                     failed
-                        ? 'اتأكد من الإنترنت وجرّب تاني.'
+                        ? (canRetry
+                            ? 'اتأكد من الإنترنت وجرّب تاني.'
+                            : 'جرّب كمان شوية، وإحنا بنحاول لوحدنا.')
                         : 'بينزل في الخلفية، وتقدر تقرا باقي التطبيق عادي.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -70,7 +77,7 @@ class QuranGate extends StatelessWidget {
                       color: NoorColors.accent,
                     ),
                   ),
-                  if (failed) ...[
+                  if (canRetry) ...[
                     const SizedBox(height: 18),
                     FilledButton(
                       onPressed: packs.retry,

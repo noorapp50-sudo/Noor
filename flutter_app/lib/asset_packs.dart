@@ -57,6 +57,35 @@ class AssetPacks extends ChangeNotifier {
   String? _error;
   bool _running = false;
   Directory? _root;
+  bool _busy = false; // a run is in flight right now
+  bool _retryPending = false; // failed, waiting out the backoff before trying again
+
+  /// Test hooks: serve the packs from a local server and a temp directory so
+  /// the recovery paths can be exercised without the network.
+  @visibleForTesting
+  static List<NoorPack>? debugPacks;
+  @visibleForTesting
+  static Directory? debugRoot;
+
+  List<NoorPack> get _packs => debugPacks ?? kPacks;
+
+  /// Test hook: put the singleton back to its first-run state.
+  @visibleForTesting
+  void debugReset() {
+    _state.clear();
+    _have.clear();
+    _speed = 0;
+    _error = null;
+    _running = false;
+    _busy = false;
+    _retryPending = false;
+    _root = null;
+  }
+
+  /// True while a failed pack is waiting out its backoff. The gate hides its
+  /// Retry button during that window: tapping it would start a second fetch
+  /// writing the same part file.
+  bool get retryPending => _retryPending;
 
   PackState stateOf(String id) => _state[id] ?? PackState.absent;
   int haveOf(String id) => _have[id] ?? 0;
@@ -68,7 +97,7 @@ class AssetPacks extends ChangeNotifier {
   /// Bytes still to fetch across every pack that is not ready yet.
   int get bytesLeft {
     var left = 0;
-    for (final p in kPacks) {
+    for (final p in _packs) {
       if (stateOf(p.id) == PackState.ready) continue;
       left += (p.bytes - haveOf(p.id)).clamp(0, p.bytes);
     }
@@ -81,7 +110,7 @@ class AssetPacks extends ChangeNotifier {
   /// wait. Null while there is no speed to divide by yet.
   int? minutesLeftOf(String id) {
     NoorPack? pack;
-    for (final p in kPacks) {
+    for (final p in _packs) {
       if (p.id == id) pack = p;
     }
     if (pack == null) return null;
@@ -116,6 +145,11 @@ class AssetPacks extends ChangeNotifier {
   }
 
   Future<Directory> _dir() async {
+    final forced = debugRoot;
+    if (forced != null) {
+      if (!forced.existsSync()) forced.createSync(recursive: true);
+      return forced;
+    }
     final r = _root ??= Directory(
         '${(await getApplicationSupportDirectory()).path}/packs');
     if (!r.existsSync()) r.createSync(recursive: true);
@@ -136,7 +170,7 @@ class AssetPacks extends ChangeNotifier {
     if (_running) return;
     _running = true;
     final root = await _dir();
-    for (final p in kPacks) {
+    for (final p in _packs) {
       final marker = File('${root.path}/${p.id}/.ok');
       if (marker.existsSync() && marker.readAsStringSync().trim() == p.sha256) {
         _state[p.id] = PackState.ready;
@@ -150,14 +184,22 @@ class AssetPacks extends ChangeNotifier {
   }
 
   Future<void> _runAll() async {
-    for (final p in kPacks) {
-      if (_state[p.id] == PackState.ready) continue;
-      await _fetch(p);
+    if (_busy) return; // one run at a time: a second would share the part file
+    _busy = true;
+    try {
+      for (final p in _packs) {
+        if (_state[p.id] == PackState.ready) continue;
+        await _fetch(p);
+      }
+    } finally {
+      _busy = false;
     }
   }
 
-  /// Retry button on the Quran gate.
+  /// Retry button on the Quran gate. Ignored while a run is already in flight.
   Future<void> retry() async {
+    if (_busy) return;
+    _retryPending = false;
     _error = null;
     notifyListeners();
     await _runAll();
@@ -175,8 +217,13 @@ class AssetPacks extends ChangeNotifier {
       try {
         _state[p.id] = PackState.downloading;
         _error = null;
+        _retryPending = false;
         notifyListeners();
-        await _downloadTo(p, part);
+        // A complete part is already the whole file: an interrupted unzip
+        // leaves one behind. Checking it here beats asking the server for
+        // bytes past its end, which some servers answer with 416.
+        final complete = part.existsSync() && part.lengthSync() == p.bytes;
+        if (!complete) await _downloadTo(p, part);
 
         _state[p.id] = PackState.verifying;
         notifyListeners();
@@ -198,6 +245,7 @@ class AssetPacks extends ChangeNotifier {
       } catch (e) {
         _error = '$e';
         _state[p.id] = PackState.failed;
+        _retryPending = attempt < 5;
         notifyListeners();
         if (attempt >= 5) return;
         await Future<void>.delayed(Duration(seconds: 2 << attempt)); // 4,8,16,32
@@ -210,7 +258,9 @@ class AssetPacks extends ChangeNotifier {
     final client = http.Client();
     try {
       var start = part.existsSync() ? part.lengthSync() : 0;
-      if (start > p.bytes) {
+      if (start >= p.bytes) {
+        // A full-length part is verified and unpacked by _fetch; anything
+        // longer is junk. Either way there is nothing to ask the server for.
         part.deleteSync();
         start = 0;
       }
@@ -221,8 +271,16 @@ class AssetPacks extends ChangeNotifier {
       if (res.statusCode != 200 && res.statusCode != 206) {
         throw HttpException('HTTP ${res.statusCode}');
       }
-      final sink = part.openSync(mode: FileMode.append);
-      var got = start;
+      // A 200 to a Range request means the server ignored it and is sending the
+      // whole file from the top. Appending that would splice a duplicate into
+      // the middle of the part, so the file starts over instead.
+      final restart = res.statusCode == 200 && start > 0;
+      if (restart) {
+        _have[p.id] = 0;
+        _speed = 0;
+      }
+      final sink = part.openSync(mode: restart ? FileMode.write : FileMode.append);
+      var got = restart ? 0 : start;
       var lastAt = DateTime.now();
       var lastBytes = got;
       await for (final chunk in res.stream) {

@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 
 import 'character.dart';
@@ -75,7 +77,7 @@ class CharacterCoach extends StatelessWidget {
             ),
           ),
         ),
-        // The figure, with the soft ellipse under its feet instead of a box.
+        // The figure, carrying the original's own drop shadow.
         SizedBox(
           width: 104,
           child: Column(
@@ -83,21 +85,8 @@ class CharacterCoach extends StatelessWidget {
             children: [
               AnimatedBuilder(
                 animation: c,
-                builder: (_, __) => Image.asset(c.poseAsset, height: 176, fit: BoxFit.contain),
-              ),
-              Transform.translate(
-                offset: const Offset(0, -6),
-                child: Container(
-                  width: 62,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(40),
-                    color: const Color(0x146B482B),
-                    boxShadow: const [
-                      BoxShadow(color: Color(0x1F6B482B), blurRadius: 10, spreadRadius: 2),
-                    ],
-                  ),
-                ),
+                builder: (_, __) =>
+                    _ShadowedFigure(asset: c.poseAsset, dark: dark),
               ),
             ],
           ),
@@ -128,6 +117,36 @@ class CharacterLine extends StatelessWidget {
           child: CharacterCoach(title: title, text: msg, onClose: onClose),
         );
       },
+    );
+  }
+}
+
+
+/// The figure with the shadow the original gives it (drop-shadow 0 6px 18px):
+/// a blurred, darkened copy of the same drawing sitting 6px lower. Cast from
+/// the figure's own outline, so nothing sits on the floor as a box.
+class _ShadowedFigure extends StatelessWidget {
+  final String asset;
+  final bool dark;
+  const _ShadowedFigure({required this.asset, required this.dark});
+
+  @override
+  Widget build(BuildContext context) {
+    final shadow = ImageFiltered(
+      imageFilter: ui.ImageFilter.blur(sigmaX: 9, sigmaY: 9),
+      child: ColorFiltered(
+        colorFilter: ColorFilter.mode(
+            Colors.black.withValues(alpha: dark ? 0.40 : 0.24),
+            BlendMode.srcIn),
+        child: Image.asset(asset, height: 176, fit: BoxFit.contain),
+      ),
+    );
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Transform.translate(offset: const Offset(0, 6), child: shadow),
+        Image.asset(asset, height: 176, fit: BoxFit.contain),
+      ],
     );
   }
 }
