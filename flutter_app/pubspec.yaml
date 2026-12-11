@@ -17,6 +17,8 @@ dependencies:
   shared_preferences: ^2.3.2
   intl: ^0.20.2
   http: ^1.2.2
+  crypto: ^3.0.3
+  archive: ^4.0.2
   hijri: ^3.0.1
   url_launcher: ^6.3.0
   share_plus: ^10.1.2
@@ -101,10 +103,4 @@ flutter:
     - assets/images/adhan/
     - assets/icons/
     - assets/data/
-    - assets/fonts/qcf/
     - assets/licenses/
-    - assets/audio/
-    - assets/audio/names/
-    - assets/audio/duas/
-    - assets/audio/prophets/
-    - assets/audio/seerah/

@@ -14,6 +14,7 @@ import 'legacy_migration.dart';
 import 'login.dart';
 import 'shell.dart';
 import 'app_scope.dart';
+import 'asset_packs.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,6 +29,8 @@ void main() {
     systemNavigationBarIconBrightness: Brightness.dark,
   ));
   initializeDateFormatting('ar');
+  // The Mushaf fonts and the audio download quietly in the background.
+  AssetPacks.instance.init();
   runApp(const NoorApp());
 }
 

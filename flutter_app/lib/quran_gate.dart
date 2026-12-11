@@ -1,0 +1,95 @@
+/// The only surface of the background download: when someone opens the Mushaf
+/// before its page fonts have arrived, this says exactly how many minutes are
+/// left and disappears by itself when they land. If the download failed it
+/// offers a retry instead of looking broken.
+import 'package:flutter/material.dart';
+
+import 'asset_packs.dart';
+import 'theme.dart';
+
+class QuranGate extends StatelessWidget {
+  final Widget child;
+  const QuranGate({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final packs = AssetPacks.instance;
+    return AnimatedBuilder(
+      animation: packs,
+      builder: (_, __) {
+        if (packs.quranReady) return child;
+        final state = packs.stateOf('qcf');
+        final mins = packs.minutesLeft;
+        final failed = state == PackState.failed;
+        final done = packs.haveOf('qcf');
+        final total = 52930433;
+        final pct = (done / total).clamp(0.0, 1.0);
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(failed ? Icons.wifi_off_rounded : Icons.download_rounded,
+                      size: 46, color: NoorColors.accent),
+                  const SizedBox(height: 16),
+                  Text(
+                    failed
+                        ? 'مش قادرين ننزّل خطوط المصحف'
+                        : mins == null
+                            ? 'بنحضّر المصحف…'
+                            : 'المصحف هيكون جاهز بعد ~${_ar(mins)} ${mins == 1 ? 'دقيقة' : 'دقايق'}',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontFamily: 'Tajawal',
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        color: context.noorFg),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    failed
+                        ? 'اتأكد من الإنترنت وجرّب تاني.'
+                        : 'بينزل في الخلفية، وتقدر تقرا باقي التطبيق عادي.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontFamily: 'Tajawal',
+                        fontSize: 13,
+                        height: 1.6,
+                        color: context.noorMutedFg),
+                  ),
+                  const SizedBox(height: 18),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(99),
+                    child: LinearProgressIndicator(
+                      value: failed ? null : pct,
+                      minHeight: 8,
+                      backgroundColor: NoorColors.accent.withValues(alpha: 0.15),
+                      color: NoorColors.accent,
+                    ),
+                  ),
+                  if (failed) ...[
+                    const SizedBox(height: 18),
+                    FilledButton(
+                      onPressed: packs.retry,
+                      style: FilledButton.styleFrom(
+                          backgroundColor: NoorColors.accent,
+                          foregroundColor: Colors.white),
+                      child: const Text('جرّب تاني',
+                          style: TextStyle(fontFamily: 'Tajawal')),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+String _ar(int n) => n.toString().replaceAllMapped(
+    RegExp(r'[0-9]'), (m) => '٠١٢٣٤٥٦٧٨٩'[int.parse(m[0]!)]);

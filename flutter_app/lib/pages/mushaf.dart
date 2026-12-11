@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../asset_packs.dart';
+import '../quran_gate.dart';
 import '../quran_meta.dart';
 import '../theme.dart';
 import '../ui_kit.dart';
@@ -15,7 +17,14 @@ import 'quran.dart' show kQuranReciters, ayahAudioUrl;
 class QcfFonts {
   static final Map<String, Future<void>> _f = {};
   static Future<void> _load(String fam, String asset) => _f.putIfAbsent(fam, () async {
-        final l = FontLoader(fam)..addFont(rootBundle.load(asset));
+        final l = FontLoader(fam);
+        // The page fonts live in the downloaded pack, not in the APK.
+        final packed = AssetPacks.instance.fileFor(asset.replaceFirst('assets/', ''));
+        if (packed != null) {
+          l.addFont(Future.value(ByteData.sublistView(packed.readAsBytesSync())));
+        } else {
+          l.addFont(rootBundle.load(asset));
+        }
         await l.load();
       });
   static final Map<int, Future<void>> _pf = {};
@@ -462,6 +471,16 @@ class _MushafReaderState extends State<MushafReader> {
   // ---------------- build
   @override
   Widget build(BuildContext context) {
+    if (!AssetPacks.instance.quranReady) {
+      return QuranGate(child: _reader(context));
+    }
+    if (_pages == null) {
+      return  Center(child: CircularProgressIndicator(color: NoorColors.accentSoft));
+    }
+    return _reader(context);
+  }
+
+  Widget _reader(BuildContext context) {
     if (_pages == null) {
       return  Center(child: CircularProgressIndicator(color: NoorColors.accentSoft));
     }
