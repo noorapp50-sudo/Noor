@@ -6,6 +6,7 @@ adb wait-for-device
 adb shell settings put global window_animation_scale 0 || true
 adb shell settings put global transition_animation_scale 0 || true
 adb shell settings put global animator_duration_scale 0 || true
+adb shell wm size || true
 
 # A 230 MB install can leave the launcher showing an "isn't responding" dialog
 # over the app. If one is there, press its Wait button and carry on.
@@ -18,6 +19,16 @@ dismiss_anr() {
   fi
 }
 
+# The keyboard covers the lower half and eats every tap that follows it.
+hide_keyboard() {
+  adb shell input keyevent 4 || true
+  sleep 1
+  adb shell input keyevent 111 || true
+  sleep 1
+}
+
+shot() { adb exec-out screencap -p > "shots/$1.png"; }
+
 adb install -r app.apk || adb install app.apk
 sleep 5
 dismiss_anr
@@ -26,37 +37,38 @@ sleep 2
 adb shell am start -n com.noor.noor.flutter/com.noor.noor.MainActivity
 sleep 12
 dismiss_anr
-adb exec-out screencap -p > shots/01-welcome-boy.png
+shot 01-welcome-boy
 
-# the two companion cards sit above the button; the girl is the left card
-adb shell input tap 289 1545
+# The girl card first, and nothing near the name field until the end.
+adb shell input tap 290 1627
 sleep 3
-adb exec-out screencap -p > shots/02-welcome-girl.png
+shot 02-welcome-girl
+hide_keyboard
 
-# the name field raises the coach card
-adb shell input tap 725 1262
+# The start button, which opens the governorate step.
+adb shell input tap 540 1834
+sleep 5
+shot 03-governorate
+shot 04-governorate-coach
+
+adb shell input swipe 540 1700 540 800 300
 sleep 3
-adb exec-out screencap -p > shots/03-coach-name.png
+shot 05-governorate-scrolled
+hide_keyboard
 
-adb shell input text "Seif"
-sleep 2
-adb exec-out screencap -p > shots/04-name-typed.png
-adb shell input keyevent 111
-sleep 2
-
-# the start button
-adb shell input tap 725 1786
-sleep 4
-adb exec-out screencap -p > shots/05-governorate.png
-
-adb shell input swipe 540 1500 540 700 300
-sleep 3
-adb exec-out screencap -p > shots/06-governorate-scrolled.png
-
+# Pick a governorate, which closes the coach.
 adb shell input tap 540 900
 sleep 3
-adb exec-out screencap -p > shots/07-governorate-picked.png
+shot 06-governorate-picked
 
-adb shell wm size
-adb shell wm density
+# Back to the name field, last, so the keyboard cannot spoil anything before it.
+adb shell input tap 540 1283
+sleep 3
+shot 07-coach-name
+adb shell input text "Seif"
+sleep 2
+shot 08-name-typed
+
+adb shell wm size || true
+adb shell wm density || true
 ls -l shots
