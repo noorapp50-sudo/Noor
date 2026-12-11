@@ -22,33 +22,6 @@ class CharacterCoach extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        // The figure, with the soft ellipse under its feet instead of a box.
-        SizedBox(
-          width: 104,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedBuilder(
-                animation: c,
-                builder: (_, __) => Image.asset(c.poseAsset, height: 176, fit: BoxFit.contain),
-              ),
-              Transform.translate(
-                offset: const Offset(0, -6),
-                child: Container(
-                  width: 62,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(40),
-                    color: const Color(0x146B482B),
-                    boxShadow: const [
-                      BoxShadow(color: Color(0x1F6B482B), blurRadius: 10, spreadRadius: 2),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
         const SizedBox(width: 4),
         Expanded(
           child: Container(
@@ -91,6 +64,33 @@ class CharacterCoach extends StatelessWidget {
                         color: Color(0xFF33241A))),
               ],
             ),
+          ),
+        ),
+        // The figure, with the soft ellipse under its feet instead of a box.
+        SizedBox(
+          width: 104,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedBuilder(
+                animation: c,
+                builder: (_, __) => Image.asset(c.poseAsset, height: 176, fit: BoxFit.contain),
+              ),
+              Transform.translate(
+                offset: const Offset(0, -6),
+                child: Container(
+                  width: 62,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(40),
+                    color: const Color(0x146B482B),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x1F6B482B), blurRadius: 10, spreadRadius: 2),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ],
