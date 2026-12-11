@@ -3,10 +3,11 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'state.dart';
 import 'character.dart';
+import 'character_coach.dart';
+import 'package:geolocator/geolocator.dart';
 
 final _ink = NoorColors.panel2;
 final _brown = NoorColors.border;
-const _line = Color(0x338B6340);
 
 // The welcome screen's own palette, from Seif's design: brown, two creams,
 // ink and gold. Kept local so the rest of the app's theme is untouched.
@@ -29,18 +30,58 @@ class _LoginScreenState extends State<LoginScreen> {
   String _step = 'name';
   String _gender = 'male';
   String _q = '';
+  String? _coach; // which card the character is explaining: name, gender
+  Governorate? _picked; // the governorate chosen on step two
+  bool _coachClosed = false;
   final _nameCtrl = TextEditingController();
+  final _nameFocus = FocusNode();
 
   @override
   void initState() {
     super.initState();
     CharacterController.instance.show(CharacterState.welcome);
+    _nameFocus.addListener(() {
+      if (_nameFocus.hasFocus) {
+        setState(() => _coach = 'name');
+        CharacterController.instance.show(CharacterState.nameField);
+      }
+    });
     // Screenshot helper (web only): ?loginstep=city
     if (kIsWeb && Uri.base.queryParameters['loginstep'] == 'city') {
       _step = 'city';
       _nameCtrl.text = 'سيف';
     }
     if (kIsWeb && Uri.base.queryParameters['gender'] == 'female') _gender = 'female';
+  }
+
+  @override
+  void dispose() {
+    _nameFocus.dispose();
+    super.dispose();
+  }
+
+  /// The pin: the nearest governorate to where the phone is now.
+  Future<void> _locateMe() async {
+    try {
+      var perm = await Geolocator.checkPermission();
+      if (perm == LocationPermission.denied) perm = await Geolocator.requestPermission();
+      if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) return;
+      final pos = await Geolocator.getCurrentPosition();
+      var best = kGovernorates.first;
+      var bd = double.infinity;
+      for (final g in kGovernorates) {
+        final d = (g.lat - pos.latitude).abs() + (g.lng - pos.longitude).abs();
+        if (d < bd) {
+          bd = d;
+          best = g;
+        }
+      }
+      if (!mounted) return;
+      setState(() {
+        _picked = best;
+        _coachClosed = true;
+      });
+    } catch (_) {}
   }
 
   void _finish(Governorate gov) {
@@ -50,9 +91,6 @@ class _LoginScreenState extends State<LoginScreen> {
       governorate: gov,
     ));
   }
-
-  String get _mascot =>
-      _gender == 'female' ? 'assets/images/mascot-female.png' : 'assets/images/mascot.png';
 
   @override
   Widget build(BuildContext context) {
@@ -67,39 +105,6 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
-
-  // ───────── shared bits ─────────
-  Widget _halo(double size, {required Widget child}) => Container(
-        width: size,
-        height: size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: RadialGradient(colors: [
-             NoorColors.fg.withValues(alpha: 0.95),
-             NoorColors.accentSoft.withValues(alpha: 0.35),
-            const Color(0x00EBD3A0),
-          ], stops: const [0.0, 0.62, 1.0]),
-        ),
-        child: child,
-      );
-
-  Widget _dots(int active) => Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          for (var i = 0; i < 2; i++)
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              margin: const EdgeInsets.symmetric(horizontal: 3),
-              width: i == active ? 26 : 8,
-              height: 8,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                color: i == active ?  NoorColors.accent : const Color(0x338B6340),
-              ),
-            ),
-        ],
-      );
 
   // ───────── step 1 ─────────
   Widget _nameScreen() {
@@ -133,7 +138,19 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(height: 2),
         const Text('خلّينا نتعرّف عليك الأول.',
             style: TextStyle(fontFamily: 'Tajawal', fontSize: 14, color: _cMuted)),
-        const SizedBox(height: 286, child: CharacterBody(height: 286)),
+        if (_coach == null)
+          const SizedBox(height: 286, child: CharacterBody(height: 286))
+        else
+          Padding(
+            padding: const EdgeInsets.only(top: 10, bottom: 4),
+            child: CharacterCoach(
+              title: _coach == 'name' ? 'اسمك' : 'مين معاك؟',
+              text: _coach == 'name'
+                  ? 'اكتب الاسم اللي تحب يظهر في التطبيق، وتقدر تغيّره في أي وقت من الإعدادات.'
+                  : 'اختار الولد ولا البنت، واللي تختاره يفضل معاك.',
+              onClose: () => setState(() => _coach = null),
+            ),
+          ),
         const SizedBox(height: 6),
         const Align(
           alignment: Alignment.centerRight,
@@ -173,6 +190,7 @@ class _LoginScreenState extends State<LoginScreen> {
         _gender = g;
         CharacterController.instance.setGender(g);
         CharacterController.instance.show(CharacterState.pickCompanion);
+        _coach = null;
       }),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
@@ -244,6 +262,7 @@ class _LoginScreenState extends State<LoginScreen> {
           Expanded(
             child: TextField(
               controller: _nameCtrl,
+              focusNode: _nameFocus,
               textAlign: TextAlign.center,
               style:  TextStyle(fontFamily: 'Tajawal', fontSize: 17, fontWeight: FontWeight.w600, color: _ink),
               decoration: InputDecoration(
@@ -265,106 +284,189 @@ class _LoginScreenState extends State<LoginScreen> {
   // ───────── step 2 ─────────
   Widget _cityScreen() {
     final list = kGovernorates.where((g) => _q.isEmpty || g.name.contains(_q)).toList();
-    final n = _nameCtrl.text.trim();
     return Column(children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+        padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
         child: Row(children: [
-          IconButton(
-            onPressed: () => setState(() => _step = 'name'),
-            icon:  Icon(Icons.arrow_forward_rounded, color: _brown),
+          GestureDetector(
+            onTap: () {
+              CharacterController.instance.show(CharacterState.govIntro);
+              setState(() => _step = 'name');
+            },
+            behavior: HitTestBehavior.opaque,
+            child: const Padding(
+              padding: EdgeInsets.all(8),
+              child: Icon(Icons.arrow_forward_rounded, color: _cBrown, size: 24),
+            ),
           ),
-          Expanded(child: _dots(1)),
-          const SizedBox(width: 48),
+          const Expanded(
+            child: Center(
+              child: Text('اختار محافظتك',
+                  style: TextStyle(
+                      fontFamily: 'Amiri',
+                      fontSize: 23,
+                      fontWeight: FontWeight.bold,
+                      color: _cInk2)),
+            ),
+          ),
+          GestureDetector(
+            onTap: () => _finish(kGovernorates.first),
+            behavior: HitTestBehavior.opaque,
+            child: const Padding(
+              padding: EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+              child: Text('تخطي',
+                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 15, color: _cBrown)),
+            ),
+          ),
         ]),
       ),
-      SizedBox(
-        height: 118,
-        child: _halo(150, child: SizedBox(height: 108, child: Image.asset(_mascot, fit: BoxFit.contain))),
-      ),
-      const SizedBox(height: 4),
-      Text(n.isEmpty ? 'اختار محافظتك' : 'أهلاً يا $n',
-          style:  TextStyle(fontFamily: 'Tajawal', fontSize: 20, fontWeight: FontWeight.w800, color: _ink)),
-      const SizedBox(height: 2),
-       Text('اختار محافظتك عشان نحسب مواقيت الصلاة صح',
-          style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, color: _brown)),
+      const SizedBox(height: 6),
       Padding(
-        padding: const EdgeInsets.fromLTRB(18, 12, 18, 8),
-        child: Container(
-          decoration: BoxDecoration(
-            color:  NoorColors.fg,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: _line, width: 1.5),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(children: [
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0x226B482B)),
+              ),
+              child: TextField(
+                onChanged: (v) {
+                  setState(() => _q = v.trim());
+                  final hits = kGovernorates.where((g) => g.name.contains(_q)).length;
+                  CharacterController.instance.show(
+                      hits == 0 ? CharacterState.govNoResult : CharacterState.govIntro);
+                },
+                textAlign: TextAlign.right,
+                style: const TextStyle(fontFamily: 'Tajawal', fontSize: 15, color: _cInk2),
+                decoration: const InputDecoration(
+                  hintText: 'دور على محافظتك',
+                  hintStyle: TextStyle(fontFamily: 'Tajawal', color: _cMuted),
+                  prefixIcon: Icon(Icons.search_rounded, color: _cMuted),
+                  border: InputBorder.none,
+                  contentPadding: EdgeInsets.symmetric(vertical: 14),
+                ),
+              ),
+            ),
           ),
-          child: TextField(
-            onChanged: (v) {
-              setState(() => _q = v.trim());
-              final hits = kGovernorates.where((g) => g.name.contains(_q)).length;
-              CharacterController.instance.show(
-                  hits == 0 ? CharacterState.govNoResult : CharacterState.govIntro);
-            },
-            style:  TextStyle(fontFamily: 'Tajawal', fontSize: 15, color: _ink),
-            decoration: InputDecoration(
-              hintText: 'ابحث عن محافظتك',
-              hintStyle: TextStyle(fontFamily: 'Tajawal', color: _brown.withValues(alpha: 0.5)),
-              prefixIcon:  Icon(Icons.search_rounded, color: NoorColors.accent),
-              border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(vertical: 13),
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: _locateMe,
+            child: Container(
+              width: 50,
+              height: 50,
+              decoration: BoxDecoration(
+                color: _cCream1,
+                borderRadius: BorderRadius.circular(15),
+                border: Border.all(color: const Color(0x226B482B)),
+              ),
+              child: const Icon(Icons.place_rounded, color: _cBrown, size: 22),
+            ),
+          ),
+        ]),
+      ),
+      Expanded(
+        child: Stack(children: [
+          if (list.isEmpty)
+            const Center(
+              child: Text('مفيش محافظة بالاسم ده',
+                  style: TextStyle(fontFamily: 'Tajawal', color: _cBrown)),
+            )
+          else
+            GridView.builder(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3,
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  childAspectRatio: 2.45),
+              itemCount: list.length,
+              itemBuilder: (_, i) => _govChip(list[i]),
+            ),
+          // The coach floats over the grid on a cream fade and closes the
+          // moment a governorate is picked.
+          if (!_coachClosed)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: IgnorePointer(
+                ignoring: false,
+                child: Container(
+                  padding: const EdgeInsets.only(top: 30),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x00FBF5EA), Color(0xFFFBF5EA), Color(0xFFFBF5EA)],
+                      stops: [0.0, 0.28, 1.0],
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                    child: CharacterCoach(
+                      title: 'محافظتك',
+                      text: 'اختار محافظتك عشان نظبط مواعيد الصلاة والأذان على توقيت '
+                          'مدينتك بالظبط، وتقدر تغيّرها بعدين.',
+                      onClose: () => setState(() => _coachClosed = true),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ]),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+        child: GestureDetector(
+          onTap: _picked == null ? null : () => _finish(_picked!),
+          child: AnimatedOpacity(
+            opacity: _picked == null ? 0.55 : 1,
+            duration: const Duration(milliseconds: 180),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              decoration: BoxDecoration(color: _cBrown, borderRadius: BorderRadius.circular(18)),
+              child: const Text('يلا نبدأ',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                      fontFamily: 'Tajawal',
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: _cCream1)),
             ),
           ),
         ),
-      ),
-      Expanded(
-        child: list.isEmpty
-            ?  Center(
-                child: Text('مفيش محافظة بالاسم ده', style: TextStyle(fontFamily: 'Tajawal', color: _brown)))
-            : GridView.builder(
-                padding: const EdgeInsets.fromLTRB(18, 4, 18, 20),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 1.04),
-                itemCount: list.length,
-                itemBuilder: (_, i) => _govCard(list[i]),
-              ),
       ),
     ]);
   }
 
-  Widget _govCard(Governorate gov) {
+  Widget _govChip(Governorate gov) {
+    final sel = _picked?.id == gov.id;
     return GestureDetector(
       onTap: () {
+        setState(() {
+          _picked = gov;
+          _coachClosed = true;
+        });
         CharacterController.instance.show(CharacterState.govConfirmed);
-        _finish(gov);
       },
       child: Container(
+        alignment: Alignment.center,
         decoration: BoxDecoration(
-          color:  NoorColors.fg,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: _line, width: 1.5),
-          boxShadow:  [BoxShadow(color: Color(0x1A5D3010), blurRadius: 10, offset: Offset(0, 3))],
+          color: sel ? _cBrown : Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: sel ? _cBrown : const Color(0x226B482B)),
         ),
-        padding: const EdgeInsets.fromLTRB(7, 7, 7, 6),
-        child: Column(children: [
-          Expanded(
-            child: Container(
-              width: double.infinity,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(11),
-                border: Border.all(color:  NoorColors.accent.withValues(alpha: 0.4), width: 1),
-                color: const Color(0x148B6340),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Image.asset(gov.flag,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) =>  Icon(Icons.location_city_rounded, color: _brown)),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(gov.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, fontWeight: FontWeight.w800, color: _ink)),
-        ]),
+        child: Text(gov.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+                fontFamily: 'Tajawal',
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+                color: sel ? _cCream1 : _cInk2)),
       ),
     );
   }

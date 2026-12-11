@@ -1,0 +1,99 @@
+import 'package:flutter/material.dart';
+
+import 'character.dart';
+
+/// The coach: the character on the left, pointing at a card on the right that
+/// carries the words. Used wherever a screen has something to explain before
+/// the person acts.
+class CharacterCoach extends StatelessWidget {
+  final String title;
+  final String text;
+  final VoidCallback? onClose;
+  const CharacterCoach({
+    super.key,
+    required this.title,
+    required this.text,
+    this.onClose,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = CharacterController.instance;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        // The figure, with the soft ellipse under its feet instead of a box.
+        SizedBox(
+          width: 104,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedBuilder(
+                animation: c,
+                builder: (_, __) => Image.asset(c.poseAsset, height: 176, fit: BoxFit.contain),
+              ),
+              Transform.translate(
+                offset: const Offset(0, -6),
+                child: Container(
+                  width: 62,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(40),
+                    color: const Color(0x146B482B),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x1F6B482B), blurRadius: 10, spreadRadius: 2),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(22),
+              boxShadow: const [
+                BoxShadow(color: Color(0x1A6B482B), blurRadius: 18, offset: Offset(0, 6)),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(title,
+                        style: const TextStyle(
+                            fontFamily: 'Tajawal',
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF6B482B))),
+                    const Spacer(),
+                    if (onClose != null)
+                      GestureDetector(
+                        onTap: onClose,
+                        behavior: HitTestBehavior.opaque,
+                        child: const Icon(Icons.close_rounded,
+                            size: 18, color: Color(0x996B482B)),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(text,
+                    style: const TextStyle(
+                        fontFamily: 'Tajawal',
+                        fontSize: 13.5,
+                        height: 1.5,
+                        color: Color(0xFF33241A))),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
