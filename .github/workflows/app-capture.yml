@@ -45,7 +45,7 @@ jobs:
           # tries to open a window and never reaches adb.
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -noaudio
           emulator-boot-timeout: 900
-          script: bash tool/capture.sh
+          script: python3 tool/capture.py
 
       - name: Upload the screenshots
         if: always()
@@ -82,7 +82,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -noaudio
           emulator-boot-timeout: 900
-          script: bash tool/capture.sh
+          script: python3 tool/capture.py
 
       - name: Upload the screenshots
         if: always()
