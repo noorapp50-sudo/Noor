@@ -133,7 +133,16 @@ class _AzkarPageState extends State<AzkarPage> {
         Text('من حصن المسلم، وتتجدد كل يوم تلقائيًا', style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: context.noorMutedFg)),
         const SizedBox(height: 14),
         TextField(
-          onChanged: (v) => setState(() => _q = v),
+          onChanged: (v) {
+            setState(() => _q = v);
+            final q = v.trim();
+            final hit = kHisnCategories.any((c) => c.title.contains(q));
+            if (q.isNotEmpty && !hit) {
+              CharacterController.instance.show(CharacterState.emptyScreen);
+            } else {
+              CharacterController.instance.rest();
+            }
+          },
           style: const TextStyle(fontFamily: 'Tajawal'),
           decoration: InputDecoration(
             hintText: 'ابحث في الأذكار والأدعية',

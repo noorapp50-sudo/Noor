@@ -585,7 +585,16 @@ class _QuranPageState extends State<QuranPage> {
       children: [
         TextField(
           controller: _searchCtrl,
-          onChanged: (v) => setState(() => _search = v),
+          onChanged: (v) {
+            setState(() => _search = v);
+            final q = v.trim();
+            final hit = kSurahs.any((s) => s.name.contains(q) || '${s.number}' == q);
+            if (q.isNotEmpty && !hit) {
+              CharacterController.instance.show(CharacterState.emptyScreen);
+            } else {
+              CharacterController.instance.rest();
+            }
+          },
           style: TextStyle(fontFamily: 'Tajawal', fontSize: 14, color: context.noorFg),
           decoration: _searchDecoration('ابحث عن سورة...', q),
         ),
