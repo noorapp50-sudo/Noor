@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../clip_button.dart';
 import '../theme.dart';
 import '../ui_kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';

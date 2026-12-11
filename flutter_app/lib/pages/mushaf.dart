@@ -32,9 +32,10 @@ class QcfFonts {
   static bool isReady(int page) => ready.contains(page);
   static Future<void> ensure(int page) => _pf.putIfAbsent(page, () async {
         await Future.wait([
-          _load('QCF$page', 'assets/fonts/qcf/p$page.ttf'),
-          _load('QCF1', 'assets/fonts/qcf/p1.ttf'),
-          _load('QCFSura', 'assets/fonts/qcf/sura_names.ttf'),
+          // The pack unpacks the fonts at qcf/<name>.ttf, not under assets/.
+          _load('QCF$page', 'qcf/p$page.ttf'),
+          _load('QCF1', 'qcf/p1.ttf'),
+          _load('QCFSura', 'qcf/sura_names.ttf'),
         ]);
         ready.add(page);
       });
@@ -803,8 +804,23 @@ class _MushafPage extends StatelessWidget {
                 const Spacer(),
                 SizedBox(
                   height: numH,
+                  // A page number, not a stray stroke: the digit in a small
+                  // ring, the way the printed page carries it.
                   child: Center(
-                    child: Text(_ar(page), style: TextStyle(fontFamily: 'NoorDisplay', fontSize: 16, color: ink.withValues(alpha: 0.7))),
+                    child: Container(
+                      width: numH - 4,
+                      height: numH - 4,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: ink.withValues(alpha: 0.35)),
+                      ),
+                      child: Text(_ar(page),
+                          style: TextStyle(
+                              fontFamily: 'NoorDisplay',
+                              fontSize: 13,
+                              color: ink.withValues(alpha: 0.75))),
+                    ),
                   ),
                 ),
               ],
@@ -835,6 +851,13 @@ class _MushafPage extends StatelessWidget {
 
   Widget _banner(int surah, double w, double h) {
     final fh = math.min(h * 0.98, w / 8.74);
+    // The name of the surah, the way the printed page carries it. The banner
+    // used to hold the word "surah" and a padded number in the QCF sura face,
+    // which is a placeholder: that face has no Latin letters, so it came out
+    // as meaningless shapes.
+    final name = (surah >= 1 && surah <= kSurahs.length)
+        ? 'سورة ${kSurahs[surah - 1].name}'
+        : '';
     return Center(
       child: SizedBox(
         width: fh * 8.74,
@@ -842,11 +865,20 @@ class _MushafPage extends StatelessWidget {
         child: Stack(alignment: Alignment.center, fit: StackFit.expand, children: [
           Image.asset('assets/images/v2/sura_frame.webp', fit: BoxFit.fill, color: ink, colorBlendMode: BlendMode.srcIn),
           Center(
-            child: Row(mainAxisSize: MainAxisSize.min, textDirection: TextDirection.rtl, children: [
-              Text('surah', style: TextStyle(fontFamily: 'QCFSura', fontSize: fh * 0.62, color: ink, height: 1.0)),
-              SizedBox(width: fh * 0.12),
-              Text(surah.toString().padLeft(3, '0'), style: TextStyle(fontFamily: 'QCFSura', fontSize: fh * 0.62, color: ink, height: 1.0)),
-            ]),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: fh * 0.7),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(name,
+                    textDirection: TextDirection.rtl,
+                    style: TextStyle(
+                        fontFamily: 'Amiri',
+                        fontSize: fh * 0.5,
+                        fontWeight: FontWeight.bold,
+                        color: ink,
+                        height: 1.0)),
+              ),
+            ),
           ),
         ]),
       ),

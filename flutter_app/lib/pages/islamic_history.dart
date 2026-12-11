@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../clip_button.dart';
+import '../pack_audio.dart';
 import '../theme.dart';
 import '../ui_kit.dart';
 import 'story_viewer.dart';
@@ -148,7 +148,7 @@ class _IslamicHistoryPageState extends State<IslamicHistoryPage> {
             footer: (e) => seerah
                 ? Padding(
                     padding: const EdgeInsets.only(bottom: 6),
-                    child: ClipButton(
+                    child: AudioClipButton(
                         keys: [for (var n = 1; n <= 16; n++) 'audio/seerah/s${(e['id'] as num).toInt()}_${n.toString().padLeft(2, '0')}.ogg'],
                         label: 'استمع للحدث'),
                   )

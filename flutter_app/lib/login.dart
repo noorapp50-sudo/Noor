@@ -2,6 +2,7 @@ import 'theme.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'state.dart';
+import 'pages/setup_download.dart';
 import 'character.dart';
 import 'character_coach.dart';
 import 'package:geolocator/geolocator.dart';
@@ -103,7 +104,12 @@ class _LoginScreenState extends State<LoginScreen> {
       body: Container(
         color: _cCream2,
         child: SafeArea(
-          child: name ? _nameScreen() : _cityScreen(),
+          child: switch (_step) {
+            'name' => _nameScreen(),
+            'download' => SetupDownloadScreen(
+                onDone: () => _finish(_picked ?? kGovernorates.first)),
+            _ => _cityScreen(),
+          },
         ),
       ),
     );
@@ -118,25 +124,13 @@ class _LoginScreenState extends State<LoginScreen> {
         child: SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
       child: Column(children: [
-        // RTL: the first child sits on the right. نور belongs top right and
-        // تخطي top left, which is the other way round from how it first shipped.
+        // RTL: the first child sits on the right. نور belongs top right, and
+        // there is no skip: the two steps are the introduction.
         Row(children: [
           const Text('نور',
               style: TextStyle(
                   fontFamily: 'Amiri', fontSize: 24, fontWeight: FontWeight.bold, color: _cBrown)),
           const Spacer(),
-          GestureDetector(
-            onTap: () {
-              CharacterController.instance.show(CharacterState.govIntro);
-              setState(() => _step = 'city');
-            },
-            behavior: HitTestBehavior.opaque,
-            child: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-              child: Text('تخطي',
-                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 15, color: _cBrown)),
-            ),
-          ),
         ]),
         const SizedBox(height: 2),
         const Text('أهلًا بيك في نور',
@@ -325,15 +319,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: _cInk2)),
             ),
           ),
-          GestureDetector(
-            onTap: () => _finish(kGovernorates.first),
-            behavior: HitTestBehavior.opaque,
-            child: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-              child: Text('تخطي',
-                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 15, color: _cBrown)),
-            ),
-          ),
+          // Keeps the title centred: the back arrow on one side, nothing on
+          // the other. There is no skip out of the governorate.
+          const SizedBox(width: 40),
         ]),
       ),
       const SizedBox(height: 6),
@@ -417,7 +405,9 @@ class _LoginScreenState extends State<LoginScreen> {
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
         child: GestureDetector(
-          onTap: _picked == null ? null : () => _finish(_picked!),
+          onTap: _picked == null
+              ? null
+              : () => setState(() => _step = 'download'),
           child: AnimatedOpacity(
             opacity: _picked == null ? 0.55 : 1,
             duration: const Duration(milliseconds: 180),

@@ -1,7 +1,7 @@
 name: noor_flutter
 description: "نور — رفيقك الإسلامي الشامل (Flutter rebuild)"
 publish_to: 'none'
-version: 3.5.0-test18+23
+version: 3.5.0-test19+24
 
 environment:
   sdk: ^3.9.0

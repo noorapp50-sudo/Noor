@@ -1,3 +1,4 @@
+import '../pack_audio.dart';
 import '../asset_packs.dart';
 import '../theme.dart';
 import 'dart:async';
@@ -10,6 +11,9 @@ import '../ui_kit.dart';
 /// Immersive story reader: swipe between stories, scene image, narration with
 /// seek bar, auto-continue, speed, text size. Images are people-free scenes.
 class StoryViewerPage extends StatefulWidget {
+  /// Render tests run without the audio plugin: a player built there throws on
+  /// every channel call and stalls the frame. The screen then simply has none.
+  static bool audioEnabled = true;
   final String prophetId;
   final String prophetName;
   final List<Map<String, dynamic>> events;
@@ -44,7 +48,8 @@ class StoryViewerPage extends StatefulWidget {
 
 class _StoryViewerPageState extends State<StoryViewerPage> {
   late final PageController _pc = PageController(initialPage: widget.start);
-  final AudioPlayer _ap = AudioPlayer();
+  AudioPlayer? get _ap => StoryViewerPage.audioEnabled ? _player : null;
+  late final AudioPlayer _player = AudioPlayer();
   late int _page = widget.start;
   bool _hasAudio = false, _playing = false, _auto = true;
   Duration _pos = Duration.zero, _dur = Duration.zero;
@@ -54,10 +59,11 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
   @override
   void initState() {
     super.initState();
-    _subs.add(_ap.onPositionChanged.listen((d) => mounted ? setState(() => _pos = d) : null));
-    _subs.add(_ap.onDurationChanged.listen((d) => mounted ? setState(() => _dur = d) : null));
-    _subs.add(_ap.onPlayerStateChanged.listen((s) => mounted ? setState(() => _playing = s == PlayerState.playing) : null));
-    _subs.add(_ap.onPlayerComplete.listen((_) async {
+    if (_ap != null) {
+    _subs.add(_ap!.onPositionChanged.listen((d) => mounted ? setState(() => _pos = d) : null));
+    _subs.add(_ap!.onDurationChanged.listen((d) => mounted ? setState(() => _dur = d) : null));
+    _subs.add(_ap!.onPlayerStateChanged.listen((s) => mounted ? setState(() => _playing = s == PlayerState.playing) : null));
+    _subs.add(_ap!.onPlayerComplete.listen((_) async {
       _markRead(_page);
       if (_auto && _page < widget.events.length - 1) {
         await _pc.nextPage(duration: const Duration(milliseconds: 450), curve: Curves.easeInOutCubic);
@@ -66,6 +72,7 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
         setState(() => _pos = Duration.zero);
       }
     }));
+    }
     _prepare(_page);
   }
 
@@ -74,7 +81,7 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
     for (final s in _subs) {
       s.cancel();
     }
-    _ap.dispose();
+    _ap?.dispose();
     _pc.dispose();
     super.dispose();
   }
@@ -85,7 +92,7 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
   }
 
   Future<void> _prepare(int i) async {
-    await _ap.stop();
+    await _ap?.stop();
     final key = widget.audioKey(widget.events[i]);
     // The narration lives in the downloaded audio pack, not in the APK.
     final file = AssetPacks.instance.fileFor(key);
@@ -97,14 +104,14 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
       _dur = Duration.zero;
     });
     if (ok) {
-      await _ap.setSource(DeviceFileSource(file.path));
-      await _ap.setPlaybackRate(_speed);
+      await _ap?.setSource(DeviceFileSource(file.path));
+      await _ap?.setPlaybackRate(_speed);
     }
   }
 
   Future<void> _play() async {
     if (!_hasAudio) return;
-    await _ap.resume();
+    await _ap?.resume();
   }
 
   String _fmt(Duration d) =>
@@ -156,7 +163,11 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
             left: 12,
             right: 12,
             bottom: 14,
-            child: SafeArea(top: false, child: _dock()),
+            child: SafeArea(
+                top: false,
+                child: AnimatedBuilder(
+                    animation: AssetPacks.instance,
+                    builder: (_, __) => _dock())),
           ),
       ]),
     );
@@ -174,6 +185,18 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
       );
 
   Widget _dock() {
+    // No audio on the phone yet: offer it here, where the narration is, rather
+    // than hiding the dock and leaving the screen looking silent.
+    if (AssetPacks.instance.stateOf('audio') != PackState.ready) {
+      return const AudioPackButton(compact: true);
+    }
+    if (!_hasAudio &&
+        AssetPacks.instance.fileFor(widget.audioKey(widget.events[_page])) !=
+            null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _prepare(_page);
+      });
+    }
     final canPrev = _page > 0, canNext = _page < widget.events.length - 1;
     final max = _dur.inMilliseconds.toDouble();
     return Container(
@@ -200,7 +223,7 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
                 child: Slider(
                   value: max <= 0 ? 0 : _pos.inMilliseconds.clamp(0, _dur.inMilliseconds).toDouble(),
                   max: max <= 0 ? 1 : max,
-                  onChanged: (v) => _ap.seek(Duration(milliseconds: v.toInt())),
+                  onChanged: (v) => _ap?.seek(Duration(milliseconds: v.toInt())),
                 ),
               ),
             ),
@@ -214,7 +237,7 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
                 onPressed: canNext ? () => _pc.nextPage(duration: const Duration(milliseconds: 350), curve: Curves.easeOut) : null,
                 icon: Icon(Icons.skip_next_rounded, color: canNext ? kGold : kMuted.withValues(alpha: 0.4), size: 30)),
             GestureDetector(
-              onTap: _hasAudio ? () => _playing ? _ap.pause() : _play() : null,
+              onTap: _hasAudio ? () => _playing ? _ap?.pause() : _play() : null,
               child: Container(
                 width: 58,
                 height: 58,
@@ -232,7 +255,7 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
           ]),
           _chipBtn('${_speed == _speed.roundToDouble() ? _speed.toInt() : _speed}x', Icons.speed_rounded, false, () {
             setState(() => _speed = _speed >= 1.5 ? 1.0 : _speed + 0.25);
-            _ap.setPlaybackRate(_speed);
+            _ap?.setPlaybackRate(_speed);
           }),
         ]),
       ]),

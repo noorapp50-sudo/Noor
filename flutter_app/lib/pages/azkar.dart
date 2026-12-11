@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:audioplayers/audioplayers.dart';
+import '../pack_audio.dart';
 import '../asset_packs.dart';
 import '../character.dart';
 import '../character_coach.dart';
@@ -506,14 +507,28 @@ class _DuaAudioState extends State<_DuaAudio> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_has) return const SizedBox.shrink();
-    return Padding(
+    // Rebuilds when the pack lands, and offers it when it is not here yet: a
+    // button that silently disappears reads as a screen with no audio.
+    return AnimatedBuilder(
+      animation: AssetPacks.instance,
+      builder: (ctx, _) {
+        final ready = AssetPacks.instance.stateOf('audio') == PackState.ready;
+        if (!ready) {
+          return const Padding(
+              padding: EdgeInsets.only(top: 10),
+              child: AudioPackButton(compact: true));
+        }
+        if (!_has && AssetPacks.instance.fileFor(_key) != null) _has = true;
+        if (!_has) return const SizedBox.shrink();
+        return Padding(
       padding: const EdgeInsets.only(top: 10),
       child: TextButton.icon(
         onPressed: _toggle,
         icon: Icon(_playing ? Icons.stop_rounded : Icons.volume_up_rounded, color: _gold, size: 20),
         label: Text(_playing ? 'إيقاف' : 'استمع', style:  TextStyle(fontFamily: 'Tajawal', color: _gold, fontWeight: FontWeight.bold)),
       ),
+        );
+      },
     );
   }
 }

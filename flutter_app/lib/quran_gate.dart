@@ -27,7 +27,12 @@ class QuranGate extends StatelessWidget {
         final done = packs.haveOf('qcf');
         final total = 52930433;
         final pct = (done / total).clamp(0.0, 1.0);
-        return Directionality(
+        // The gate can be the whole body of the Quran screen, so it has to
+        // bring its own Material. Without one, every Text in here falls back
+        // to the framework's error style: yellow, double-underlined.
+        return Material(
+          color: Theme.of(context).scaffoldBackgroundColor,
+          child: Directionality(
           textDirection: TextDirection.rtl,
           child: Center(
             child: Padding(
@@ -92,6 +97,7 @@ class QuranGate extends StatelessWidget {
               ),
             ),
           ),
+        ),
         );
       },
     );

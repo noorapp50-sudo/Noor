@@ -158,7 +158,7 @@ class AssetPacks extends ChangeNotifier {
 
   /// Where a packed file lives on disk, or null when its pack is not installed.
   File? fileFor(String relative) {
-    final root = _root;
+    final root = debugRoot ?? _root;
     if (root == null) return null;
     final f = File('${root.path}/$relative');
     return f.existsSync() ? f : null;
@@ -191,6 +191,30 @@ class AssetPacks extends ChangeNotifier {
         if (_state[p.id] == PackState.ready) continue;
         await _fetch(p);
       }
+    } finally {
+      _busy = false;
+    }
+  }
+
+  /// The pack with this id, or null.
+  NoorPack? packOf(String id) {
+    for (final p in _packs) {
+      if (p.id == id) return p;
+    }
+    return null;
+  }
+
+  /// Fetch one pack now, from a button. Single-flight with the startup run.
+  Future<void> ensurePack(String id) async {
+    if (_busy) return;
+    final p = packOf(id);
+    if (p == null || stateOf(id) == PackState.ready) return;
+    _busy = true;
+    _retryPending = false;
+    _error = null;
+    notifyListeners();
+    try {
+      await _fetch(p);
     } finally {
       _busy = false;
     }

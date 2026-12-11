@@ -2,6 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../asma_data.dart';
+import '../pack_audio.dart';
 import '../asset_packs.dart';
 import '../theme.dart';
 import '../ui_kit.dart';
@@ -301,8 +302,17 @@ class _NameAudioButtonState extends State<_NameAudioButton> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_has) return const SizedBox.shrink();
-    return Padding(
+    return AnimatedBuilder(
+      animation: AssetPacks.instance,
+      builder: (ctx, _) {
+        if (AssetPacks.instance.stateOf('audio') != PackState.ready) {
+          return const Padding(
+              padding: EdgeInsets.only(top: 16),
+              child: AudioPackButton(compact: true));
+        }
+        if (!_has && AssetPacks.instance.fileFor(_key) != null) _has = true;
+        if (!_has) return const SizedBox.shrink();
+        return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: OutlinedButton.icon(
         onPressed: _toggle,
@@ -319,6 +329,8 @@ class _NameAudioButtonState extends State<_NameAudioButton> {
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16))),
       ),
+        );
+      },
     );
   }
 }
