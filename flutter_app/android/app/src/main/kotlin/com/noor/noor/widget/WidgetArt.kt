@@ -687,10 +687,15 @@ object WidgetArt {
     // --------------------------------------------------------------- tasbih
 
     fun tasbih(c: Context, w: Int, h: Int, dhikr: String, count: String, target: String): Bitmap {
-        val k = Card(c, w, h, R.drawable.nw_bg_tasbih)
+        // The card is drawn in a square of the cell's short side and centred on
+        // a transparent card, so a cell that is not square (2x2 on a phone, 2x3
+        // on a tablet) shows the card at its own proportions instead of being
+        // stretched to the cell.
+        val side = minOf(w, h)
+        val k = Card(c, side, side, R.drawable.nw_bg_tasbih)
         val padX = k.dp(13f)
         val left = padX
-        val right = w - padX
+        val right = side - padX
         var y = k.dp(12f)
 
         // The two chevrons read as controls, not decoration. They point OUTWARD
@@ -743,7 +748,7 @@ object WidgetArt {
         // to the button and the count is sized to fill it.
         val btn = k.dp(26f)
         val boxTop = y
-        val boxBottom = h - k.dp(13f) - btn - k.dp(7f)
+        val boxBottom = side - k.dp(13f) - btn - k.dp(7f)
         val boxH = boxBottom - boxTop
         val boxW = right - left
         k.box(left, boxTop, right, boxBottom, fill = 0x1CFFFFFF, stroke = 0x66FBF6EA, radius = k.dp(9f))
@@ -772,12 +777,17 @@ object WidgetArt {
             (boxTop + boxBottom) / 2f - (ink.top + ink.bottom) / 2f, cp)
 
         // the button plate and its label
-        val by = h - k.dp(13f) - btn
+        val by = side - k.dp(13f) - btn
         k.box(left, by, right, by + btn, fill = 0x33FFFFFF, stroke = 0x55FBF6EA, radius = k.dp(7f))
         val bp = k.paint(k.plexB, 13f, CREAM, Paint.Align.CENTER)
         k.text("سبّح", (left + right) / 2f,
             by + btn / 2f - (bp.fontMetrics.ascent + bp.fontMetrics.descent) / 2f, bp)
-        return k.bmp
+        // Centre the square card on the full cell. Outside the square the
+        // bitmap stays transparent, so the launcher's own background shows.
+        if (side == w && side == h) return k.bmp
+        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        Canvas(out).drawBitmap(k.bmp, (w - side) / 2f, (h - side) / 2f, null)
+        return out
     }
 
     /** A blank card, for the "open the app to set your location" state. */
