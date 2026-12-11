@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Locked to one size. 2x2 cells is what this widget has shipped at since it
-     was created: minWidth/minHeight 110dp and targetCell 2x2 are unchanged
-     across every revision of this file, so the lock keeps the original size
-     rather than inventing one. resizeMode none is what stops the launcher
-     drawing resize handles; targetCellWidth/Height is the Android 12+ path and
-     the min sizes are the fallback for older releases. -->
+<!-- Locked to one size: 5x1 cells, a wide strip: the countdown sits in one row with the name at the side.
+     A phone cell is 72.5x137.5dp and a tablet cell 152x112dp, so
+     these cells are the shape each widget's content needs, not a copied
+     default. resizeMode none: the launcher cannot resize it. targetCell is the
+     Android 12+ path and minWidth/minHeight are the fallback for older
+     releases. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:initialLayout="@layout/widget_art"
-    android:minWidth="110dp"
-    android:minHeight="110dp"
-    android:targetCellWidth="2"
-    android:targetCellHeight="2"
+    android:minWidth="320dp"
+    android:minHeight="40dp"
+    android:targetCellWidth="5"
+    android:targetCellHeight="1"
     android:resizeMode="none"
     android:updatePeriodMillis="1800000"
     android:previewImage="@drawable/nw_prev_next"

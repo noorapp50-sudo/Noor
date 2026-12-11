@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Locked to one size: 3x2 cells, tall enough for the header and all five prayers, wide enough that no row has to fight for its width.
+     A phone cell is 72.5x137.5dp and a tablet cell 152x112dp, so
+     these cells are the shape each widget's content needs, not a copied
+     default. resizeMode none: the launcher cannot resize it. targetCell is the
+     Android 12+ path and minWidth/minHeight are the fallback for older
+     releases. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:initialLayout="@layout/widget_art"
-    android:minWidth="250dp"
+    android:minWidth="180dp"
     android:minHeight="110dp"
-    android:targetCellWidth="4"
+    android:targetCellWidth="3"
     android:targetCellHeight="2"
-    android:resizeMode="horizontal|vertical"
+    android:resizeMode="none"
     android:updatePeriodMillis="1800000"
     android:previewImage="@drawable/nw_prev_times"
     android:widgetCategory="home_screen"

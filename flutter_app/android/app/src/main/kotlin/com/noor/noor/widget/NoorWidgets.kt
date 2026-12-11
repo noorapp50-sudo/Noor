@@ -157,13 +157,37 @@ object WidgetCore {
      */
     object DebugCell { @Volatile var w = 0; @Volatile var h = 0 }
 
-    /** The cell this instance currently occupies, as the launcher reports it. */
+    /**
+     * The cell this instance currently occupies.
+     *
+     * Launcher3 hands over the two orientations' cell metrics crossed: MIN
+     * carries the portrait cell width with the landscape cell height, MAX
+     * carries the landscape cell width with the portrait cell height. Measured
+     * on the emulator launcher, against the bounds it actually laid out: a 2x2
+     * shown at 146x275dp reported min 145x134 / max 266x275 in portrait, and a
+     * 2x2 shown at 304x224dp reported min 220x224 / max 304x304 in landscape.
+     * Reading MIN alone drew every card at half the height it was shown at, and
+     * the launcher then stretched that picture into the cell, which is what
+     * bent the type and pushed the prayer table onto the card's edge. So the
+     * real cell is the MIN width with the MAX height in portrait, and the MAX
+     * width with the MIN height in landscape. A launcher that reports the same
+     * figure twice (min == max, the normal case for a widget that cannot be
+     * resized) is taken at its word, so a healthy launcher is unaffected.
+     */
     fun cell(c: Context, id: Int): Cell {
         if (DebugCell.w > 0 && DebugCell.h > 0) return Cell(DebugCell.w, DebugCell.h)
         return try {
             val o = AppWidgetManager.getInstance(c).getAppWidgetOptions(id)
-            Cell(o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0,
-                 o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0)
+            val minW = o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
+            val minH = o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0
+            val maxW = o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0) ?: 0
+            val maxH = o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) ?: 0
+            if (minW == maxW && minH == maxH) return Cell(minW, minH)
+            val portrait = c.resources.configuration.orientation ==
+                android.content.res.Configuration.ORIENTATION_PORTRAIT
+            val w = if (portrait) (if (minW > 0) minW else maxW) else (if (maxW > 0) maxW else minW)
+            val h = if (portrait) (if (maxH > 0) maxH else minH) else (if (minH > 0) minH else maxH)
+            Cell(w, h)
         } catch (_: Exception) { Cell(0, 0) }
     }
 
@@ -650,3 +674,4 @@ object NoorTicker {
         if (on) handler.postDelayed(ticker, (1000L - (now % 1000L) + 30L).coerceAtLeast(120L))
     }
 }
+

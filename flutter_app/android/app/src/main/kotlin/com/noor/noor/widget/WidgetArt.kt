@@ -257,11 +257,22 @@ object WidgetArt {
         val hij = k.paint(k.plexR, 7f, MUTED, Paint.Align.LEFT)
         val head = maxOf(cap.fontMetrics.let { it.descent - it.ascent },
             hij.fontMetrics.let { it.descent - it.ascent })
-        k.text("مَوَاقِيتُ الصَّلَاة", right, k.baseline(cap, y), cap)
-        k.text(hijri, left, k.baseline(hij, y), hij)
-        y += head + k.dp(2f)
+        // The title and the date are drawn from opposite edges. On a narrow
+        // card the two printed over each other, so the date takes its own line
+        // when they cannot share one.
+        val title = "مَوَاقِيتُ الصَّلَاة"
+        k.text(title, right, k.baseline(cap, y), cap)
+        if (cap.measureText(title) + hij.measureText(hijri) + k.dp(10f) <= inner) {
+            k.text(hijri, left, k.baseline(hij, y), hij)
+        } else {
+            y += head
+            k.text(hijri, left, k.baseline(hij, y), hij)
+        }
+        // The rule has to clear the date's descenders: at 2dp the tails of
+        // جمادى crossed it, and on a small card they were cut by it.
+        y += head + k.dp(7f)
         k.line(left, y, right, INK, k.dp(1.5f))
-        y += k.dp(2.5f)
+        y += k.dp(3f)
 
         // A wide short card holds the five prayers as two columns of three and
         // two. One column on a card that wide is five rows stranded at the two
@@ -269,27 +280,43 @@ object WidgetArt {
         val twoCol = (w.toFloat() / h.toFloat()) >= 2.0f &&
             (inner / k.density / k.scale) >= 190f
         val nRows = if (twoCol) 3 else 5
-        // 6dp of air under the last row: at the smallest card it sat on the
-        // bottom edge
-        val rowH = (h - y - k.dp(6f)) / nRows
+        // A real margin under the last row. At 6dp the tail of العشاء sat on
+        // the card's bottom edge, and on a small cell it hung over it.
+        val rowH = (h - k.dp(14f) - y) / nRows
 
-        // the type is sized from the row it has to sit in, so a wide short card
-        // carries its width instead of keeping the phone's type in a big card
+        // The type is sized from the band it has to sit in, then shrunk until
+        // the tallest line fits that band. A floor on the size is what pushed
+        // the last prayer past the card on a small cell.
         val rh = rowH / k.density / k.scale
-        val nameSp = (rh * 0.42f).coerceIn(9f, 17f)
-        val timeSp = (rh * 0.52f).coerceIn(10f, 19f)
-        val perSp = (rh * 0.34f).coerceIn(7f, 12f)
-        val name = k.paint(k.plexB, nameSp, MUTED)
-        val time = k.paint(k.plexB, timeSp, BODY)
-        val per = k.paint(k.plexR, perSp, SOFT, Paint.Align.LEFT)
+        var nameSp = (rh * 0.42f).coerceIn(7f, 17f)
+        var timeSp = (rh * 0.52f).coerceIn(8f, 19f)
+        var perSp = (rh * 0.34f).coerceIn(6f, 12f)
+        fun faces() = arrayOf(
+            k.paint(k.plexB, nameSp, MUTED),
+            k.paint(k.plexB, timeSp, BODY),
+            k.paint(k.plexR, perSp, SOFT, Paint.Align.LEFT))
+        var f = faces()
+        while (timeSp > 6f &&
+            maxOf(f[0].fontMetrics.let { it.descent - it.ascent },
+                f[1].fontMetrics.let { it.descent - it.ascent }) > rowH * 0.90f) {
+            nameSp -= 0.5f; timeSp -= 0.5f; perSp -= 0.4f
+            f = faces()
+        }
+        val name = f[0]
+        val time = f[1]
+        val per = f[2]
+
+        // A line sits in the middle of its band by its own metrics, so the
+        // descenders of one row cannot reach into the next.
+        fun mid(p: Paint, cy: Float) = cy - (p.fontMetrics.ascent + p.fontMetrics.descent) / 2f
 
         fun row(colL: Float, colR: Float, cy: Float, i: Int) {
             val pName = if (i == next) k.paint(k.plexB, nameSp, INK) else name
-            k.text(names[i], colR, cy + pName.textSize * 0.36f, pName)
-            k.text(ampm[i], colL, cy + per.textSize * 0.36f, per)
+            k.text(names[i], colR, mid(pName, cy), pName)
+            k.text(ampm[i], colL, mid(per, cy), per)
             val tw = time.measureText(times[i])
             val tx = colL + k.dp(4f) + per.measureText(ampm[i]) + tw
-            k.text(times[i], tx, cy + time.textSize * 0.36f, time)
+            k.text(times[i], tx, mid(time, cy), time)
             if (marks[i]) {
                 val p = Paint().apply { color = INK; isAntiAlias = true }
                 k.cv.drawCircle(colR + k.dp(2f), cy, k.dp(1.6f), p)
@@ -703,7 +730,18 @@ object WidgetArt {
         y += maxOf(k.dp(19f), dh.fontMetrics.let { it.descent - it.ascent }) + k.dp(4f)
 
         val btn = k.dp(24f)
-        val boxTop = y + k.dp(2f)
+        // The target label sits on its own cream plate BETWEEN the dhikr and the
+        // count box. Drawn at the box's top edge it covered the count, which is
+        // centred in that box: the plate is placed first and the box starts
+        // below it, so the two cannot land on each other at any cell size.
+        val tp = k.paint(k.plexB, 8f, MUTED, Paint.Align.CENTER)
+        val tw = tp.measureText(target) + k.dp(14f)
+        val th = (tp.fontMetrics.descent - tp.fontMetrics.ascent) + k.dp(2f)
+        val plateLeft = (left + right) / 2f - tw / 2f
+        val plateTop = y + k.dp(2f)
+        k.box(plateLeft, plateTop, plateLeft + tw, plateTop + th, fill = PLATE)
+        k.text(target, (left + right) / 2f, k.baseline(tp, plateTop + k.dp(1f)), tp)
+        val boxTop = plateTop + th + k.dp(3f)
         val boxBottom = h - k.dp(16f) - btn - k.dp(4f)
         // a hairline that follows the card: a dark rule on a dark plate was
         // invisible, which is how the count came to look like it had no box
@@ -721,14 +759,6 @@ object WidgetArt {
         val countBaseline = (boxTop + boxBottom) / 2f + countPaint.textSize * 0.36f
         k.text(count, (left + right) / 2f, countBaseline, countPaint)
 
-        // the target label sits on its own cream plate at the top of the frame
-        val tp = k.paint(k.plexB, 8f, MUTED, Paint.Align.CENTER)
-        val tw = tp.measureText(target) + k.dp(14f)
-        val th = (tp.fontMetrics.descent - tp.fontMetrics.ascent) + k.dp(2f)
-        val plateLeft = (left + right) / 2f - tw / 2f
-        k.box(plateLeft, y + k.dp(2f), plateLeft + tw, y + k.dp(2f) + th, fill = PLATE)
-        k.text(target, (left + right) / 2f, k.baseline(tp, y + k.dp(2f) + k.dp(1f)), tp)
-
         // the button plate and its label
         val by = h - k.dp(16f) - btn
         k.box(left, by, right, by + btn, fill = 0x33FFFFFF, stroke = 0x55FBF6EA, radius = k.dp(6f))
@@ -745,3 +775,4 @@ object WidgetArt {
         return k.bmp
     }
 }
+
