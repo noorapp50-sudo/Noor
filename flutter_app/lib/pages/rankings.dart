@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme.dart';
+import '../character_coach.dart';
 import '../ui_kit.dart';
 import '../icons.dart';
 import '../app_scope.dart';

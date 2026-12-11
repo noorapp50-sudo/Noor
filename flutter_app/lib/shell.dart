@@ -13,6 +13,7 @@ import 'now_playing.dart';
 import 'pages/adhan.dart';
 import 'mini_player.dart';
 import 'pages/more.dart';
+import 'character_coach.dart';
 
 /// App shell with the 6-tab bottom nav — 1:1 port of BottomNav.tsx.
 class Shell extends StatefulWidget {
@@ -82,19 +83,24 @@ class _ShellState extends State<Shell> {
       const MorePage(),
     ];
     final hasBg = AppScope.of(context).hasBg;
+    final stack = IndexedStack(index: _index, children: pages);
+    // The coach keeps a band of its own between the page and the bottom bar,
+    // so it never sits on the page's rows. Pushed routes cover this band; the
+    // floating copy in main.dart takes over there.
+    final body = Column(children: [
+      Expanded(
+        child: hasBg
+            ? SafeArea(bottom: false, child: stack)
+            : NoorPatternBackground(
+                child: SafeArea(bottom: false, child: stack),
+              ),
+      ),
+      const FloatingCoach(inFlow: true),
+    ]);
     return Scaffold(
       extendBody: true,
       backgroundColor: hasBg ? Colors.transparent : null,
-      body: hasBg
-          ? SafeArea(
-              bottom: false,
-              child: IndexedStack(index: _index, children: pages))
-          : NoorPatternBackground(
-              child: SafeArea(
-                bottom: false,
-                child: IndexedStack(index: _index, children: pages),
-              ),
-            ),
+      body: body,
       bottomNavigationBar: NoorBottomBar(
         index: _index,
         onTap: (i) => setState(() => _index = i),

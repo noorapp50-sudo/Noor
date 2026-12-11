@@ -207,14 +207,19 @@ class _HomePageState extends State<HomePage> {
         fontSize: 15,
         color: Colors.white,
         shadows: [Shadow(blurRadius: 8, color: Colors.black54)]);
+    // RTL, day first: in an RTL Row the first child is the RIGHTMOST, so this
+    // reads ٣ رجب ١٤٤٨ هـ right to left. The earlier LTR version put the day
+    // at the left end, where an Arabic reader meets the year first.
     return Directionality(
-      textDirection: ui.TextDirection.ltr,
+      textDirection: ui.TextDirection.rtl,
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Text(arNum(h.hDay), style: style),
         const SizedBox(width: 5),
         Text(h.longMonthName, style: style),
         const SizedBox(width: 5),
-        Text('${arNum(h.hYear)} هـ', style: style),
+        Text(arNum(h.hYear), style: style),
+        const SizedBox(width: 4),
+        Text('هـ', style: style),
       ]),
     );
   }

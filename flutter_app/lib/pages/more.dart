@@ -9,6 +9,7 @@ import '../app_scope.dart';
 import '../icons.dart';
 import '../state.dart';
 import '../theme.dart';
+import '../character_coach.dart';
 import 'settings.dart';
 import 'asma.dart';
 import 'hijri_calendar.dart';

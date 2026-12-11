@@ -152,12 +152,20 @@ class _ShadowedFigure extends StatelessWidget {
 }
 
 
-/// The coach as the page sees it: the figure and its words FLOATING above the
-/// screen, not sitting inside the page's own column. It rides over whatever is
-/// on screen, keeps the figure anchored at the bottom corner, and carries a
-/// تخطي button so the person can put it away and get on with it.
+/// The coach as the page sees it: the figure and its words floating above the
+/// screen instead of sitting inside the page's own column.
+///
+/// Laid out like the original's TutorialMascot: the figure at the bottom-left
+/// corner, a small bubble beside it with the tail pointing at the figure's
+/// hand, and the words inside. The original dismisses on a tap anywhere, which
+/// would swallow every tap on the page underneath, so the dismissal here is
+/// the تخطي pill in the bubble and the rest of the screen stays live.
 class FloatingCoach extends StatelessWidget {
-  const FloatingCoach({super.key});
+  /// In flow, the coach takes its own band in the layout instead of floating
+  /// over the page: the shell uses this so nothing is ever drawn on top of the
+  /// page's own rows. Floating is for pushed routes, which sit above the shell.
+  final bool inFlow;
+  const FloatingCoach({super.key, this.inFlow = false});
 
   @override
   Widget build(BuildContext context) {
@@ -168,84 +176,184 @@ class FloatingCoach extends StatelessWidget {
         final msg = c.message;
         if (msg == null) return const SizedBox.shrink();
         final dark = context.isDark;
-        final cardColor = dark ? context.noorCard : Colors.white;
+        // The original's bubble is cream; on a dark page it follows the theme
+        // instead of dropping a white block onto the night sky.
+        final cardTop = dark ? context.noorCard : const Color(0xFFFFFEF9);
+        final cardBottom = dark ? context.noorCard : const Color(0xFFFEF3D6);
         final titleColor = dark ? NoorColors.accentSoft : const Color(0xFF6B482B);
-        final bodyColor = dark ? context.noorFg : const Color(0xFF33241A);
+        final bodyColor = dark ? context.noorFg : const Color(0xFF6B4D22);
         // It floats above the Navigator, so nothing above it provides a
         // Material: without this the words paint yellow and underlined.
+        final row = Row(
+                // RTL: end is the left edge, so the figure sits at the left
+                // corner and the bubble runs to its right, as in the original.
+                mainAxisAlignment: MainAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 246),
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 34),
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.fromLTRB(14, 11, 14, 10),
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [cardTop, cardBottom],
+                              ),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                  color: NoorColors.accent
+                                      .withValues(alpha: dark ? 0.35 : 0.45),
+                                  width: 1.2),
+                              boxShadow: const [
+                                BoxShadow(
+                                    color: Color(0x386B482B),
+                                    blurRadius: 26,
+                                    offset: Offset(0, 8)),
+                              ],
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(msg,
+                                    style: TextStyle(
+                                        fontFamily: 'Tajawal',
+                                        fontSize: 13,
+                                        height: 1.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: bodyColor)),
+                                const SizedBox(height: 7),
+                                Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: GestureDetector(
+                                    onTap: c.rest,
+                                    behavior: HitTestBehavior.opaque,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 11, vertical: 4),
+                                      decoration: BoxDecoration(
+                                        color: NoorColors.accent
+                                            .withValues(alpha: 0.14),
+                                        borderRadius:
+                                            BorderRadius.circular(99),
+                                        border: Border.all(
+                                            color: NoorColors.accent
+                                                .withValues(alpha: 0.38)),
+                                      ),
+                                      child: Text('تخطي',
+                                          style: TextStyle(
+                                              fontFamily: 'Tajawal',
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.bold,
+                                              color: titleColor)),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          // The tail, pointing at the figure's hand.
+                          Positioned(
+                            left: -9,
+                            bottom: 16,
+                            child: CustomPaint(
+                              size: const Size(11, 18),
+                              painter: _TailPainter(
+                                  fill: dark ? cardTop : const Color(0xFFFEF6E4),
+                                  border: NoorColors.accent
+                                      .withValues(alpha: dark ? 0.35 : 0.45)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 1),
+                  SizedBox(
+                    width: 116,
+                    child: _ShadowedFigure(asset: c.poseAsset, dark: dark),
+                  ),
+                ],
+              );
+        if (inFlow) {
+          // The shell extends its body behind the floating bottom bar, so the
+          // band leaves the bar's own height (68 + its margins) free.
+          return Material(
+            type: MaterialType.transparency,
+            child: Container(
+              // A short fade at the top so the page's last row ends softly
+              // against the band instead of being cut by a hard line.
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0, 0.35],
+                  colors: [
+                    (dark ? NoorColors.bg : NoorColors.bg).withValues(alpha: 0),
+                    dark ? NoorColors.bg : NoorColors.bg,
+                  ],
+                ),
+              ),
+              padding: EdgeInsets.fromLTRB(
+                  2, 4, 2, 84 + MediaQuery.of(context).padding.bottom),
+              child: row,
+            ),
+          );
+        }
         return Material(
           type: MaterialType.transparency,
           child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 92),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisSize: MainAxisSize.max,
-              children: [
-                Expanded(
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    padding: const EdgeInsets.fromLTRB(16, 12, 12, 10),
-                    decoration: BoxDecoration(
-                      color: cardColor,
-                      borderRadius: BorderRadius.circular(22),
-                      boxShadow: const [
-                        BoxShadow(
-                            color: Color(0x336B482B),
-                            blurRadius: 24,
-                            offset: Offset(0, 10)),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(msg,
-                            style: TextStyle(
-                                fontFamily: 'Tajawal',
-                                fontSize: 13.5,
-                                height: 1.5,
-                                color: bodyColor)),
-                        const SizedBox(height: 6),
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: GestureDetector(
-                            onTap: c.rest,
-                            behavior: HitTestBehavior.opaque,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 5),
-                              decoration: BoxDecoration(
-                                color: NoorColors.accent.withValues(alpha: 0.14),
-                                borderRadius: BorderRadius.circular(99),
-                                border: Border.all(
-                                    color: NoorColors.accent
-                                        .withValues(alpha: 0.35)),
-                              ),
-                              child: Text('تخطي',
-                                  style: TextStyle(
-                                      fontFamily: 'Tajawal',
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                      color: titleColor)),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 4),
-                SizedBox(
-                  width: 104,
-                  child: _ShadowedFigure(asset: c.poseAsset, dark: dark),
-                ),
-              ],
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(2, 0, 2, kCoachBottom),
+              child: row,
             ),
-          ),
           ),
         );
       },
     );
   }
+}
+
+/// How far the coach sits above the bottom edge, and how much room a page
+/// should leave so its own last rows can be scrolled clear of it.
+const double kCoachBottom = 86;
+const double kCoachReserve = 150;
+
+/// The bubble's tail: a small triangle with only its two outer edges drawn, so
+/// it reads as the bubble's own outline folding toward the figure.
+class _TailPainter extends CustomPainter {
+  final Color fill;
+  final Color border;
+  const _TailPainter({required this.fill, required this.border});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(size.width, 0)
+      ..lineTo(0, size.height / 2)
+      ..lineTo(size.width, size.height)
+      ..close();
+    canvas.drawPath(path, Paint()..color = fill);
+    final edge = Path()
+      ..moveTo(size.width, 0)
+      ..lineTo(0, size.height / 2)
+      ..lineTo(size.width, size.height);
+    canvas.drawPath(
+        edge,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = border);
+  }
+
+  @override
+  bool shouldRepaint(_TailPainter old) =>
+      old.fill != fill || old.border != border;
 }
