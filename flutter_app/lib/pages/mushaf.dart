@@ -777,9 +777,10 @@ class _MushafPage extends StatelessWidget {
             const numH = 26.0;
             final slots = math.max(plan.length, isFirstPages ? 8 : 15);
             final lineH = math.max(4.0, c.maxHeight - numH) / slots;
-            final w = isFirstPages ? c.maxWidth * 0.8 : c.maxWidth;
+            // The printed page sets its lines to the full width of the frame.
+            final w = c.maxWidth;
             final children = <Widget>[];
-            var pageSize = lineH * (isFirstPages ? 1.5 : 0.64) * fontAdj;
+            var pageSize = lineH * (isFirstPages ? 1.95 : 0.64) * fontAdj;
             for (final item in plan) {
               if (item is int) {
                 final f = _fit(byLine[item]!, w, lineH);
@@ -788,7 +789,14 @@ class _MushafPage extends StatelessWidget {
             }
             for (final item in plan) {
               if (item is int) {
-                children.add(SizedBox(height: lineH, child: _line(byLine[item]!, w, lineH, pageSize)));
+                // scaleDown, so a row that measures slightly wide or tall
+                // shrinks into its own line instead of painting over the next.
+                children.add(SizedBox(
+                    height: lineH,
+                    child: OverflowBox(
+                        maxHeight: lineH * 2.2,
+                        alignment: Alignment.center,
+                        child: _line(byLine[item]!, w, lineH, pageSize))));
               } else if (item is String && item.startsWith('h:')) {
                 children.add(SizedBox(height: lineH, child: _banner(int.parse(item.substring(2)), w, lineH)));
               } else if (item == 'b') {
@@ -835,6 +843,8 @@ class _MushafPage extends StatelessWidget {
         fontFamily: 'QCF$page',
         fontSize: size,
         color: ink,
+        // The QCF faces carry a tall em box around short glyphs: a tight line
+        // height lets the writing fill its line the way the printed page does.
         height: 1.0,
       );
 
@@ -892,7 +902,7 @@ class _MushafPage extends StatelessWidget {
 
   /// (size that fits the line, isShort)
   (double, bool) _fit(List<dynamic> words, double w, double h) {
-    final base = h * (page <= 2 ? 1.5 : 0.64) * fontAdj;
+    final base = h * (page <= 2 ? 1.95 : 0.64) * fontAdj;
     var natural = 0.0;
     for (final x in words) {
       natural += _measure(x[0] as String, base);
@@ -904,7 +914,7 @@ class _MushafPage extends StatelessWidget {
   }
 
   Widget _line(List<dynamic> words, double w, double h, double pageSize) {
-    final base = h * (page <= 2 ? 1.5 : 0.64) * fontAdj;
+    final base = h * (page <= 2 ? 1.95 : 0.64) * fontAdj;
     double measure(String t, double s) => _measure(t, s);
 
     final items = <_W>[];

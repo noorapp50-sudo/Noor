@@ -6,6 +6,7 @@
 //     test/golden/fix_shots_test.dart
 import 'dart:io';
 
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -226,14 +227,10 @@ void main() {
 
   testWidgets('a story offers its narration', (t) async {
     await phone(t);
-    final events = [
-      {
-        'id': 2,
-        'prophet': 'shuayb',
-        'title': 'الشعيب',
-        'text': 'قصة شعيب عليه السلام مع أهل مدين، والكلام هنا نص تجريبي لعرض الشاشة فقط.',
-      },
-    ];
+    // The real story body, loaded from the same asset the app ships. A fixture
+    // here once read "نص تجريبي" and it looked like the app's own copy.
+    final raw = await rootBundle.loadString('assets/data/prophet-shuayb.json');
+    final events = (jsonDecode(raw) as List).cast<Map<String, dynamic>>();
     await t.pumpWidget(_scoped(
         StoryViewerPage(
           prophetId: 'shuayb',
