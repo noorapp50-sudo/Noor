@@ -6,11 +6,14 @@ import 'state.dart';
 final _ink = NoorColors.panel2;
 final _brown = NoorColors.border;
 const _line = Color(0x338B6340);
-final _goldBtn = LinearGradient(
-  begin: Alignment.topLeft,
-  end: Alignment.bottomRight,
-  colors: [NoorColors.accentSoft, NoorColors.border, NoorColors.border],
-);
+
+// The welcome screen's own palette, from Seif's design: brown, two creams,
+// ink and gold. Kept local so the rest of the app's theme is untouched.
+const _cBrown = Color(0xFF6B482B);
+const _cCream1 = Color(0xFFFBF1DF);
+const _cCream2 = Color(0xFFFBF5EA);
+const _cInk2 = Color(0xFF33241A);
+const _cMuted = Color(0x996B482B);
 
 /// Onboarding: step 1 name + gender, step 2 governorate.
 class LoginScreen extends StatefulWidget {
@@ -55,14 +58,7 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       body: Container(
-        decoration:  BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment(-0.6, -1),
-            end: Alignment(0.6, 1),
-            colors: [NoorColors.fg, NoorColors.mutedFg, NoorColors.fg],
-            stops: [0.0, 0.5, 1.0],
-          ),
-        ),
+        color: _cCream2,
         child: SafeArea(
           child: name ? _nameScreen() : _cityScreen(),
         ),
@@ -86,27 +82,6 @@ class _LoginScreenState extends State<LoginScreen> {
         child: child,
       );
 
-  Widget _title() => Column(children: [
-        ShaderMask(
-          shaderCallback: (r) =>  LinearGradient(
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-            colors: [NoorColors.accent, NoorColors.accentDeep, NoorColors.accentDeep],
-          ).createShader(r),
-          child:  Padding(
-            padding: EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-            child: Text('نُور',
-                style: TextStyle(
-                    fontFamily: 'Amiri',
-                    fontSize: 38,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white)),
-          ),
-        ),
-         Text('رفيقك الإسلامي الشامل',
-            style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, letterSpacing: 2, color: NoorColors.accentDeep)),
-      ]);
-
   Widget _dots(int active) => Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -124,134 +99,134 @@ class _LoginScreenState extends State<LoginScreen> {
         ],
       );
 
-  Widget _goldButton(String label, VoidCallback? onTap, {IconData? icon}) {
-    final on = onTap != null;
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedOpacity(
-        opacity: on ? 1 : 0.5,
-        duration: const Duration(milliseconds: 200),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 15),
-          decoration: BoxDecoration(
-            gradient: _goldBtn,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow:  [BoxShadow(color: NoorColors.accent.withValues(alpha: 0.35), blurRadius: 22, offset: Offset(0, 6))],
-          ),
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text(label,
-                style:  TextStyle(
-                    fontFamily: 'Tajawal', fontWeight: FontWeight.w800, fontSize: 17, color: NoorColors.onAccent)),
-            if (icon != null) ...[
-              const SizedBox(width: 8),
-              Icon(icon, size: 20, color:  NoorColors.panel2),
-            ],
-          ]),
-        ),
-      ),
-    );
-  }
-
   // ───────── step 1 ─────────
+  String get _pose => _gender == 'female'
+      ? 'assets/images/char/girl/pose-hello.png'
+      : 'assets/images/char/boy/pose-hello.png';
+
   Widget _nameScreen() {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(22, 12, 22, 24),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 400),
-          child: Column(children: [
-            _halo(
-              230,
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 250),
-                child: SizedBox(
-                  key: ValueKey(_gender),
-                  height: 190,
-                  child: Image.asset(_mascot, fit: BoxFit.contain),
-                ),
-              ),
+    final ready = _nameCtrl.text.trim().isNotEmpty;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
+      child: Column(children: [
+        Row(children: [
+          GestureDetector(
+            onTap: () => setState(() => _step = 'city'),
+            behavior: HitTestBehavior.opaque,
+            child: const Padding(
+              padding: EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+              child: Text('تخطي',
+                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 15, color: _cBrown)),
             ),
-            _title(),
-            const SizedBox(height: 14),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.82),
-                borderRadius: BorderRadius.circular(26),
-                border: Border.all(color: _line, width: 1.5),
-                boxShadow:  [BoxShadow(color: Color(0x1F5D3010), blurRadius: 24, offset: Offset(0, 8))],
-              ),
-              child: Column(children: [
-                 Text('أهلاً بك في نور',
-                    style: TextStyle(fontFamily: 'Tajawal', fontSize: 21, fontWeight: FontWeight.w800, color: _ink)),
-                const SizedBox(height: 4),
-                 Text('عرّفنا بنفسك عشان نجهّز تطبيقك',
-                    style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, color: _brown)),
-                const SizedBox(height: 18),
-                Row(children: [
-                  for (final g in ['male', 'female']) Expanded(child: _genderCard(g)),
-                ]),
-                const SizedBox(height: 16),
-                _nameField(),
-                const SizedBox(height: 18),
-                _goldButton(
-                  'التالي',
-                  _nameCtrl.text.trim().isEmpty ? null : () => setState(() => _step = 'city'),
-                  icon: Icons.arrow_back_rounded,
-                ),
-              ]),
-            ),
-            const SizedBox(height: 18),
-            _dots(0),
-          ]),
+          ),
+          const Spacer(),
+          const Text('نور',
+              style: TextStyle(
+                  fontFamily: 'Amiri', fontSize: 24, fontWeight: FontWeight.bold, color: _cBrown)),
+        ]),
+        const SizedBox(height: 2),
+        const Text('أهلًا بيك في نور',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+                fontFamily: 'Amiri', fontSize: 34, fontWeight: FontWeight.bold, color: _cInk2)),
+        const SizedBox(height: 2),
+        const Text('خلّينا نتعرّف عليك الأول.',
+            style: TextStyle(fontFamily: 'Tajawal', fontSize: 14, color: _cMuted)),
+        SizedBox(
+          height: 286,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            child: Image.asset(_pose, key: ValueKey('pose-$_gender'), fit: BoxFit.contain),
+          ),
         ),
-      ),
+        const SizedBox(height: 6),
+        const Align(
+          alignment: Alignment.centerRight,
+          child: Text('اسمك',
+              style: TextStyle(
+                  fontFamily: 'Tajawal', fontSize: 14, fontWeight: FontWeight.w700, color: _cBrown)),
+        ),
+        const SizedBox(height: 6),
+        _nameField(),
+        const SizedBox(height: 16),
+        const Align(
+          alignment: Alignment.centerRight,
+          child: Text('مين تحب يكون معاك؟',
+              style: TextStyle(
+                  fontFamily: 'Tajawal', fontSize: 14, fontWeight: FontWeight.w700, color: _cBrown)),
+        ),
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(
+              child: _charCard('male', 'ولد', 'assets/images/char/boy/face-1-happy.png')),
+          const SizedBox(width: 10),
+          Expanded(
+              child: _charCard('female', 'بنت', 'assets/images/char/girl/face-1-happy.png')),
+        ]),
+        const SizedBox(height: 18),
+        _startButton(ready),
+      ]),
     );
   }
 
-  Widget _genderCard(String g) {
+  /// One companion choice: a selection ring, the word, and the face that goes
+  /// with it. The chosen one gets the brown frame and a filled check.
+  Widget _charCard(String g, String label, String face) {
     final sel = _gender == g;
-    final male = g == 'male';
     return GestureDetector(
       onTap: () => setState(() => _gender = g),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        margin: const EdgeInsets.symmetric(horizontal: 5),
-        padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
         decoration: BoxDecoration(
-          gradient: sel
-              ?  LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [NoorColors.fg, NoorColors.accentSoft])
-              : null,
-          color: sel ? null : Colors.white.withValues(alpha: 0.7),
+          color: sel ? Colors.white : Colors.transparent,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: sel ?  NoorColors.border : _line, width: sel ? 2 : 1.5),
-          boxShadow: sel ?  [BoxShadow(color: NoorColors.accent.withValues(alpha: 0.25), blurRadius: 14, offset: Offset(0, 4))] : null,
+          border: Border.all(color: sel ? _cBrown : const Color(0x336B482B), width: sel ? 2 : 1.4),
         ),
-        child: Column(children: [
-          SizedBox(
-            height: 64,
-            child: Opacity(
-              opacity: sel ? 1 : 0.7,
-              child: Image.asset(male ? 'assets/images/mascot.png' : 'assets/images/mascot-female.png',
-                  fit: BoxFit.contain),
+        child: Row(children: [
+          Container(
+            width: 22,
+            height: 22,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: sel ? _cBrown : Colors.transparent,
+              border: Border.all(color: sel ? _cBrown : const Color(0x556B482B), width: 1.6),
             ),
+            child: sel ? const Icon(Icons.check_rounded, size: 15, color: Colors.white) : null,
           ),
-          const SizedBox(height: 6),
-          Text(male ? 'ولد' : 'بنت',
-              style: TextStyle(
-                  fontFamily: 'Tajawal',
-                  fontWeight: FontWeight.w800,
-                  fontSize: 16,
-                  color: sel ?  NoorColors.panel2 : _brown)),
+          const Spacer(),
+          Text(label,
+              style: const TextStyle(
+                  fontFamily: 'Tajawal', fontSize: 15, fontWeight: FontWeight.w700, color: _cInk2)),
+          const SizedBox(width: 8),
+          ClipOval(child: Image.asset(face, width: 46, height: 46, fit: BoxFit.cover)),
         ]),
       ),
     );
   }
+
+  Widget _startButton(bool ready) => GestureDetector(
+        onTap: ready ? () => setState(() => _step = 'city') : null,
+        child: AnimatedOpacity(
+          opacity: ready ? 1 : 0.55,
+          duration: const Duration(milliseconds: 180),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            decoration: BoxDecoration(
+              color: _cBrown,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Text('يلا نبدأ',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: _cCream1)),
+          ),
+        ),
+      );
 
   Widget _nameField() => Container(
         decoration: BoxDecoration(
