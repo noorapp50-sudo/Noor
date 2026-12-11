@@ -83,24 +83,19 @@ class _ShellState extends State<Shell> {
       const MorePage(),
     ];
     final hasBg = AppScope.of(context).hasBg;
-    final stack = IndexedStack(index: _index, children: pages);
-    // The coach keeps a band of its own between the page and the bottom bar,
-    // so it never sits on the page's rows. Pushed routes cover this band; the
-    // floating copy in main.dart takes over there.
-    final body = Column(children: [
-      Expanded(
-        child: hasBg
-            ? SafeArea(bottom: false, child: stack)
-            : NoorPatternBackground(
-                child: SafeArea(bottom: false, child: stack),
-              ),
-      ),
-      const FloatingCoach(inFlow: true),
-    ]);
     return Scaffold(
       extendBody: true,
       backgroundColor: hasBg ? Colors.transparent : null,
-      body: body,
+      body: hasBg
+          ? SafeArea(
+              bottom: false,
+              child: IndexedStack(index: _index, children: pages))
+          : NoorPatternBackground(
+              child: SafeArea(
+                bottom: false,
+                child: IndexedStack(index: _index, children: pages),
+              ),
+            ),
       bottomNavigationBar: NoorBottomBar(
         index: _index,
         onTap: (i) => setState(() => _index = i),

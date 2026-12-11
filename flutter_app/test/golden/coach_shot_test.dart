@@ -95,7 +95,11 @@ void main() {
         ],
         builder: (c, ch) => Directionality(
           textDirection: TextDirection.rtl,
-          child: ch ?? const SizedBox.shrink(),
+          child: Stack(children: [
+            Positioned.fill(child: ch ?? const SizedBox.shrink()),
+            const Positioned(
+                left: 0, right: 0, bottom: 0, child: FloatingCoach()),
+          ]),
         ),
         home: const Shell(initialIndex: 0),
       ),
@@ -140,7 +144,11 @@ void main() {
         ],
         builder: (c, ch) => Directionality(
           textDirection: TextDirection.rtl,
-          child: ch ?? const SizedBox.shrink(),
+          child: Stack(children: [
+            Positioned.fill(child: ch ?? const SizedBox.shrink()),
+            const Positioned(
+                left: 0, right: 0, bottom: 0, child: FloatingCoach()),
+          ]),
         ),
         home: const Shell(initialIndex: 0),
       ),

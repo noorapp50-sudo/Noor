@@ -35,36 +35,6 @@ void main() {
   runApp(const NoorApp());
 }
 
-/// How many routes are on the app's navigator. One means the shell is on top,
-/// which draws the coach in its own band; more means a pushed route covers
-/// that band, and the floating copy takes over.
-final ValueNotifier<int> routeDepth = ValueNotifier<int>(1);
-
-class _RouteDepthObserver extends NavigatorObserver {
-  @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (previousRoute == null) {
-      routeDepth.value = 1;
-    } else if (route is! PopupRoute) {
-      routeDepth.value = routeDepth.value + 1;
-    }
-  }
-
-  @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (route is! PopupRoute && routeDepth.value > 1) {
-      routeDepth.value = routeDepth.value - 1;
-    }
-  }
-
-  @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (route is! PopupRoute && routeDepth.value > 1) {
-      routeDepth.value = routeDepth.value - 1;
-    }
-  }
-}
-
 class NoorApp extends StatefulWidget {
   const NoorApp({super.key});
 
@@ -146,7 +116,6 @@ class _NoorAppState extends State<NoorApp> {
         noorPhotoActive = _state.hasBg;
         return MaterialApp(
           navigatorKey: appNavKey,
-          navigatorObservers: [_RouteDepthObserver()],
           title: 'نور — رفيقك الإسلامي الشامل',
           debugShowCheckedModeBanner: false,
           theme: noorThemeData(transparentScaffold: _state.hasBg),
@@ -194,22 +163,10 @@ class _NoorAppState extends State<NoorApp> {
                     ),
                   ),
                 Positioned.fill(child: child ?? const SizedBox.shrink()),
-                // The shell draws the coach in its own band above the bottom
-                // bar. This floating copy is for the routes pushed over the
-                // shell, which cover that band.
-                Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: IgnorePointer(
-                      ignoring: false,
-                      child: ValueListenableBuilder<int>(
-                        valueListenable: routeDepth,
-                        builder: (_, depth, __) => depth > 1
-                            ? const FloatingCoach()
-                            : const SizedBox.shrink(),
-                      ),
-                    )),
+                // The coach floats over whatever is on screen, tabs and pushed
+                // routes alike, and carries its own تخطي.
+                const Positioned(
+                    left: 0, right: 0, bottom: 0, child: FloatingCoach()),
               ]),
             ),
           ),

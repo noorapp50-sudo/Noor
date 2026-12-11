@@ -164,8 +164,7 @@ class FloatingCoach extends StatelessWidget {
   /// In flow, the coach takes its own band in the layout instead of floating
   /// over the page: the shell uses this so nothing is ever drawn on top of the
   /// page's own rows. Floating is for pushed routes, which sit above the shell.
-  final bool inFlow;
-  const FloatingCoach({super.key, this.inFlow = false});
+  const FloatingCoach({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -281,38 +280,20 @@ class FloatingCoach extends StatelessWidget {
                   ),
                 ],
               );
-        if (inFlow) {
-          // The shell extends its body behind the floating bottom bar, so the
-          // band leaves the bar's own height (68 + its margins) free.
-          return Material(
-            type: MaterialType.transparency,
-            child: Container(
-              // A short fade at the top so the page's last row ends softly
-              // against the band instead of being cut by a hard line.
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: const [0, 0.35],
-                  colors: [
-                    (dark ? NoorColors.bg : NoorColors.bg).withValues(alpha: 0),
-                    dark ? NoorColors.bg : NoorColors.bg,
-                  ],
-                ),
-              ),
-              padding: EdgeInsets.fromLTRB(
-                  2, 4, 2, 84 + MediaQuery.of(context).padding.bottom),
-              child: row,
-            ),
-          );
-        }
+        // A tap anywhere on the coach puts it away, the way the original's
+        // tap-anywhere overlay did, without swallowing taps on the page.
         return Material(
           type: MaterialType.transparency,
           child: SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(2, 0, 2, kCoachBottom),
-              child: row,
+              padding: EdgeInsets.fromLTRB(
+                  2, 0, 2, kCoachBottom + MediaQuery.of(context).padding.bottom),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: c.rest,
+                child: row,
+              ),
             ),
           ),
         );
@@ -321,10 +302,10 @@ class FloatingCoach extends StatelessWidget {
   }
 }
 
-/// How far the coach sits above the bottom edge, and how much room a page
-/// should leave so its own last rows can be scrolled clear of it.
-const double kCoachBottom = 86;
-const double kCoachReserve = 150;
+/// How far the coach sits above the bottom edge: just clear of the bottom bar,
+/// so it covers the last row or two of the page at most.
+const double kCoachBottom = 82;
+
 
 /// The bubble's tail: a small triangle with only its two outer edges drawn, so
 /// it reads as the bubble's own outline folding toward the figure.
