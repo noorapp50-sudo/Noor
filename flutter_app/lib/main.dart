@@ -125,7 +125,13 @@ class _NoorAppState extends State<NoorApp> {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          builder: (context, child) => Directionality(
+          // AppScope sits above the Navigator, not inside home. Pushed routes
+          // are siblings of home, so anything they build that asks for the
+          // state (ShellChild does) used to get nothing and paint a gray
+          // screen: that is why every feature routed through it was dead.
+          builder: (context, child) => AppScope(
+            state: _state,
+            child: Directionality(
             textDirection: TextDirection.rtl,
             child: MediaQuery(
               data: MediaQuery.of(context).copyWith(
@@ -159,14 +165,15 @@ class _NoorAppState extends State<NoorApp> {
               ]),
             ),
           ),
+          ),
           home: Stack(
             children: [
               if (!_state.loaded)
                  _LoadingScreen()
               else if (_state.profile == null)
-                AppScope(state: _state, child: LoginScreen(state: _state))
+                LoginScreen(state: _state)
               else
-                AppScope(state: _state, child: Shell(initialIndex: int.tryParse(Uri.base.queryParameters['tab'] ?? '') ?? 0)),
+                Shell(initialIndex: int.tryParse(Uri.base.queryParameters['tab'] ?? '') ?? 0),
               if (!_splashDone)
                 SplashScreen(onDone: () => setState(() => _splashDone = true)),
             ],
