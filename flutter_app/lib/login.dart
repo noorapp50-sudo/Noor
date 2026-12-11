@@ -27,9 +27,6 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  /// Capture builds only. The release workflow never passes this define, so it
-  /// is a compile-time false everywhere a person can install the app.
-  static const _capture = bool.fromEnvironment('CAPTURE_FLOW');
   String _step = 'name';
   String _gender = 'male';
   String _q = '';
@@ -44,7 +41,6 @@ class _LoginScreenState extends State<LoginScreen> {
   void initState() {
     super.initState();
     CharacterController.instance.show(CharacterState.welcome);
-    if (_capture) _runCaptureFlow();
     _nameFocus.addListener(() {
       if (_nameFocus.hasFocus) {
         setState(() => _coach = 'name');
@@ -64,35 +60,6 @@ class _LoginScreenState extends State<LoginScreen> {
     _nameFocus.dispose();
     _gridCtrl.dispose();
     super.dispose();
-  }
-
-  /// Screenshots need the screens to happen; adb input never reaches this app
-  /// on the emulator, so a capture build walks itself on a timer instead.
-  void _runCaptureFlow() {
-    void at(int secs, VoidCallback f) =>
-        Future.delayed(Duration(seconds: secs), () { if (mounted) f(); });
-    at(4, () => setState(() {
-          _gender = 'female';
-          CharacterController.instance.setGender('female');
-          CharacterController.instance.show(CharacterState.welcome);
-        }));
-    at(8, () => setState(() => _coach = 'name'));
-    at(11, () => setState(() => _nameCtrl.text = 'Seif'));
-    at(14, () => setState(() {
-          _coach = null;
-          _step = 'city';
-        }));
-    at(17, () {
-      if (_gridCtrl.hasClients) {
-        _gridCtrl.animateTo(240,
-            duration: const Duration(milliseconds: 400), curve: Curves.easeOut);
-      }
-    });
-    at(20, () => setState(() {
-          _picked = kGovernorates.first;
-          _coachClosed = true;
-        }));
-    at(23, () => setState(() => _coachClosed = false));
   }
 
   /// The pin: the nearest governorate to where the phone is now.
@@ -416,14 +383,12 @@ class _LoginScreenState extends State<LoginScreen> {
         ]),
       ),
       Expanded(
-        child: Stack(children: [
-          if (list.isEmpty)
-            const Center(
-              child: Text('مفيش محافظة بالاسم ده',
-                  style: TextStyle(fontFamily: 'Tajawal', color: _cBrown)),
-            )
-          else
-            GridView.builder(
+        child: list.isEmpty
+            ? const Center(
+                child: Text('مفيش محافظة بالاسم ده',
+                    style: TextStyle(fontFamily: 'Tajawal', color: _cBrown)),
+              )
+            : GridView.builder(
               controller: _gridCtrl,
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -434,39 +399,21 @@ class _LoginScreenState extends State<LoginScreen> {
               itemCount: list.length,
               itemBuilder: (_, i) => _govChip(list[i]),
             ),
-          // The coach floats over the grid on a cream fade and closes the
-          // moment a governorate is picked.
-          if (!_coachClosed)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: IgnorePointer(
-                ignoring: false,
-                child: Container(
-                  padding: const EdgeInsets.only(top: 30),
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0x00FBF5EA), Color(0xFFFBF5EA), Color(0xFFFBF5EA)],
-                      stops: [0.0, 0.28, 1.0],
-                    ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-                    child: CharacterCoach(
-                      title: 'محافظتك',
-                      text: 'اختار محافظتك عشان نظبط مواعيد الصلاة والأذان على توقيت '
-                          'مدينتك بالظبط، وتقدر تغيّرها بعدين.',
-                      onClose: () => setState(() => _coachClosed = true),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ]),
       ),
+      // The coach sits under the grid, in the column, not on top of it: the
+      // grid keeps every row reachable and the character stands beside its
+      // card on the cream instead of behind the chips. It closes the moment a
+      // governorate is picked.
+      if (!_coachClosed)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+          child: CharacterCoach(
+            title: 'محافظتك',
+            text: 'اختار محافظتك عشان نظبط مواعيد الصلاة والأذان على توقيت '
+                'مدينتك بالظبط، وتقدر تغيّرها بعدين.',
+            onClose: () => setState(() => _coachClosed = true),
+          ),
+        ),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
         child: GestureDetector(
