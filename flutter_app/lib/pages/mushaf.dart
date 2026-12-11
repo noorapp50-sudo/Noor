@@ -594,7 +594,14 @@ class _MushafReaderState extends State<MushafReader> {
         }),
         Expanded(
           child: Column(children: [
-            Text('سورة $sn', style:  TextStyle(fontFamily: 'NoorTitle', fontSize: 22, fontWeight: FontWeight.bold, color: NoorColors.accentSoft)),
+            // Amiri, the same face as the banner. The ruqaa display face set
+            // الإخلاص in a ligature that reads as الإفخارص at this size.
+            Text('سورة $sn',
+                style: TextStyle(
+                    fontFamily: 'Amiri',
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: NoorColors.accentSoft)),
             Text('الجزء ${_ar(juzOfPage(_page))}  •  صفحة ${_ar(_page)}',
                 style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: Colors.white70)),
           ]),
