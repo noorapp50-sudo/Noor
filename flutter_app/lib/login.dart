@@ -27,6 +27,9 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  /// Capture builds only. The release workflow never passes this define, so it
+  /// is a compile-time false everywhere a person can install the app.
+  static const _capture = bool.fromEnvironment('CAPTURE_FLOW');
   String _step = 'name';
   String _gender = 'male';
   String _q = '';
@@ -35,11 +38,13 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _coachClosed = false;
   final _nameCtrl = TextEditingController();
   final _nameFocus = FocusNode();
+  final _gridCtrl = ScrollController();
 
   @override
   void initState() {
     super.initState();
     CharacterController.instance.show(CharacterState.welcome);
+    if (_capture) _runCaptureFlow();
     _nameFocus.addListener(() {
       if (_nameFocus.hasFocus) {
         setState(() => _coach = 'name');
@@ -57,7 +62,37 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void dispose() {
     _nameFocus.dispose();
+    _gridCtrl.dispose();
     super.dispose();
+  }
+
+  /// Screenshots need the screens to happen; adb input never reaches this app
+  /// on the emulator, so a capture build walks itself on a timer instead.
+  void _runCaptureFlow() {
+    void at(int secs, VoidCallback f) =>
+        Future.delayed(Duration(seconds: secs), () { if (mounted) f(); });
+    at(4, () => setState(() {
+          _gender = 'female';
+          CharacterController.instance.setGender('female');
+          CharacterController.instance.show(CharacterState.welcome);
+        }));
+    at(8, () => setState(() => _coach = 'name'));
+    at(11, () => setState(() => _nameCtrl.text = 'Seif'));
+    at(14, () => setState(() {
+          _coach = null;
+          _step = 'city';
+        }));
+    at(17, () {
+      if (_gridCtrl.hasClients) {
+        _gridCtrl.animateTo(240,
+            duration: const Duration(milliseconds: 400), curve: Curves.easeOut);
+      }
+    });
+    at(20, () => setState(() {
+          _picked = kGovernorates.first;
+          _coachClosed = true;
+        }));
+    at(23, () => setState(() => _coachClosed = false));
   }
 
   /// The pin: the nearest governorate to where the phone is now.
@@ -389,6 +424,7 @@ class _LoginScreenState extends State<LoginScreen> {
             )
           else
             GridView.builder(
+              controller: _gridCtrl,
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 3,
