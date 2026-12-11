@@ -797,17 +797,15 @@ object WidgetArt {
      * changes the expression and nothing else: the body cannot shift because
      * every face shares the same canvas and the same fit.
      */
-    fun character(c: Context, w: Int, h: Int, gender: String, face: String): Bitmap {
+    fun character(c: Context, w: Int, h: Int, assetPath: String): Bitmap {
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val cv = Canvas(out)
         val d = c.resources.displayMetrics.density
         val plate = Paint().apply { isAntiAlias = true; color = 0xFFFBF5EA.toInt() }
         val r = 18f * d
         cv.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), r, r, plate)
-        val folder = if (gender == "female") "girl" else "boy"
-        val path = "flutter_assets/assets/images/char/$folder/$face.png"
         val sprite = try {
-            c.assets.open(path).use { android.graphics.BitmapFactory.decodeStream(it) }
+            c.assets.open(assetPath).use { android.graphics.BitmapFactory.decodeStream(it) }
         } catch (t: Throwable) { null }
         if (sprite != null && sprite.width > 0 && sprite.height > 0) {
             val pad = 5f * d

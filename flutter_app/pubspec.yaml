@@ -1,7 +1,7 @@
 name: noor_flutter
 description: "نور — رفيقك الإسلامي الشامل (Flutter rebuild)"
 publish_to: 'none'
-version: 3.5.0-test10+15
+version: 3.5.0-test11+16
 
 environment:
   sdk: ^3.9.0
@@ -90,7 +90,13 @@ flutter:
     - assets/images/history/
     - assets/images/v2/
     - assets/images/char/boy/
+    - assets/images/char/boy/extra/
+    - assets/images/char/boy/poses/
+    - assets/images/char/boy/expressions/
     - assets/images/char/girl/
+    - assets/images/char/girl/extra/
+    - assets/images/char/girl/poses/
+    - assets/images/char/girl/expressions/
     - assets/images/prayer/
     - assets/images/wudu/
     - assets/images/adhan/

@@ -56,18 +56,6 @@ class CharacterController extends ChangeNotifier {
   static const restingFace = 'face-3-calm';
   static const restingPose = 'pose-hello';
 
-  /// Four assets the character batch has not delivered yet: face-9-encourage,
-  /// face-10-disappointed, pose-approve and pose-clap. Until they arrive these
-  /// names resolve to the nearest face the app actually carries, so nothing
-  /// draws an empty box. Deleting the entry is all it takes to use the real
-  /// file the moment it lands.
-  static const _standIn = <String, String>{
-    'face-9-encourage': 'face-8-confident',
-    'face-10-disappointed': 'face-7-sad',
-    'pose-approve': 'pose-hello',
-    'pose-clap': 'pose-cheer',
-  };
-
   /// The map, exactly as the design lists it: 28 states, default calm.
   static const Map<CharacterState, CharacterLook> map = {
     CharacterState.welcome: CharacterLook(
@@ -196,11 +184,56 @@ class CharacterController extends ChangeNotifier {
 
   String get _folder => _gender == 'female' ? 'girl' : 'boy';
 
-  static String _resolved(String name) => _standIn[name] ?? name;
+  static const _moodNames = [
+    'happy',
+    'laugh',
+    'calm',
+    'curious',
+    'thinking',
+    'surprised',
+    'sad',
+    'confident',
+    'encourage',
+    'disappointed',
+  ];
 
-  String get faceAsset => 'assets/images/char/$_folder/${_resolved(look.face)}.png';
+  /// face-1-happy -> 1, face-10-disappointed -> 10.
+  int get _faceIndex {
+    final name = look.face;
+    for (var i = 1; i <= _moodNames.length; i++) {
+      if (name == 'face-$i-${_moodNames[i - 1]}') return i;
+    }
+    return 3;
+  }
 
-  String get poseAsset => 'assets/images/char/$_folder/${_resolved(look.pose)}.png';
+  /// The character is drawn from the full-body sprites, which all share one
+  /// 900x1200 canvas and one ground line: changing the expression or the pose
+  /// never moves the figure. The batch ships each of the eight common faces on
+  /// the welcome and the explaining pose, so those two combinations use the
+  /// ready-made file and everything else uses the plain expression.
+  String get poseAsset {
+    final i = _faceIndex;
+    final folder = _folder;
+    if (i <= 8) {
+      final mood = _moodNames[i - 1];
+      if (look.pose == 'pose-hello') {
+        return 'assets/images/char/$folder/extra/welcome-$i-$mood.png';
+      }
+      if (look.pose == 'pose-point') {
+        return 'assets/images/char/$folder/extra/explain-$i-$mood.png';
+      }
+    }
+    return 'assets/images/char/$folder/expressions/${look.face}.png';
+  }
+
+  /// A close-up for the small round portrait, taken from the full-body sprite's
+  /// head. The two newest expressions have no portrait of their own, so they
+  /// borrow the confident one rather than showing an empty circle.
+  String get faceAsset {
+    final i = _faceIndex;
+    final name = i <= 8 ? look.face : 'face-8-confident';
+    return 'assets/images/char/$_folder/$name.png';
+  }
 
   /// The home-screen widget draws the same face, so the index goes to the
   /// preferences file the widget reads. Fire and forget: a slow write must
@@ -217,7 +250,7 @@ class CharacterController extends ChangeNotifier {
         'face-7-sad',
         'face-8-confident',
       ];
-      final i = order.indexOf(_resolved(look.face));
+      final i = order.indexOf(faceAsset.split('/').last.replaceAll('.png', ''));
       final p = await SharedPreferences.getInstance();
       await p.setInt('noor_char_face', i < 0 ? 2 : i);
     } catch (_) {}

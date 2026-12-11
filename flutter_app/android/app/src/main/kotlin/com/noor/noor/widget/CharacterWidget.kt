@@ -52,14 +52,27 @@ class CharacterWidget : BaseWidget() {
         val rv = RemoteViews(c.packageName, R.layout.widget_art)
         val p = WidgetCore.prefs(c)
         val gender = p.getString(K_GENDER, "male") ?: "male"
+        val folder = if (gender == "female") "girl" else "boy"
         val idx = p.getInt(K_FACE, 0).coerceIn(0, FACES.size - 1)
         val face = FACES[idx]
+        // The full-body batch ships each of the eight common faces on the
+        // welcome pose, so the widget uses that and falls back to the plain
+        // expression, then to the older head-only file, if a name is missing.
+        val mood = face.removePrefix("face-${idx + 1}-")
+        val candidates = listOf(
+            "flutter_assets/assets/images/char/$folder/extra/welcome-${idx + 1}-$mood.png",
+            "flutter_assets/assets/images/char/$folder/expressions/$face.png",
+            "flutter_assets/assets/images/char/$folder/$face.png",
+        )
+        val asset = candidates.firstOrNull {
+            try { c.assets.open(it).close(); true } catch (e: Throwable) { false }
+        } ?: candidates.last()
         rv.setOnClickPendingIntent(R.id.art, pi(c))
         rv.setOnClickPendingIntent(R.id.root, WidgetCore.openApp(c))
         rv.setImageViewBitmap(
             R.id.art,
             safeArt(c, px[0], px[1], R.drawable.nw_bg_tasbih, false) {
-                WidgetArt.character(c, px[0], px[1], gender, face)
+                WidgetArt.character(c, px[0], px[1], asset)
             },
         )
         return rv
