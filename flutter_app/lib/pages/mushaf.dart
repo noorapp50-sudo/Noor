@@ -502,6 +502,9 @@ class _MushafReaderState extends State<MushafReader> {
             itemBuilder: (_, i) => AnimatedBuilder(
               animation: _pc,
               builder: (ctx, child) {
+                // A golden capture has to be the settled page, not a page
+                // caught mid-turn: the rotation paints the sheet edge-on.
+                if (MushafReader.testMode) return child!;
                 double v = 0;
                 if (_pc.hasClients && _pc.position.haveDimensions) v = ((_pc.page ?? i.toDouble()) - i).clamp(-1.0, 1.0);
                 if (v == 0) return child!;
@@ -702,6 +705,16 @@ class _MushafPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    try {
+      return _build(context);
+    } catch (e, st) {
+      debugPrint('MUSHAF_PAGE_FAIL page=$page $e');
+      debugPrint('$st');
+      return Container(color: paper);
+    }
+  }
+
+  Widget _build(BuildContext context) {
     final mq = MediaQuery.of(context);
     final nLines = (page <= 2) ? 8 : 15;
     // slots: list of items by line number

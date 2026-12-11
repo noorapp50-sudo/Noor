@@ -10,7 +10,6 @@ import '../icons.dart';
 import '../state.dart';
 import '../theme.dart';
 import 'settings.dart';
-import 'stub.dart';
 import 'asma.dart';
 import 'hijri_calendar.dart';
 import 'worship_tools.dart';
@@ -308,7 +307,7 @@ class _MorePageState extends State<MorePage> {
       'القراء والاستماع' => const RecitersPage(),
       'قارئ التدبر الذكي' => const SpeedReaderPage(),
       'اختبار الحفظ' => const HifzTestPage(),
-      _ => _SectionScaffold(title: title),
+      _ => _MissingSectionPage(title: title),
     };
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
   }
@@ -505,10 +504,11 @@ class _MorePageState extends State<MorePage> {
   }
 }
 
-/// Fullscreen scaffold wrapper for the 14 sections (stub until each is built).
-class _SectionScaffold extends StatelessWidget {
+/// A menu label with no screen behind it. It used to fall through to a page
+/// that painted only the title in faded text, which reads as a placeholder.
+class _MissingSectionPage extends StatelessWidget {
   final String title;
-  const _SectionScaffold({required this.title});
+  const _MissingSectionPage({required this.title});
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -520,7 +520,40 @@ class _SectionScaffold extends StatelessWidget {
                 fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
         centerTitle: true,
       ),
-      body: StubPage(title: title),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.info_outline_rounded,
+                size: 40, color: NoorColors.primary),
+            const SizedBox(height: 14),
+            Text('القسم ده مش متاح في النسخة الحالية',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: context.noorFg)),
+            const SizedBox(height: 8),
+            Text('لو محتاجه، قولّنا وهنضيفه.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 12.5,
+                    color: context.noorMutedFg)),
+            const SizedBox(height: 18),
+            TextButton(
+              onPressed: () => Navigator.of(context).maybePop(),
+              child: Text('رجوع',
+                  style: TextStyle(
+                      fontFamily: 'Tajawal',
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.bold,
+                      color: NoorColors.primary)),
+            ),
+          ]),
+        ),
+      ),
     );
   }
 }

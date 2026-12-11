@@ -131,6 +131,29 @@ void main() {
     await t.pump();
   });
 
+  // Pages 1 and 2 are the two-line-grid pages; everything else is fifteen
+  // lines. 604 is the last page, where the short surahs and the closing lines
+  // sit, so a layout bug shows there first.
+  // Pages 300 and 604 need their own process (see mushaf_pages_test.dart):
+  // one test process stops loading page fonts after a handful of families.
+  for (final p in const [3, 4]) {
+    testWidgets('mushaf page $p', (t) async {
+      await phone(t);
+      await t.pumpWidget(_app(MushafReader(initialPage: p, onBack: () {})));
+      // The page paints only once its QCF font is registered. Loading it takes
+      // a couple of seconds here, so wait for it instead of shooting a blank.
+      for (var i = 0; i < 25 && !QcfFonts.isReady(p); i++) {
+        await t.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 400)));
+        await t.pump(const Duration(milliseconds: 120));
+      }
+      await _shot(t, 'p$p');
+      await t.pump(const Duration(seconds: 30));
+      await t.pumpWidget(const SizedBox());
+      await t.pump();
+    });
+  }
+
   testWidgets('the gate has a Material ancestor', (t) async {
     await phone(t);
     AssetPacks.instance.debugReset();
