@@ -1,7 +1,9 @@
 name: App capture (emulator)
 
 # Screenshots of the built app for review. Manual only, its own workflow, so it
-# can never slow down or block the release APK build.
+# can never slow down or block the release APK build. The capture build and the
+# emulator run are separate jobs on purpose: the emulator wants a runner with
+# nothing else on it.
 on:
   workflow_dispatch:
     inputs:
@@ -14,8 +16,8 @@ permissions:
   contents: read
 
 jobs:
-  capture-phone:
-    name: Phone screenshots
+  build-capture:
+    name: Build the capture APK
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -45,11 +47,35 @@ jobs:
         working-directory: flutter_app
         run: |
           flutter pub get
-          # CAPTURE_FLOW only ever exists in this build; the release workflow
-          # never passes it, so a published APK always has it compiled out.
+          # CAPTURE_FLOW exists only in this build. The release workflow never
+          # passes it, so a published APK always has the walk compiled out.
           flutter build apk --release --target-platform android-x64 --dart-define=CAPTURE_FLOW=1
           cp build/app/outputs/flutter-apk/app-release.apk ../app.apk
           ls -l ../app.apk
+
+      - name: Upload the capture APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: capture-apk
+          path: app.apk
+          if-no-files-found: error
+
+  capture-phone:
+    name: Phone screenshots
+    needs: build-capture
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: flutter-rebuild
+
+      - name: Download the capture APK
+        uses: actions/download-artifact@v4
+        with:
+          name: capture-apk
+          path: .
+      - run: ls -l app.apk
 
       - name: Enable KVM
         run: |
@@ -57,7 +83,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Run the emulator and walk the flow
+      - name: Run the emulator and photograph the walk
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
@@ -65,8 +91,6 @@ jobs:
           arch: x86_64
           profile: pixel_5
           disable-animations: true
-          # -no-window matters on a headless runner: without it the emulator
-          # tries to open a window and never reaches adb.
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -noaudio
           emulator-boot-timeout: 900
           script: python3 tool/capture.py
@@ -81,6 +105,7 @@ jobs:
 
   capture-tablet:
     name: Tablet screenshots
+    needs: build-capture
     runs-on: ubuntu-latest
     timeout-minutes: 40
     continue-on-error: true
@@ -89,31 +114,12 @@ jobs:
         with:
           ref: flutter-rebuild
 
-      - name: Setup Java 21
-        uses: actions/setup-java@v4
+      - name: Download the capture APK
+        uses: actions/download-artifact@v4
         with:
-          distribution: temurin
-          java-version: '21'
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.50.2'
-          channel: stable
-          cache: true
-
-      - name: Gradle memory for the runner
-        run: |
-          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8/; s/^org.gradle.workers.max=.*/org.gradle.workers.max=2/' flutter_app/android/gradle.properties
-          grep jvmargs flutter_app/android/gradle.properties
-
-      - name: Build the capture APK
-        working-directory: flutter_app
-        run: |
-          flutter pub get
-          flutter build apk --release --target-platform android-x64 --dart-define=CAPTURE_FLOW=1
-          cp build/app/outputs/flutter-apk/app-release.apk ../app.apk
-          ls -l ../app.apk
+          name: capture-apk
+          path: .
+      - run: ls -l app.apk
 
       - name: Enable KVM
         run: |
@@ -121,7 +127,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Run the emulator and walk the flow
+      - name: Run the emulator and photograph the walk
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
