@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:audioplayers/audioplayers.dart';
+import '../character.dart';
+import '../character_coach.dart';
 import '../theme.dart';
 import '../ui_kit.dart';
 import '../hisn_data.dart';
@@ -100,6 +102,16 @@ class _AzkarPageState extends State<AzkarPage> {
             if (cur + 1 == count) HapticFeedback.mediumImpact();
             setState(() => _progress[key] = cur + 1);
             _save();
+            // The last dhikr of a chapter closes it: the character says so.
+            final items = kHisnItems[_selected!.id] ?? const [];
+            final finished = items.isNotEmpty &&
+                [
+                  for (var i = 0; i < items.length; i++)
+                    (_progress['${_selected!.id}/$i'] ?? 0) >= items[i].count
+                ].every((x) => x);
+            if (finished) {
+              CharacterController.instance.show(CharacterState.azkarDone);
+            }
           }
         },
         onReset: () {
@@ -313,6 +325,7 @@ class _ItemsView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 110),
       children: [
+        CharacterLine(title: 'الأذكار'),
         Row(children: [
           GestureDetector(
             onTap: onBack,

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_compass/flutter_compass.dart';
 import 'package:geolocator/geolocator.dart';
 import '../state.dart';
+import '../character.dart';
+import '../character_coach.dart';
 import '../theme.dart';
 import '../ui_kit.dart';
 
@@ -41,6 +43,8 @@ class _QiblaPageState extends State<QiblaPage> {
   @override
   void initState() {
     super.initState();
+    // Opening the dial is the moment the map's calibration line is for.
+    CharacterController.instance.show(CharacterState.qiblaCalibrate);
     // Screenshot/demo helper: ?qiblaheading=N fakes a heading.
     final dh = widget.demoHeading ??
         double.tryParse(Uri.base.queryParameters['qiblaheading'] ?? '');
@@ -135,6 +139,10 @@ class _QiblaPageState extends State<QiblaPage> {
                     ))
                 : null,
           ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: CharacterLine(title: 'القبلة'),
         ),
         Expanded(
           child: _geoLoading && _geoCoords == null

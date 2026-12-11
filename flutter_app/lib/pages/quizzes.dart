@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../theme.dart';
 import '../ui_kit.dart';
 import '../character.dart';
+import '../character_coach.dart';
 
 /// الاختبارات الإسلامية — port of IslamicQuizzes.tsx.
 
@@ -198,12 +199,27 @@ class _QuizzesPageState extends State<QuizzesPage> {
     });
   }
 
+  /// Misses in a row. Two of them switch the character from sad to
+  /// encouraging, which is the quizWrongAgain state in the map.
+  int _wrongStreak = 0;
+
   void _handleAnswer(int idx) {
     if (_selected != null) return;
     final correct = _questions[_qIndex].answers[idx].t == 1;
     // The character answers with the player: laughing on a right answer, sad on
-    // a wrong one. Same controller the welcome screen uses.
-    CharacterController.instance.reactToAnswer(correct);
+    // a wrong one, and encouraging once the misses stack up. Same controller
+    // the welcome screen uses.
+    if (correct) {
+      _wrongStreak = 0;
+      CharacterController.instance.reactToAnswer(true);
+    } else {
+      _wrongStreak++;
+      if (_wrongStreak >= 2) {
+        CharacterController.instance.show(CharacterState.quizWrongAgain);
+      } else {
+        CharacterController.instance.reactToAnswer(false);
+      }
+    }
     setState(() {
       _selected = idx;
       if (correct) _score++;
@@ -213,6 +229,10 @@ class _QuizzesPageState extends State<QuizzesPage> {
 
   void _handleNext() {
     if (_qIndex + 1 >= _questions.length) {
+      final total = _questions.length;
+      final pct = total == 0 ? 0 : (_score / total) * 100;
+      CharacterController.instance.show(
+          pct >= 70 ? CharacterState.quizGood : CharacterState.quizPoor);
       setState(() => _screen = _Screen.results);
     } else {
       setState(() {
@@ -574,6 +594,8 @@ class _QuizzesPageState extends State<QuizzesPage> {
                   Row(children: [
                     goldChip('السؤال \u202D${_arNum(_qIndex + 1)} / ${_arNum(_questions.length)}\u202C'),
                     const Spacer(),
+                    const CharacterFace(size: 40),
+                    const SizedBox(width: 8),
                      Icon(Icons.help_outline_rounded, color: NoorColors.accent, size: 22),
                   ]),
                   const SizedBox(height: 12),
@@ -866,6 +888,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
                         color: NoorColors.accentSoft)),
               ),
             ),
+            CharacterLine(title: 'نتيجتك'),
           ],
         );
     }

@@ -97,3 +97,28 @@ class CharacterCoach extends StatelessWidget {
     );
   }
 }
+
+/// The coach as a page shows it: the character beside whatever line the
+/// controller is holding. Nothing is drawn while the controller has no line,
+/// and its two-second reactions clear themselves.
+class CharacterLine extends StatelessWidget {
+  final String title;
+  final VoidCallback? onClose;
+  const CharacterLine({super.key, required this.title, this.onClose});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = CharacterController.instance;
+    return AnimatedBuilder(
+      animation: c,
+      builder: (_, __) {
+        final msg = c.message;
+        if (msg == null) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: CharacterCoach(title: title, text: msg, onClose: onClose),
+        );
+      },
+    );
+  }
+}

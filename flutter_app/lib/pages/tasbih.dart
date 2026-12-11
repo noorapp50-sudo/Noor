@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../character.dart';
+import '../character_coach.dart';
 import '../tasbih_types.dart';
 import '../theme.dart';
 import '../ui_kit.dart';
@@ -56,6 +58,7 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
       if (mounted) setState(() {});
     });
     _reload();
+    CharacterController.instance.show(CharacterState.tasbihOpen);
   }
 
   @override
@@ -122,12 +125,17 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
     _save();
     SharedPreferences.getInstance().then((p) =>
         p.setInt(dayKey, (p.getInt(dayKey) ?? 0) + 1));
+    // The character counts with you: the two stops the map names.
+    final now = _counts[id] ?? 0;
+    if (now == 33) CharacterController.instance.show(CharacterState.tasbih33);
+    if (now == 100) CharacterController.instance.show(CharacterState.tasbih100);
   }
 
   void _reset() {
     final id = kTasbihTypes[_typeIndex].id;
     setState(() => _counts[id] = 0);
     _save();
+    CharacterController.instance.show(CharacterState.tasbihReset);
   }
 
   int _daily = 0;
@@ -400,6 +408,7 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
           const SizedBox(width: 10),
           _statTile('الإجمالي', arNum(total)),
         ]),
+        CharacterLine(title: 'السبحة'),
         // the shell's floating bar: 68 tall plus its 6 and 10 margins, and air
         const SizedBox(height: 96),
         ]);
