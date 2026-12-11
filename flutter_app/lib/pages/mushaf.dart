@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../character.dart';
-import '../character_coach.dart';
 import '../quran_meta.dart';
 import '../theme.dart';
 import '../ui_kit.dart';
@@ -537,13 +536,6 @@ class _MushafReaderState extends State<MushafReader> {
             ),
             ),
           ),
-        ),
-        // the character's first-open line, over the page, never on top of it
-        Positioned(
-          left: 12,
-          right: 12,
-          bottom: 92,
-          child: CharacterLine(title: 'المصحف'),
         ),
         // top bar
         AnimatedPositioned(

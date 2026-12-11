@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'character.dart';
+import 'theme.dart';
 
 /// The coach: the character on the left, pointing at a card on the right that
 /// carries the words. Used wherever a screen has something to explain before
@@ -19,6 +20,14 @@ class CharacterCoach extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = CharacterController.instance;
+    // The welcome screens are cream, so the card there is plain white with the
+    // design's own inks. On a dark page it follows the theme instead of
+    // dropping a white block onto it.
+    final dark = context.isDark;
+    final cardColor = dark ? context.noorCard : Colors.white;
+    final titleColor = dark ? NoorColors.accentSoft : const Color(0xFF6B482B);
+    final bodyColor = dark ? context.noorFg : const Color(0xFF33241A);
+    final closeColor = dark ? context.noorMutedFg : const Color(0x996B482B);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -28,7 +37,7 @@ class CharacterCoach extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardColor,
               borderRadius: BorderRadius.circular(22),
               boxShadow: const [
                 BoxShadow(color: Color(0x1A6B482B), blurRadius: 18, offset: Offset(0, 6)),
@@ -40,28 +49,28 @@ class CharacterCoach extends StatelessWidget {
                 Row(
                   children: [
                     Text(title,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontFamily: 'Tajawal',
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF6B482B))),
+                            color: titleColor)),
                     const Spacer(),
                     if (onClose != null)
                       GestureDetector(
                         onTap: onClose,
                         behavior: HitTestBehavior.opaque,
-                        child: const Icon(Icons.close_rounded,
-                            size: 18, color: Color(0x996B482B)),
+                        child: Icon(Icons.close_rounded,
+                            size: 18, color: closeColor),
                       ),
                   ],
                 ),
                 const SizedBox(height: 6),
                 Text(text,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontFamily: 'Tajawal',
                         fontSize: 13.5,
                         height: 1.5,
-                        color: Color(0xFF33241A))),
+                        color: bodyColor)),
               ],
             ),
           ),
