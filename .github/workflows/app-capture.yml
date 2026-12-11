@@ -41,7 +41,10 @@ jobs:
           arch: x86_64
           profile: pixel_5
           disable-animations: true
-          emulator-options: -no-snapshot -no-boot-anim -gpu swiftshader_indirect
+          # -no-window matters on a headless runner: without it the emulator
+          # tries to open a window and never reaches adb.
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -noaudio
+          emulator-boot-timeout: 900
           script: bash tool/capture.sh
 
       - name: Upload the screenshots
