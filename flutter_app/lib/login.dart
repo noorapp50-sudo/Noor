@@ -97,6 +97,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final name = _step == 'name';
     return Scaffold(
       resizeToAvoidBottomInset: true,
+      backgroundColor: _cCream2,
       body: Container(
         color: _cCream2,
         child: SafeArea(
@@ -109,10 +110,19 @@ class _LoginScreenState extends State<LoginScreen> {
   // ───────── step 1 ─────────
   Widget _nameScreen() {
     final ready = _nameCtrl.text.trim().isNotEmpty;
-    return SingleChildScrollView(
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 600),
+        child: SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
       child: Column(children: [
+        // RTL: the first child sits on the right. نور belongs top right and
+        // تخطي top left, which is the other way round from how it first shipped.
         Row(children: [
+          const Text('نور',
+              style: TextStyle(
+                  fontFamily: 'Amiri', fontSize: 24, fontWeight: FontWeight.bold, color: _cBrown)),
+          const Spacer(),
           GestureDetector(
             onTap: () {
               CharacterController.instance.show(CharacterState.govIntro);
@@ -125,10 +135,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   style: TextStyle(fontFamily: 'Tajawal', fontSize: 15, color: _cBrown)),
             ),
           ),
-          const Spacer(),
-          const Text('نور',
-              style: TextStyle(
-                  fontFamily: 'Amiri', fontSize: 24, fontWeight: FontWeight.bold, color: _cBrown)),
         ]),
         const SizedBox(height: 2),
         const Text('أهلًا بيك في نور',
@@ -178,6 +184,8 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(height: 18),
         _startButton(ready),
       ]),
+        ),
+      ),
     );
   }
 
@@ -284,7 +292,10 @@ class _LoginScreenState extends State<LoginScreen> {
   // ───────── step 2 ─────────
   Widget _cityScreen() {
     final list = kGovernorates.where((g) => _q.isEmpty || g.name.contains(_q)).toList();
-    return Column(children: [
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 600),
+        child: Column(children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
         child: Row(children: [
@@ -439,7 +450,9 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
-    ]);
+        ]),
+      ),
+    );
   }
 
   Widget _govChip(Governorate gov) {

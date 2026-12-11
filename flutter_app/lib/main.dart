@@ -16,6 +16,17 @@ import 'shell.dart';
 import 'app_scope.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Draw behind the system bars: without this the app stopped short of the
+  // navigation bar and left a black band under the content.
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarDividerColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.dark,
+    systemNavigationBarIconBrightness: Brightness.dark,
+  ));
   initializeDateFormatting('ar');
   runApp(const NoorApp());
 }
