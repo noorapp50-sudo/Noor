@@ -84,7 +84,10 @@ jobs:
 
       - name: Build release APK
         working-directory: flutter_app
-        run: flutter build apk --release --target-platform android-arm64
+        # Two ABIs: arm64 for phones, x64 so the emulator can run it. The
+        # earlier single-ABI build packaged only the arm64 engine, so the app
+        # died on its first frame on an x86_64 device.
+        run: flutter build apk --release --target-platform android-arm64,android-x64
 
       - name: Report what came out
         working-directory: flutter_app
