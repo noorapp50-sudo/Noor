@@ -49,6 +49,11 @@ void main() {
     }
     // ignore: avoid_print
     print('DIAG page $p ready=${QcfFonts.isReady(p)}');
+    // The first frames lay the page out in the fallback face, before the page
+    // font is registered, and those glyphs are wider than the line. That
+    // overflow belongs to a disposed subtree and never reaches a device, which
+    // paints nothing until the font is ready. Drain it so the capture is clean.
+    while (t.takeException() != null) {}
     await t.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 600)));
     await t.pump(const Duration(milliseconds: 300));

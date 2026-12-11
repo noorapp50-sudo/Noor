@@ -946,9 +946,38 @@ class _MushafPage extends StatelessWidget {
     }
     final spaceW = base * 0.05;
     final minGaps = spaceW * (items.length - 1);
-    final fit = _fit(words, w, h);
-    final short = page <= 2 ? true : fit.$2;
-    final size = (short && page > 2) ? math.min(base, pageSize) : pageSize;
+    // The printed page stretches every line to the frame, except the line a
+    // surah ends on: that one stays short and centred. Nothing else is centred,
+    // which is what the page would look like if the text were merely wrapped.
+    final lastWord = items.isEmpty ? null : items.last;
+    final endsSurah = lastWord != null &&
+        lastWord.end &&
+        lastWord.a >= kSurahs[lastWord.s - 1].ayahs;
+    // A line is stretched to the frame unless it ends its surah, or it is so
+    // short that stretching it would leave gaps wider than the words. The
+    // printed page never opens a gulf inside a line.
+    var naturalAtPage = 0.0;
+    for (final it in items) {
+      naturalAtPage += measure(it.text, pageSize);
+    }
+    final tooShort = items.length < 3 || naturalAtPage < w * 0.62;
+    final short = endsSurah || tooShort;
+    // A stretched line is set at the page size, but never wider than the frame:
+    // spaceBetween cannot shrink a row, so an over-wide line would overflow.
+    var size = short
+        ? (page > 2 ? math.min(base, pageSize) : pageSize)
+        : math.min(pageSize, _fit(words, w, h).$1);
+    // Belt and braces: a Row cannot shrink, so measure the line the way it will
+    // actually be drawn, including the gaps a centred line inserts, and take the
+    // size down until it fits. Two passes settle the gaps, which scale with it.
+    for (var pass = 0; pass < 2; pass++) {
+      var sumW = 0.0;
+      for (final it in items) {
+        sumW += measure(it.text, size);
+      }
+      if (short) sumW += size * 0.2 * (items.length - 1);
+      if (sumW > w) size = size * (w / sumW) * 0.99;
+    }
     final scale = size / base;
     final row = <Widget>[];
     for (var i = 0; i < items.length; i++) {
