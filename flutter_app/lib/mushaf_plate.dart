@@ -45,6 +45,11 @@ class _MushafPlateState extends State<MushafPlate> {
   final _families = <int, String>{};
   Map<String, dynamic>? _mindex;
   final _markerImages = <String, ui.Image>{};
+  /// Ink box of each print line's run, in the run's own laid-out space at
+  /// fontSize 40. Measured from a render of the run, because a TextPainter's
+  /// advance box is wider and taller than the ink it actually puts down.
+  List<Rect?> _lineInk = const [];
+  String _mimg = 'assets/mushaf/markers';
 
   String get _family => 'QCFP${widget.page}';
 
@@ -60,10 +65,21 @@ class _MushafPlateState extends State<MushafPlate> {
         .loadString('assets/mushaf/${widget.page.toString().padLeft(3, '0')}.json');
     final data = jsonDecode(raw) as Map<String, dynamic>;
     Map<String, dynamic>? mi;
+    // A page that has its own lifted medallions (the illuminated opening
+    // spread, whose medallions are a different size and shape from the body
+    // pages) carries a folder of its own; everything else shares one set.
+    final own = 'assets/mushaf/markers/p${widget.page.toString().padLeft(3, '0')}';
     try {
-      mi = jsonDecode(await rootBundle.loadString('assets/mushaf/markers/index.json'))
+      mi = jsonDecode(await rootBundle.loadString('$own/index.json'))
           as Map<String, dynamic>;
-    } catch (_) {}
+      _mimg = own;
+    } catch (_) {
+      try {
+        mi = jsonDecode(await rootBundle.loadString('assets/mushaf/markers/index.json'))
+            as Map<String, dynamic>;
+        _mimg = 'assets/mushaf/markers';
+      } catch (_) {}
+    }
     if (!_families.containsKey(widget.page)) {
       final loader = FontLoader(_family);
       final b = await rootBundle
@@ -107,11 +123,22 @@ class _MushafPlateState extends State<MushafPlate> {
       sumInk += r.width;
     }
     final bySum = sumInk > 0 ? 100 * sumBox / sumInk : ratios[ratios.length ~/ 2];
+    final lineInk = <Rect?>[];
+    for (final ln in (data['lines'] as List?)?.cast<Map<String, dynamic>>() ?? const []) {
+      final tp = TextPainter(
+        text: TextSpan(
+            text: ln['run'] as String,
+            style: TextStyle(fontFamily: _family, fontSize: 40, height: 1.0)),
+        textDirection: TextDirection.rtl,
+      )..layout();
+      lineInk.add(await _measureInkRect(tp));
+    }
     if (!mounted) return;
     setState(() {
       _data = data;
       _mindex = mi;
       _size = bySum;
+      _lineInk = lineInk;
     });
   }
 
@@ -132,7 +159,7 @@ class _MushafPlateState extends State<MushafPlate> {
       width: w,
       height: h,
       child: IgnorePointer(
-        child: Image.asset('assets/mushaf/markers/$n.webp', fit: BoxFit.fill),
+        child: Image.asset('$_mimg/$n.webp', fit: BoxFit.fill),
       ),
     );
   }
@@ -178,6 +205,7 @@ class _MushafPlateState extends State<MushafPlate> {
                           data: data,
                           family: _family,
                           size: _size,
+                          lineInk: _lineInk,
                           ayah: _ayah,
                           images: _markerImages,
                           mindex: _mindex,
@@ -186,9 +214,13 @@ class _MushafPlateState extends State<MushafPlate> {
                         ),
                       ),
                     ),
-                    // The print's own medallion, lifted whole with its numeral.
-                    for (final m in (data['markers'] as List).cast<Map<String, dynamic>>())
-                      _medallion(m, k),
+                    // On a print-line page the ayah medallion is part of the
+                    // line's own run: it is the page font's own glyph, set on
+                    // the line where the print puts it. On the word pages the
+                    // medallion is lifted from the print as a crop instead.
+                    if (data['lines'] == null && !const bool.fromEnvironment('NOMARK'))
+                      for (final m in (data['markers'] as List).cast<Map<String, dynamic>>())
+                        _medallion(m, k),
                   ]),
                 ),
               );
@@ -197,10 +229,12 @@ class _MushafPlateState extends State<MushafPlate> {
   }
 }
 
+
 class _PlatePainter extends CustomPainter {
   final Map<String, dynamic> data;
   final String family;
   final double size;
+  final List<Rect?> lineInk;
   final String? ayah;
   final Map<String, ui.Image> images;
   final Map<String, dynamic>? mindex;
@@ -209,6 +243,7 @@ class _PlatePainter extends CustomPainter {
     required this.data,
     required this.family,
     required this.size,
+    this.lineInk = const [],
     required this.ayah,
     required this.images,
     required this.mindex,
@@ -220,6 +255,16 @@ class _PlatePainter extends CustomPainter {
   void paint(Canvas canvas, Size s) {
     final k = s.width / (data['vw'] as num).toDouble();
     final words = (data['words'] as List).cast<Map<String, dynamic>>();
+
+    // Pages whose geometry is the print's own (the illuminated opening
+    // spread) are drawn line by line: each line is one run of the page font,
+    // fitted to the print's ink box for that line, so the line breaks and the
+    // baselines are the print's and nothing drifts.
+    final printLines = (data['lines'] as List?)?.cast<Map<String, dynamic>>();
+    if (printLines != null && printLines.isNotEmpty) {
+      _paintPrintLines(canvas, k, printLines);
+      return;
+    }
 
     // the ayah that is lit, as one block: every word of it plus its marker
     if (ayah != null) {
@@ -319,33 +364,37 @@ class _PlatePainter extends CustomPainter {
         canvas.restore();
       }
     }
-    if (!const bool.fromEnvironment('NOMARK')) _drawMedallions(canvas, k);
 
   }
 
-  /// The print's own medallion, at the print's own size, where the print puts
-  /// it. The crop carries its paper, which is the same white the plate paints.
-  void _drawMedallions(Canvas canvas, double k) {
-    for (final m in (data['markers'] as List).cast<Map<String, dynamic>>()) {
-      final code = m['c'] as String?;
-      if (code == null) continue;
-      final ms = (data['ms'] as num?)?.toDouble() ?? 1.0;
+  /// One run per line, fitted to the print's own ink box: the run is set at
+  /// one size so that its ink width is exactly the print's ink width for that
+  /// line, with its ink right edge at the print's ink right edge and its ink
+  /// bottom on the print's ink bottom. One scale for both axes.
+  void _paintPrintLines(Canvas canvas, double k, List<Map<String, dynamic>> lines) {
+    for (var i = 0; i < lines.length; i++) {
+      final ln = lines[i];
+      final measured = i < lineInk.length ? lineInk[i] : null;
       final tp = TextPainter(
         text: TextSpan(
-            text: code,
+            text: ln['run'] as String,
             style: TextStyle(
-                fontFamily: family, fontSize: size * k * ms, height: 1.0, color: ink)),
+                fontFamily: family, fontSize: 40, height: 1.0, color: ink)),
         textDirection: TextDirection.rtl,
       )..layout();
-      final r = _inkOf(tp);
-      if (r == null) continue;
-      // The print's medallion sits 29.5 px higher and 20 px further right than
-      // the glyph's own placement on the line, measured on page 3.
-      final cx = (m['x'] as num).toDouble() * k;
-      final cy = (m['y'] as num).toDouble() * k;
-      tp.paint(canvas, Offset(cx - (r.left + r.right) / 2, cy - (r.top + r.bottom) / 2));
+      final r = measured ?? _inkOf(tp);
+      if (r == null || r.width <= 0) continue;
+      final targetW = ((ln['x1'] as num) - (ln['x0'] as num)) * k;
+      final s = targetW / r.width;
+      canvas.save();
+      canvas.translate((ln['x1'] as num) * k, (ln['bot'] as num) * k);
+      canvas.scale(s, s);
+      tp.paint(canvas, Offset(-r.right, -r.bottom));
+      canvas.restore();
     }
   }
+
+
 
   /// The printed rosette's own box, centred where the plate puts it.
   Rect _rosetteRect(Map<String, dynamic> m, double k) {
@@ -359,6 +408,40 @@ class _PlatePainter extends CustomPainter {
 }
 
 /// The glyphs' own ink inside a laid-out run: what the index's box measures.
+/// The ink a laid-out run actually puts down, in its own coordinate space.
+/// Measured from a real render: a TextPainter's box is the advance box, which
+/// is wider and taller than the ink, and fitting to it leaves every line short
+/// and high by a different amount.
+Future<Rect?> _measureInkRect(TextPainter tp) async {
+  const pad = 8.0;
+  final w = (tp.width + pad * 2).ceil().clamp(1, 8192);
+  final h = (tp.height + pad * 2).ceil().clamp(1, 8192);
+  final rec = ui.PictureRecorder();
+  final c = Canvas(rec, Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()));
+  tp.paint(c, const Offset(pad, pad));
+  final img = await rec.endRecording().toImage(w, h);
+  final bytes = await img.toByteData(format: ui.ImageByteFormat.rawRgba);
+  if (bytes == null) {
+    img.dispose();
+    return null;
+  }
+  var x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (var y = 0; y < h; y++) {
+    final row = y * w * 4;
+    for (var x = 0; x < w; x++) {
+      if (bytes.getUint8(row + x * 4 + 3) > 24) {
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+    }
+  }
+  img.dispose();
+  if (x1 < 0) return null;
+  return Rect.fromLTRB(x0 - pad, y0 - pad, x1 + 1 - pad, y1 + 1 - pad);
+}
+
 Rect? _inkOf(TextPainter tp) {
   final text = tp.text?.toPlainText() ?? '';
   if (text.isEmpty) return null;

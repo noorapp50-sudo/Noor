@@ -104,6 +104,7 @@ flutter:
     - assets/icons/
     - assets/mushaf/
     - assets/mushaf/markers/
+    - assets/mushaf/markers/p001/
     - assets/fonts/qcf2/
     - assets/data/
     - assets/licenses/
