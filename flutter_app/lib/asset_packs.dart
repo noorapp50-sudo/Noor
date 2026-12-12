@@ -181,6 +181,15 @@ class AssetPacks extends ChangeNotifier {
       // Every page the mushaf can open needs its own face, so check the ones
       // that prove the unpack ran to the end rather than sampling a few.
       'qcf' => ['qcf/p1.ttf', 'qcf/p3.ttf', 'qcf/p604.ttf', 'qcf/sura_names.ttf'],
+      // One file from each audio folder the app plays out of, so a pack that
+      // is marked ready but has lost its contents is re-downloaded instead of
+      // leaving every listen button silently hidden.
+      'audio' => [
+        'audio/prophets/shuayb_02.ogg',
+        'audio/seerah/s30_01.ogg',
+        'audio/names/99.m4a',
+        'audio/duas/9_02.m4a',
+      ],
       _ => <String>[],
     };
     for (final rel in must) {
