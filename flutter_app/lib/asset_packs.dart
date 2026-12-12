@@ -180,15 +180,15 @@ class AssetPacks extends ChangeNotifier {
     final must = switch (p.id) {
       // Every page the mushaf can open needs its own face, so check the ones
       // that prove the unpack ran to the end rather than sampling a few.
-      'qcf' => ['qcf/p1.ttf', 'qcf/p3.ttf', 'qcf/p604.ttf', 'qcf/sura_names.ttf'],
+      'qcf' => ['p1.ttf', 'p3.ttf', 'p604.ttf', 'sura_names.ttf'],
       // One file from each audio folder the app plays out of, so a pack that
       // is marked ready but has lost its contents is re-downloaded instead of
       // leaving every listen button silently hidden.
       'audio' => [
-        'audio/prophets/shuayb_02.ogg',
-        'audio/seerah/s30_01.ogg',
-        'audio/names/99.m4a',
-        'audio/duas/9_02.m4a',
+        'prophets/shuayb_02.ogg',
+        'seerah/s30_01.ogg',
+        'names/99.m4a',
+        'duas/9_02.m4a',
       ],
       _ => <String>[],
     };
@@ -214,6 +214,7 @@ class AssetPacks extends ChangeNotifier {
     _running = true;
     final root = await _dir();
     for (final p in _packs) {
+      _hoist(root, p);
       final marker = File('${root.path}/${p.id}/.ok');
       // The marker alone is not proof: a pack can be marked ok while the files
       // it promises are gone (an update that moved the directory, a cleaner
@@ -393,14 +394,65 @@ class AssetPacks extends ChangeNotifier {
   Future<void> _unzip(File zipFile, Directory dir) async {
     final input = InputFileStream(zipFile.path);
     final archive = ZipDecoder().decodeStream(input);
-    for (final entry in archive) {
-      if (!entry.isFile) continue;
-      final name = entry.name;
+    final files = archive.where((e) => e.isFile).toList();
+    // Both packs are zipped with a folder of their own at the top
+    // ('qcf/p1.ttf', 'audio/names/01.m4a'). Unpacked as-is that folder landed
+    // inside the pack folder, so every lookup by the path the app uses
+    // (packs/qcf/p3.ttf) missed the file that was sitting one level deeper,
+    // and the reader fell back to the platform font. Drop that shared top
+    // folder so the tree on disk is the one every caller expects.
+    final root = _sharedTopFolder(files.map((e) => e.name));
+    for (final entry in files) {
+      var name = entry.name;
       if (name.contains('..') || name.startsWith('/')) continue;
+      if (root != null && name.startsWith('$root/')) {
+        name = name.substring(root.length + 1);
+      }
+      if (name.isEmpty) continue;
       final out = File('${dir.path}/$name');
       out.parent.createSync(recursive: true);
       out.writeAsBytesSync(entry.content as List<int>);
     }
     await input.close();
+  }
+
+  /// The single folder every entry sits under, or null when the archive has
+  /// its files at the top already.
+  static String? _sharedTopFolder(Iterable<String> names) {
+    String? top;
+    for (final n in names) {
+      final i = n.indexOf('/');
+      if (i <= 0) return null; // a file at the top: nothing to strip
+      final head = n.substring(0, i);
+      top ??= head;
+      if (top != head) return null; // two top folders: nothing to strip
+    }
+    return top;
+  }
+
+  /// Installs written before the unpack was fixed have the archive's folder
+  /// nested inside the pack folder (packs/qcf/qcf/p3.ttf). Move that tree up
+  /// instead of downloading 52 MB again to repair the path.
+  void _hoist(Directory root, NoorPack p) {
+    final nested = Directory('${root.path}/${p.id}/${p.id}');
+    if (!nested.existsSync()) return;
+    try {
+      for (final e in nested.listSync()) {
+        final name = e.uri.pathSegments.lastWhere((s) => s.isNotEmpty);
+        final dest = '${root.path}/${p.id}/$name';
+        if (FileSystemEntity.typeSync(dest) != FileSystemEntityType.notFound) {
+          continue;
+        }
+        if (e is Directory) {
+          e.renameSync(dest);
+        } else if (e is File) {
+          e.renameSync(dest);
+        }
+      }
+      if (nested.listSync().isEmpty) nested.deleteSync();
+    } catch (_) {
+      // Anything that will not move is caught by the presence check below,
+      // which re-downloads the pack.
+    }
   }
 }
