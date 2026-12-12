@@ -14,7 +14,7 @@ void main() {
       debugShowCheckedModeBanner: false,
       home: Directionality(
         textDirection: TextDirection.rtl,
-        child: MushafPlate(page: 3, initialWord: '2:7:4', initialAyah: '2:7'),
+        child: MushafPlate(page: 3, initialAyah: '2:7'),
       ),
     ));
     for (var i = 0; i < 20; i++) {

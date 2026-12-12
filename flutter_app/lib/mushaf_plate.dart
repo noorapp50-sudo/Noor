@@ -11,16 +11,26 @@ import 'package:flutter/services.dart';
 /// screen.
 class MushafPlate extends StatefulWidget {
   final int page;
-  final String? initialWord;
   final String? initialAyah;
-  final void Function(String wordKey)? onWord;
+  final void Function(String ayahKey)? onAyah;
   const MushafPlate({
     super.key,
     required this.page,
-    this.initialWord,
     this.initialAyah,
-    this.onWord,
+    this.onAyah,
   });
+
+  /// Search resolves a word to its ayah; the page then opens on that ayah.
+  /// The per-word index is the search layer, not a tap target.
+  static Future<String?> ayahOfWord(int page, String wordKey) async {
+    final raw = await rootBundle
+        .loadString('assets/mushaf/${page.toString().padLeft(3, '0')}.json');
+    final d = jsonDecode(raw) as Map<String, dynamic>;
+    for (final w in (d['words'] as List).cast<Map<String, dynamic>>()) {
+      if (w['k'] == wordKey) return w['a'] as String;
+    }
+    return null;
+  }
 
   @override
   State<MushafPlate> createState() => _MushafPlateState();
@@ -29,7 +39,7 @@ class MushafPlate extends StatefulWidget {
 class _MushafPlateState extends State<MushafPlate> {
   Map<String, dynamic>? _data;
   double _size = 12;
-  String? _word, _ayah;
+  String? _ayah;
   final _families = <int, String>{};
 
   String get _family => 'QCFP${widget.page}';
@@ -37,7 +47,6 @@ class _MushafPlateState extends State<MushafPlate> {
   @override
   void initState() {
     super.initState();
-    _word = widget.initialWord;
     _ayah = widget.initialAyah;
     _load();
   }
@@ -88,41 +97,32 @@ class _MushafPlateState extends State<MushafPlate> {
               final vw = (data['vw'] as num).toDouble();
               final vh = (data['vh'] as num).toDouble();
               final k = c.maxWidth / vw;
-              void pick(Offset local) {
-                for (final w in (data['words'] as List).cast<Map<String, dynamic>>()) {
-                  final b = (w['b'] as List).cast<num>();
-                  final r = Rect.fromLTRB(b[0] * k, b[1] * k, b[2] * k, b[3] * k);
-                  if (r.contains(local)) {
-                    setState(() => _word = w['k'] as String);
-                    widget.onWord?.call(w['k'] as String);
-                    return;
-                  }
-                }
-                setState(() => _word = null);
-              }
-
+              // A tap anywhere on an ayah selects that ayah: the hit test runs
+              // on the word boxes because they are what the index gives us,
+              // but the thing selected is always the whole ayah.
               void pickAyah(Offset local) {
                 for (final w in (data['words'] as List).cast<Map<String, dynamic>>()) {
                   final b = (w['b'] as List).cast<num>();
                   final r = Rect.fromLTRB(b[0] * k, b[1] * k, b[2] * k, b[3] * k);
                   if (r.contains(local)) {
                     setState(() => _ayah = w['a'] as String);
+                    widget.onAyah?.call(w['a'] as String);
                     return;
                   }
                 }
+                setState(() => _ayah = null);
+                widget.onAyah?.call('');
               }
 
               return GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTapUp: (d) => pick(d.localPosition),
-                onLongPressStart: (d) => pickAyah(d.localPosition),
+                onTapUp: (d) => pickAyah(d.localPosition),
                 child: CustomPaint(
                   size: Size(c.maxWidth, vh * k),
                   painter: _PlatePainter(
                     data: data,
                     family: _family,
                     size: _size,
-                    word: _word,
                     ayah: _ayah,
                     ink: const Color(0xFF1A1208),
                     accent: const Color(0xFFD9A94A),
@@ -138,13 +138,12 @@ class _PlatePainter extends CustomPainter {
   final Map<String, dynamic> data;
   final String family;
   final double size;
-  final String? word, ayah;
+  final String? ayah;
   final Color ink, accent;
   _PlatePainter({
     required this.data,
     required this.family,
     required this.size,
-    required this.word,
     required this.ayah,
     required this.ink,
     required this.accent,
@@ -194,17 +193,6 @@ class _PlatePainter extends CustomPainter {
       final inkR = _inkOf(tp);
       if (inkR == null) continue;
       tp.paint(canvas, Offset(b[2] * k - inkR.right, b[1] * k - inkR.top));
-      if (w['k'] == word) {
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-              Rect.fromLTRB(b[0] * k, b[1] * k, b[2] * k, b[3] * k).inflate(1.2),
-              const Radius.circular(3)),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.4
-            ..color = accent,
-        );
-      }
     }
 
     // the ayah markers: the page font's own glyph, in the print's two inks
@@ -233,7 +221,7 @@ class _PlatePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_PlatePainter o) =>
-      o.word != word || o.ayah != ayah || o.size != size || o.data != data;
+      o.ayah != ayah || o.size != size || o.data != data;
 }
 
 /// The glyphs' own ink inside a laid-out run: what the index's box measures.
