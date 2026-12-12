@@ -11,6 +11,7 @@ import '../quran_gate.dart';
 import '../quran_meta.dart';
 import '../theme.dart';
 import '../ui_kit.dart';
+import '../mushaf_rosette.dart';
 import 'quran.dart' show kQuranReciters, ayahAudioUrl;
 
 /// Lazily loads the King Fahd Complex per-page glyph fonts (QCF v1).
@@ -888,7 +889,7 @@ class _MushafPage extends StatelessWidget {
                         SizedBox(
                           height: lineH,
                           child: item is int
-                              ? _line(byLine[item]!, blockW, lineH, pageSize)
+                              ? _line(byLine[item]!, blockW, lineH, pageSize, item)
                               : item is String && item.startsWith('h:')
                                   ? OverflowBox(
                                       maxWidth: fw * 711 / 840,
@@ -1017,7 +1018,18 @@ class _MushafPage extends StatelessWidget {
   /// letter-spacing at all. So every line is set at one size, and the only
   /// spacing added is the slack the print itself adds on the lines it
   /// stretches.
-  Widget _line(List<dynamic> words, double w, double h, double pageSize) {
+  /// The print's own ink width for a line, as a fraction of the text block,
+  /// wherever its spacing differs from the face's advances by more than a
+  /// hair. Page 604, line 14: the print sets that line 43 px wider than the
+  /// advances give, all of it in the gaps between the words. Every other line
+  /// on the page is within 1.5% of what the face produces on its own.
+  /// The second number is the print's sideways offset of that line, also as a
+  /// fraction of the block: line 14 sits 25 px left of the block's centre.
+  static const _printLineWidth = <int, Map<int, (double, double)>>{
+    604: {14: (0.790, -0.037)},
+  };
+
+  Widget _line(List<dynamic> words, double w, double h, double pageSize, int lineNo) {
     final items = <_W>[
       for (final x in words) _W(x[0] as String, x[1] as int, x[2] as int, x[3] == 1, ''),
     ];
@@ -1033,6 +1045,23 @@ class _MushafPage extends StatelessWidget {
     // is taken down by that hair instead of overflowing it.
     if (natural > w) size = size * w / natural * 0.998;
     final row = [for (final it in items) _wordCell(it, size)];
+    // A line the print spaces differently from the face: hold it to the
+    // measured width and let the gaps take the difference.
+    final target = _printLineWidth[page]?[lineNo];
+    if (target != null) {
+      final tw = w * target.$1;
+      if (natural <= tw && tw - natural > w * 0.02) {
+        return Transform.translate(
+          offset: Offset(w * target.$2, 0),
+          child: Center(
+            child: SizedBox(
+              width: tw,
+              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: row),
+            ),
+          ),
+        );
+      }
+    }
     // The print centres the line a surah ends on, and any line too short to
     // reach the block: those keep their own width, and nothing is stretched.
     final short = endsSurah || natural < w * 0.75;
@@ -1061,7 +1090,7 @@ class _MushafPage extends StatelessWidget {
         cell,
         Positioned.fill(
           child: IgnorePointer(
-            child: _AyahMark(
+            child: MushafRosette(
               number: it.a,
               size: size,
               gold: dark ? const Color(0xFFC9A961) : const Color(0xFF927542),
@@ -1103,126 +1132,6 @@ class _W {
   final bool end;
   final String num;
   _W(this.text, this.s, this.a, this.end, this.num);
-}
-
-/// The print's ayah rosette, in the print's two inks, drawn once from the
-/// print's own measurements. The page font's marker is not this shape - it
-/// draws a plain circle with a small crown - so the print's rosette is traced
-/// here as a vector at the glyph's own advance: gold wings above and below, a
-/// green ring, the numeral inside. The font's circle is covered by the paper
-/// first, so only one rosette is ever visible.
-class _AyahMark extends StatelessWidget {
-  final int number;
-  final double size;
-  final Color gold, green, ink, paper;
-  final String fontFamily;
-  const _AyahMark({
-    required this.number,
-    required this.size,
-    required this.gold,
-    required this.green,
-    required this.ink,
-    required this.paper,
-    required this.fontFamily,
-  });
-
-  @override
-  Widget build(BuildContext context) => CustomPaint(
-        painter: _RosettePainter(
-          number: number,
-          size: size,
-          gold: gold,
-          green: green,
-          ink: ink,
-          paper: paper,
-          fontFamily: fontFamily,
-        ),
-      );
-}
-
-class _RosettePainter extends CustomPainter {
-  final int number;
-  final double size;
-  final Color gold, green, ink, paper;
-  final String fontFamily;
-  _RosettePainter({
-    required this.number,
-    required this.size,
-    required this.gold,
-    required this.green,
-    required this.ink,
-    required this.paper,
-    required this.fontFamily,
-  });
-
-  @override
-  void paint(Canvas canvas, Size s) {
-    // Every number below is a fraction of the font size, read off the print:
-    // the ring's outer radius 0.481 and inner 0.370, the wings 0.885 wide and
-    // 0.370 tall centred 0.379 above and below, the whole rosette centred
-    // 0.51 em from the word's left edge.
-    final c = Offset(size * 0.51, s.height * 0.5);
-    canvas.save();
-    canvas.translate(c.dx, c.dy);
-    double e(double v) => v * size;
-
-    // The font's own marker sits under this and must not show.
-    canvas.drawRect(
-        Rect.fromLTRB(-e(0.53), -e(0.70), e(0.53), e(0.70)),
-        Paint()..color = paper);
-
-    // the green ring
-    final ring = Path.combine(
-      PathOperation.difference,
-      Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: e(0.481))),
-      Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: e(0.392))),
-    );
-    canvas.drawPath(ring, Paint()..color = green);
-
-    // the two gold wings, mirrored about the ring's centre
-    Path wing(double dir) => Path()
-      ..moveTo(0, dir * -e(0.210))
-      ..cubicTo(e(0.12), dir * -e(0.190), e(0.22), dir * -e(0.130), e(0.443), dir * -e(0.075))
-      ..cubicTo(e(0.30), dir * -e(0.055), e(0.18), dir * -e(0.030), 0, dir * -e(0.030))
-      ..cubicTo(-e(0.18), dir * -e(0.030), -e(0.30), dir * -e(0.055), -e(0.443), dir * -e(0.075))
-      ..cubicTo(-e(0.22), dir * -e(0.130), -e(0.12), dir * -e(0.190), 0, dir * -e(0.210))
-      ..close();
-    final edge = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(0.6, e(0.026))
-      ..strokeJoin = StrokeJoin.round
-      ..color = ink;
-    for (final dir in [1.0, -1.0]) {
-      canvas.save();
-      canvas.translate(0, dir * -e(0.360));
-      canvas.scale(1, dir);
-      final w = wing(1.0);
-      canvas.drawPath(w, Paint()..color = gold);
-      canvas.drawPath(w, edge);
-      // the small dark bead and its two strokes
-      canvas.drawCircle(Offset(0, -e(0.095)), e(0.028), Paint()..color = ink);
-      canvas.drawLine(Offset(-e(0.19), -e(0.095)), Offset(-e(0.07), -e(0.095)),
-          Paint()..strokeWidth = math.max(0.6, e(0.018))..color = ink);
-      canvas.drawLine(Offset(e(0.07), -e(0.095)), Offset(e(0.19), -e(0.095)),
-          Paint()..strokeWidth = math.max(0.6, e(0.018))..color = ink);
-      canvas.restore();
-    }
-
-    // the numeral, in the page font's own digits
-    final num = number.toString().split('').map((d) => String.fromCharCode(0x0660 + int.parse(d))).join();
-    final tp = TextPainter(
-      text: TextSpan(
-          text: num,
-          style: TextStyle(fontFamily: 'Amiri', fontSize: e(0.56), color: ink, height: 1.0)),
-      textDirection: TextDirection.rtl,
-    )..layout();
-    tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_RosettePainter o) =>
-      o.size != size || o.number != number || o.gold != gold || o.green != green || o.ink != ink;
 }
 
 /// The printed page's border: a chain of brown diamonds with pale cores on a
