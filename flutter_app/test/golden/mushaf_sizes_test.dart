@@ -24,6 +24,15 @@ Future<void> _loadFonts() async {
     'NoorDisplay': ['assets/fonts/ReemKufi.ttf'],
     'NoorTitle': ['assets/fonts/ArefRuqaa-Bold.ttf'],
   };
+  // The icon face, or every NoorIcon paints as a tofu box in a capture.
+  final icons = File(
+      '${Platform.environment['FLUTTER_ROOT'] ?? '/home/sandbox/flutter'}'
+      '/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  if (icons.existsSync()) {
+    final l = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())));
+    await l.load();
+  }
   for (final e in map.entries) {
     final loader = FontLoader(e.key);
     for (final p in e.value) {
@@ -82,6 +91,18 @@ void main() {
         });
         await t.pump(const Duration(milliseconds: 300));
       }
+      // What the page really paints at, not what the slider asked for.
+      final sizes = <double>[];
+      for (final el in find.byType(Text).evaluate()) {
+        final st = (el.widget as Text).style;
+        final fs = st?.fontSize;
+        if (fs != null && st?.fontFamily != null && st!.fontFamily!.startsWith('QCF')) {
+          sizes.add(fs);
+        }
+      }
+      sizes.sort();
+      // ignore: avoid_print
+      print('PROBE adj=$adj wordSizes=${sizes.isEmpty ? 'none' : '${sizes.first.toStringAsFixed(2)}..${sizes.last.toStringAsFixed(2)} n=${sizes.length}'}');
       // Nothing may overflow once the page font is in.
       expect(t.takeException(), isNull);
       await expectLater(find.byType(MaterialApp),

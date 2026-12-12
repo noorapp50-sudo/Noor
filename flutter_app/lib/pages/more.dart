@@ -1209,13 +1209,15 @@ class _AboutCard extends StatelessWidget {
   final List<(String, String, List<Color>)> features;
   const _AboutCard({required this.features});
 
-  static final _gold = NoorColors.accentSoft;
-  static final _goldDeep = NoorColors.accent;
-
   Widget _goldText(String t, TextStyle st) => goldText(t, st);
 
   @override
   Widget build(BuildContext context) {
+    // On the light themes the pale accent disappears into the cream card, so
+    // the plain labels and icons take the deep ink there.
+    final dark = context.isDark;
+    final gold = dark ? NoorColors.accentSoft : NoorColors.accentDeep;
+    final goldMid = dark ? NoorColors.accent : NoorColors.accentDeep;
     return ClipRRect(
       borderRadius: BorderRadius.circular(30),
       child: Container(
@@ -1259,7 +1261,7 @@ class _AboutCard extends StatelessWidget {
                     border: Border.all(color:  NoorColors.accent.withValues(alpha: 0.27)),
                   ),
                   child:  Text('Noor App  ·  الإصدار 3.5',
-                      style: TextStyle(fontFamily: 'Tajawal', fontSize: 13.5, letterSpacing: 1.0, color: _gold)),
+                      style: TextStyle(fontFamily: 'Tajawal', fontSize: 13.5, letterSpacing: 1.0, color: gold)),
                 ),
                 const SizedBox(height: 18),
                  Text(
@@ -1279,7 +1281,7 @@ class _AboutCard extends StatelessWidget {
                  Padding(
                   padding: EdgeInsets.symmetric(horizontal: 12),
                   child: Text('مميزات التطبيق',
-                      style: TextStyle(fontFamily: 'Tajawal', fontSize: 15, fontWeight: FontWeight.w800, color: _gold)),
+                      style: TextStyle(fontFamily: 'Tajawal', fontSize: 15, fontWeight: FontWeight.w800, color: gold)),
                 ),
                 Expanded(child: Container(height: 1, color:  NoorColors.accent.withValues(alpha: 0.2))),
               ]),
@@ -1310,7 +1312,7 @@ class _AboutCard extends StatelessWidget {
                             color:  NoorColors.accent.withValues(alpha: 0.15),
                             border: Border.all(color:  NoorColors.accent.withValues(alpha: 0.33)),
                           ),
-                          child: Center(child: NoorIcon(f.$1, size: 16, color: _gold)),
+                          child: Center(child: NoorIcon(f.$1, size: 16, color: gold)),
                         ),
                         const SizedBox(width: 9),
                         Expanded(
@@ -1337,12 +1339,12 @@ class _AboutCard extends StatelessWidget {
             ),
             child: Column(children: [
                Text('تصميم وتطوير',
-                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, color: NoorColors.goldInk)),
+                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, color: gold)),
               const SizedBox(height: 2),
               _goldText('سيف كامل',
                   const TextStyle(fontFamily: 'Amiri', fontSize: 30, fontWeight: FontWeight.w900, height: 1.25)),
                Text('مطوّر تطبيق نُور',
-                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: NoorColors.goldInk)),
+                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: gold)),
               const SizedBox(height: 14),
               InkWell(
                 borderRadius: BorderRadius.circular(20),
@@ -1357,16 +1359,16 @@ class _AboutCard extends StatelessWidget {
                     border: Border.all(color:  NoorColors.accent.withValues(alpha: 0.4)),
                   ),
                   child: Row(mainAxisSize: MainAxisSize.min, children:  [
-                    Icon(Icons.shield_outlined, size: 15, color: _goldDeep),
+                    Icon(Icons.shield_outlined, size: 15, color: goldMid),
                     SizedBox(width: 6),
                     Text('سياسة الخصوصية',
-                        style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, fontWeight: FontWeight.w700, color: _gold)),
+                        style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, fontWeight: FontWeight.w700, color: gold)),
                   ]),
                 ),
               ),
               const SizedBox(height: 12),
                Text('جميع الحقوق محفوظة © 2026',
-                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: NoorColors.accent)),
+                  style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: goldMid)),
             ]),
           ),
         ]),
