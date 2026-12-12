@@ -879,15 +879,20 @@ class _MushafPage extends StatelessWidget {
     );
   }
 
+  /// The sura face holds one glyph per surah name, plus the word «سُورَةُ» at
+  /// U+E000. Its codepoints are the surah number in binary-coded decimal on top
+  /// of that: 1 -> U+E001, 10 -> U+E010, 112 -> U+E112. Read out of the font
+  /// itself: every one of the 114 names is present, checked glyph by glyph.
+  static int suraGlyph(int surah) =>
+      0xE000 + ((surah ~/ 10 % 10) << 4) + (surah % 10) + (surah >= 100 ? 0x100 : 0);
+
   Widget _banner(int surah, double w, double h) {
     final fh = math.min(h * 0.98, w / 8.74);
-    // The name of the surah, the way the printed page carries it. The banner
-    // used to hold the word "surah" and a padded number in the QCF sura face,
-    // which is a placeholder: that face has no Latin letters, so it came out
-    // as meaningless shapes.
-    final name = (surah >= 1 && surah <= kSurahs.length)
-        ? 'سورة ${kSurahs[surah - 1].name}'
-        : '';
+    // The printed page carries the name in the mushaf's own sura face, with
+    // «سُورَةُ» small and raised before it. Both are single glyphs in that
+    // face, which is why they are drawn as text and not as a font-styled word.
+    final hasGlyph = surah >= 1 && surah <= kSurahs.length;
+    final nameGlyph = hasGlyph ? String.fromCharCode(suraGlyph(surah)) : '';
     return Center(
       child: SizedBox(
         width: fh * 8.74,
@@ -899,14 +904,32 @@ class _MushafPage extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: fh * 0.7),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(name,
-                    textDirection: TextDirection.rtl,
-                    style: TextStyle(
-                        fontFamily: 'Amiri',
-                        fontSize: fh * 0.5,
-                        fontWeight: FontWeight.bold,
-                        color: ink,
-                        height: 1.0)),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  textDirection: TextDirection.rtl,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // «سُورَةُ», small and lifted, the way the print sets it.
+                    Transform.translate(
+                      offset: Offset(0, -fh * 0.09),
+                      child: Text(String.fromCharCode(0xE000),
+                          textDirection: TextDirection.rtl,
+                          style: TextStyle(
+                              fontFamily: 'QCFSura',
+                              fontSize: fh * 0.44,
+                              color: ink,
+                              height: 1.0)),
+                    ),
+                    SizedBox(width: fh * 0.06),
+                    Text(nameGlyph,
+                        textDirection: TextDirection.rtl,
+                        style: TextStyle(
+                            fontFamily: 'QCFSura',
+                            fontSize: fh * 0.78,
+                            color: ink,
+                            height: 1.0)),
+                  ],
+                ),
               ),
             ),
           ),
