@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 /// A page of the KFGQPC 1441 mushaf, drawn from the material quran.ws
 /// publishes: every word is one glyph run from the page's own font, placed in
@@ -117,16 +118,51 @@ class _MushafPlateState extends State<MushafPlate> {
               return GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTapUp: (d) => pickAyah(d.localPosition),
-                child: CustomPaint(
-                  size: Size(c.maxWidth, vh * k),
-                  painter: _PlatePainter(
-                    data: data,
-                    family: _family,
-                    size: _size,
-                    ayah: _ayah,
-                    ink: const Color(0xFF1A1208),
-                    accent: const Color(0xFFD9A94A),
-                  ),
+                child: SizedBox(
+                  width: c.maxWidth,
+                  height: vh * k,
+                  child: Stack(children: [
+                    Positioned.fill(
+                      child: CustomPaint(
+                        painter: _PlatePainter(
+                          data: data,
+                          family: _family,
+                          size: _size,
+                          ayah: _ayah,
+                          ink: const Color(0xFF1A1208),
+                          accent: const Color(0xFFD9A94A),
+                        ),
+                      ),
+                    ),
+                    // The printed rosette: quran.ws's own ornament outline,
+                    // filled with the plate's violet crown and gold base, with
+                    // the ayah number set inside it.
+                    for (final m in (data['markers'] as List).cast<Map<String, dynamic>>())
+                      Positioned(
+                        left: (m['x'] as num) * k - 13.2 * k / 2,
+                        top: (m['y'] as num) * k - 17.0 * k / 2,
+                        width: 13.2 * k,
+                        height: 17.0 * k,
+                        child: IgnorePointer(
+                          child: Stack(fit: StackFit.expand, children: [
+                            SvgPicture.asset('assets/mushaf/rosette.svg', fit: BoxFit.fill),
+                            Center(
+                              child: Padding(
+                                padding: EdgeInsets.only(top: 2.2 * k),
+                                child: Text(
+                                  '${m['n']}'.split('').map((c) => String.fromCharCode(0x0660 + int.parse(c))).join(),
+                                  style: TextStyle(
+                                      fontFamily: 'Amiri',
+                                      fontSize: 6.4 * k,
+                                      height: 1.0,
+                                      color: const Color(0xFF1A1208)),
+                                ),
+                              ),
+                            ),
+                          ]),
+                        ),
+                      ),
+                  ]),
                 ),
               );
             }),
@@ -156,28 +192,31 @@ class _PlatePainter extends CustomPainter {
 
     // the ayah that is lit, as one block: every word of it plus its marker
     if (ayah != null) {
-      final rects = <Rect>[];
+      // One band per line: the ayah's word boxes are unioned, so the selection
+      // reads as a passage, never as words with gaps between them. The marker
+      // is pulled inside the band it sits on.
+      final byLine = <int, Rect>{};
       for (final w in words) {
         if (w['a'] != ayah) continue;
         final b = (w['b'] as List).cast<num>();
-        rects.add(Rect.fromLTRB(b[0] * k, b[1] * k, b[2] * k, b[3] * k));
+        final r = Rect.fromLTRB(b[0] * k, b[1] * k, b[2] * k, b[3] * k);
+        final ln = w['l'] as int;
+        byLine[ln] = byLine.containsKey(ln) ? byLine[ln]!.expandToInclude(r) : r;
       }
       for (final m in (data['markers'] as List).cast<Map<String, dynamic>>()) {
         if (m['a'] != ayah) continue;
-        final b = (m['b'] as List).cast<num>();
-        final mb = _markerBox(b, k);
-        rects.add(mb);
-      }
-      // one block per line, so an ayah reads as a single lit passage
-      final byLine = <double, Rect>{};
-      for (final r in rects) {
-        final key = r.top.roundToDouble();
-        byLine[key] = byLine.containsKey(key) ? byLine[key]!.expandToInclude(r) : r;
+        final mb = _rosetteRect(m, k);
+        for (final ln in byLine.keys.toList()) {
+          final band = byLine[ln]!;
+          if (mb.center.dy > band.top - 8 && mb.center.dy < band.bottom + 8) {
+            byLine[ln] = band.expandToInclude(mb);
+          }
+        }
       }
       for (final r in byLine.values) {
         canvas.drawRRect(
-          RRect.fromRectAndRadius(r.inflate(1.6), const Radius.circular(4)),
-          Paint()..color = accent.withValues(alpha: 0.32),
+          RRect.fromRectAndRadius(r.inflate(2.0), const Radius.circular(5)),
+          Paint()..color = accent.withValues(alpha: 0.34),
         );
       }
     }
@@ -195,28 +234,12 @@ class _PlatePainter extends CustomPainter {
       tp.paint(canvas, Offset(b[2] * k - inkR.right, b[1] * k - inkR.top));
     }
 
-    // the ayah markers: the page font's own glyph, in the print's two inks
-    for (final m in (data['markers'] as List).cast<Map<String, dynamic>>()) {
-      final b = (m['b'] as List).cast<num>();
-      final mb = _markerBox(b, k);
-      final tp = TextPainter(
-        text: TextSpan(
-            text: m['c'] as String,
-            style: TextStyle(fontFamily: family, fontSize: mb.width * 0.95, height: 1.0, color: accent)),
-        textDirection: TextDirection.rtl,
-      )..layout();
-      final inkR = _inkOf(tp);
-      if (inkR == null) continue;
-      tp.paint(canvas, Offset(mb.right - inkR.right, mb.center.dy - inkR.height / 2 - inkR.top));
-    }
   }
 
-  /// Where an ayah marker sits: in the gap to the left of the ayah's last word
-  /// (the line runs right to left), one word-height square.
-  Rect _markerBox(List<num> b, double k) {
-    final h = (b[3] - b[1]) * k;
-    final left = b[0] * k - h * 1.05;
-    return Rect.fromLTWH(left, b[1] * k, h, h);
+  /// The printed rosette's own box, centred where the plate puts it.
+  Rect _rosetteRect(Map<String, dynamic> m, double k) {
+    final w = 13.2 * k, h = 17.0 * k;
+    return Rect.fromLTWH((m['x'] as num) * k - w / 2, (m['y'] as num) * k - h / 2, w, h);
   }
 
   @override
