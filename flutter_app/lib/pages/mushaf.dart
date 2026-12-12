@@ -14,6 +14,10 @@ import '../ui_kit.dart';
 import 'quran.dart' show kQuranReciters, ayahAudioUrl;
 
 /// Lazily loads the King Fahd Complex per-page glyph fonts (QCF v1).
+/// Zoom limits for "حجم الخط": the printed sheet scaled up, never shrunk.
+const double _kZoomMin = 1.0;
+const double _kZoomMax = 2.6;
+
 class QcfFonts {
   static final Map<String, Future<void>> _f = {};
   static Future<void> _load(String fam, String asset) => _f.putIfAbsent(fam, () async {
@@ -118,7 +122,10 @@ class _MushafReaderState extends State<MushafReader> {
   int _page = 1;
   bool _chrome = true;
   _Paper _paper = _Paper.cream;
-  double _fontAdj = 1.0;
+  /// "حجم الخط" is not a glyph scale: the printed page is a fixed 15-line
+  /// grid, so the whole sheet zooms, frame and glyphs together, and the
+  /// reader pans the enlarged sheet. See _ZoomBox.
+  double _zoom = 1.0;
   (int, int)? _sel; // selected ayah
   (int, int)? _hl; // initial highlight
   Set<String> _marks = {};
@@ -158,7 +165,7 @@ class _MushafReaderState extends State<MushafReader> {
     final p = await SharedPreferences.getInstance();
     setState(() {
       _paper = _Paper.values[(p.getInt('mushaf_paper') ?? 0).clamp(0, 2)];
-      _fontAdj = p.getDouble('mushaf_font') ?? 1.0;
+      _zoom = (p.getDouble('mushaf_zoom') ?? 1.0).clamp(_kZoomMin, _kZoomMax);
       _marks = (p.getStringList('mushaf_marks') ?? []).toSet();
       _reciter = p.getString('mushaf_reciter') ?? _reciter;
       final b = p.getString('quran_bookmark');
@@ -432,15 +439,22 @@ class _MushafReaderState extends State<MushafReader> {
             const SizedBox(height: 18),
             const Text('حجم الخط', style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
             Slider(
-              value: _fontAdj,
-              min: 0.85,
-              max: 1.15,
+              value: _zoom,
+              min: _kZoomMin,
+              max: _kZoomMax,
+              divisions: ((_kZoomMax - _kZoomMin) / 0.1).round(),
               activeColor:  NoorColors.accentSoft,
               onChanged: (v) {
-                setState(() => _fontAdj = v);
+                setState(() => _zoom = v);
                 set(() {});
               },
-              onChangeEnd: (v) async => (await SharedPreferences.getInstance()).setDouble('mushaf_font', v),
+              onChangeEnd: (v) async => (await SharedPreferences.getInstance()).setDouble('mushaf_zoom', v),
+            ),
+            Text(
+              _zoom <= 1.001
+                  ? 'الصفحة كما في المصحف المطبوع'
+                  : 'التكبير ${_ar((_zoom * 100).round())}٪ — اسحب الصفحة للتنقل',
+              style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: Colors.white60),
             ),
             const SizedBox(height: 6),
             const Text('القارئ', style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
@@ -527,21 +541,21 @@ class _MushafReaderState extends State<MushafReader> {
                 future: QcfFonts.ensure(i + 1),
                 builder: (ctx, snap) => (!QcfFonts.isReady(i + 1) && snap.connectionState != ConnectionState.done)
                     ?  SizedBox.expand()
-                    : RepaintBoundary(child: _MushafPage(
+                    : _ZoomBox(zoom: _zoom, child: RepaintBoundary(child: _MushafPage(
                 page: i + 1,
                 lines: _pages![i],
                 paper: _paperColor,
                 ink: _ink,
                 frame: _frame,
                 dark: _paper == _Paper.night,
-                fontAdj: _fontAdj,
+                fontAdj: 1.0,
                 chrome: _chrome,
                 selected: _sel,
                 highlight: _hl,
                 marks: _marks,
                 lastRead: _lastRead,
                 onAyah: _ayahSheet,
-              )),
+              ))),
               ),
             ),
             ),
@@ -778,7 +792,9 @@ class _MushafPage extends StatelessWidget {
       }
     }
     final padTop = mq.padding.top + (chrome ? 66.0 : 8.0);
-    final padBot = mq.padding.bottom + (chrome ? 80.0 : 8.0);
+    // The number sits below the border now, so the sheet has to clear the
+    // bottom bar entirely or the bar covers it.
+    final padBot = mq.padding.bottom + (chrome ? 150.0 : 10.0);
     return Container(
       margin: EdgeInsets.fromLTRB(8, padTop, 8, padBot),
       decoration: BoxDecoration(
@@ -786,17 +802,24 @@ class _MushafPage extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         boxShadow:  [BoxShadow(color: Colors.black54, blurRadius: 18)],
       ),
-      child: CustomPaint(
-        painter: _FramePainter(frame),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 26, 18, 30),
+      // The printed page sets its number on the bare paper below the border,
+      // not inside it: the frame stops above the number and the number sits in
+      // the margin. It was a digit in a thin ring inside the frame, which read
+      // as one more ayah marker.
+      child: Column(children: [
+        Expanded(
+          child: CustomPaint(
+            painter: _FramePainter(frame, paper, dark: dark),
+            child: Padding(
+          // Inside the chain border and its cream margin: the text block sits
+          // where the printed page puts it, not on the border.
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
           child: LayoutBuilder(builder: (ctx, c) {
             // The page number is a line of its own. It used to be added after
             // fifteen line boxes were already spent, so the column was always
             // a few dp taller than the paper and the last line was clipped.
-            const numH = 26.0;
             final slots = math.max(plan.length, isFirstPages ? 8 : 15);
-            final lineH = math.max(4.0, c.maxHeight - numH) / slots;
+            final lineH = math.max(4.0, c.maxHeight) / slots;
             // The printed page sets its lines to the full width of the frame.
             final w = c.maxWidth;
             final children = <Widget>[];
@@ -830,32 +853,23 @@ class _MushafPage extends StatelessWidget {
               children: [
                 ...children.map((e) => SizedBox(width: c.maxWidth, child: Center(child: SizedBox(width: (e is SizedBox && e.child is Center) ? c.maxWidth : w, child: e)))),
                 const Spacer(),
-                SizedBox(
-                  height: numH,
-                  // A page number, not a stray stroke: the digit in a small
-                  // ring, the way the printed page carries it.
-                  child: Center(
-                    child: Container(
-                      width: numH - 4,
-                      height: numH - 4,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: ink.withValues(alpha: 0.35)),
-                      ),
-                      child: Text(_ar(page),
-                          style: TextStyle(
-                              fontFamily: 'NoorDisplay',
-                              fontSize: 13,
-                              color: ink.withValues(alpha: 0.75))),
-                    ),
-                  ),
-                ),
               ],
             );
           }),
+            ),
+          ),
         ),
-      ),
+        SizedBox(
+          height: 24,
+          child: Center(
+            child: Text(_ar(page),
+                style: TextStyle(
+                    fontFamily: 'Amiri',
+                    fontSize: 15,
+                    color: ink.withValues(alpha: 0.8))),
+          ),
+        ),
+      ]),
     );
   }
 
@@ -1083,21 +1097,145 @@ class _MarkerPainter extends CustomPainter {
 }
 
 class _FramePainter extends CustomPainter {
+  /// The printed page's border: a chain of brown and green diamond motifs on a
+  /// pale green ground, between two brown rules, mitred at the corners; inside
+  /// it a cream margin and a thin gold rule around the text block.
   final Color c;
-  _FramePainter(this.c);
+  final Color paper;
+  final bool dark;
+  _FramePainter(this.c, this.paper, {this.dark = false});
+
+  static const _green = Color(0xFF6FB37F);
+  static const _greenPale = Color(0xFFBFE0C2);
+
   @override
   void paint(Canvas canvas, Size s) {
-    final outer = RRect.fromRectAndRadius(Rect.fromLTWH(7, 7, s.width - 14, s.height - 14), const Radius.circular(6));
-    final inner = RRect.fromRectAndRadius(Rect.fromLTWH(13, 13, s.width - 26, s.height - 26), const Radius.circular(3));
-    canvas.drawRRect(outer, Paint()..style = PaintingStyle.stroke..strokeWidth = 2.4..color = c);
-    canvas.drawRRect(inner, Paint()..style = PaintingStyle.stroke..strokeWidth = 0.9..color = c.withValues(alpha: 0.75));
-    // corner diamonds
-    for (final o in [const Offset(10, 10), Offset(s.width - 10, 10), Offset(10, s.height - 10), Offset(s.width - 10, s.height - 10)]) {
-      final p = Path()..moveTo(o.dx, o.dy - 6)..lineTo(o.dx + 6, o.dy)..lineTo(o.dx, o.dy + 6)..lineTo(o.dx - 6, o.dy)..close();
-      canvas.drawPath(p, Paint()..color = c);
+    final brown = c;
+    final ground = dark ? const Color(0xFF1E2A1F) : const Color(0xFFEAF4E2);
+    final green = dark ? const Color(0xFF5E9C6E) : _green;
+    final pale = dark ? const Color(0xFF7FB48C) : _greenPale;
+    // The printed chain is 2% of the page width; never let it go under 6dp.
+    final band = (s.width * 0.021).clamp(6.0, 13.0);
+    final rail = Paint()..style = PaintingStyle.stroke..strokeWidth = 1.5..color = brown;
+
+    // pale ground under the chain
+    final mid = Rect.fromLTWH(1.5, 1.5, s.width - 3, s.height - 3).deflate(band / 2);
+    canvas.drawPath(
+        Path()..addRect(mid),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = band
+          ..color = ground);
+
+    // the chain, walked along the mitred rectangle so the corners join square
+    final pitch = band * 1.55;
+    final path = Path()..addRect(mid);
+    for (final m in path.computeMetrics()) {
+      final n = math.max(1, (m.length / pitch).floor());
+      final step = m.length / n;
+      for (var i = 0; i < n; i++) {
+        final tan = m.getTangentForOffset(step * (i + 0.5));
+        if (tan == null) continue;
+        canvas.save();
+        canvas.translate(tan.position.dx, tan.position.dy);
+        canvas.rotate(tan.angle);
+        // green motif between the brown diamonds
+        final gw = step * 0.44, gh = band * 0.34;
+        canvas.drawPath(
+            Path()
+              ..moveTo(-gw, -gh)..lineTo(0, 0)..lineTo(-gw, gh)..close()
+              ..moveTo(gw, -gh)..lineTo(0, 0)..lineTo(gw, gh)..close(),
+            Paint()..color = pale);
+        // the brown diamond with its pale core and centre dot
+        final dw = step * 0.34, dh = band * 0.30;
+        Path dia(double w, double h) => Path()
+          ..moveTo(-w, 0)..lineTo(0, -h)..lineTo(w, 0)..lineTo(0, h)..close();
+        canvas.drawPath(dia(dw, dh), Paint()..color = brown);
+        canvas.drawPath(dia(dw * 0.52, dh * 0.52), Paint()..color = ground);
+        canvas.drawCircle(Offset.zero, math.max(0.7, band * 0.075), Paint()..color = brown);
+        canvas.restore();
+      }
+    }
+
+    // brown rails either side of the chain
+    canvas.drawRect(Rect.fromLTWH(1.5, 1.5, s.width - 3, s.height - 3).deflate(0.75), rail);
+    canvas.drawRect(mid.deflate(band / 2 + 0.75), rail);
+    // the thin gold rule around the text block
+    canvas.drawRect(
+        Rect.fromLTWH(0, 0, s.width, s.height).deflate(band + 7),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.9
+          ..color = brown.withValues(alpha: 0.7));
+    // corner diamonds, where the print mitres the chain
+    for (final o in [Offset(1.5 + band / 2, 1.5 + band / 2), Offset(s.width - 1.5 - band / 2, 1.5 + band / 2), Offset(1.5 + band / 2, s.height - 1.5 - band / 2), Offset(s.width - 1.5 - band / 2, s.height - 1.5 - band / 2)]) {
+      final d = band * 0.42;
+      canvas.drawPath(
+          Path()..moveTo(o.dx - d, o.dy)..lineTo(o.dx, o.dy - d)..lineTo(o.dx + d, o.dy)..lineTo(o.dx, o.dy + d)..close(),
+          Paint()..color = brown);
     }
   }
 
   @override
-  bool shouldRepaint(_FramePainter o) => o.c != c;
+  bool shouldRepaint(_FramePainter o) => o.c != c || o.paper != paper || o.dark != dark;
+}
+
+class _ZoomBox extends StatefulWidget {
+  const _ZoomBox({required this.zoom, required this.child});
+  final double zoom;
+  final Widget child;
+  @override
+  State<_ZoomBox> createState() => _ZoomBoxState();
+}
+
+class _ZoomBoxState extends State<_ZoomBox> {
+  final _tc = TransformationController();
+  Size _size = Size.zero;
+
+  @override
+  void dispose() {
+    _tc.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(_ZoomBox old) {
+    super.didUpdateWidget(old);
+    if (old.zoom != widget.zoom) _apply();
+  }
+
+  /// Scale about the middle of the sheet, so a step of the slider grows the
+  /// page outwards from its centre instead of off one corner.
+  void _apply() {
+    final s = _size;
+    if (s.isEmpty) return;
+    final z = widget.zoom;
+    final tx = s.width * (1 - z) / 2;
+    final ty = s.height * (1 - z) / 2;
+    _tc.value = Matrix4.identity()
+      ..translateByDouble(tx, ty, 0, 1)
+      ..scaleByDouble(z, z, 1, 1);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (ctx, c) {
+      final s = Size(c.maxWidth, c.maxHeight);
+      if (s != _size) {
+        _size = s;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) setState(_apply);
+        });
+      }
+      return InteractiveViewer(
+        transformationController: _tc,
+        minScale: 1,
+        maxScale: _kZoomMax,
+        panEnabled: widget.zoom > 1.001,
+        scaleEnabled: widget.zoom > 1.001,
+        clipBehavior: Clip.hardEdge,
+        child: widget.child,
+      );
+    });
+  }
 }

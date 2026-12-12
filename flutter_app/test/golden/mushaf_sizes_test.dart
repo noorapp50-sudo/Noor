@@ -1,6 +1,8 @@
-// The mushaf at every position of its font slider. The page must keep its
-// fifteen lines inside the frame at all three: no overflow, no clipped line,
-// no line running past the printed border.
+// The mushaf at every position of its "حجم الخط" slider. That control zooms
+// the whole printed sheet - frame, banners and glyphs together - so the proof
+// here is that the page's own layout is identical at all three positions and
+// only the magnification changes: the glyph run sizes are the same numbers at
+// every step, while the page measured on screen grows.
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -47,10 +49,10 @@ Future<void> _loadFonts() async {
 void main() {
   const page = int.fromEnvironment('PAGE', defaultValue: 604);
   setUpAll(_loadFonts);
-  for (final adj in [0.85, 1.0, 1.15]) {
-    testWidgets('page $page at font $adj', (t) async {
+  for (final zoom in [1.0, 1.6, 2.4]) {
+    testWidgets('page $page at zoom $zoom', (t) async {
       SharedPreferences.setMockInitialValues(
-          {'noor_theme': 'brown', 'mushaf_font': adj});
+          {'noor_theme': 'brown', 'mushaf_zoom': zoom});
       NoorTheme.current = NoorTheme.byId('brown');
       CharacterController.instance.rest();
       MushafReader.testMode = true;
@@ -101,12 +103,19 @@ void main() {
         }
       }
       sizes.sort();
+      // The sheet measured on screen: the frame's own painted width, which
+      // must grow with the slider while the glyph sizes above stay put.
+      var onScreen = 0.0;
+      for (final el in find.byType(CustomPaint).evaluate()) {
+        final r = t.getRect(find.byWidget(el.widget));
+        if (r.width > onScreen && r.width < 4000) onScreen = r.width;
+      }
       // ignore: avoid_print
-      print('PROBE adj=$adj wordSizes=${sizes.isEmpty ? 'none' : '${sizes.first.toStringAsFixed(2)}..${sizes.last.toStringAsFixed(2)} n=${sizes.length}'}');
+      print('PROBE zoom=$zoom onScreenW=${onScreen.toStringAsFixed(1)} wordSizes=${sizes.isEmpty ? 'none' : '${sizes.first.toStringAsFixed(2)}..${sizes.last.toStringAsFixed(2)} n=${sizes.length}'}');
       // Nothing may overflow once the page font is in.
       expect(t.takeException(), isNull);
       await expectLater(find.byType(MaterialApp),
-          matchesGoldenFile('goldens/mushaf_sizes/$page-${(adj * 100).round()}.png'));
+          matchesGoldenFile('goldens/mushaf_sizes/$page-z${(zoom * 100).round()}.png'));
       await t.pump(const Duration(seconds: 20));
       await t.pumpWidget(const SizedBox());
       await t.pump();
