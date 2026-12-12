@@ -91,7 +91,7 @@ class _MushafPlateState extends State<MushafPlate> {
   Widget build(BuildContext context) {
     final data = _data;
     return ColoredBox(
-      color: const Color(0xFFF7F6DE),
+      color: const Color(0xFFFFFFFF),
       child: data == null
           ? const Center(child: SizedBox(width: 20, height: 20))
           : LayoutBuilder(builder: (ctx, c) {
