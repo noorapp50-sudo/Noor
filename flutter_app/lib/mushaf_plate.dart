@@ -88,6 +88,19 @@ class _MushafPlateState extends State<MushafPlate> {
       await loader.load();
       _families[widget.page] = _family;
     }
+    // A page can borrow another page's font for a line it does not carry
+    // itself: page 2's basmala is set in the opening page's font, because the
+    // per-page fonts each number their own glyphs from scratch.
+    for (final ln in (data['lines'] as List?)?.cast<Map<String, dynamic>>() ?? const []) {
+      final f = ln['font'] as String?;
+      if (f == null || f == _family || _families.containsValue(f)) continue;
+      final loader = FontLoader(f);
+      final n = int.tryParse(f.replaceAll('QCFP', ''));
+      if (n == null) continue;
+      loader.addFont(Future.value(await rootBundle.load('assets/fonts/qcf2/p$n.ttf')));
+      await loader.load();
+      _families[n] = f;
+    }
     // One size for the whole page, taken from the boxes themselves: each word
     // says how wide it should be, and the page's size is the middle of those.
     final words = (data['words'] as List).cast<Map<String, dynamic>>();
@@ -128,7 +141,10 @@ class _MushafPlateState extends State<MushafPlate> {
       final tp = TextPainter(
         text: TextSpan(
             text: ln['run'] as String,
-            style: TextStyle(fontFamily: _family, fontSize: 40, height: 1.0)),
+            style: TextStyle(
+                fontFamily: ln['font'] as String? ?? _family,
+                fontSize: 40,
+                height: 1.0)),
         textDirection: TextDirection.rtl,
       )..layout();
       lineInk.add(await _measureInkRect(tp));
@@ -379,7 +395,10 @@ class _PlatePainter extends CustomPainter {
         text: TextSpan(
             text: ln['run'] as String,
             style: TextStyle(
-                fontFamily: family, fontSize: 40, height: 1.0, color: ink)),
+                fontFamily: ln['font'] as String? ?? family,
+                fontSize: 40,
+                height: 1.0,
+                color: ink)),
         textDirection: TextDirection.rtl,
       )..layout();
       final r = measured ?? _inkOf(tp);
