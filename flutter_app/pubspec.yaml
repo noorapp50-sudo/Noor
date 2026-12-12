@@ -106,6 +106,9 @@ flutter:
     - assets/mushaf/
     - assets/mushaf/markers/
     - assets/mushaf/markers/p001/
+    - assets/mushaf/frames/
+    - assets/mushaf/frames/p/
+    - assets/mushaf/frames/p/rects.json
     - assets/fonts/qcf2/
     - assets/data/
     - assets/licenses/

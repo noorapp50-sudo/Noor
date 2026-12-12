@@ -101,18 +101,26 @@ enum _Paper { cream, white, night }
 
 class MushafReader extends StatefulWidget {
   final int initialPage;
+  /// Demo-only: which fill strategy the page uses. 'a' keeps the whole frame
+  /// and fills the leftover bands with paper, 'b' fills the screen height and
+  /// lets the sides go, 'c' fills most of the height. Null is 'a'.
+  final String demoFill;
   final int? highlightSurah, highlightAyah;
   final VoidCallback onBack;
   final void Function(int surah, int ayah)? onAyahMode;
   /// Screenshot hook: open with the reader's top and bottom bars already
   /// hidden, the way the page looks after the auto-hide or a tap.
   final bool demoBarsHidden;
+  /// Screenshot hook: open at a given magnification, the way the reader looks
+  /// after the zoom button has been pressed.
+  final double? demoZoom;
 
   /// Screenshot harnesses run without a platform audio plugin, and a player
   /// built there floods the test with channel errors and stalls the frame
   /// capture. The reader then simply has no player.
   static bool testMode = false;
   const MushafReader({
+    this.demoFill = 'a',
     super.key,
     required this.initialPage,
     required this.onBack,
@@ -120,6 +128,7 @@ class MushafReader extends StatefulWidget {
     this.highlightAyah,
     this.onAyahMode,
     this.demoBarsHidden = false,
+    this.demoZoom,
   });
 
   @override
@@ -136,7 +145,31 @@ class _MushafReaderState extends State<MushafReader> {
   /// grid, so the whole sheet zooms, frame and glyphs together, and the
   /// reader pans the enlarged sheet. See _ZoomBox.
   double _zoom = 1.0;
+  /// One press of the zoom button, in order, back to the whole page at the end.
+  static const kZoomSteps = [1.0, 1.4, 1.8, 2.2, 2.6];
+  Future<void> _cycleZoom() async {
+    final i = kZoomSteps.indexWhere((z) => z > _zoom + 0.01);
+    final next = i < 0 ? 1.0 : kZoomSteps[i];
+    setState(() => _zoom = next);
+    (await SharedPreferences.getInstance()).setDouble('mushaf_zoom', next);
+  }
   (int, int)? _sel; // selected ayah
+  /// Where each page's three cartouche patches sit, as fractions of the frame.
+  /// Cut from that page's own scan, so the juz, the surah and the page number
+  /// are the print's pixels, not type we set.
+  static Map<String, List<List<double>>>? _rects;
+  static Future<void> _loadRects() async {
+    if (_rects != null) return;
+    final raw = await rootBundle.loadString('assets/mushaf/frames/p/rects.json');
+    final m = jsonDecode(raw) as Map<String, dynamic>;
+    _rects = {
+      for (final e in m.entries)
+        e.key: [
+          for (final r in (e.value as List))
+            [for (final v in (r as List)) (v as num).toDouble()]
+        ]
+    };
+  }
   (int, int)? _hl; // initial highlight
   Set<String> _marks = {};
   (int, int)? _lastRead;
@@ -150,8 +183,10 @@ class _MushafReaderState extends State<MushafReader> {
 
   @override
   void initState() {
+    _loadRects().then((_) { if (mounted) setState(() {}); });
     super.initState();
     if (widget.demoBarsHidden) _chrome = false;
+    if (widget.demoZoom != null) _zoom = widget.demoZoom!.clamp(_kZoomMin, _kZoomMax);
     _page = widget.initialPage.clamp(1, 604);
     _pc = PageController(initialPage: _page - 1);
     QcfFonts.preload(_page, ahead: 4, behind: 3);
@@ -175,7 +210,9 @@ class _MushafReaderState extends State<MushafReader> {
     final p = await SharedPreferences.getInstance();
     setState(() {
       _paper = _Paper.values[(p.getInt('mushaf_paper') ?? 0).clamp(0, 2)];
-      _zoom = (p.getDouble('mushaf_zoom') ?? 1.0).clamp(_kZoomMin, _kZoomMax);
+      if (widget.demoZoom == null) {
+        _zoom = (p.getDouble('mushaf_zoom') ?? 1.0).clamp(_kZoomMin, _kZoomMax);
+      }
       _marks = (p.getStringList('mushaf_marks') ?? []).toSet();
       _reciter = p.getString('mushaf_reciter') ?? _reciter;
       final b = p.getString('quran_bookmark');
@@ -206,12 +243,22 @@ class _MushafReaderState extends State<MushafReader> {
   }
 
   // ----- paper theme
+  // كريمي is the print's paper: the theme's own sheet with the theme's ink on
+  // it. It used to paint the sheet with the ink colour and the text with the
+  // sheet colour, which made the page read as a dark slab.
   Color get _paperColor => switch (_paper) {
-        _Paper.cream =>  NoorColors.fg,
+        // كريمي is the print's paper, and the print's frame keeps the print's
+        // own colours in every theme. So the sheet is a light paper tinted
+        // toward the theme - warm on beige, browner on brown, greener on green
+        // - rather than the theme's dark background: a dark sheet is what made
+        // the ornate frame go monochrome. The theme shows in the sheet and in
+        // the chrome around it, not in the print.
+        _Paper.cream => Color.lerp(const Color(0xFFF9F6EF), NoorColors.bg, 0.14)!,
         _Paper.white => const Color(0xFFFFFFFF),
         _Paper.night =>  NoorColors.bg,
       };
-  Color get _ink => _paper == _Paper.night ?  NoorColors.fg :  NoorColors.bgA;
+  Color get _ink =>
+      _paper == _Paper.night ?  NoorColors.fg : const Color(0xFF241C16);
   Color get _frame => _paper == _Paper.night ?  NoorColors.accentDeep :  NoorColors.border;
 
   // ----- audio
@@ -494,6 +541,7 @@ class _MushafReaderState extends State<MushafReader> {
 
   // ---------------- build
   @override
+
   Widget build(BuildContext context) {
     if (!AssetPacks.instance.quranReady) {
       return QuranGate(child: _reader(context));
@@ -565,6 +613,7 @@ class _MushafReaderState extends State<MushafReader> {
                 lastRead: _lastRead,
                 onAyah: _ayahSheet,
                 zoom: _zoom,
+                fill: widget.demoFill,
               )),
               ),
             ),
@@ -626,8 +675,10 @@ class _MushafReaderState extends State<MushafReader> {
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                     color: NoorColors.accentSoft)),
+            // «٥» is a ring in this script and at 12 px it read as a zero, so
+            // the page number was being misread as صفحة ٠. Bigger and brighter.
             Text('الجزء ${_ar(juzOfPage(_page))}  •  صفحة ${_ar(_page)}',
-                style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: Colors.white70)),
+                style:  TextStyle(fontFamily: 'Tajawal', fontSize: 13.5, color: Colors.white)),
           ]),
         ),
         _circle(Icons.tune_rounded, _settings),
@@ -671,7 +722,15 @@ class _MushafReaderState extends State<MushafReader> {
           _barBtn(Icons.bookmark_rounded, 'آخر قراءة', () {
             if (_lastRead != null) _pc.jumpToPage(MushafData.pageOf(_lastRead!.$1, _lastRead!.$2) - 1);
           }),
+          // The zoom button. Each press magnifies the whole sheet and the
+          // enlarged page is scrolled by dragging it down; the last press puts
+          // the whole page back.
+          _barBtn(_zoom > 1.001 ? Icons.zoom_out_map_rounded : Icons.zoom_in_rounded,
+              _zoom > 1.001 ? 'تكبير ${_ar((_zoom * 100).round())}٪' : 'تكبير', _cycleZoom),
           _circleBig(),
+          // وضع القراءة: the page alone, every control gone. A tap anywhere
+          // brings the bars back.
+          _barBtn(Icons.fullscreen_rounded, 'وضع القراءة', () => setState(() => _chrome = false)),
           _barBtn(Icons.format_list_bulleted_rounded, 'الفهرس', () {
             SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
             widget.onBack();
@@ -695,11 +754,11 @@ class _MushafReaderState extends State<MushafReader> {
         onTap: f,
         behavior: HitTestBehavior.opaque,
         child: SizedBox(
-          width: 74,
+          width: 68,
           child: Column(children: [
             Icon(i, color: Colors.white, size: 24),
             const SizedBox(height: 3),
-            Text(t, style:  TextStyle(fontFamily: 'Tajawal', color: Colors.white70, fontSize: 11.5)),
+            Text(t, style:  TextStyle(fontFamily: 'Tajawal', color: Colors.white70, fontSize: 10.5)),
           ]),
         ),
       );
@@ -720,7 +779,9 @@ class _MushafPage extends StatelessWidget {
   final (int, int)? selected, highlight, lastRead;
   final Set<String> marks;
   final void Function(int, int) onAyah;
+  final String fill;
    _MushafPage({
+    required this.fill,
     required this.page,
     required this.lines,
     required this.paper,
@@ -738,6 +799,44 @@ class _MushafPage extends StatelessWidget {
   });
 
   @override
+  /// How the print's own frame is tinted for the paper it sits on.
+  ///
+  /// The asset is the scan: white paper inside a coloured border. On a light
+  /// theme a multiply does the right thing - the white becomes the sheet's
+  /// paper and the border keeps its colour. On a dark theme the same multiply
+  /// crushes the whole frame to black, because everything is multiplied by a
+  /// near-black colour, and pages 1-2 come out as a smudge.
+  ///
+  /// So on a dark theme the frame is re-mapped instead: the print's white
+  /// paper becomes the theme's paper and the print's darkest ink becomes the
+  /// theme's ink. That is a straight line through luminance, which is an
+  /// ordinary colour matrix, and it keeps every ornament the print drew.
+  ColorFilter get _frameTint {
+    // Keyed on the paper the page is actually printed on, not on the paper
+    // choice: كريمي is the theme's own sheet, so in the brown and green themes
+    // that sheet is dark and a multiply turns the frame into a black slab.
+    if (paper.computeLuminance() > 0.35) {
+      return ColorFilter.mode(paper, BlendMode.multiply);
+    }
+    const kr = 0.2126, kg = 0.7152, kb = 0.0722;
+    final pr = paper.r * 255, pg = paper.g * 255, pb = paper.b * 255;
+    final ir = ink.r * 255, ig = ink.g * 255, ib = ink.b * 255;
+    List<double> row(double p, double i) {
+      final d = (i - p) / 255.0;
+      return [d * kr, d * kg, d * kb, 0, p];
+    }
+    // The print's white paper is the brightest thing in the asset and has to
+    // become the theme's paper; its ink is the darkest and has to become the
+    // theme's ink. So the ink colour is the constant and the paper is the
+    // other end of the line.
+    return ColorFilter.matrix([
+      ...row(ir, pr),
+      ...row(ig, pg),
+      ...row(ib, pb),
+      0, 0, 0, 1, 0,
+    ]);
+  }
+
   Widget build(BuildContext context) {
     try {
       return _build(context);
@@ -804,6 +903,9 @@ class _MushafPage extends StatelessWidget {
         ln = k;
       }
     }
+    // Pages 1-2: the print sets the surah's name in the frame's own cartouche
+    // above the lobed panel, so the reader draws no banner of its own there.
+    if (isFirstPages) plan.removeWhere((e) => e is String && e.startsWith('h:'));
     // The surahs this page carries, in the order the print lists them.
     final pageSuras = <int>[];
     for (final ln in lines) {
@@ -817,8 +919,8 @@ class _MushafPage extends StatelessWidget {
         }
       }
     }
-    final padTop = mq.padding.top + (chrome ? 66.0 : 8.0);
-    final padBot = mq.padding.bottom + (chrome ? 150.0 : 10.0);
+    final padTop = mq.padding.top + (chrome ? 66.0 : 0.0);
+    final padBot = mq.padding.bottom + (chrome ? 150.0 : 0.0);
     // Every number here is measured on the print scan of this page, as a
     // fraction of the frame's width: the frame is 840 x 1189 px there, the
     // text block 673 px wide, the line pitch 74 px, the first line's centre
@@ -827,58 +929,107 @@ class _MushafPage extends StatelessWidget {
     return Padding(
       // The sheet is clipped to the space between the bars, so at every zoom
       // step the page stays visible and panning reaches all of it.
-      padding: EdgeInsets.fromLTRB(8, padTop, 8, padBot),
-      child: _ZoomBox(zoom: zoom, child: LayoutBuilder(builder: (ctx, box) {
+      padding: EdgeInsets.fromLTRB(0, padTop, 0, padBot),
+      child: _ZoomBox(
+          zoom: zoom,
+          // The sheet's own shape, so a magnified page is a page and not a
+          // page floating in the middle of a doubled empty band.
+          aspect: isFirstPages ? 4271 / 3151 : 4733 / 3110,
+          child: LayoutBuilder(builder: (ctx, box) {
         final slots = math.max(plan.length, isFirstPages ? 8 : 15);
         // The frame, its two margins above and below, all as fractions of the
         // frame's width, so the page keeps the print's proportions at any
         // screen size.
-        const stack = 0.075 + 1189 / 840 + 0.070;
+        // The print's frame is 3110 x 4733 in the scan; pages 1-2 carry a
+        // different, ornate frame with a lobed panel, 2936 x 4074.
+        // Pages 1-2 carry their own frame: the scan's page is 3200 x 4349 and
+        // its ornament runs to 3151 x 4271 of it. The old crop cut 100 px off
+        // every side, which is why the border looked sliced on those pages.
+        final frameAspect = isFirstPages ? 4271 / 3151 : 4733 / 3110;
+        // The frame IS the page: the print has no paper margin outside its
+        // border (measured on the scans: the border reaches the edge), so the
+        // sheet carries no blank band of its own. What is left above and below
+        // is the shape difference between the page and the screen, filled with
+        // the page's own paper.
+        final stack = frameAspect;
         final maxH = box.maxHeight.isFinite ? box.maxHeight : box.maxWidth / stack;
-        final fw = math.min(box.maxWidth, maxH / stack);
-        final fh = fw * 1189 / 840;
-        final blockW = fw * 673 / 840;
-        final lineH = fh * (74 * 15 / 1189) / slots;
-        final pageSize = fw * 48.6 / 840 * (page <= 2 ? 3.05 : 1.0);
-        final gridTop = fw * 91 / 840 - lineH / 2;
-        return Center(
+        // Three ways to fill the phone, so the shape difference can be judged:
+        // a) the whole frame, width-fit, leftover bands in the page's paper;
+        // b) the frame at screen height, sides cropped; c) four fifths of that.
+        final fw = switch (fill) {
+          'b' => maxH / stack,
+          'c' => 0.86 * maxH / stack,
+          _ => math.min(box.maxWidth, maxH / stack),
+        };
+        final fh = fw * frameAspect;
+        // Pages 1-2: the text sits in the lobed panel, 0.198 to 0.802 across and
+        // 0.279 to 0.720 down. The rest: fifteen lines inside the frame's inner
+        // opening, which runs from 0.0835 to 1.4489 frame widths below the top,
+        // with a margin above and below so the last line clears the cartouche.
+        // Pages 1-2: the panel is a lobed octofoil, widest across its middle, so
+        // the block takes the inscribed rectangle rather than the panel's bbox.
+        // Measured on the scan of page 1: the Fatiha's widest line is 640 px
+        // of a 1233-px frame width, not the 565 the reader was setting.
+        final blockW = isFirstPages ? fw * 0.4833 : fw * 673 / 840;
+        // Measured off the print on pages 1-2: adjacent lines sit 200 px apart in
+        // the 4073-px crop, so the pitch is 0.0491 of the frame height whatever the
+        // page holds, and the basmala starts at 0.3055.
+        final lineH = isFirstPages ? fh * 0.0480 : fh * (74.9 * 15 / 1278) / slots;
+        // The print sets the opening pages' type at 0.80 of its line pitch
+        // (161 px of ink on a 200 px pitch), so the face is set at 0.83 of the
+        // slot and the ayah lines fill the panel the way the print does.
+        final pageSize = isFirstPages ? lineH * 0.83 : fw * 51.1 / 840;
+        final gridTop = isFirstPages ? fh * 0.3362 : fw * 119.4 / 840 - lineH / 2;
+        return ClipRect(
+          child: Center(
           child: SizedBox(
             width: fw,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              // The printed page names, in its top margin above the border, the
-              // surahs it carries, with the juz mark at the end of the row.
-              SizedBox(
-                height: fw * 0.075,
-                child: Row(children: [
-                  SizedBox(
-                    width: fw * 0.26,
-                    child: Center(
-                      child: Text('الجزء ${kJuzNames[(juzOfPage(page) - 1).clamp(0, 29)]}',
-                          style: TextStyle(
-                              fontFamily: 'Tajawal', fontSize: fw * 0.030, color: ink.withValues(alpha: 0.7))),
-                    ),
-                  ),
-                  Expanded(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        pageSuras.map((n) => String.fromCharCode(suraGlyph(n))).join('  '),
-                        textDirection: TextDirection.rtl,
-                        style: TextStyle(fontFamily: 'QCFSura', fontSize: fw * 0.046, color: ink, height: 1.0),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: fw * 0.26),
-                ]),
-              ),
               SizedBox(
                 width: fw,
                 height: fh,
                 child: Stack(children: [
                   Positioned.fill(
                       child: DecoratedBox(decoration: BoxDecoration(color: paper))),
+                  // The frame is the printed page's own: lifted from the 1441
+                  // scan, its text panel cut out. It is one layer around the
+                  // text and cannot move it.
                   Positioned.fill(
-                      child: CustomPaint(painter: _FramePainter(frame, paper, dark: dark))),
+                      child: IgnorePointer(
+                          child: ColorFiltered(
+                              colorFilter: _frameTint,
+                              child: Image.asset(_frameAsset(page),
+                                  fit: BoxFit.fill,
+                                  filterQuality: FilterQuality.high)))),
+                  // The juz, the surah and the page number are the print's own
+                  // pixels for this page: three patches lifted from this page's
+                  // scan and laid back at the print's coordinates. Nothing is
+                  // typed or redrawn.
+                  if (!isFirstPages)
+                    for (var ci = 0; ci < _kCartoucheKeys.length; ci++)
+                      if ((_MushafReaderState._rects?['$page']?.length ?? 0) > ci &&
+                          (_MushafReaderState._rects!['$page']![ci][2] > 0))
+                        Positioned(
+                            left: _MushafReaderState._rects!['$page']![ci][0] * fw,
+                            top: _MushafReaderState._rects!['$page']![ci][1] * fh,
+                            width: _MushafReaderState._rects!['$page']![ci][2] * fw,
+                            height: _MushafReaderState._rects!['$page']![ci][3] * fh,
+                            child: IgnorePointer(
+                                // The patches are print pixels on white paper
+                                // too, so they take the same tint as the frame
+                                // or they sit on a tinted sheet as white cards.
+                                child: Image.asset(
+                                    _patchAsset(page, _kCartoucheKeys[ci]),
+                                    fit: BoxFit.fill,
+                                    filterQuality: FilterQuality.high,
+                                    // The patches are print pixels on white
+                                    // paper too, so they take the sheet's own
+                                    // colour the same way the frame does, or
+                                    // they sit on a tinted sheet as white cards.
+                                    color: paper,
+                                    colorBlendMode: BlendMode.multiply,
+                                    errorBuilder: (c2, e, s) =>
+                                        const SizedBox()))),
                   Positioned(
                     top: gridTop,
                     left: (fw - blockW) / 2,
@@ -907,18 +1058,9 @@ class _MushafPage extends StatelessWidget {
                   ),
                 ]),
               ),
-              // The printed page sets its number on the bare paper below the
-              // border, in the margin.
-              SizedBox(
-                height: fw * 0.070,
-                child: Center(
-                  child: Text(_ar(page),
-                      style: TextStyle(
-                          fontFamily: 'Amiri', fontSize: fw * 0.036, color: ink.withValues(alpha: 0.8))),
-                ),
-              ),
             ]),
           ),
+        ),
         );
       })),
     );
@@ -940,11 +1082,13 @@ class _MushafPage extends StatelessWidget {
         .take(4)
         .map((x) => x[0] as String)
         .toList();
-    final fs = h * 0.635;
-    return SizedBox(
-      width: w,
+    final fs = h * 0.50;
+    // The print sets the basmala at its own word spacing and centres it, so the
+    // gaps between its words stay the face's, never stretched to the panel.
+    return Center(
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisSize: MainAxisSize.min,
+        textDirection: TextDirection.rtl,
         children: [
           for (final t in ws)
             Text(t, style: TextStyle(fontFamily: 'QCF1', fontSize: fs, color: ink, height: 1.0)),
@@ -983,19 +1127,17 @@ class _MushafPage extends StatelessWidget {
                   textDirection: TextDirection.rtl,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    // «سُورَةُ», small and lifted, the way the print sets it.
-                    Transform.translate(
-                      offset: Offset(0, -h * 0.09),
-                      child: Text(String.fromCharCode(0xE000),
-                          textDirection: TextDirection.rtl,
-                          style: TextStyle(
-                              fontFamily: 'QCFSura', fontSize: h * 0.44, color: ink, height: 1.0)),
-                    ),
-                    SizedBox(width: h * 0.06),
+                    // «سُورَةُ» and the name are set at one size on one baseline:
+                    // the print's smaller, lifted «سُورَةُ» read as a defect.
+                    Text(String.fromCharCode(0xE000),
+                        textDirection: TextDirection.rtl,
+                        style: TextStyle(
+                            fontFamily: 'QCFSura', fontSize: h * 0.86, color: ink, height: 1.0)),
+                    SizedBox(width: h * 0.07),
                     Text(nameGlyph,
                         textDirection: TextDirection.rtl,
                         style: TextStyle(
-                            fontFamily: 'QCFSura', fontSize: h * 0.78, color: ink, height: 1.0)),
+                            fontFamily: 'QCFSura', fontSize: h * 0.86, color: ink, height: 1.0)),
                   ],
                 ),
               ),
@@ -1029,14 +1171,20 @@ class _MushafPage extends StatelessWidget {
     604: {14: (0.790, -0.037)},
   };
 
-  Widget _line(List<dynamic> words, double w, double h, double pageSize, int lineNo) {
-    final items = <_W>[
-      for (final x in words) _W(x[0] as String, x[1] as int, x[2] as int, x[3] == 1, ''),
-    ];
+  Widget _line(List<dynamic> words, double w, double h, double pageSize, int lineNo,
+      {bool justify = true}) {
+    final items = <_W>[];
+    for (final x in words) {
+      final w = _W(x[0] as String, x[1] as int, x[2] as int, x[3] == 1, '');
+      items.add(w);
+    }
     if (items.isEmpty) return const SizedBox();
+    // Page 1's basmala is ayah 1 of the surah in the page data, so it arrives
+    // here as a line; the print sets it smaller than the ayahs and centres it.
+    final isBasmala = page == 1 && lineNo == 1;
     final last = items.last;
     final endsSurah = last.end && last.a >= kSurahs[last.s - 1].ayahs;
-    var size = pageSize;
+    var size = isBasmala ? h * 0.50 : pageSize;
     var natural = 0.0;
     for (final it in items) {
       natural += _measure(it.text, size);
@@ -1064,7 +1212,9 @@ class _MushafPage extends StatelessWidget {
     }
     // The print centres the line a surah ends on, and any line too short to
     // reach the block: those keep their own width, and nothing is stretched.
-    final short = endsSurah || natural < w * 0.75;
+    // On the opening pages the print centres every line that does not reach
+    // the panel, so a line is only justified when it nearly fills it.
+    final short = isBasmala || endsSurah || natural < w * (page <= 2 ? 0.90 : 0.75);
     if (short) {
       return Center(child: Row(mainAxisSize: MainAxisSize.min, children: row));
     }
@@ -1080,29 +1230,14 @@ class _MushafPage extends StatelessWidget {
     final isHl = highlight == key && !isSel;
     final isLast = lastRead == key;
     final mark = marks.contains('${it.s}:${it.a}');
+    // The ayah marker is the page font's own glyph: the medallion and the
+    // numeral are one glyph in the QCF face, drawn at the font's own advance
+    // exactly where the print sets it, which is why nothing here draws a
+    // rosette or sets a number by hand.
+    // The page font draws the ayah marker itself: the last word of every ayah
+    // is the print's medallion with the ayah's number inside it, at the font's
+    // own advance. Nothing is drawn beside it, behind it or over it.
     Widget cell = Text(it.text, style: _style(size), maxLines: 1, softWrap: false);
-    if (it.end) {
-      // The rosette and its numeral are the print's own glyph: the page font
-      // draws both at the left end of the last word of every ayah. The face is
-      // one ink, so the print's two inks are laid over that same ink by
-      // region. Nothing is drawn beside it, behind it or over it.
-      cell = Stack(clipBehavior: Clip.none, children: [
-        cell,
-        Positioned.fill(
-          child: IgnorePointer(
-            child: MushafRosette(
-              number: it.a,
-              size: size,
-              gold: dark ? const Color(0xFFC9A961) : const Color(0xFF927542),
-              green: dark ? const Color(0xFF8FCB98) : const Color(0xFF47A459),
-              ink: ink,
-              paper: paper,
-              fontFamily: 'QCF\$page',
-            ),
-          ),
-        ),
-      ]);
-    }
     if (it.end && (mark || isLast)) {
       cell = DecoratedBox(
         decoration: BoxDecoration(
@@ -1131,8 +1266,109 @@ class _W {
   final int s, a;
   final bool end;
   final String num;
+  /// True for the ayah marker glyph, which is set in the flow after the last
+  /// word of its ayah the way the print sets it.
+  bool marker = false;
   _W(this.text, this.s, this.a, this.end, this.num);
+  /// The marker of [s]:[a] is the page font's next glyph after the last glyph
+  /// of that ayah: the QCF faces carry the medallion with its numeral as a
+  /// single glyph, one code point on from the ayah's last word. Verified
+  /// against the print on pages 3, 118 and 604, where every marker sits at
+  /// last-word + 1.
+  _W.marker(this.s, this.a)
+      : text = '',
+        end = false,
+        num = '' {
+    marker = true;
+  }
 }
+
+/// The print's ayah medallion: a cream disc inside an ink ring, the ayah's
+/// number in ink at its centre, and a small crown ornament above and below.
+/// The numeral is set in the page font's own digits, so it matches the page.
+class _PrintMedallion extends CustomPainter {
+  final int number;
+  final double size;
+  final Color ink, cream, crown;
+  final String fontFamily;
+  _PrintMedallion({
+    required this.number,
+    required this.size,
+    required this.ink,
+    required this.cream,
+    required this.crown,
+    required this.fontFamily,
+  });
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final c = Offset(s.width / 2, s.height / 2);
+    final r = s.width * 0.40;
+    canvas.drawCircle(c, r, Paint()..color = cream);
+    canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = math.max(0.7, r * 0.085)
+          ..color = ink);
+    canvas.drawCircle(
+        c,
+        r * 0.80,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = math.max(0.5, r * 0.035)
+          ..color = ink.withValues(alpha: 0.55));
+
+    // the crown: three small lobes sitting on the ring, above and below
+    for (final dir in [-1.0, 1.0]) {
+      final base = c.dy + dir * r * 1.02;
+      for (final dx in [-0.20, 0.0, 0.20]) {
+        final cc = Offset(c.dx + dx * r, base + dir * (dx == 0 ? -r * 0.16 : -r * 0.08));
+        canvas.drawCircle(cc, r * (dx == 0 ? 0.115 : 0.085), Paint()..color = crown);
+        canvas.drawCircle(
+            cc,
+            r * (dx == 0 ? 0.115 : 0.085),
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = math.max(0.5, r * 0.03)
+              ..color = ink);
+      }
+    }
+
+    // the numeral, in the page font's own digits
+    final num = '$number'
+        .split('')
+        .map((d) => String.fromCharCode(0x0660 + int.parse(d)))
+        .join();
+    final tp = TextPainter(
+      text: TextSpan(
+          text: num,
+          style: TextStyle(
+              fontFamily: fontFamily, fontSize: r * 1.05, height: 1.0, color: ink)),
+      textDirection: TextDirection.rtl,
+    )..layout();
+    tp.paint(canvas, c - Offset(tp.width / 2, tp.height / 2));
+  }
+
+  @override
+  bool shouldRepaint(_PrintMedallion o) =>
+      o.number != number || o.size != size || o.ink != ink || o.cream != cream;
+}
+
+/// The print's three cartouches, lettered by the app so the frame asset can
+/// stay the same on every page. The boxes are placed where the scan has them:
+/// the juz on the right, the surah on the left, the page number underneath.
+/// Where each cartouche's lettering sits on the print, as fractions of the
+/// frame. The patches are cut to these rectangles from every page's own scan.
+/// The three cartouches, in the order rects.json lists them.
+const _kCartoucheKeys = <String>['s', 'j', 'p'];
+
+String _frameAsset(int page) =>
+    page <= 2 ? 'assets/mushaf/frames/body_00$page.webp' : 'assets/mushaf/frames/body.webp';
+
+String _patchAsset(int page, String key) =>
+    'assets/mushaf/frames/p/${page.toString().padLeft(3, '0')}_$key.webp';
 
 /// The printed page's border: a chain of brown diamonds with pale cores on a
 /// pale green ground, green interlace crossing between them, held between a
@@ -1228,60 +1464,84 @@ class _FramePainter extends CustomPainter {
 }
 
 class _ZoomBox extends StatefulWidget {
-  const _ZoomBox({required this.zoom, required this.child});
+  const _ZoomBox({required this.zoom, required this.aspect, required this.child});
   final double zoom;
+  /// Height of one page divided by its width, in the print's own proportions.
+  final double aspect;
   final Widget child;
   @override
   State<_ZoomBox> createState() => _ZoomBoxState();
 }
 
 class _ZoomBoxState extends State<_ZoomBox> {
-  final _tc = TransformationController();
+  final _v = ScrollController();
+  final _h = ScrollController();
   Size _size = Size.zero;
 
   @override
   void dispose() {
-    _tc.dispose();
+    _v.dispose();
+    _h.dispose();
     super.dispose();
   }
 
   @override
   void didUpdateWidget(_ZoomBox old) {
     super.didUpdateWidget(old);
-    if (old.zoom != widget.zoom) _apply();
+    if (old.zoom != widget.zoom) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _recentre());
+    }
   }
 
-  /// Scale about the middle of the sheet, so a step of the slider grows the
-  /// page outwards from its centre instead of off one corner.
-  void _apply() {
-    final s = _size;
-    if (s.isEmpty) return;
-    final z = widget.zoom;
-    final tx = s.width * (1 - z) / 2;
-    final ty = s.height * (1 - z) / 2;
-    _tc.value = Matrix4.identity()
-      ..translateByDouble(tx, ty, 0, 1)
-      ..scaleByDouble(z, z, 1, 1);
+  /// Where the reader is looking after a step of the zoom: the top of the
+  /// sheet and the start of its lines. In this script that start is the right
+  /// edge, which is scroll offset zero, so a magnified page opens the way the
+  /// eye expects to read it and is dragged left for the end of a line and
+  /// down for the rest of the page.
+  void _recentre() {
+    if (!mounted) return;
+    if (_h.hasClients && _h.position.pixels != 0) _h.jumpTo(0);
+    if (_v.hasClients && _v.position.pixels > _v.position.maxScrollExtent) {
+      _v.jumpTo(_v.position.maxScrollExtent);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final z = widget.zoom.clamp(1.0, _kZoomMax);
+    if (z <= 1.001) return widget.child;
+    // The enlarged sheet is a two-way canvas the reader drags: down for the
+    // rest of the page, across for its margins. Two scroll views rather than a
+    // gesture arena, so a drag always moves the page and never turns it.
     return LayoutBuilder(builder: (ctx, c) {
-      final s = Size(c.maxWidth, c.maxHeight);
-      if (s != _size) {
-        _size = s;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) setState(_apply);
-        });
+      final w = c.maxWidth.isFinite ? c.maxWidth : 0.0;
+      // The canvas is the sheet, not the space between the bars: a magnified
+      // page has no empty band above it, and scrolling starts at its first
+      // line. (At 100% the page keeps option A's bands.)
+      final h = w * widget.aspect;
+      if (Size(w, h) != _size) {
+        _size = Size(w, h);
+        WidgetsBinding.instance.addPostFrameCallback((_) => _recentre());
       }
-      return InteractiveViewer(
-        transformationController: _tc,
-        minScale: 1,
-        maxScale: _kZoomMax,
-        panEnabled: widget.zoom > 1.001,
-        scaleEnabled: widget.zoom > 1.001,
-        clipBehavior: Clip.hardEdge,
-        child: widget.child,
+      return SingleChildScrollView(
+        key: const ValueKey('mushaf_zoom_v'),
+        controller: _v,
+        physics: const ClampingScrollPhysics(),
+        child: SingleChildScrollView(
+          key: const ValueKey('mushaf_zoom_h'),
+          controller: _h,
+          scrollDirection: Axis.horizontal,
+          physics: const ClampingScrollPhysics(),
+          child: SizedBox(
+            width: w * z,
+            height: h * z,
+            child: Transform.scale(
+              scale: z,
+              alignment: Alignment.topLeft,
+              child: SizedBox(width: w, height: h, child: widget.child),
+            ),
+          ),
+        ),
       );
     });
   }
