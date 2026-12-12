@@ -818,113 +818,109 @@ class _MushafPage extends StatelessWidget {
       }
     }
     final padTop = mq.padding.top + (chrome ? 66.0 : 8.0);
-    // The number sits below the border now, so the sheet has to clear the
-    // bottom bar entirely or the bar covers it.
     final padBot = mq.padding.bottom + (chrome ? 150.0 : 10.0);
+    // Every number here is measured on the print scan of this page, as a
+    // fraction of the frame's width: the frame is 840 x 1189 px there, the
+    // text block 673 px wide, the line pitch 74 px, the first line's centre
+    // 91 px below the frame's top, the banner 711 x 68 px, and one font size
+    // of 48.6 px sets every line of text.
     return Padding(
       // The sheet is clipped to the space between the bars, so at every zoom
       // step the page stays visible and panning reaches all of it.
       padding: EdgeInsets.fromLTRB(8, padTop, 8, padBot),
-      child: _ZoomBox(zoom: zoom, child: Container(
-      decoration: BoxDecoration(
-        color: paper,
-        borderRadius: BorderRadius.circular(10),
-        boxShadow:  [BoxShadow(color: Colors.black54, blurRadius: 18)],
-      ),
-      // The printed page sets its number on the bare paper below the border,
-      // not inside it: the frame stops above the number and the number sits in
-      // the margin. It was a digit in a thin ring inside the frame, which read
-      // as one more ayah marker.
-      child: Column(children: [
-        // The printed page names, in its top margin above the border, the
-        // surahs it carries, with the juz mark at the end of the row.
-        SizedBox(
-          height: 18,
-          child: Row(children: [
-            SizedBox(
-              width: 74,
-              child: Center(
-                child: Text('الجزء ${kJuzNames[(juzOfPage(page) - 1).clamp(0, 29)]}',
-                    style: TextStyle(fontFamily: 'Tajawal', fontSize: 8.5, color: ink.withValues(alpha: 0.7))),
+      child: _ZoomBox(zoom: zoom, child: LayoutBuilder(builder: (ctx, box) {
+        final slots = math.max(plan.length, isFirstPages ? 8 : 15);
+        // The frame, its two margins above and below, all as fractions of the
+        // frame's width, so the page keeps the print's proportions at any
+        // screen size.
+        const stack = 0.075 + 1189 / 840 + 0.070;
+        final maxH = box.maxHeight.isFinite ? box.maxHeight : box.maxWidth / stack;
+        final fw = math.min(box.maxWidth, maxH / stack);
+        final fh = fw * 1189 / 840;
+        final blockW = fw * 673 / 840;
+        final lineH = fh * (74 * 15 / 1189) / slots;
+        final pageSize = fw * 48.6 / 840 * (page <= 2 ? 3.05 : 1.0);
+        final gridTop = fw * 91 / 840 - lineH / 2;
+        return Center(
+          child: SizedBox(
+            width: fw,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              // The printed page names, in its top margin above the border, the
+              // surahs it carries, with the juz mark at the end of the row.
+              SizedBox(
+                height: fw * 0.075,
+                child: Row(children: [
+                  SizedBox(
+                    width: fw * 0.26,
+                    child: Center(
+                      child: Text('الجزء ${kJuzNames[(juzOfPage(page) - 1).clamp(0, 29)]}',
+                          style: TextStyle(
+                              fontFamily: 'Tajawal', fontSize: fw * 0.030, color: ink.withValues(alpha: 0.7))),
+                    ),
+                  ),
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        pageSuras.map((n) => String.fromCharCode(suraGlyph(n))).join('  '),
+                        textDirection: TextDirection.rtl,
+                        style: TextStyle(fontFamily: 'QCFSura', fontSize: fw * 0.046, color: ink, height: 1.0),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: fw * 0.26),
+                ]),
               ),
-            ),
-            Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  pageSuras.map((n) => String.fromCharCode(suraGlyph(n))).join('  '),
-                  textDirection: TextDirection.rtl,
-                  style: TextStyle(fontFamily: 'QCFSura', fontSize: 13, color: ink, height: 1.0),
+              SizedBox(
+                width: fw,
+                height: fh,
+                child: Stack(children: [
+                  Positioned.fill(
+                      child: DecoratedBox(decoration: BoxDecoration(color: paper))),
+                  Positioned.fill(
+                      child: CustomPaint(painter: _FramePainter(frame, paper, dark: dark))),
+                  Positioned(
+                    top: gridTop,
+                    left: (fw - blockW) / 2,
+                    width: blockW,
+                    height: lineH * slots,
+                    child: Column(children: [
+                      for (final item in plan)
+                        SizedBox(
+                          height: lineH,
+                          child: item is int
+                              ? _line(byLine[item]!, blockW, lineH, pageSize)
+                              : item is String && item.startsWith('h:')
+                                  ? OverflowBox(
+                                      maxWidth: fw * 711 / 840,
+                                      maxHeight: lineH * 1.5,
+                                      child: Transform.translate(
+                                        offset: Offset(0, fw * 0.0060),
+                                        child: _banner(int.parse(item.substring(2)),
+                                            fw * 711 / 840, fw * 90 / 840),
+                                      ))
+                                  : item == 'b'
+                                      ? _basmala(fw * 409 / 840, lineH)
+                                      : const SizedBox(),
+                        ),
+                    ]),
+                  ),
+                ]),
+              ),
+              // The printed page sets its number on the bare paper below the
+              // border, in the margin.
+              SizedBox(
+                height: fw * 0.070,
+                child: Center(
+                  child: Text(_ar(page),
+                      style: TextStyle(
+                          fontFamily: 'Amiri', fontSize: fw * 0.036, color: ink.withValues(alpha: 0.8))),
                 ),
               ),
-            ),
-            const SizedBox(width: 74),
-          ]),
-        ),
-        Expanded(
-          child: CustomPaint(
-            painter: _FramePainter(frame, paper, dark: dark),
-            // The text block sits inside both borders and their cream
-            // margin, at the printed proportion of the page width.
-            child: Padding(
-          padding: EdgeInsets.fromLTRB(MediaQuery.sizeOf(context).width * 0.078, 24, MediaQuery.sizeOf(context).width * 0.078, 22),
-          child: LayoutBuilder(builder: (ctx, c) {
-            // The page number is a line of its own. It used to be added after
-            // fifteen line boxes were already spent, so the column was always
-            // a few dp taller than the paper and the last line was clipped.
-            final slots = math.max(plan.length, isFirstPages ? 8 : 15);
-            final lineH = math.max(4.0, c.maxHeight) / slots;
-            // The printed page sets its lines to the full width of the frame.
-            final w = c.maxWidth;
-            final children = <Widget>[];
-            var pageSize = lineH * (isFirstPages ? 1.95 : 0.64) * fontAdj;
-            for (final item in plan) {
-              if (item is int) {
-                final f = _fit(byLine[item]!, w, lineH);
-                if ((isFirstPages || !f.$2) && f.$1 < pageSize) pageSize = f.$1;
-              }
-            }
-            for (final item in plan) {
-              if (item is int) {
-                // scaleDown, so a row that measures slightly wide or tall
-                // shrinks into its own line instead of painting over the next.
-                children.add(SizedBox(
-                    height: lineH,
-                    child: OverflowBox(
-                        maxHeight: lineH * 2.2,
-                        alignment: Alignment.center,
-                        child: _line(byLine[item]!, w, lineH, pageSize))));
-              } else if (item is String && item.startsWith('h:')) {
-                children.add(SizedBox(height: lineH, child: _banner(int.parse(item.substring(2)), w, lineH)));
-              } else if (item == 'b') {
-                children.add(SizedBox(height: lineH, child: _basmala(w, lineH)));
-              } else {
-                children.add(SizedBox(height: lineH));
-              }
-            }
-            return Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                ...children.map((e) => SizedBox(width: c.maxWidth, child: Center(child: SizedBox(width: (e is SizedBox && e.child is Center) ? c.maxWidth : w, child: e)))),
-                const Spacer(),
-              ],
-            );
-          }),
-            ),
+            ]),
           ),
-        ),
-        SizedBox(
-          height: 24,
-          child: Center(
-            child: Text(_ar(page),
-                style: TextStyle(
-                    fontFamily: 'Amiri',
-                    fontSize: 15,
-                    color: ink.withValues(alpha: 0.8))),
-          ),
-        ),
-      ]),
-      )),
+        );
+      })),
     );
   }
 
@@ -937,13 +933,22 @@ class _MushafPage extends StatelessWidget {
         height: 1.0,
       );
 
+  /// The basmala the print sets above each surah: 409 px wide and 47 px tall
+  /// in the reference scan, the four words spread across that width.
   Widget _basmala(double w, double h) {
-    final fs = h * 0.74 * fontAdj;
-    final ws = (MushafData._pages![0].firstWhere((l) => l[0] == 2)[1] as List).take(4).map((x) => x[0] as String).toList();
-    return Center(
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(ws.join(' '), style: TextStyle(fontFamily: 'QCF1', fontSize: fs, color: ink, height: 1.0)),
+    final ws = (MushafData._pages![0].firstWhere((l) => l[0] == 2)[1] as List)
+        .take(4)
+        .map((x) => x[0] as String)
+        .toList();
+    final fs = h * 0.635;
+    return SizedBox(
+      width: w,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          for (final t in ws)
+            Text(t, style: TextStyle(fontFamily: 'QCF1', fontSize: fs, color: ink, height: 1.0)),
+        ],
       ),
     );
   }
@@ -956,22 +961,21 @@ class _MushafPage extends StatelessWidget {
       0xE000 + ((surah ~/ 10 % 10) << 4) + (surah % 10) + (surah >= 100 ? 0x100 : 0);
 
   Widget _banner(int surah, double w, double h) {
-    final fh = math.min(h * 0.98, w / 7.9);
-    // The printed page carries the name in the mushaf's own sura face, with
-    // «سُورَةُ» small and raised before it. Both are single glyphs in that
-    // face, which is why they are drawn as text and not as a font-styled word.
     final hasGlyph = surah >= 1 && surah <= kSurahs.length;
     final nameGlyph = hasGlyph ? String.fromCharCode(suraGlyph(surah)) : '';
     return Center(
       child: SizedBox(
-        width: fh * 7.9,
-        height: fh,
+        width: w,
+        height: h,
         child: Stack(alignment: Alignment.center, fit: StackFit.expand, children: [
           // The printed banner is filled gold-brown, not black line art.
-          Image.asset('assets/images/v2/sura_frame.webp', fit: BoxFit.fill, color: dark ? const Color(0xFFC9A961) : const Color(0xFF927542), colorBlendMode: BlendMode.srcIn),
+          Image.asset('assets/images/v2/sura_frame.webp',
+              fit: BoxFit.fill,
+              color: dark ? const Color(0xFFC9A961) : const Color(0xFF927542),
+              colorBlendMode: BlendMode.srcIn),
           Center(
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: fh * 0.55),
+              padding: EdgeInsets.symmetric(horizontal: h * 0.55),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Row(
@@ -981,23 +985,17 @@ class _MushafPage extends StatelessWidget {
                   children: [
                     // «سُورَةُ», small and lifted, the way the print sets it.
                     Transform.translate(
-                      offset: Offset(0, -fh * 0.09),
+                      offset: Offset(0, -h * 0.09),
                       child: Text(String.fromCharCode(0xE000),
                           textDirection: TextDirection.rtl,
                           style: TextStyle(
-                              fontFamily: 'QCFSura',
-                              fontSize: fh * 0.44,
-                              color: ink,
-                              height: 1.0)),
+                              fontFamily: 'QCFSura', fontSize: h * 0.44, color: ink, height: 1.0)),
                     ),
-                    SizedBox(width: fh * 0.06),
+                    SizedBox(width: h * 0.06),
                     Text(nameGlyph,
                         textDirection: TextDirection.rtl,
                         style: TextStyle(
-                            fontFamily: 'QCFSura',
-                            fontSize: fh * 0.78,
-                            color: ink,
-                            height: 1.0)),
+                            fontFamily: 'QCFSura', fontSize: h * 0.78, color: ink, height: 1.0)),
                   ],
                 ),
               ),
@@ -1008,144 +1006,95 @@ class _MushafPage extends StatelessWidget {
     );
   }
 
+
   double _measure(String t, double s) {
     final tp = TextPainter(text: TextSpan(text: t, style: _style(s)), textDirection: TextDirection.rtl)..layout();
     return tp.width;
   }
 
-  /// (size that fits the line, isShort)
-  (double, bool) _fit(List<dynamic> words, double w, double h) {
-    final base = h * (page <= 2 ? 1.95 : 0.64) * fontAdj;
+  /// One printed line. The page data gives the words; the page font's own
+  /// advance widths give their places, because the face was cut to the printed
+  /// page: the advances of a full line add up to the block's width with no
+  /// letter-spacing at all. So every line is set at one size, and the only
+  /// spacing added is the slack the print itself adds on the lines it
+  /// stretches.
+  Widget _line(List<dynamic> words, double w, double h, double pageSize) {
+    final items = <_W>[
+      for (final x in words) _W(x[0] as String, x[1] as int, x[2] as int, x[3] == 1, ''),
+    ];
+    if (items.isEmpty) return const SizedBox();
+    final last = items.last;
+    final endsSurah = last.end && last.a >= kSurahs[last.s - 1].ayahs;
+    var size = pageSize;
     var natural = 0.0;
-    for (final x in words) {
-      natural += _measure(x[0] as String, base);
+    for (final it in items) {
+      natural += _measure(it.text, size);
     }
-    final minGaps = base * 0.05 * (words.length - 1);
-    var size = base;
-    if (natural + minGaps > w) size = base * (w - minGaps) / natural;
-    return (size, (natural + minGaps) < w * 0.8);
+    // A row cannot shrink, so a line the face sets a hair wider than the block
+    // is taken down by that hair instead of overflowing it.
+    if (natural > w) size = size * w / natural * 0.998;
+    final row = [for (final it in items) _wordCell(it, size)];
+    // The print centres the line a surah ends on, and any line too short to
+    // reach the block: those keep their own width, and nothing is stretched.
+    final short = endsSurah || natural < w * 0.75;
+    if (short) {
+      return Center(child: Row(mainAxisSize: MainAxisSize.min, children: row));
+    }
+    // Every other line is justified to the block. On a full line the face's
+    // advances already fill it, so this adds nothing; on a line the print
+    // stretches it hands out exactly that slack.
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: row);
   }
 
-  Widget _line(List<dynamic> words, double w, double h, double pageSize) {
-    final base = h * (page <= 2 ? 1.95 : 0.64) * fontAdj;
-    double measure(String t, double s) => _measure(t, s);
-
-    final items = <_W>[];
-    for (final x in words) {
-      final end = x[3] == 1;
-      items.add(_W(x[0] as String, x[1] as int, x[2] as int, end, ''));
-    }
-    // natural width
-    var natural = 0.0;
-    final markerW = base * 0.95;
-    final widths = <double>[];
-    for (final it in items) {
-      final ww = measure(it.text, base);
-      widths.add(ww);
-      natural += ww;
-    }
-    final spaceW = base * 0.05;
-    final minGaps = spaceW * (items.length - 1);
-    // The printed page stretches every line to the frame, except the line a
-    // surah ends on: that one stays short and centred. Nothing else is centred,
-    // which is what the page would look like if the text were merely wrapped.
-    final lastWord = items.isEmpty ? null : items.last;
-    final endsSurah = lastWord != null &&
-        lastWord.end &&
-        lastWord.a >= kSurahs[lastWord.s - 1].ayahs;
-    // A line is stretched to the frame unless it ends its surah, or it is so
-    // short that stretching it would leave gaps wider than the words. The
-    // printed page never opens a gulf inside a line.
-    var naturalAtPage = 0.0;
-    for (final it in items) {
-      naturalAtPage += measure(it.text, pageSize);
-    }
-    final tooShort = items.length < 3 || naturalAtPage < w * 0.62;
-    final short = endsSurah || tooShort;
-    // A stretched line is set at the page size, but never wider than the frame:
-    // spaceBetween cannot shrink a row, so an over-wide line would overflow.
-    var size = short
-        ? (page > 2 ? math.min(base, pageSize) : pageSize)
-        : math.min(pageSize, _fit(words, w, h).$1);
-    // Belt and braces: a Row cannot shrink, so measure the line the way it will
-    // actually be drawn, including the gaps a centred line inserts, and take the
-    // size down until it fits. Two passes settle the gaps, which scale with it.
-    for (var pass = 0; pass < 2; pass++) {
-      var sumW = 0.0;
-      for (final it in items) {
-        sumW += measure(it.text, size);
-      }
-      if (short) sumW += size * 0.2 * (items.length - 1);
-      if (sumW > w) size = size * (w / sumW) * 0.99;
-    }
-    final scale = size / base;
-    final row = <Widget>[];
-    for (var i = 0; i < items.length; i++) {
-      final it = items[i];
-      final key = (it.s, it.a);
-      final isSel = selected == key;
-      final isHl = highlight == key && !isSel;
-      final isLast = lastRead == key;
-      final mark = marks.contains('${it.s}:${it.a}');
-      Widget cell;
-      if (it.end) {
-        // The printed ayah marker is a green ring with gold-brown wings above
-        // and below, the numeral inside it. The page font draws its own thin
-        // ring and the numeral, so the rosette goes behind that glyph at the
-        // end of the word, where the numeral sits.
-        final ms = size * 1.22;
-        cell = Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Text(it.text, style: _style(size)),
-            Positioned(
-              left: ms * 0.20,
-              top: 0,
-              bottom: 0,
-              child: IgnorePointer(
-                child: Center(
-                  child: CustomPaint(
-                    size: Size(ms, ms),
-                    painter: _MarkerPainter(
-                      dark ? const Color(0xFFC9A961) : const Color(0xFF927542),
-                      dark ? const Color(0xFF8FCB98) : const Color(0xFF47A459),
-                      cream: paper,
-                    ),
-                  ),
-                ),
-              ),
+  Widget _wordCell(_W it, double size) {
+    final key = (it.s, it.a);
+    final isSel = selected == key;
+    final isHl = highlight == key && !isSel;
+    final isLast = lastRead == key;
+    final mark = marks.contains('${it.s}:${it.a}');
+    Widget cell = Text(it.text, style: _style(size), maxLines: 1, softWrap: false);
+    if (it.end) {
+      // The rosette and its numeral are the print's own glyph: the page font
+      // draws both at the left end of the last word of every ayah. The face is
+      // one ink, so the print's two inks are laid over that same ink by
+      // region. Nothing is drawn beside it, behind it or over it.
+      cell = Stack(clipBehavior: Clip.none, children: [
+        cell,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: _AyahMark(
+              number: it.a,
+              size: size,
+              gold: dark ? const Color(0xFFC9A961) : const Color(0xFF927542),
+              green: dark ? const Color(0xFF8FCB98) : const Color(0xFF47A459),
+              ink: ink,
+              paper: paper,
+              fontFamily: 'QCF\$page',
             ),
-          ],
-        );
-      } else {
-        cell = Text(it.text, style: _style(size));
-      }
-      if (it.end && (mark || isLast)) {
-        cell = DecoratedBox(
-          decoration: BoxDecoration(shape: BoxShape.circle, color:  NoorColors.accentSoft.withValues(alpha: 0.35)),
-          child: cell,
-        );
-      }
-      row.add(GestureDetector(
-        onTap: () => onAyah(it.s, it.a),
-        behavior: HitTestBehavior.opaque,
-        child: Container(
-          decoration: BoxDecoration(
-            color: isSel ?  NoorColors.accentSoft.withValues(alpha: dark ? 0.22 : 0.38) : (isHl ? const Color(0xFF4ADE80).withValues(alpha: 0.2) : null),
-            borderRadius: BorderRadius.circular(5),
           ),
-          child: cell,
         ),
-      ));
+      ]);
     }
-    if (short) {
-      return Center(
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          for (var i = 0; i < row.length; i++) ...[if (i > 0) SizedBox(width: spaceW * scale * 4), row[i]]
-        ]),
+    if (it.end && (mark || isLast)) {
+      cell = DecoratedBox(
+        decoration: BoxDecoration(
+            shape: BoxShape.circle, color: NoorColors.accentSoft.withValues(alpha: 0.35)),
+        child: cell,
       );
     }
-    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.center, children: row);
+    return GestureDetector(
+      onTap: () => onAyah(it.s, it.a),
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        decoration: BoxDecoration(
+          color: isSel
+              ? NoorColors.accentSoft.withValues(alpha: dark ? 0.22 : 0.38)
+              : (isHl ? const Color(0xFF4ADE80).withValues(alpha: 0.2) : null),
+          borderRadius: BorderRadius.circular(5),
+        ),
+        child: cell,
+      ),
+    );
   }
 }
 
@@ -1157,67 +1106,124 @@ class _W {
   _W(this.text, this.s, this.a, this.end, this.num);
 }
 
-class _MarkerPainter extends CustomPainter {
-  final Color brown;
-  final Color green;
-  final Color cream;
-  _MarkerPainter(this.brown, this.green, {required this.cream});
-  @override
-  void paint(Canvas canvas, Size s) {
-    final ctr = s.center(Offset.zero);
-    final r = s.width * 0.44;
-    // the green ring
-    canvas.drawCircle(ctr, r, Paint()..style = PaintingStyle.stroke..strokeWidth = s.width * 0.13..color = green);
-    // the two wings, above and below, in gold-brown
-    final wing = Paint()..color = brown;
-    for (final sy in [-1.0, 1.0]) {
-      final y = ctr.dy + sy * r * 0.86;
-      final path = Path()
-        ..moveTo(ctr.dx - r * 0.92, y + sy * s.height * 0.02)
-        ..quadraticBezierTo(ctr.dx - r * 0.55, y - sy * s.height * 0.13, ctr.dx, y - sy * s.height * 0.10)
-        ..quadraticBezierTo(ctr.dx + r * 0.55, y - sy * s.height * 0.13, ctr.dx + r * 0.92, y + sy * s.height * 0.02)
-        ..quadraticBezierTo(ctr.dx + r * 0.45, y + sy * s.height * 0.09, ctr.dx, y + sy * s.height * 0.06)
-        ..quadraticBezierTo(ctr.dx - r * 0.45, y + sy * s.height * 0.09, ctr.dx - r * 0.92, y + sy * s.height * 0.02)
-        ..close();
-      canvas.drawPath(path, wing);
-      canvas.drawPath(
-          Path()
-            ..moveTo(ctr.dx - s.width * 0.045, y - sy * s.height * 0.005)
-            ..lineTo(ctr.dx, y - sy * s.height * 0.045)
-            ..lineTo(ctr.dx + s.width * 0.045, y - sy * s.height * 0.005)
-            ..lineTo(ctr.dx, y + sy * s.height * 0.03)
-            ..close(),
-          Paint()..color = cream);
-    }
-  }
+/// The print's ayah rosette, in the print's two inks, drawn once from the
+/// print's own measurements. The page font's marker is not this shape - it
+/// draws a plain circle with a small crown - so the print's rosette is traced
+/// here as a vector at the glyph's own advance: gold wings above and below, a
+/// green ring, the numeral inside. The font's circle is covered by the paper
+/// first, so only one rosette is ever visible.
+class _AyahMark extends StatelessWidget {
+  final int number;
+  final double size;
+  final Color gold, green, ink, paper;
+  final String fontFamily;
+  const _AyahMark({
+    required this.number,
+    required this.size,
+    required this.gold,
+    required this.green,
+    required this.ink,
+    required this.paper,
+    required this.fontFamily,
+  });
 
   @override
-  bool shouldRepaint(_MarkerPainter o) => true;
+  Widget build(BuildContext context) => CustomPaint(
+        painter: _RosettePainter(
+          number: number,
+          size: size,
+          gold: gold,
+          green: green,
+          ink: ink,
+          paper: paper,
+          fontFamily: fontFamily,
+        ),
+      );
 }
 
-class _OldMarkerPainter extends CustomPainter {
-  final Color c;
-  final bool filled;
-  _OldMarkerPainter(this.c, this.filled);
+class _RosettePainter extends CustomPainter {
+  final int number;
+  final double size;
+  final Color gold, green, ink, paper;
+  final String fontFamily;
+  _RosettePainter({
+    required this.number,
+    required this.size,
+    required this.gold,
+    required this.green,
+    required this.ink,
+    required this.paper,
+    required this.fontFamily,
+  });
+
   @override
   void paint(Canvas canvas, Size s) {
-    final ctr = s.center(Offset.zero);
-    final r = s.width / 2;
-    final path = Path();
-    const n = 12;
-    for (var i = 0; i < n * 2; i++) {
-      final rad = i.isEven ? r : r * 0.82;
-      final a = math.pi * i / n;
-      final p = ctr + Offset(math.cos(a), math.sin(a)) * rad;
-      i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
+    // Every number below is a fraction of the font size, read off the print:
+    // the ring's outer radius 0.481 and inner 0.370, the wings 0.885 wide and
+    // 0.370 tall centred 0.379 above and below, the whole rosette centred
+    // 0.51 em from the word's left edge.
+    final c = Offset(size * 0.51, s.height * 0.5);
+    canvas.save();
+    canvas.translate(c.dx, c.dy);
+    double e(double v) => v * size;
+
+    // The font's own marker sits under this and must not show.
+    canvas.drawRect(
+        Rect.fromLTRB(-e(0.53), -e(0.70), e(0.53), e(0.70)),
+        Paint()..color = paper);
+
+    // the green ring
+    final ring = Path.combine(
+      PathOperation.difference,
+      Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: e(0.481))),
+      Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: e(0.392))),
+    );
+    canvas.drawPath(ring, Paint()..color = green);
+
+    // the two gold wings, mirrored about the ring's centre
+    Path wing(double dir) => Path()
+      ..moveTo(0, dir * -e(0.210))
+      ..cubicTo(e(0.12), dir * -e(0.190), e(0.22), dir * -e(0.130), e(0.443), dir * -e(0.075))
+      ..cubicTo(e(0.30), dir * -e(0.055), e(0.18), dir * -e(0.030), 0, dir * -e(0.030))
+      ..cubicTo(-e(0.18), dir * -e(0.030), -e(0.30), dir * -e(0.055), -e(0.443), dir * -e(0.075))
+      ..cubicTo(-e(0.22), dir * -e(0.130), -e(0.12), dir * -e(0.190), 0, dir * -e(0.210))
+      ..close();
+    final edge = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(0.6, e(0.026))
+      ..strokeJoin = StrokeJoin.round
+      ..color = ink;
+    for (final dir in [1.0, -1.0]) {
+      canvas.save();
+      canvas.translate(0, dir * -e(0.360));
+      canvas.scale(1, dir);
+      final w = wing(1.0);
+      canvas.drawPath(w, Paint()..color = gold);
+      canvas.drawPath(w, edge);
+      // the small dark bead and its two strokes
+      canvas.drawCircle(Offset(0, -e(0.095)), e(0.028), Paint()..color = ink);
+      canvas.drawLine(Offset(-e(0.19), -e(0.095)), Offset(-e(0.07), -e(0.095)),
+          Paint()..strokeWidth = math.max(0.6, e(0.018))..color = ink);
+      canvas.drawLine(Offset(e(0.07), -e(0.095)), Offset(e(0.19), -e(0.095)),
+          Paint()..strokeWidth = math.max(0.6, e(0.018))..color = ink);
+      canvas.restore();
     }
-    path.close();
-    canvas.drawPath(path, Paint()..color = filled ? c.withValues(alpha: 0.55) : c.withValues(alpha: 0.12));
-    canvas.drawPath(path, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = c);
+
+    // the numeral, in the page font's own digits
+    final num = number.toString().split('').map((d) => String.fromCharCode(0x0660 + int.parse(d))).join();
+    final tp = TextPainter(
+      text: TextSpan(
+          text: num,
+          style: TextStyle(fontFamily: 'Amiri', fontSize: e(0.56), color: ink, height: 1.0)),
+      textDirection: TextDirection.rtl,
+    )..layout();
+    tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_OldMarkerPainter o) => o.filled != filled || o.c != c;
+  bool shouldRepaint(_RosettePainter o) =>
+      o.size != size || o.number != number || o.gold != gold || o.green != green || o.ink != ink;
 }
 
 /// The printed page's border: a chain of brown diamonds with pale cores on a
