@@ -102,5 +102,7 @@ flutter:
     - assets/images/wudu/
     - assets/images/adhan/
     - assets/icons/
+    - assets/mushaf/
+    - assets/fonts/qcf2/
     - assets/data/
     - assets/licenses/
