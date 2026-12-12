@@ -795,6 +795,19 @@ class _MushafPage extends StatelessWidget {
         ln = k;
       }
     }
+    // The surahs this page carries, in the order the print lists them.
+    final pageSuras = <int>[];
+    for (final ln in lines) {
+      final ws = ln[1];
+      if (ws is List) {
+        for (final w in ws) {
+          if (w is List && w.length > 1 && w[1] is int) {
+            final n = w[1] as int;
+            if (n > 0 && n <= kSurahs.length && !pageSuras.contains(n)) pageSuras.add(n);
+          }
+        }
+      }
+    }
     final padTop = mq.padding.top + (chrome ? 66.0 : 8.0);
     // The number sits below the border now, so the sheet has to clear the
     // bottom bar entirely or the bar covers it.
@@ -814,6 +827,31 @@ class _MushafPage extends StatelessWidget {
       // the margin. It was a digit in a thin ring inside the frame, which read
       // as one more ayah marker.
       child: Column(children: [
+        // The printed page names, in its top margin above the border, the
+        // surahs it carries, with the juz mark at the end of the row.
+        SizedBox(
+          height: 18,
+          child: Row(children: [
+            SizedBox(
+              width: 40,
+              child: Center(
+                child: Text('الجزء ${_ar(juzOfPage(page))}',
+                    style: TextStyle(fontFamily: 'Tajawal', fontSize: 8.5, color: ink.withValues(alpha: 0.65))),
+              ),
+            ),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  pageSuras.map((n) => String.fromCharCode(suraGlyph(n))).join('  '),
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(fontFamily: 'QCFSura', fontSize: 13, color: ink, height: 1.0),
+                ),
+              ),
+            ),
+            const SizedBox(width: 40),
+          ]),
+        ),
         Expanded(
           child: CustomPaint(
             painter: _FramePainter(frame, paper, dark: dark),
@@ -1121,7 +1159,7 @@ class _FramePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
     // Printed weights as fractions of the page width: the whole border 4.2%.
-    final chain = s.width * 0.042;
+    final chain = s.width * 0.030;
     final outerRail = math.max(1.6, s.width * 0.0075);
     final innerRail = math.max(1.1, s.width * 0.0045);
 
@@ -1145,7 +1183,7 @@ class _FramePainter extends CustomPainter {
     // Green interlace: an X in every cell, drawn as a green ribbon with a pale
     // highlight down its middle, so the diamonds sit on a continuous weave
     // instead of on flat ground.
-    _walk(canvas, chainRect, chain * 1.35, (tan, pitch) {
+    _walk(canvas, chainRect, chain * 1.25, (tan, pitch) {
       canvas.save();
       canvas.translate(tan.position.dx, tan.position.dy);
       canvas.rotate(tan.angle);
@@ -1153,21 +1191,21 @@ class _FramePainter extends CustomPainter {
       final weave = Path()
         ..moveTo(-w, -h)..lineTo(w, h)
         ..moveTo(w, -h)..lineTo(-w, h);
-      canvas.drawPath(weave, Paint()..style = PaintingStyle.stroke..strokeWidth = chain * 0.22..color = green);
-      canvas.drawPath(weave, Paint()..style = PaintingStyle.stroke..strokeWidth = chain * 0.09..color = pale);
+      canvas.drawPath(weave, Paint()..style = PaintingStyle.stroke..strokeWidth = chain * 0.17..color = green);
+      canvas.drawPath(weave, Paint()..style = PaintingStyle.stroke..strokeWidth = chain * 0.07..color = pale);
       canvas.restore();
     });
 
     // the diamonds, close enough to read as one chain
-    _walk(canvas, chainRect, chain * 1.35, (tan, pitch) {
+    _walk(canvas, chainRect, chain * 1.25, (tan, pitch) {
       canvas.save();
       canvas.translate(tan.position.dx, tan.position.dy);
       canvas.rotate(tan.angle);
       Path dia(double w, double h) => Path()
         ..moveTo(-w, 0)..lineTo(0, -h)..lineTo(w, 0)..lineTo(0, h)..close();
-      canvas.drawPath(dia(pitch * 0.42, chain * 0.40), Paint()..color = brown);
-      canvas.drawPath(dia(pitch * 0.22, chain * 0.20), Paint()..color = ground);
-      canvas.drawCircle(Offset.zero, math.max(0.8, chain * 0.075), Paint()..color = deep);
+      canvas.drawPath(dia(pitch * 0.40, chain * 0.30), Paint()..color = brown);
+      canvas.drawPath(dia(pitch * 0.20, chain * 0.15), Paint()..color = ground);
+      canvas.drawCircle(Offset.zero, math.max(0.7, chain * 0.065), Paint()..color = deep);
       canvas.restore();
     });
 
