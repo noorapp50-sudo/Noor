@@ -102,6 +102,7 @@ flutter:
     - assets/images/wudu/
     - assets/images/adhan/
     - assets/icons/
+    - assets/icons/brand/
     - assets/mushaf/
     - assets/mushaf/markers/
     - assets/mushaf/markers/p001/

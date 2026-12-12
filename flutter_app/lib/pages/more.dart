@@ -1,3 +1,5 @@
+import 'package:flutter_svg/flutter_svg.dart';
+
 import '../shell.dart';
 import '../ui_kit.dart';
 import 'dart:math' as math;
@@ -896,17 +898,22 @@ class _ShareChooserSheetState extends State<ShareChooserSheet> {
 
     final options = <_ShareOption>[
       _ShareOption('واتساب',  NoorColors.mutedFg, 'social_whatsapp',
-          () => _open('https://wa.me/?text=$encMsg')),
+          () => _open('https://wa.me/?text=$encMsg'),
+          brand: 'assets/icons/brand/whatsapp.svg'),
       _ShareOption('فيسبوك',  NoorColors.border, 'social_facebook',
-          () => _open('https://www.facebook.com/sharer/sharer.php?u=$encUrl&quote=$encMsg')),
+          () => _open('https://www.facebook.com/sharer/sharer.php?u=$encUrl&quote=$encMsg'),
+          brand: 'assets/icons/brand/facebook.svg'),
       _ShareOption('تيليجرام',  NoorColors.border, 'social_telegram',
-          () => _open('https://t.me/share/url?url=$encUrl&text=$encMsg')),
+          () => _open('https://t.me/share/url?url=$encUrl&text=$encMsg'),
+          brand: 'assets/icons/brand/telegram.svg'),
       _ShareOption('X (تويتر)', Colors.black, 'social_x',
-          () => _open('https://twitter.com/intent/tweet?text=$encMsg&url=$encUrl')),
+          () => _open('https://twitter.com/intent/tweet?text=$encMsg&url=$encUrl'),
+          brand: 'assets/icons/brand/x.svg'),
       _ShareOption('ماسنجر',  NoorColors.border, 'social_messenger',
           () => _open('https://www.facebook.com/dialog/send?link=$encUrl&app_id=291494417864&redirect_uri=$encUrl'),
-          gradient:  [NoorColors.mutedFg, NoorColors.border, NoorColors.border, NoorColors.border]),
-      _ShareOption(_instaCopied ? 'تم النسخ!' : 'إنستجرام', null, 'social_instagram',
+          gradient:  [NoorColors.mutedFg, NoorColors.border, NoorColors.border, NoorColors.border],
+          brand: 'assets/icons/brand/messenger.svg'),
+      _ShareOption(_instaCopied ? 'تم النسخ!' : 'إنستجرام', null, 'social_instagram', brand: 'assets/icons/brand/instagram.svg',
           () async {
         await Clipboard.setData(const ClipboardData(text: appUrl));
         setState(() => _instaCopied = true);
@@ -923,9 +930,11 @@ class _ShareChooserSheetState extends State<ShareChooserSheet> {
       ]),
       _ShareOption('سناب شات',  NoorColors.fg, 'social_snapchat',
           () => _open('https://www.snapchat.com/scan?attachmentUrl=$encUrl'),
-          darkIcon: true),
+          darkIcon: true,
+          brand: 'assets/icons/brand/snapchat.svg'),
       _ShareOption('لينكد إن',  NoorColors.border, 'social_linkedin',
-          () => _open('https://www.linkedin.com/sharing/share-offsite/?url=$encUrl')),
+          () => _open('https://www.linkedin.com/sharing/share-offsite/?url=$encUrl'),
+          brand: 'assets/icons/brand/linkedin.png'),
       _ShareOption('البريد',  NoorColors.border, null,
           () => _open('mailto:?subject=$encTitle&body=$encMsg'),
           materialIcon: Icons.mail_outline),
@@ -1027,12 +1036,14 @@ class _ShareChooserSheetState extends State<ShareChooserSheet> {
           width: 56,
           height: 56,
           decoration: BoxDecoration(
-            color: o.gradient == null
-                ? (o.color ??
-                    (o.secondary
-                        ? Theme.of(context).colorScheme.secondary
-                        : NoorColors.primary))
-                : null,
+            color: o.brand != null
+                ? Colors.white
+                : (o.gradient == null
+                    ? (o.color ??
+                        (o.secondary
+                            ? Theme.of(context).colorScheme.secondary
+                            : NoorColors.primary))
+                    : null),
             gradient: o.gradient != null
                 ? LinearGradient(
                     begin: Alignment.bottomRight,
@@ -1045,9 +1056,13 @@ class _ShareChooserSheetState extends State<ShareChooserSheet> {
             ],
           ),
           child: Center(
-            child: o.asset != null
-                ? NoorIcon(o.asset!, size: 22, color: iconColor)
-                : Icon(o.materialIcon, size: 22, color: iconColor),
+            child: o.brand != null
+                ? (o.brand!.endsWith('.png')
+                    ? Image.asset(o.brand!, width: 34, height: 34)
+                    : SvgPicture.asset(o.brand!, width: 34, height: 34))
+                : o.asset != null
+                    ? NoorIcon(o.asset!, size: 22, color: iconColor)
+                    : Icon(o.materialIcon, size: 22, color: iconColor),
           ),
         ),
         const SizedBox(height: 6),
@@ -1069,12 +1084,17 @@ class _ShareOption {
   final String label;
   final Color? color;
   final String? asset;
+
+  /// The real mark of a brand, in its own colours, drawn as it is meant to
+  /// look. Never tinted: a monochrome icon is what Seif objected to.
+  final String? brand;
   final VoidCallback action;
   final IconData? materialIcon;
   final List<Color>? gradient;
   final bool darkIcon, secondary, onPrimary;
    _ShareOption(this.label, this.color, this.asset, this.action,
-      {this.materialIcon,
+      {this.brand,
+      this.materialIcon,
       this.gradient,
       this.darkIcon = false,
       this.secondary = false,
