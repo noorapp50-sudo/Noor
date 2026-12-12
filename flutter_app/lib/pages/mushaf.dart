@@ -453,7 +453,7 @@ class _MushafReaderState extends State<MushafReader> {
             Text(
               _zoom <= 1.001
                   ? 'الصفحة كما في المصحف المطبوع'
-                  : 'التكبير ${_ar((_zoom * 100).round())}٪ — اسحب الصفحة للتنقل',
+                  : 'التكبير ${_ar((_zoom * 100).round())}٪ — اسحب للتنقل',
               style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: Colors.white60),
             ),
             const SizedBox(height: 6),
@@ -820,7 +820,7 @@ class _MushafPage extends StatelessWidget {
             // The text block sits inside both borders and their cream
             // margin, at the printed proportion of the page width.
             child: Padding(
-          padding: EdgeInsets.fromLTRB(MediaQuery.sizeOf(context).width * 0.082, 26, MediaQuery.sizeOf(context).width * 0.082, 24),
+          padding: EdgeInsets.fromLTRB(MediaQuery.sizeOf(context).width * 0.078, 24, MediaQuery.sizeOf(context).width * 0.078, 22),
           child: LayoutBuilder(builder: (ctx, c) {
             // The page number is a line of its own. It used to be added after
             // fifteen line boxes were already spent, so the column was always
@@ -1104,13 +1104,14 @@ class _MarkerPainter extends CustomPainter {
   bool shouldRepaint(_MarkerPainter o) => o.filled != filled || o.c != c;
 }
 
-/// The printed page's two borders, drawn as patterns so they stay sharp at any
-/// size and at every zoom step.
+/// The printed page's border: a chain of brown diamonds with pale cores on a
+/// pale green ground, green interlace crossing between them, held between a
+/// thick outer brown rail and a thin inner one. Walked along the rectangle's
+/// own outline so the corners mitre.
 ///
-/// Outside, the chain: a pale green ground between two brown rails, carrying
-/// brown diamonds with pale cores and green interlace between them, walked
-/// along the rectangle's own outline so the corners mitre.
-/// Inside, the gold band with brown scrollwork that frames the text block.
+/// There is no second ornamental band on the printed page: inside the chain
+/// comes a cream margin and then the text block. The scrollwork on the page
+/// lives only inside the surah banners.
 class _FramePainter extends CustomPainter {
   final Color c;
   final Color paper;
@@ -1119,102 +1120,62 @@ class _FramePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size s) {
-    // Printed weights as fractions of the page width: chain 3.2%, cream gap
-    // 1.2%, gold band 3%. The border takes 7.4% of the page on each side.
-    final chain = s.width * 0.032;
-    final gap = s.width * 0.012;
-    final goldB = s.width * 0.030;
-    final railW = math.max(1.4, s.width * 0.0065);
+    // Printed weights as fractions of the page width: the whole border 4.2%.
+    final chain = s.width * 0.042;
+    final outerRail = math.max(1.6, s.width * 0.0075);
+    final innerRail = math.max(1.1, s.width * 0.0045);
 
     final brown = dark ? const Color(0xFFC9A961) : const Color(0xFF8A6A3C);
     final deep = dark ? const Color(0xFFDCC48E) : const Color(0xFF6B4A24);
     final ground = dark ? const Color(0xFF1D2A1E) : const Color(0xFFEAF4E0);
-    final pale = dark ? const Color(0xFF9CC7A6) : const Color(0xFFB9DCBE);
-    final gold = dark ? const Color(0xFF4A3F28) : const Color(0xFFD8BE86);
+    final green = dark ? const Color(0xFF5E9C6E) : const Color(0xFF6FB37F);
+    final pale = dark ? const Color(0xFF9CC7A6) : const Color(0xFFCBE6CB);
 
-    final page = Rect.fromLTWH(railW / 2, railW / 2, s.width - railW, s.height - railW);
+    final page = Rect.fromLTWH(outerRail / 2, outerRail / 2, s.width - outerRail, s.height - outerRail);
+    final chainRect = page.deflate(outerRail / 2 + chain / 2);
 
-    // ---- the chain
-    final chainRect = page.deflate(railW / 2 + chain / 2);
+    // pale green ground
     canvas.drawPath(
         Path()..addRect(chainRect),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = chain
           ..color = ground);
-    _walk(canvas, chainRect, chain * 1.5, (tan, pitch) {
+
+    // Green interlace: an X in every cell, drawn as a green ribbon with a pale
+    // highlight down its middle, so the diamonds sit on a continuous weave
+    // instead of on flat ground.
+    _walk(canvas, chainRect, chain * 1.35, (tan, pitch) {
       canvas.save();
       canvas.translate(tan.position.dx, tan.position.dy);
       canvas.rotate(tan.angle);
-      final gw = pitch * 0.44, gh = chain * 0.30;
-      canvas.drawPath(
-          Path()
-            ..moveTo(-gw, -gh)..lineTo(-pitch * 0.08, 0)..lineTo(-gw, gh)..close()
-            ..moveTo(gw, -gh)..lineTo(pitch * 0.08, 0)..lineTo(gw, gh)..close(),
-          Paint()..color = pale);
+      final w = pitch / 2, h = chain / 2;
+      final weave = Path()
+        ..moveTo(-w, -h)..lineTo(w, h)
+        ..moveTo(w, -h)..lineTo(-w, h);
+      canvas.drawPath(weave, Paint()..style = PaintingStyle.stroke..strokeWidth = chain * 0.22..color = green);
+      canvas.drawPath(weave, Paint()..style = PaintingStyle.stroke..strokeWidth = chain * 0.09..color = pale);
+      canvas.restore();
+    });
+
+    // the diamonds, close enough to read as one chain
+    _walk(canvas, chainRect, chain * 1.35, (tan, pitch) {
+      canvas.save();
+      canvas.translate(tan.position.dx, tan.position.dy);
+      canvas.rotate(tan.angle);
       Path dia(double w, double h) => Path()
         ..moveTo(-w, 0)..lineTo(0, -h)..lineTo(w, 0)..lineTo(0, h)..close();
-      final dw = pitch * 0.38, dh = chain * 0.40;
-      canvas.drawPath(dia(dw, dh), Paint()..color = brown);
-      canvas.drawPath(dia(dw * 0.50, dh * 0.50), Paint()..color = ground);
-      canvas.drawCircle(Offset.zero, math.max(0.8, chain * 0.085), Paint()..color = deep);
+      canvas.drawPath(dia(pitch * 0.42, chain * 0.40), Paint()..color = brown);
+      canvas.drawPath(dia(pitch * 0.22, chain * 0.20), Paint()..color = ground);
+      canvas.drawCircle(Offset.zero, math.max(0.8, chain * 0.075), Paint()..color = deep);
       canvas.restore();
     });
-    canvas.drawRect(page.deflate(railW / 2),
-        Paint()..style = PaintingStyle.stroke..strokeWidth = railW..color = brown);
-    canvas.drawRect(chainRect.deflate(chain / 2 + railW / 2),
-        Paint()..style = PaintingStyle.stroke..strokeWidth = railW..color = brown);
 
-    // ---- the gold band with its scrollwork
-    final goldRect = page.deflate(chain + railW + gap + goldB / 2);
-    canvas.drawPath(
-        Path()..addRect(goldRect),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = goldB
-          ..color = gold);
-    final ink = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(0.8, goldB * 0.085)
-      ..strokeCap = StrokeCap.round
-      ..color = deep;
-    _walk(canvas, goldRect, goldB * 3.4, (tan, pitch) {
-      canvas.save();
-      canvas.translate(tan.position.dx, tan.position.dy);
-      canvas.rotate(tan.angle);
-      final h = goldB * 0.30;
-      // One palmette per repeat: a vine sweeping out to both ends of the pitch,
-      // mirrored across the band so the two halves read as one ornament.
-      final vine = Path()
-        ..moveTo(-pitch * 0.50, 0)
-        ..cubicTo(-pitch * 0.30, -h, -pitch * 0.21, -h, -pitch * 0.13, -h * 0.25)
-        ..cubicTo(-pitch * 0.06, h * 0.45, pitch * 0.06, h * 0.45, pitch * 0.13, -h * 0.25)
-        ..cubicTo(pitch * 0.21, -h, pitch * 0.30, -h, pitch * 0.50, 0);
-      canvas.drawPath(vine, ink);
-      canvas.save();
-      canvas.scale(1, -1);
-      canvas.drawPath(vine, ink);
-      canvas.restore();
-      // the bud at the heart of the palmette
-      Path dia(double w, double hh) => Path()
-        ..moveTo(-w, 0)..lineTo(0, -hh)..lineTo(w, 0)..lineTo(0, hh)..close();
-      canvas.drawPath(dia(goldB * 0.16, goldB * 0.16), Paint()..color = deep);
-      canvas.restore();
-    });
-    canvas.drawRect(goldRect.deflate(goldB / 2 + railW / 2),
-        Paint()..style = PaintingStyle.stroke..strokeWidth = railW..color = deep);
-    canvas.drawRect(goldRect.inflate(goldB / 2 + railW / 2),
-        Paint()..style = PaintingStyle.stroke..strokeWidth = railW..color = deep);
-
-    // ---- corner rosettes, where the print turns the ornament
-    for (final o in [goldRect.topLeft, goldRect.topRight, goldRect.bottomLeft, goldRect.bottomRight]) {
-      final r = goldB * 0.30;
-      for (var k = 0; k < 8; k++) {
-        final a = k * math.pi / 4;
-        canvas.drawCircle(Offset(o.dx + math.cos(a) * r, o.dy + math.sin(a) * r), goldB * 0.11, ink);
-      }
-      canvas.drawCircle(o, goldB * 0.10, Paint()..color = deep);
-    }
+    // the rails: thick outside, thin inside
+    canvas.drawRect(page.deflate(outerRail / 2),
+        Paint()..style = PaintingStyle.stroke..strokeWidth = outerRail..color = brown);
+    canvas.drawRect(chainRect.deflate(chain / 2 + innerRail / 2),
+        Paint()..style = PaintingStyle.stroke..strokeWidth = innerRail..color = brown);
   }
 
   /// Walk the outline of [r], calling [motif] at even intervals with the
