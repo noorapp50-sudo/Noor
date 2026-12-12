@@ -1,5 +1,7 @@
 /// The big assets that do not ship inside the APK: the 604 Mushaf page fonts
-/// and the bundled audio. They download once, in the background, on first open.
+/// and the bundled audio. Only the fonts fetch on their own, because the
+/// Mushaf cannot render without them; the audio is optional, the setup screen
+/// says so, and it is fetched when the person asks for it, never at startup.
 ///
 /// Nothing here is visible to the person using the app: no banner, no dialog.
 /// The only surface is the Quran gate, which appears when the fonts are not
@@ -45,6 +47,11 @@ const kPacks = <NoorPack>[
   ),
 ];
 
+/// The packs that fetch themselves at startup. The fonts must: without them
+/// there is no Mushaf to open. The audio must not: it is offered as optional
+/// and 45 MB of it before anyone has played anything is not optional in fact.
+const kAutoPacks = {'qcf'};
+
 enum PackState { absent, downloading, verifying, unpacking, ready, failed }
 
 class AssetPacks extends ChangeNotifier {
@@ -58,6 +65,7 @@ class AssetPacks extends ChangeNotifier {
   bool _running = false;
   Directory? _root;
   bool _busy = false; // a run is in flight right now
+  int _fetched = 0; // bytes pulled off the network since the app started
   bool _retryPending = false; // failed, waiting out the backoff before trying again
 
   /// Test hooks: serve the packs from a local server and a temp directory so
@@ -80,12 +88,20 @@ class AssetPacks extends ChangeNotifier {
     _busy = false;
     _retryPending = false;
     _root = null;
+    _fetched = 0;
   }
 
   /// True while a failed pack is waiting out its backoff. The gate hides its
   /// Retry button during that window: tapping it would start a second fetch
   /// writing the same part file.
   bool get retryPending => _retryPending;
+
+  /// Bytes this app has actually pulled from the network since it started.
+  /// Counted as they arrive, so it is what first launch really costs.
+  int get bytesFetched => _fetched;
+
+  /// True while a fetch is in flight.
+  bool get busy => _busy;
 
   PackState stateOf(String id) => _state[id] ?? PackState.absent;
   int haveOf(String id) => _have[id] ?? 0;
@@ -94,11 +110,14 @@ class AssetPacks extends ChangeNotifier {
   bool get quranReady => stateOf('qcf') == PackState.ready;
   bool get audioReady => stateOf('audio') == PackState.ready;
 
-  /// Bytes still to fetch across every pack that is not ready yet.
+  /// Bytes still to fetch across every pack the app is actually fetching: the
+  /// ones it fetches by itself, and any other one the person has started.
   int get bytesLeft {
     var left = 0;
     for (final p in _packs) {
-      if (stateOf(p.id) == PackState.ready) continue;
+      final s = stateOf(p.id);
+      if (s == PackState.ready) continue;
+      if (s == PackState.absent && !kAutoPacks.contains(p.id)) continue;
       left += (p.bytes - haveOf(p.id)).clamp(0, p.bytes);
     }
     return left;
@@ -164,8 +183,8 @@ class AssetPacks extends ChangeNotifier {
     return f.existsSync() ? f : null;
   }
 
-  /// Called once at startup. Reads the markers, then downloads whatever is
-  /// missing without blocking the caller.
+  /// Called once at startup. Reads the markers, then downloads the packs the
+  /// app fetches by itself (the fonts) without blocking the caller.
   Future<void> init() async {
     if (_running) return;
     _running = true;
@@ -188,6 +207,7 @@ class AssetPacks extends ChangeNotifier {
     _busy = true;
     try {
       for (final p in _packs) {
+        if (!kAutoPacks.contains(p.id)) continue;
         if (_state[p.id] == PackState.ready) continue;
         await _fetch(p);
       }
@@ -310,6 +330,7 @@ class AssetPacks extends ChangeNotifier {
       await for (final chunk in res.stream) {
         sink.writeFromSync(chunk);
         got += chunk.length;
+        _fetched += chunk.length;
         _have[p.id] = got;
         final now = DateTime.now();
         final ms = now.difference(lastAt).inMilliseconds;

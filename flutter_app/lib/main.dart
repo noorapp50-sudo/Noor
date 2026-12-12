@@ -30,7 +30,8 @@ void main() {
     systemNavigationBarIconBrightness: Brightness.dark,
   ));
   initializeDateFormatting('ar');
-  // The Mushaf fonts and the audio download quietly in the background.
+  // The Mushaf fonts download quietly in the background; the audio is
+  // optional and waits until it is asked for.
   AssetPacks.instance.init();
   runApp(const NoorApp());
 }
