@@ -3,7 +3,8 @@ import 'home_tracker.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/services.dart' show Clipboard, ClipboardData, rootBundle;
+import 'package:share_plus/share_plus.dart';
 import 'dart:ui' as ui;
 import '../prayer_clock.dart';
 import 'package:hijri/hijri_calendar.dart';
@@ -865,9 +866,20 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-/// آية اليوم — port of the DailyAyah card in Home.tsx.
-class DailyAyahCard extends StatelessWidget {
+/// آية اليوم — the day's verse, set in a margin panel.
+///
+/// Every colour here comes from the theme, because the card has to hold on all
+/// five: the plate is the theme's card surface, the rule and the ornament are
+/// its accent, and the verse is set in the theme's own ink so it stays the most
+/// legible thing on the card whatever the ground is.
+class DailyAyahCard extends StatefulWidget {
   const DailyAyahCard({super.key});
+  @override
+  State<DailyAyahCard> createState() => _DailyAyahCardState();
+}
+
+class _DailyAyahCardState extends State<DailyAyahCard> {
+  bool _copied = false;
 
   DailyAyah _today() {
     final now = DateTime.now();
@@ -876,129 +888,118 @@ class DailyAyahCard extends StatelessWidget {
     return kDailyAyahs[dayOfYear % kDailyAyahs.length];
   }
 
+  String _plain(DailyAyah a) => '${a.text}\n\nسورة ${a.surah} · الآية ${a.ayah}';
+
+  Future<void> _copy(DailyAyah a) async {
+    await Clipboard.setData(ClipboardData(text: _plain(a)));
+    if (!mounted) return;
+    setState(() => _copied = true);
+    await Future<void>.delayed(const Duration(milliseconds: 1400));
+    if (mounted) setState(() => _copied = false);
+  }
+
+  Future<void> _share(DailyAyah a) async {
+    await Share.share(_plain(a), subject: 'آية اليوم');
+  }
+
   @override
   Widget build(BuildContext context) {
     final ayah = _today();
-    final isDark = context.isDark;
-    final titleColor = isDark ? NoorColors.primary :  NoorColors.border;
-    final badgeColor = isDark ?  NoorColors.accentSoft :  NoorColors.accentDeep;
-    final ayahColor = isDark
-        ?  NoorColors.accentSoft.withValues(alpha: 0.93)
-        :  NoorColors.card.withValues(alpha: 0.9);
-
+    final accent = NoorColors.accent;
+    final plate = NoorColors.card;
+    final ink = NoorColors.fg;
+    final muted = NoorColors.mutedFg;
     return Container(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: isDark
-              ?  [NoorColors.card.withValues(alpha: 0.95), NoorColors.card.withValues(alpha: 0.9)]
-              :  [NoorColors.accentSoft.withValues(alpha: 0.98), NoorColors.accentSoft.withValues(alpha: 0.95)],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-            color: NoorColors.primary.withValues(alpha: isDark ? 0.3 : 0.25)),
+        color: plate,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: accent.withValues(alpha: 0.55), width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: isDark
-                ? Colors.black.withValues(alpha: 0.3)
-                : NoorColors.primary.withValues(alpha: 0.12),
-            blurRadius: 24,
-            offset: const Offset(0, 4),
-          ),
+              color: Colors.black.withValues(alpha: 0.10),
+              blurRadius: 14,
+              offset: const Offset(0, 4)),
         ],
       ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(
-              color: NoorColors.primary.withValues(alpha: isDark ? 0.12 : 0.1),
-              border: Border(
-                bottom: BorderSide(
-                    color: NoorColors.primary
-                        .withValues(alpha: isDark ? 0.2 : 0.15)),
-              ),
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(13),
+          border: Border.all(color: accent.withValues(alpha: 0.30)),
+        ),
+        padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+        child: Column(children: [
+          Row(children: [
+            Text('آية اليوم',
+                style: TextStyle(
+                    fontFamily: 'Tajawal',
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.bold,
+                    color: accent)),
+            const Spacer(),
+            _action(
+              icon: _copied ? Icons.check_rounded : Icons.copy_rounded,
+              accent: accent,
+              tooltip: 'نسخ',
+              onTap: () => _copy(ayah),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    const Text('📖', style: TextStyle(fontSize: 16)),
-                    const SizedBox(width: 8),
-                    Text('آية اليوم',
-                        style: TextStyle(
-                            fontFamily: 'Tajawal',
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: titleColor)),
-                  ],
-                ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color:
-                        NoorColors.primary.withValues(alpha: isDark ? 0.18 : 0.15),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text('${ayah.surah} : ${ayah.ayah}',
-                      style: TextStyle(
-                          fontFamily: 'Tajawal',
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: badgeColor)),
-                ),
-              ],
+            const SizedBox(width: 8),
+            _action(
+              icon: Icons.ios_share_rounded,
+              accent: accent,
+              tooltip: 'مشاركة',
+              onTap: () => _share(ayah),
+            ),
+          ]),
+          const SizedBox(height: 8),
+          Text(
+            ayah.text,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: 'Scheherazade New',
+              fontSize: 25,
+              height: 1.95,
+              color: ink,
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-            child: Text(
-              ayah.text,
-              textAlign: TextAlign.center,
+          const SizedBox(height: 8),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Container(width: 34, height: 1, color: accent.withValues(alpha: 0.4)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Icon(Icons.brightness_1, size: 5, color: accent),
+            ),
+            Container(width: 34, height: 1, color: accent.withValues(alpha: 0.4)),
+          ]),
+          const SizedBox(height: 6),
+          Text('سورة ${ayah.surah} · الآية ${ayah.ayah}',
               style: TextStyle(
-                fontFamily: 'Scheherazade New',
-                fontSize: 20,
-                height: 2.4 / 1.25,
-                color: ayahColor,
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-            child: Row(
-              children: [
-                _actionBtn(context, 'نسخ', isDark, titleColor),
-                const SizedBox(width: 8),
-                _actionBtn(context, 'مشاركة', isDark, badgeColor),
-              ],
-            ),
-          ),
-        ],
+                  fontFamily: 'Tajawal', fontSize: 11.5, color: muted)),
+        ]),
       ),
     );
   }
 
-  Widget _actionBtn(
-      BuildContext context, String label, bool isDark, Color color) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        decoration: BoxDecoration(
-          color: NoorColors.primary.withValues(alpha: isDark ? 0.18 : 0.15),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: NoorColors.primary.withValues(alpha: 0.4)),
-        ),
-        child: Center(
-          child: Text(label,
-              style: TextStyle(
-                  fontFamily: 'Tajawal',
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: color)),
+  Widget _action({
+    required IconData icon,
+    required Color accent,
+    required String tooltip,
+    required VoidCallback onTap,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const CircleBorder(),
+        child: Container(
+          width: 30,
+          height: 30,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: accent.withValues(alpha: 0.12),
+            border: Border.all(color: accent.withValues(alpha: 0.35)),
+          ),
+          child: Icon(icon, size: 15, color: accent),
         ),
       ),
     );
