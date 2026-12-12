@@ -77,6 +77,15 @@ class MushafData {
 }
 
 const _juzStart = <int>[1, 22, 42, 62, 82, 102, 122, 142, 162, 182, 202, 222, 242, 262, 282, 302, 322, 342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582];
+const kJuzNames = <String>[
+  'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن',
+  'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر', 'الثالث عشر', 'الرابع عشر',
+  'الخامس عشر', 'السادس عشر', 'السابع عشر', 'الثامن عشر', 'التاسع عشر', 'العشرون',
+  'الحادي والعشرون', 'الثاني والعشرون', 'الثالث والعشرون', 'الرابع والعشرون',
+  'الخامس والعشرون', 'السادس والعشرون', 'السابع والعشرون', 'الثامن والعشرون',
+  'التاسع والعشرون', 'الثلاثون',
+];
+
 int juzOfPage(int p) {
   var j = 1;
   for (var i = 0; i < _juzStart.length; i++) {
@@ -833,10 +842,10 @@ class _MushafPage extends StatelessWidget {
           height: 18,
           child: Row(children: [
             SizedBox(
-              width: 40,
+              width: 74,
               child: Center(
-                child: Text('الجزء ${_ar(juzOfPage(page))}',
-                    style: TextStyle(fontFamily: 'Tajawal', fontSize: 8.5, color: ink.withValues(alpha: 0.65))),
+                child: Text('الجزء ${kJuzNames[(juzOfPage(page) - 1).clamp(0, 29)]}',
+                    style: TextStyle(fontFamily: 'Tajawal', fontSize: 8.5, color: ink.withValues(alpha: 0.7))),
               ),
             ),
             Expanded(
@@ -849,7 +858,7 @@ class _MushafPage extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 40),
+            const SizedBox(width: 74),
           ]),
         ),
         Expanded(
@@ -947,7 +956,7 @@ class _MushafPage extends StatelessWidget {
       0xE000 + ((surah ~/ 10 % 10) << 4) + (surah % 10) + (surah >= 100 ? 0x100 : 0);
 
   Widget _banner(int surah, double w, double h) {
-    final fh = math.min(h * 0.98, w / 8.74);
+    final fh = math.min(h * 0.98, w / 7.9);
     // The printed page carries the name in the mushaf's own sura face, with
     // «سُورَةُ» small and raised before it. Both are single glyphs in that
     // face, which is why they are drawn as text and not as a font-styled word.
@@ -955,13 +964,14 @@ class _MushafPage extends StatelessWidget {
     final nameGlyph = hasGlyph ? String.fromCharCode(suraGlyph(surah)) : '';
     return Center(
       child: SizedBox(
-        width: fh * 8.74,
+        width: fh * 7.9,
         height: fh,
         child: Stack(alignment: Alignment.center, fit: StackFit.expand, children: [
-          Image.asset('assets/images/v2/sura_frame.webp', fit: BoxFit.fill, color: ink, colorBlendMode: BlendMode.srcIn),
+          // The printed banner is filled gold-brown, not black line art.
+          Image.asset('assets/images/v2/sura_frame.webp', fit: BoxFit.fill, color: dark ? const Color(0xFFC9A961) : const Color(0xFF927542), colorBlendMode: BlendMode.srcIn),
           Center(
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: fh * 0.7),
+              padding: EdgeInsets.symmetric(horizontal: fh * 0.55),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Row(
@@ -1078,13 +1088,43 @@ class _MushafPage extends StatelessWidget {
       final isLast = lastRead == key;
       final mark = marks.contains('${it.s}:${it.a}');
       Widget cell;
-      if (it.end && (mark || isLast)) {
-        cell = DecoratedBox(
-          decoration: BoxDecoration(shape: BoxShape.circle, color:  NoorColors.accentSoft.withValues(alpha: 0.35)),
-          child: Text(it.text, style: _style(size)),
+      if (it.end) {
+        // The printed ayah marker is a green ring with gold-brown wings above
+        // and below, the numeral inside it. The page font draws its own thin
+        // ring and the numeral, so the rosette goes behind that glyph at the
+        // end of the word, where the numeral sits.
+        final ms = size * 1.22;
+        cell = Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Text(it.text, style: _style(size)),
+            Positioned(
+              left: ms * 0.20,
+              top: 0,
+              bottom: 0,
+              child: IgnorePointer(
+                child: Center(
+                  child: CustomPaint(
+                    size: Size(ms, ms),
+                    painter: _MarkerPainter(
+                      dark ? const Color(0xFFC9A961) : const Color(0xFF927542),
+                      dark ? const Color(0xFF8FCB98) : const Color(0xFF47A459),
+                      cream: paper,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         );
       } else {
         cell = Text(it.text, style: _style(size));
+      }
+      if (it.end && (mark || isLast)) {
+        cell = DecoratedBox(
+          decoration: BoxDecoration(shape: BoxShape.circle, color:  NoorColors.accentSoft.withValues(alpha: 0.35)),
+          child: cell,
+        );
       }
       row.add(GestureDetector(
         onTap: () => onAyah(it.s, it.a),
@@ -1118,9 +1158,47 @@ class _W {
 }
 
 class _MarkerPainter extends CustomPainter {
+  final Color brown;
+  final Color green;
+  final Color cream;
+  _MarkerPainter(this.brown, this.green, {required this.cream});
+  @override
+  void paint(Canvas canvas, Size s) {
+    final ctr = s.center(Offset.zero);
+    final r = s.width * 0.44;
+    // the green ring
+    canvas.drawCircle(ctr, r, Paint()..style = PaintingStyle.stroke..strokeWidth = s.width * 0.13..color = green);
+    // the two wings, above and below, in gold-brown
+    final wing = Paint()..color = brown;
+    for (final sy in [-1.0, 1.0]) {
+      final y = ctr.dy + sy * r * 0.86;
+      final path = Path()
+        ..moveTo(ctr.dx - r * 0.92, y + sy * s.height * 0.02)
+        ..quadraticBezierTo(ctr.dx - r * 0.55, y - sy * s.height * 0.13, ctr.dx, y - sy * s.height * 0.10)
+        ..quadraticBezierTo(ctr.dx + r * 0.55, y - sy * s.height * 0.13, ctr.dx + r * 0.92, y + sy * s.height * 0.02)
+        ..quadraticBezierTo(ctr.dx + r * 0.45, y + sy * s.height * 0.09, ctr.dx, y + sy * s.height * 0.06)
+        ..quadraticBezierTo(ctr.dx - r * 0.45, y + sy * s.height * 0.09, ctr.dx - r * 0.92, y + sy * s.height * 0.02)
+        ..close();
+      canvas.drawPath(path, wing);
+      canvas.drawPath(
+          Path()
+            ..moveTo(ctr.dx - s.width * 0.045, y - sy * s.height * 0.005)
+            ..lineTo(ctr.dx, y - sy * s.height * 0.045)
+            ..lineTo(ctr.dx + s.width * 0.045, y - sy * s.height * 0.005)
+            ..lineTo(ctr.dx, y + sy * s.height * 0.03)
+            ..close(),
+          Paint()..color = cream);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_MarkerPainter o) => true;
+}
+
+class _OldMarkerPainter extends CustomPainter {
   final Color c;
   final bool filled;
-  _MarkerPainter(this.c, this.filled);
+  _OldMarkerPainter(this.c, this.filled);
   @override
   void paint(Canvas canvas, Size s) {
     final ctr = s.center(Offset.zero);
@@ -1139,7 +1217,7 @@ class _MarkerPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_MarkerPainter o) => o.filled != filled || o.c != c;
+  bool shouldRepaint(_OldMarkerPainter o) => o.filled != filled || o.c != c;
 }
 
 /// The printed page's border: a chain of brown diamonds with pale cores on a
@@ -1163,11 +1241,12 @@ class _FramePainter extends CustomPainter {
     final outerRail = math.max(1.6, s.width * 0.0075);
     final innerRail = math.max(1.1, s.width * 0.0045);
 
-    final brown = dark ? const Color(0xFFC9A961) : const Color(0xFF8A6A3C);
+    // Sampled out of the print scan itself, not chosen by eye.
+    final brown = dark ? const Color(0xFFC9A961) : const Color(0xFF927542);
     final deep = dark ? const Color(0xFFDCC48E) : const Color(0xFF6B4A24);
-    final ground = dark ? const Color(0xFF1D2A1E) : const Color(0xFFEAF4E0);
-    final green = dark ? const Color(0xFF5E9C6E) : const Color(0xFF6FB37F);
-    final pale = dark ? const Color(0xFF9CC7A6) : const Color(0xFFCBE6CB);
+    final ground = dark ? const Color(0xFF1D2A1E) : const Color(0xFFF7F6DE);
+    final green = dark ? const Color(0xFF47A459) : const Color(0xFF47A459);
+    final pale = dark ? const Color(0xFF8FCB98) : const Color(0xFFA4DAA9);
 
     final page = Rect.fromLTWH(outerRail / 2, outerRail / 2, s.width - outerRail, s.height - outerRail);
     final chainRect = page.deflate(outerRail / 2 + chain / 2);
