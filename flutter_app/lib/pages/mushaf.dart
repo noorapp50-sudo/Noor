@@ -446,12 +446,11 @@ class _MushafReaderState extends State<MushafReader> {
                 ),
             ]),
             const SizedBox(height: 18),
-            const Text('حجم الخط', style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
+            const Text('التكبير', style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
             Slider(
               value: _zoom,
               min: _kZoomMin,
               max: _kZoomMax,
-              divisions: ((_kZoomMax - _kZoomMin) / 0.1).round(),
               activeColor:  NoorColors.accentSoft,
               onChanged: (v) {
                 setState(() => _zoom = v);
@@ -461,7 +460,7 @@ class _MushafReaderState extends State<MushafReader> {
             ),
             Text(
               _zoom <= 1.001
-                  ? 'الصفحة كما في المصحف المطبوع'
+                  ? 'التكبير ١٠٠٪ — الصفحة كما في المصحف المطبوع'
                   : 'التكبير ${_ar((_zoom * 100).round())}٪ — اسحب للتنقل',
               style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: Colors.white60),
             ),
