@@ -37,3 +37,11 @@ within 7 px on all 7 lines. Page 2's line bands need re-detecting (two of them
 merged into one 796 px band in the first pass), so its offset and scale are not
 settled yet. Medallions on these two pages are smaller: cream oval 88x59
 against 119x80 on the body pages, so `ms` will come out near 0.6.
+
+Update: page 1 now renders. The frames are saved with the text panel transparent,
+so the plate goes underneath and the ornament on top. Page 1's fit is
+print_y = -80 + 7.13*idx_y, print_x = 377 + 7.11*idx_x, residuals under 7 px.
+The print's medallion on pages 1 and 2 is 132 px, not 177, so `ms` is per page
+here too (page 1 = 1.0). Still open: two medallions on page 1 touch the words
+beside them (fix by centring on the marker's own ink, as on the body pages),
+and page 2's line bands need re-detecting before its offset can be fitted.
