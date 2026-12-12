@@ -175,6 +175,21 @@ class AssetPacks extends ChangeNotifier {
     return r;
   }
 
+  /// Does the pack actually have what it promises on disk?
+  bool _packFilesPresent(NoorPack p, Directory root) {
+    final must = switch (p.id) {
+      // Every page the mushaf can open needs its own face, so check the ones
+      // that prove the unpack ran to the end rather than sampling a few.
+      'qcf' => ['qcf/p1.ttf', 'qcf/p3.ttf', 'qcf/p604.ttf', 'qcf/sura_names.ttf'],
+      _ => <String>[],
+    };
+    for (final rel in must) {
+      final f = File('${root.path}/${p.id}/$rel');
+      if (!f.existsSync() || f.lengthSync() < 1024) return false;
+    }
+    return true;
+  }
+
   /// Where a packed file lives on disk, or null when its pack is not installed.
   File? fileFor(String relative) {
     final root = debugRoot ?? _root;
@@ -191,10 +206,22 @@ class AssetPacks extends ChangeNotifier {
     final root = await _dir();
     for (final p in _packs) {
       final marker = File('${root.path}/${p.id}/.ok');
-      if (marker.existsSync() && marker.readAsStringSync().trim() == p.sha256) {
+      // The marker alone is not proof: a pack can be marked ok while the files
+      // it promises are gone (an update that moved the directory, a cleaner
+      // that took the contents, a partial copy). Trusting the marker is what
+      // let the reader paint pages it had no font for.
+      final ok = marker.existsSync() &&
+          marker.readAsStringSync().trim() == p.sha256 &&
+          _packFilesPresent(p, root);
+      if (ok) {
         _state[p.id] = PackState.ready;
         _have[p.id] = p.bytes;
       } else {
+        if (marker.existsSync()) {
+          try {
+            marker.deleteSync();
+          } catch (_) {}
+        }
         _state[p.id] = PackState.absent;
       }
     }

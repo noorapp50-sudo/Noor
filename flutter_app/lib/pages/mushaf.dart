@@ -24,29 +24,61 @@ const Color kSelTeal = Color(0xFF2E7D6B);
 
 class QcfFonts {
   static final Map<String, Future<void>> _f = {};
-  static Future<void> _load(String fam, String asset) => _f.putIfAbsent(fam, () async {
-        final l = FontLoader(fam);
-        // The page fonts live in the downloaded pack, not in the APK.
-        final packed = AssetPacks.instance.fileFor(asset.replaceFirst('assets/', ''));
-        if (packed != null) {
-          l.addFont(Future.value(ByteData.sublistView(packed.readAsBytesSync())));
-        } else {
-          l.addFont(rootBundle.load(asset));
-        }
-        await l.load();
-      });
+  static Future<void> _load(String fam, String asset) {
+    final cached = _f[fam];
+    if (cached != null) return cached;
+    final fut = () async {
+      final l = FontLoader(fam);
+      // The page fonts live in the downloaded pack, not in the APK. If the pack
+      // is not there yet this throws on purpose: the page must not paint with
+      // a fallback font, because the fallback draws the print's presentation
+      // forms as isolated letters and looks like a broken mushaf.
+      final rel = asset.replaceFirst('assets/', '');
+      final packed = AssetPacks.instance.fileFor(rel);
+      if (packed == null) {
+        throw StateError('page font $rel is not in the pack yet');
+      }
+      l.addFont(Future.value(ByteData.sublistView(packed.readAsBytesSync())));
+      await l.load();
+    }();
+    _f[fam] = fut;
+    // A failed load must never stay cached: the pack can land a minute later,
+    // and the same family has to be able to load on the next attempt.
+    fut.then((_) {}, onError: (Object _, StackTrace __) {
+      if (identical(_f[fam], fut)) _f.remove(fam);
+    });
+    return fut;
+  }
   static final Map<int, Future<void>> _pf = {};
   static final Set<int> ready = {};
   static bool isReady(int page) => ready.contains(page);
-  static Future<void> ensure(int page) => _pf.putIfAbsent(page, () async {
-        await Future.wait([
-          // The pack unpacks the fonts at qcf/<name>.ttf, not under assets/.
-          _load('QCF$page', 'qcf/p$page.ttf'),
-          _load('QCF1', 'qcf/p1.ttf'),
-          _load('QCFSura', 'qcf/sura_names.ttf'),
-        ]);
-        ready.add(page);
-      });
+  static Future<void> ensure(int page) {
+    final cached = _pf[page];
+    if (cached != null) return cached;
+    final fut = () async {
+      await Future.wait([
+        // The pack unpacks the fonts at qcf/<name>.ttf, not under assets/.
+        _load('QCF$page', 'qcf/p$page.ttf'),
+        _load('QCF1', 'qcf/p1.ttf'),
+        _load('QCFSura', 'qcf/sura_names.ttf'),
+      ]);
+      ready.add(page);
+    }();
+    _pf[page] = fut;
+    fut.then((_) {}, onError: (Object _, StackTrace __) {
+      if (identical(_pf[page], fut)) _pf.remove(page);
+    });
+    return fut;
+  }
+
+  /// Forget every loaded family. Only the tests use it, to prove that a load
+  /// that failed before the pack arrived can succeed once it has.
+  @visibleForTesting
+  static void debugReset() {
+    _f.clear();
+    _pf.clear();
+    ready.clear();
+  }
 
   /// Warm the fonts of the pages around [page] so a swipe never shows a blank page.
   static void preload(int page, {int ahead = 3, int behind = 2}) {
@@ -709,8 +741,14 @@ class _MushafReaderState extends State<MushafReader> {
               onTap: () => setState(() => _chrome = !_chrome),
               child: FutureBuilder<void>(
                 future: QcfFonts.ensure(i + 1),
-                builder: (ctx, snap) => (!QcfFonts.isReady(i + 1) && snap.connectionState != ConnectionState.done)
-                    ?  SizedBox.expand()
+                // Paint the page only when its font is actually in. The old
+                // test was "the future is done", which is also true when it
+                // FAILED — so a missing page font painted every word with the
+                // platform fallback, which draws the print's presentation forms
+                // as disconnected letters. Better an honest line than a wrong
+                // mushaf.
+                builder: (ctx, snap) => !QcfFonts.isReady(i + 1)
+                    ? _fontPending(snap.hasError)
                     : RepaintBoundary(child: _MushafPage(
                 page: i + 1,
                 lines: _pages![i],
@@ -765,6 +803,33 @@ class _MushafReaderState extends State<MushafReader> {
           child: Icon(i, size: 22, color: gold ? NoorColors.panel2 : Colors.white),
         ),
       );
+
+  /// What the reader shows while a page font is missing: nothing at all while
+  /// the pack is still arriving, and one plain line if it has actually failed,
+  /// so the person knows to tap retry instead of reading a broken page.
+  Widget _fontPending(bool failed) {
+    if (!failed) return const SizedBox.expand();
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.download_rounded, size: 40, color: NoorColors.accent),
+          const SizedBox(height: 12),
+          Text('خطوط المصحف لسه بتنزل',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontFamily: 'Tajawal',
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: context.noorFg)),
+          const SizedBox(height: 6),
+          Text('لو الصفحة فضلت كده، اقفل المصحف وافتحه تاني.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontFamily: 'Tajawal', fontSize: 13, color: context.noorMutedFg)),
+        ]),
+      ),
+    );
+  }
 
   Widget _topBar() {
     final first = (_pages![_page - 1].first[1] as List).first;
