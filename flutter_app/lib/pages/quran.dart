@@ -228,7 +228,10 @@ String wordAudioUrl(int surah, int ayah, int word) =>
 enum _QuranTab { surahs, juz, hizb, search }
 
 class QuranPage extends StatefulWidget {
-  const QuranPage({super.key});
+  /// Screenshot hooks: open on a tab, with a query already typed into search.
+  final int? demoTab;
+  final String? demoSearch;
+  const QuranPage({super.key, this.demoTab, this.demoSearch});
 
   @override
   State<QuranPage> createState() => _QuranPageState();
@@ -248,6 +251,10 @@ class _QuranPageState extends State<QuranPage> {
   List<Map<String, dynamic>>? _searchIndex;
   List<String>? _normIndex;
   List<Map<String, dynamic>> _searchResults = [];
+  /// Every surah but two opens with the basmala, so a word that appears in it
+  /// floods the results with the same line. Off by default; the chip above the
+  /// results turns it back on.
+  bool _withBasmala = false;
   Map<String, int>? _bookmark; // {'surah': n, 'ayah': m}
 
   @override
@@ -268,6 +275,17 @@ class _QuranPageState extends State<QuranPage> {
       });
     });
     // Screenshot/demo helper: ?surah=N&ayah=M opens the reader directly.
+    // Screenshot hooks, outside the web-only block so a golden can reach them.
+    if (widget.demoTab != null) _tab = _QuranTab.values[widget.demoTab!.clamp(0, 3)];
+    if (widget.demoSearch != null && widget.demoSearch!.isNotEmpty) {
+      final qs = widget.demoSearch!;
+      _tab = _QuranTab.search;
+      _qCtrl.text = qs;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        await _ensureSearchIndex();
+        if (mounted) _onSearchChanged(qs);
+      });
+    }
     if (kIsWeb) {
       final qs = Uri.base.queryParameters['qsearch'];
       if (qs != null && qs.isNotEmpty) {
@@ -324,12 +342,34 @@ class _QuranPageState extends State<QuranPage> {
       final nq = normalizeArabic(v.trim());
       final results = <Map<String, dynamic>>[];
       final idx = _searchIndex!, norm = _normIndex!;
+      final bnorm = normalizeArabic('بسم الله الرحمن الرحيم');
+      Map<String, dynamic>? firstBasmala;
+      var basmalaCount = 0;
       for (var i = 0; i < norm.length; i++) {
-        if (norm[i].contains(nq)) {
+        var t = norm[i];
+        if (!_withBasmala && t.startsWith(bnorm)) {
+          final rest = t.substring(bnorm.length).trim();
+          if (rest.isEmpty) {
+            // The ayah is the basmala and nothing else.
+            basmalaCount++;
+            firstBasmala ??= idx[i];
+            continue;
+          }
+          t = rest;
+        }
+        if (t.contains(nq)) {
           final e = idx[i];
           results.add({'s': e['s'], 'a': e['a'], 't': e['t']});
           if (results.length >= 100) break;
         }
+      }
+      if (basmalaCount > 1 && firstBasmala != null) {
+        results.add({
+          's': firstBasmala['s'],
+          'a': firstBasmala['a'],
+          't': firstBasmala['t'],
+          'basmala': basmalaCount,
+        });
       }
       if (mounted) setState(() { _searchResults = results; _qNorm = nq; });
     });
@@ -708,6 +748,19 @@ class _QuranPageState extends State<QuranPage> {
           style: TextStyle(fontFamily: 'Tajawal', fontSize: 14, color: context.noorFg),
           decoration: _searchDecoration('ابحث في نص القرآن (٣ أحرف على الأقل)...', ''),
         ),
+        const SizedBox(height: 8),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: FilterChip(
+            selected: _withBasmala,
+            label: Text('تضمين البسملة',
+                style: TextStyle(fontFamily: 'Tajawal', fontSize: 12.5, color: context.noorFg)),
+            onSelected: (v) {
+              setState(() => _withBasmala = v);
+              _onSearchChanged(_qCtrl.text);
+            },
+          ),
+        ),
         const SizedBox(height: 10),
         for (final r in _searchResults)
           Padding(
@@ -730,7 +783,9 @@ class _QuranPageState extends State<QuranPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${kSurahs[(r['s'] as int) - 1].name} — الآية ${arNum(r['a'] as int)}',
+                        r['basmala'] != null
+                            ? 'البسملة — في ${arNum(r['basmala'] as int)} سورة'
+                            : '${kSurahs[(r['s'] as int) - 1].name} — الآية ${arNum(r['a'] as int)}',
                         style: TextStyle(
                             fontFamily: 'Tajawal',
                             fontSize: 11,

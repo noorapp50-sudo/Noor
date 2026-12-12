@@ -18,6 +18,9 @@ import 'quran.dart' show kQuranReciters, ayahAudioUrl;
 /// Zoom limits for "حجم الخط": the printed sheet scaled up, never shrunk.
 const double _kZoomMin = 1.0;
 const double _kZoomMax = 2.6;
+/// The wash behind a selected ayah. He picked this teal: it separates the ayah
+/// from the sepia paper without pulling the eye off the words.
+const Color kSelTeal = Color(0xFF2E7D6B);
 
 class QcfFonts {
   static final Map<String, Future<void>> _f = {};
@@ -111,6 +114,14 @@ class MushafReader extends StatefulWidget {
   /// Screenshot hook: open with the reader's top and bottom bars already
   /// hidden, the way the page looks after the auto-hide or a tap.
   final bool demoBarsHidden;
+  /// Screenshot hook: open with this ayah already selected, and with its
+  /// action sheet up unless [demoSheet] is false.
+  final (int, int)? demoSelect;
+  final bool demoSheet;
+  /// Screenshot hook: which colour marks the selected ayah.
+  final Color? demoSelColor;
+  /// Screenshot hook: open the tafsir of this ayah.
+  final (int, int)? demoTafsir;
   /// Screenshot hook: open at a given magnification, the way the reader looks
   /// after the zoom button has been pressed.
   final double? demoZoom;
@@ -129,6 +140,10 @@ class MushafReader extends StatefulWidget {
     this.onAyahMode,
     this.demoBarsHidden = false,
     this.demoZoom,
+    this.demoSelect,
+    this.demoSheet = true,
+    this.demoSelColor,
+    this.demoTafsir,
   });
 
   @override
@@ -186,6 +201,23 @@ class _MushafReaderState extends State<MushafReader> {
     _loadRects().then((_) { if (mounted) setState(() {}); });
     super.initState();
     if (widget.demoBarsHidden) _chrome = false;
+    if (widget.demoSelect != null) {
+      final sel = widget.demoSelect!;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (widget.demoSheet) {
+          _ayahSheet(sel.$1, sel.$2);
+        } else {
+          setState(() => _sel = sel);
+        }
+      });
+    }
+    if (widget.demoTafsir != null) {
+      final t = widget.demoTafsir!;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showTafsir(t.$1, t.$2);
+      });
+    }
     if (widget.demoZoom != null) _zoom = widget.demoZoom!.clamp(_kZoomMin, _kZoomMax);
     _page = widget.initialPage.clamp(1, 604);
     _pc = PageController(initialPage: _page - 1);
@@ -253,12 +285,23 @@ class _MushafReaderState extends State<MushafReader> {
         // - rather than the theme's dark background: a dark sheet is what made
         // the ornate frame go monochrome. The theme shows in the sheet and in
         // the chrome around it, not in the print.
-        _Paper.cream => Color.lerp(const Color(0xFFF9F6EF), NoorColors.bg, 0.14)!,
+        // A clear wash per theme, the sheet and the frame together: the
+        // print's own cream on beige, a warm sepia on brown, a green cast on
+        // green. The frame is multiplied by this sheet colour, so it keeps its
+        // structure and its colour relationships and simply leans toward the
+        // theme - the three themes are different at a glance and none of them
+        // is grey.
+        // He picked the warm sepia sheet and asked for it in all three themes,
+        // so the printed page is the same tone everywhere and the theme shows
+        // in the interface around it, not in the paper.
+        _Paper.cream => const Color(0xFFEFDCC0),
         _Paper.white => const Color(0xFFFFFFFF),
         _Paper.night =>  NoorColors.bg,
       };
-  Color get _ink =>
-      _paper == _Paper.night ?  NoorColors.fg : const Color(0xFF241C16);
+  Color get _ink {
+    if (_paper == _Paper.night) return  NoorColors.fg;
+    return const Color(0xFF3A2A18);
+  }
   Color get _frame => _paper == _Paper.night ?  NoorColors.accentDeep :  NoorColors.border;
 
   // ----- audio
@@ -374,6 +417,68 @@ class _MushafReaderState extends State<MushafReader> {
     return b.toString().trim();
   }
 
+  static const _tafsirBooks = <(String, String, String)>[
+    ('muyassar', 'الميسر', 'التفسير الميسر'),
+    ('saadi', 'السعدي', 'تفسير السعدي'),
+    ('jalalayn', 'الجلالين', 'تفسير الجلالين'),
+  ];
+  static final Map<String, Map<String, dynamic>> _tafsirCache = {};
+
+  Future<String?> _tafsirText(String book, int s, int a) async {
+    var m = _tafsirCache[book];
+    m ??= _tafsirCache[book] = jsonDecode(
+        await rootBundle.loadString('assets/data/tafsir-$book.json')) as Map<String, dynamic>;
+    var t = m['$s:$a'] as String?;
+    if (t != null && t.startsWith('@')) t = m['$s:${t.substring(1)}'] as String?;
+    return t;
+  }
+
+  /// The tafsir that already ships with the app, opened on the selected ayah.
+  Future<void> _showTafsir(int s, int a) async {
+    final prefs = await SharedPreferences.getInstance();
+    var book = prefs.getString('tafsir_book') ?? 'muyassar';
+    var text = await _tafsirText(book, s, a);
+    if (!mounted) return;
+    await showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setD) {
+        final title = _tafsirBooks.firstWhere((e) => e.$1 == book).$3;
+        return AlertDialog(
+          backgroundColor: context.noorCard,
+          title: Text('${kSurahs[s - 1].name} • الآية ${_ar(a)}',
+              style:  TextStyle(fontFamily: 'NoorTitle', fontSize: 20, color: kGold, fontWeight: FontWeight.bold)),
+          content: SizedBox(
+            width: 560,
+            child: SingleChildScrollView(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Wrap(spacing: 8, children: [
+                  for (final b in _tafsirBooks)
+                    ChoiceChip(
+                      label: Text(b.$2, style:  const TextStyle(fontFamily: 'Tajawal', fontSize: 12.5)),
+                      selected: b.$1 == book,
+                      onSelected: (_) async {
+                        await prefs.setString('tafsir_book', b.$1);
+                        final t = await _tafsirText(b.$1, s, a);
+                        if (ctx.mounted) setD(() { book = b.$1; text = t; });
+                      },
+                    ),
+                ]),
+                const SizedBox(height: 12),
+                Text(title, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: NoorColors.accentSoft)),
+                const SizedBox(height: 6),
+                Text(text ?? 'لا يوجد تفسير متاح لهذه الآية في هذا الكتاب',
+                    style:  TextStyle(fontFamily: 'AmiriQuran', fontSize: 19, height: 1.9, color: context.noorFg)),
+              ]),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إغلاق', style: TextStyle(fontFamily: 'Tajawal'))),
+          ],
+        );
+      }),
+    );
+  }
+
   void _ayahSheet(int s, int a) {
     setState(() => _sel = (s, a));
     final marked = _marks.contains('$s:$a');
@@ -395,16 +500,20 @@ class _MushafReaderState extends State<MushafReader> {
               style:  TextStyle(fontFamily: 'NoorTitle', fontSize: 22, color: kGold, fontWeight: FontWeight.bold)),
           const SizedBox(height: 14),
           GridView.count(
-            crossAxisCount: 3,
+            crossAxisCount: 4,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 10,
             crossAxisSpacing: 10,
-            childAspectRatio: 1.25,
+            childAspectRatio: 1.02,
             children: [
-              _act(Icons.play_arrow_rounded, 'استمع من هنا', () {
+              _act(Icons.play_arrow_rounded, 'استمع', () {
                 Navigator.pop(ctx);
                 _playFrom((s, a));
+              }),
+              _act(Icons.menu_book_rounded, 'تفسير', () {
+                Navigator.pop(ctx);
+                _showTafsir(s, a);
               }),
               _act(Icons.bookmark_added_outlined, 'آخر قراءة', () {
                 Navigator.pop(ctx);
@@ -448,7 +557,11 @@ class _MushafReaderState extends State<MushafReader> {
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(i, color:  NoorColors.accentSoft, size: 26),
             const SizedBox(height: 6),
-            Text(t, style: const TextStyle(fontFamily: 'Tajawal', fontSize: 12.5)),
+            Text(t,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontFamily: 'Tajawal', fontSize: 11)),
           ]),
         ),
       );
@@ -608,6 +721,7 @@ class _MushafReaderState extends State<MushafReader> {
                 fontAdj: 1.0,
                 chrome: _chrome,
                 selected: _sel,
+                selColor: widget.demoSelColor,
                 highlight: _hl,
                 marks: _marks,
                 lastRead: _lastRead,
@@ -777,10 +891,13 @@ class _MushafPage extends StatelessWidget {
   /// between them instead of under them, or the first and last lines are lost.
   final bool chrome;
   final (int, int)? selected, highlight, lastRead;
+  /// Colour of the selected ayah's wash. Null is the theme's own.
+  final Color? selColor;
   final Set<String> marks;
   final void Function(int, int) onAyah;
   final String fill;
    _MushafPage({
+    this.selColor,
     required this.fill,
     required this.page,
     required this.lines,
@@ -1251,7 +1368,7 @@ class _MushafPage extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: isSel
-              ? NoorColors.accentSoft.withValues(alpha: dark ? 0.22 : 0.38)
+              ? (selColor ?? kSelTeal).withValues(alpha: dark ? 0.26 : 0.34)
               : (isHl ? const Color(0xFF4ADE80).withValues(alpha: 0.2) : null),
           borderRadius: BorderRadius.circular(5),
         ),
