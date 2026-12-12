@@ -24,4 +24,7 @@ plugins {
 }
 
 include(":app")
-include(":widgettest")
+// :widgettest is a scratch app module from the widget experiments. It has its
+// own applicationId and its own R, so it cannot compile the app's widget code
+// and it broke the release build; the app module is what Flutter builds.
+// The directory stays on disk, it is simply not part of the Gradle build.
