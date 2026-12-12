@@ -262,18 +262,6 @@ class _QuranPageState extends State<QuranPage> {
     super.initState();
     _loadBookmark();
     Future.delayed(const Duration(seconds: 2), () { if (mounted) _ensureSearchIndex(); });
-    // The character greets the reader once, the first time this tab is opened,
-    // and then leaves the page alone.
-    SharedPreferences.getInstance().then((p) {
-      if (p.getBool('noor_quran_first_line') ?? false) return;
-      p.setBool('noor_quran_first_line', true);
-      final c = CharacterController.instance;
-      c.show(CharacterState.quranFirst);
-      final line = CharacterController.map[CharacterState.quranFirst]!.text;
-      Future.delayed(const Duration(seconds: 4), () {
-        if (c.message == line) c.rest();
-      });
-    });
     // Screenshot/demo helper: ?surah=N&ayah=M opens the reader directly.
     // Screenshot hooks, outside the web-only block so a golden can reach them.
     if (widget.demoTab != null) _tab = _QuranTab.values[widget.demoTab!.clamp(0, 3)];
@@ -630,7 +618,6 @@ class _QuranPageState extends State<QuranPage> {
             final q = v.trim();
             final hit = kSurahs.any((s) => s.name.contains(q) || '${s.number}' == q);
             if (q.isNotEmpty && !hit) {
-              CharacterController.instance.show(CharacterState.emptyScreen);
             } else {
               CharacterController.instance.rest();
             }

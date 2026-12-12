@@ -561,7 +561,6 @@ class _RadioPageState extends State<RadioPage> {
     if (idx >= s.urls.length) {
       if (mounted) {
         setState(() => _status = _Status.error);
-        CharacterController.instance.show(CharacterState.netError);
       }
       return;
     }
@@ -571,7 +570,6 @@ class _RadioPageState extends State<RadioPage> {
       // never shows it.
       Future.delayed(const Duration(seconds: 4), () {
         if (mounted && _status == _Status.loading) {
-          CharacterController.instance.show(CharacterState.loadingSlow);
         }
       });
     }

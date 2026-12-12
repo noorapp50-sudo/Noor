@@ -281,7 +281,6 @@ class _VideoPlayerPageState extends State<_VideoPlayerPage> {
     } catch (_) {
       if (mounted) {
         setState(() => _status = 'error');
-        CharacterController.instance.show(CharacterState.netError);
       }
     }
   }
@@ -297,7 +296,6 @@ class _VideoPlayerPageState extends State<_VideoPlayerPage> {
     // Only a slow stream earns the line.
     Future.delayed(const Duration(seconds: 4), () {
       if (mounted && _status == 'loading') {
-        CharacterController.instance.show(CharacterState.loadingSlow);
       }
     });
     await _ctrl?.dispose();

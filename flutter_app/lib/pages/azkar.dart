@@ -140,7 +140,6 @@ class _AzkarPageState extends State<AzkarPage> {
             final q = v.trim();
             final hit = kHisnCategories.any((c) => c.title.contains(q));
             if (q.isNotEmpty && !hit) {
-              CharacterController.instance.show(CharacterState.emptyScreen);
             } else {
               CharacterController.instance.rest();
             }

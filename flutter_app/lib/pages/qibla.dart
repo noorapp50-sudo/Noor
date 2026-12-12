@@ -44,7 +44,6 @@ class _QiblaPageState extends State<QiblaPage> {
   void initState() {
     super.initState();
     // Opening the dial is the moment the map's calibration line is for.
-    CharacterController.instance.show(CharacterState.qiblaCalibrate);
     // Screenshot/demo helper: ?qiblaheading=N fakes a heading.
     final dh = widget.demoHeading ??
         double.tryParse(Uri.base.queryParameters['qiblaheading'] ?? '');

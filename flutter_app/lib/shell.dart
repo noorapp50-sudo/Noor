@@ -1,3 +1,4 @@
+import 'character.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'theme.dart';
@@ -30,6 +31,8 @@ class _ShellState extends State<Shell> {
   @override
   void initState() {
     super.initState();
+    // The first page anyone opens gets the one introduction.
+    CharacterController.instance.showIntroOnce();
     // Screenshot/demo helper: ?miniplayer=1 seeds a fake playing state.
     if (kIsWeb && Uri.base.queryParameters['miniplayer'] == '1') {
       NoorAudio.instance.seedDemo();

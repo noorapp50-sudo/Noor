@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Every state the character has an answer for, from the design's expression
 /// map. Screens name a state; they never choose an asset themselves.
 enum CharacterState {
+  /// The one introduction: said the first time any page is opened.
+  intro,
   welcome,
   nameField,
   nameEmpty,
@@ -53,11 +55,29 @@ class CharacterController extends ChangeNotifier {
   CharacterController._();
   static final CharacterController instance = CharacterController._();
 
+  /// The one introduction: the character explains itself the first time any
+  /// page is opened, and after that it only speaks in questions and reactions.
+  static const introSeenKey = 'noor_mascot_intro_seen';
+
+  Future<void> showIntroOnce() async {
+    final p = await SharedPreferences.getInstance();
+    if (p.getBool(introSeenKey) ?? false) return;
+    await p.setBool(introSeenKey, true);
+    show(CharacterState.intro);
+    final line = map[CharacterState.intro]!.text;
+    Future.delayed(const Duration(seconds: 6), () {
+      if (message == line) rest();
+    });
+  }
+
   static const restingFace = 'face-3-calm';
   static const restingPose = 'pose-hello';
 
-  /// The map, exactly as the design lists it: 28 states, default calm.
+  /// The map, exactly as the design lists it (28 states) plus the one
+  /// introduction the character says once, default calm.
   static const Map<CharacterState, CharacterLook> map = {
+    CharacterState.intro: CharacterLook('face-1-happy', 'pose-hello',
+        'أنا رفيقك في نور. هظهرلك في الأسئلة وهعلّق على اللي بتعمله، ومش هزعجك غير كده.'),
     CharacterState.welcome: CharacterLook(
         'face-1-happy', 'pose-hello', 'أهلًا بيك في نور! خلّينا نتعرّف عليك.'),
     CharacterState.nameField: CharacterLook(

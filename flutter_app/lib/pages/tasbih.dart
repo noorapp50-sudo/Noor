@@ -58,7 +58,6 @@ class _TasbihPageState extends State<TasbihPage> with WidgetsBindingObserver {
       if (mounted) setState(() {});
     });
     _reload();
-    CharacterController.instance.show(CharacterState.tasbihOpen);
   }
 
   @override
