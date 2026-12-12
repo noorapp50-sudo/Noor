@@ -103,6 +103,7 @@ flutter:
     - assets/images/adhan/
     - assets/icons/
     - assets/mushaf/
+    - assets/mushaf/markers/
     - assets/fonts/qcf2/
     - assets/data/
     - assets/licenses/
