@@ -541,7 +541,7 @@ class _MushafReaderState extends State<MushafReader> {
                 future: QcfFonts.ensure(i + 1),
                 builder: (ctx, snap) => (!QcfFonts.isReady(i + 1) && snap.connectionState != ConnectionState.done)
                     ?  SizedBox.expand()
-                    : _ZoomBox(zoom: _zoom, child: RepaintBoundary(child: _MushafPage(
+                    : RepaintBoundary(child: _MushafPage(
                 page: i + 1,
                 lines: _pages![i],
                 paper: _paperColor,
@@ -555,7 +555,8 @@ class _MushafReaderState extends State<MushafReader> {
                 marks: _marks,
                 lastRead: _lastRead,
                 onAyah: _ayahSheet,
-              ))),
+                zoom: _zoom,
+              )),
               ),
             ),
             ),
@@ -702,6 +703,8 @@ class _MushafPage extends StatelessWidget {
   final Color paper, ink, frame;
   final bool dark;
   final double fontAdj;
+  /// Whole-sheet magnification, clipped to the area between the bars.
+  final double zoom;
   /// The bars are drawn over the page. When they are up, the page has to sit
   /// between them instead of under them, or the first and last lines are lost.
   final bool chrome;
@@ -716,6 +719,7 @@ class _MushafPage extends StatelessWidget {
     required this.frame,
     required this.dark,
     required this.fontAdj,
+    required this.zoom,
     required this.chrome,
     required this.selected,
     required this.highlight,
@@ -795,8 +799,11 @@ class _MushafPage extends StatelessWidget {
     // The number sits below the border now, so the sheet has to clear the
     // bottom bar entirely or the bar covers it.
     final padBot = mq.padding.bottom + (chrome ? 150.0 : 10.0);
-    return Container(
-      margin: EdgeInsets.fromLTRB(8, padTop, 8, padBot),
+    return Padding(
+      // The sheet is clipped to the space between the bars, so at every zoom
+      // step the page stays visible and panning reaches all of it.
+      padding: EdgeInsets.fromLTRB(8, padTop, 8, padBot),
+      child: _ZoomBox(zoom: zoom, child: Container(
       decoration: BoxDecoration(
         color: paper,
         borderRadius: BorderRadius.circular(10),
@@ -810,10 +817,10 @@ class _MushafPage extends StatelessWidget {
         Expanded(
           child: CustomPaint(
             painter: _FramePainter(frame, paper, dark: dark),
+            // The text block sits inside both borders and their cream
+            // margin, at the printed proportion of the page width.
             child: Padding(
-          // Inside the chain border and its cream margin: the text block sits
-          // where the printed page puts it, not on the border.
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+          padding: EdgeInsets.fromLTRB(MediaQuery.sizeOf(context).width * 0.082, 26, MediaQuery.sizeOf(context).width * 0.082, 24),
           child: LayoutBuilder(builder: (ctx, c) {
             // The page number is a line of its own. It used to be added after
             // fifteen line boxes were already spent, so the column was always
@@ -870,6 +877,7 @@ class _MushafPage extends StatelessWidget {
           ),
         ),
       ]),
+      )),
     );
   }
 
@@ -1096,83 +1104,130 @@ class _MarkerPainter extends CustomPainter {
   bool shouldRepaint(_MarkerPainter o) => o.filled != filled || o.c != c;
 }
 
+/// The printed page's two borders, drawn as patterns so they stay sharp at any
+/// size and at every zoom step.
+///
+/// Outside, the chain: a pale green ground between two brown rails, carrying
+/// brown diamonds with pale cores and green interlace between them, walked
+/// along the rectangle's own outline so the corners mitre.
+/// Inside, the gold band with brown scrollwork that frames the text block.
 class _FramePainter extends CustomPainter {
-  /// The printed page's border: a chain of brown and green diamond motifs on a
-  /// pale green ground, between two brown rules, mitred at the corners; inside
-  /// it a cream margin and a thin gold rule around the text block.
   final Color c;
   final Color paper;
   final bool dark;
   _FramePainter(this.c, this.paper, {this.dark = false});
 
-  static const _green = Color(0xFF6FB37F);
-  static const _greenPale = Color(0xFFBFE0C2);
-
   @override
   void paint(Canvas canvas, Size s) {
-    final brown = c;
-    final ground = dark ? const Color(0xFF1E2A1F) : const Color(0xFFEAF4E2);
-    final green = dark ? const Color(0xFF5E9C6E) : _green;
-    final pale = dark ? const Color(0xFF7FB48C) : _greenPale;
-    // The printed chain is 2% of the page width; never let it go under 6dp.
-    final band = (s.width * 0.021).clamp(6.0, 13.0);
-    final rail = Paint()..style = PaintingStyle.stroke..strokeWidth = 1.5..color = brown;
+    // Printed weights as fractions of the page width: chain 3.2%, cream gap
+    // 1.2%, gold band 3%. The border takes 7.4% of the page on each side.
+    final chain = s.width * 0.032;
+    final gap = s.width * 0.012;
+    final goldB = s.width * 0.030;
+    final railW = math.max(1.4, s.width * 0.0065);
 
-    // pale ground under the chain
-    final mid = Rect.fromLTWH(1.5, 1.5, s.width - 3, s.height - 3).deflate(band / 2);
+    final brown = dark ? const Color(0xFFC9A961) : const Color(0xFF8A6A3C);
+    final deep = dark ? const Color(0xFFDCC48E) : const Color(0xFF6B4A24);
+    final ground = dark ? const Color(0xFF1D2A1E) : const Color(0xFFEAF4E0);
+    final pale = dark ? const Color(0xFF9CC7A6) : const Color(0xFFB9DCBE);
+    final gold = dark ? const Color(0xFF4A3F28) : const Color(0xFFD8BE86);
+
+    final page = Rect.fromLTWH(railW / 2, railW / 2, s.width - railW, s.height - railW);
+
+    // ---- the chain
+    final chainRect = page.deflate(railW / 2 + chain / 2);
     canvas.drawPath(
-        Path()..addRect(mid),
+        Path()..addRect(chainRect),
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = band
+          ..strokeWidth = chain
           ..color = ground);
+    _walk(canvas, chainRect, chain * 1.5, (tan, pitch) {
+      canvas.save();
+      canvas.translate(tan.position.dx, tan.position.dy);
+      canvas.rotate(tan.angle);
+      final gw = pitch * 0.44, gh = chain * 0.30;
+      canvas.drawPath(
+          Path()
+            ..moveTo(-gw, -gh)..lineTo(-pitch * 0.08, 0)..lineTo(-gw, gh)..close()
+            ..moveTo(gw, -gh)..lineTo(pitch * 0.08, 0)..lineTo(gw, gh)..close(),
+          Paint()..color = pale);
+      Path dia(double w, double h) => Path()
+        ..moveTo(-w, 0)..lineTo(0, -h)..lineTo(w, 0)..lineTo(0, h)..close();
+      final dw = pitch * 0.38, dh = chain * 0.40;
+      canvas.drawPath(dia(dw, dh), Paint()..color = brown);
+      canvas.drawPath(dia(dw * 0.50, dh * 0.50), Paint()..color = ground);
+      canvas.drawCircle(Offset.zero, math.max(0.8, chain * 0.085), Paint()..color = deep);
+      canvas.restore();
+    });
+    canvas.drawRect(page.deflate(railW / 2),
+        Paint()..style = PaintingStyle.stroke..strokeWidth = railW..color = brown);
+    canvas.drawRect(chainRect.deflate(chain / 2 + railW / 2),
+        Paint()..style = PaintingStyle.stroke..strokeWidth = railW..color = brown);
 
-    // the chain, walked along the mitred rectangle so the corners join square
-    final pitch = band * 1.55;
-    final path = Path()..addRect(mid);
+    // ---- the gold band with its scrollwork
+    final goldRect = page.deflate(chain + railW + gap + goldB / 2);
+    canvas.drawPath(
+        Path()..addRect(goldRect),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = goldB
+          ..color = gold);
+    final ink = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(0.8, goldB * 0.085)
+      ..strokeCap = StrokeCap.round
+      ..color = deep;
+    _walk(canvas, goldRect, goldB * 3.4, (tan, pitch) {
+      canvas.save();
+      canvas.translate(tan.position.dx, tan.position.dy);
+      canvas.rotate(tan.angle);
+      final h = goldB * 0.30;
+      // One palmette per repeat: a vine sweeping out to both ends of the pitch,
+      // mirrored across the band so the two halves read as one ornament.
+      final vine = Path()
+        ..moveTo(-pitch * 0.50, 0)
+        ..cubicTo(-pitch * 0.30, -h, -pitch * 0.21, -h, -pitch * 0.13, -h * 0.25)
+        ..cubicTo(-pitch * 0.06, h * 0.45, pitch * 0.06, h * 0.45, pitch * 0.13, -h * 0.25)
+        ..cubicTo(pitch * 0.21, -h, pitch * 0.30, -h, pitch * 0.50, 0);
+      canvas.drawPath(vine, ink);
+      canvas.save();
+      canvas.scale(1, -1);
+      canvas.drawPath(vine, ink);
+      canvas.restore();
+      // the bud at the heart of the palmette
+      Path dia(double w, double hh) => Path()
+        ..moveTo(-w, 0)..lineTo(0, -hh)..lineTo(w, 0)..lineTo(0, hh)..close();
+      canvas.drawPath(dia(goldB * 0.16, goldB * 0.16), Paint()..color = deep);
+      canvas.restore();
+    });
+    canvas.drawRect(goldRect.deflate(goldB / 2 + railW / 2),
+        Paint()..style = PaintingStyle.stroke..strokeWidth = railW..color = deep);
+    canvas.drawRect(goldRect.inflate(goldB / 2 + railW / 2),
+        Paint()..style = PaintingStyle.stroke..strokeWidth = railW..color = deep);
+
+    // ---- corner rosettes, where the print turns the ornament
+    for (final o in [goldRect.topLeft, goldRect.topRight, goldRect.bottomLeft, goldRect.bottomRight]) {
+      final r = goldB * 0.30;
+      for (var k = 0; k < 8; k++) {
+        final a = k * math.pi / 4;
+        canvas.drawCircle(Offset(o.dx + math.cos(a) * r, o.dy + math.sin(a) * r), goldB * 0.11, ink);
+      }
+      canvas.drawCircle(o, goldB * 0.10, Paint()..color = deep);
+    }
+  }
+
+  /// Walk the outline of [r], calling [motif] at even intervals with the
+  /// tangent frame of the edge each one lands on.
+  void _walk(Canvas canvas, Rect r, double pitch, void Function(dynamic, double) motif) {
+    final path = Path()..addRect(r);
     for (final m in path.computeMetrics()) {
       final n = math.max(1, (m.length / pitch).floor());
       final step = m.length / n;
       for (var i = 0; i < n; i++) {
         final tan = m.getTangentForOffset(step * (i + 0.5));
-        if (tan == null) continue;
-        canvas.save();
-        canvas.translate(tan.position.dx, tan.position.dy);
-        canvas.rotate(tan.angle);
-        // green motif between the brown diamonds
-        final gw = step * 0.44, gh = band * 0.34;
-        canvas.drawPath(
-            Path()
-              ..moveTo(-gw, -gh)..lineTo(0, 0)..lineTo(-gw, gh)..close()
-              ..moveTo(gw, -gh)..lineTo(0, 0)..lineTo(gw, gh)..close(),
-            Paint()..color = pale);
-        // the brown diamond with its pale core and centre dot
-        final dw = step * 0.34, dh = band * 0.30;
-        Path dia(double w, double h) => Path()
-          ..moveTo(-w, 0)..lineTo(0, -h)..lineTo(w, 0)..lineTo(0, h)..close();
-        canvas.drawPath(dia(dw, dh), Paint()..color = brown);
-        canvas.drawPath(dia(dw * 0.52, dh * 0.52), Paint()..color = ground);
-        canvas.drawCircle(Offset.zero, math.max(0.7, band * 0.075), Paint()..color = brown);
-        canvas.restore();
+        if (tan != null) motif(tan, step);
       }
-    }
-
-    // brown rails either side of the chain
-    canvas.drawRect(Rect.fromLTWH(1.5, 1.5, s.width - 3, s.height - 3).deflate(0.75), rail);
-    canvas.drawRect(mid.deflate(band / 2 + 0.75), rail);
-    // the thin gold rule around the text block
-    canvas.drawRect(
-        Rect.fromLTWH(0, 0, s.width, s.height).deflate(band + 7),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.9
-          ..color = brown.withValues(alpha: 0.7));
-    // corner diamonds, where the print mitres the chain
-    for (final o in [Offset(1.5 + band / 2, 1.5 + band / 2), Offset(s.width - 1.5 - band / 2, 1.5 + band / 2), Offset(1.5 + band / 2, s.height - 1.5 - band / 2), Offset(s.width - 1.5 - band / 2, s.height - 1.5 - band / 2)]) {
-      final d = band * 0.42;
-      canvas.drawPath(
-          Path()..moveTo(o.dx - d, o.dy)..lineTo(o.dx, o.dy - d)..lineTo(o.dx + d, o.dy)..lineTo(o.dx, o.dy + d)..close(),
-          Paint()..color = brown);
     }
   }
 
