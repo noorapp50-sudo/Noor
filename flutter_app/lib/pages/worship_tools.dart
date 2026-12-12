@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme.dart';
 import '../ui_kit.dart';
+import '../bidi.dart';
 
 final _gold = NoorColors.accent;
 final _cream = NoorColors.mutedFg;
@@ -137,7 +138,7 @@ class _ZakatPageState extends State<ZakatPage> {
                         children: [
                           for (final kk in [24, 22, 21, 18])
                             ChoiceChip(
-                              label: Text(_arDigits('$kk'),
+                              label: arDigitsRuns(_arDigits('$kk'),
                                   style: const TextStyle(fontFamily: 'Tajawal')),
                               selected: _karat == kk,
                               selectedColor: _gold,
