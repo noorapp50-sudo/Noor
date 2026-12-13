@@ -3,9 +3,6 @@ modules = ["nodejs-20", "java-graalvm22.3", "bash"]
 [[artifacts]]
 id = "artifacts/api-server"
 
-[[artifacts]]
-id = "artifacts/mockup-sandbox"
-
 [deployment]
 router = "application"
 deploymentTarget = "autoscale"
