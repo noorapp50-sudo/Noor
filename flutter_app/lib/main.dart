@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'pages/adhan.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'audio_service.dart';
 import 'notifications_service.dart';
@@ -17,7 +19,38 @@ import 'app_scope.dart';
 import 'asset_packs.dart';
 import 'character_coach.dart';
 
-void main() {
+/// Decode the background the app will open with, before anything is drawn.
+@visibleForTesting
+Future<void> warmBackground() async {
+  try {
+    final p = await SharedPreferences.getInstance();
+    if ((p.getString('app_bg_type') ?? 'none') != 'preset') return;
+    final asset =
+        'assets/images/bg/${p.getString('app_bg_preset') ?? 'bg1'}.webp';
+    final done = Completer<void>();
+    const AssetImage('assets/images/bg/bg1.webp')
+        .resolve(ImageConfiguration.empty);
+    AssetImage(asset).resolve(ImageConfiguration.empty).addListener(
+      ImageStreamListener(
+        (_, __) {
+          if (!done.isCompleted) done.complete();
+        },
+        onError: (_, __) {
+          if (!done.isCompleted) done.complete();
+        },
+      ),
+    );
+    final t0 = DateTime.now();
+    await done.future.timeout(const Duration(seconds: 2), onTimeout: () {});
+    // ignore: avoid_print
+    print('BGWARM asset=$asset ready in '
+        '${DateTime.now().difference(t0).inMilliseconds}ms');
+  } catch (_) {
+    // A background that will not decode must never hold the app up.
+  }
+}
+
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Draw behind the system bars: without this the app stopped short of the
   // navigation bar and left a black band under the content.
@@ -30,6 +63,9 @@ void main() {
     systemNavigationBarIconBrightness: Brightness.dark,
   ));
   initializeDateFormatting('ar');
+  // The chosen photo is decoded before the first frame, so the first screen is
+  // whole: it used to paint flat and let the photo fade in over it.
+  await warmBackground();
   // The Mushaf fonts download quietly in the background; the audio is
   // optional and waits until it is asked for.
   AssetPacks.instance.init();
@@ -143,27 +179,28 @@ class _NoorAppState extends State<NoorApp> {
               // screen (tabs and pushed pages) shows it. A dark scrim keeps
               // text readable.
               child: Stack(children: [
-                if (_state.hasBg)
-                  Positioned.fill(
-                    child: _state.bgType == 'preset'
-                        ? Image.asset(_state.bgPresetAsset!, fit: BoxFit.cover)
-                        : Image.memory(
-                            base64Decode(_state.bgCustom.split(',').last),
-                            fit: BoxFit.cover),
-                  ),
-                if (_state.hasBg)
-                  Positioned.fill(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: noorBgScrimColors(),
-                        ),
-                      ),
-                    ),
-                  ),
-                Positioned.fill(child: child ?? const SizedBox.shrink()),
+                Positioned.fill(
+                  child: _state.hasBg
+                      ? BgGate(
+                          asset: _state.bgType == 'preset'
+                              ? _state.bgPresetAsset
+                              : null,
+                          bytes: _state.bgType == 'preset'
+                              ? null
+                              : base64Decode(_state.bgCustom.split(',').last),
+                          scrim: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: noorBgScrimColors(),
+                              ),
+                            ),
+                          ),
+                          child: child ?? const SizedBox.shrink(),
+                        )
+                      : (child ?? const SizedBox.shrink()),
+                ),
                 // The coach floats over whatever is on screen, tabs and pushed
                 // routes alike, and carries its own تخطي.
                 const Positioned(
@@ -250,5 +287,91 @@ class _LoadingScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+
+/// The chosen photo under the whole app, decoded before any content is shown.
+///
+/// Painting the screens first and letting the photo arrive over them made every
+/// page jump: a phone recording of settings caught the page on flat green and
+/// then the photo fading in. The gate holds the whole screen on the app's own
+/// paper colour until the photo is ready, so the first frame a person sees is
+/// the finished screen. The photo is also warmed in main() before the first
+/// frame, so in normal use that hold is not visible at all.
+class BgGate extends StatefulWidget {
+  const BgGate({
+    super.key,
+    this.asset,
+    this.bytes,
+    required this.scrim,
+    required this.child,
+  });
+
+  final String? asset;
+  final Uint8List? bytes;
+  final Widget scrim;
+  final Widget child;
+
+  @override
+  State<BgGate> createState() => _BgGateState();
+}
+
+class _BgGateState extends State<BgGate> {
+  bool _ready = false;
+  ImageStream? _stream;
+  ImageStreamListener? _listener;
+
+  ImageProvider get _provider =>
+      widget.asset != null ? AssetImage(widget.asset!) : MemoryImage(widget.bytes!);
+
+  @override
+  void initState() {
+    super.initState();
+    _resolve();
+  }
+
+  @override
+  void didUpdateWidget(covariant BgGate old) {
+    super.didUpdateWidget(old);
+    if (old.asset != widget.asset || old.bytes != widget.bytes) {
+      _ready = false;
+      _resolve();
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_stream != null && _listener != null) {
+      _stream!.removeListener(_listener!);
+    }
+    super.dispose();
+  }
+
+  void _resolve() {
+    final done = () {
+      if (!mounted) return;
+      setState(() => _ready = true);
+      // ignore: avoid_print
+      print('BGREADY the photo is in before the first painted frame');
+    };
+    final stream = _provider.resolve(ImageConfiguration.empty);
+    final listener = ImageStreamListener((_, __) => done(), onError: (_, __) => done());
+    stream.addListener(listener);
+    _stream = stream;
+    _listener = listener;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_ready) {
+      // Nothing of the page is drawn until its photo is there.
+      return ColoredBox(color: NoorColors.bgC);
+    }
+    return Stack(fit: StackFit.expand, children: [
+      Image(image: _provider, fit: BoxFit.cover, gaplessPlayback: true),
+      widget.scrim,
+      widget.child,
+    ]);
   }
 }
