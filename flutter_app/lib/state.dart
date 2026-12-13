@@ -78,9 +78,31 @@ class AppState extends ChangeNotifier {
   String bgPreset = 'bg1'; // app_bg_preset
   String bgCustom = ''; // app_bg_custom (base64 data-url)
 
-  bool get hasBg => bgType != 'none';
-  String? get bgPresetAsset =>
-      bgType == 'preset' ? 'assets/images/bg/$bgPreset.webp' : null;
+  Uint8List? _customBytes;
+  /// The custom photo, decoded once. Empty or corrupt data reads as null, so a
+  /// cleared or half-written photo can never be handed to the painter: that is
+  /// what left the app on a blank grey screen after custom -> clear -> preset.
+  Uint8List? get bgCustomBytes {
+    if (bgCustom.isEmpty) return null;
+    if (_customBytes != null) return _customBytes;
+    try {
+      final b64 = bgCustom.contains(',') ? bgCustom.split(',').last : bgCustom;
+      if (b64.isEmpty) return null;
+      final bytes = base64Decode(b64);
+      if (bytes.isEmpty) return null;
+      return _customBytes = bytes;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// A custom choice with no usable photo is not a background: it falls back to
+  /// the preset, so choosing a preset never depends on a custom file existing.
+  bool get hasBg =>
+      bgType == 'preset' || (bgType == 'custom' && bgCustomBytes != null);
+  String? get bgPresetAsset => bgType == 'custom' && bgCustomBytes != null
+      ? null
+      : 'assets/images/bg/$bgPreset.webp';
 
   Future<void> load() async {
     // Screenshot/demo helper: ?demo=1 seeds a profile (web only).
@@ -138,6 +160,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> setBgCustom(String v) async {
+    _customBytes = null;
     bgCustom = v;
     notifyListeners();
     final p = await SharedPreferences.getInstance();

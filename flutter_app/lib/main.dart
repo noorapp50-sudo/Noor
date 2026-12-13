@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'pages/adhan.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -182,12 +181,8 @@ class _NoorAppState extends State<NoorApp> {
                 Positioned.fill(
                   child: _state.hasBg
                       ? BgGate(
-                          asset: _state.bgType == 'preset'
-                              ? _state.bgPresetAsset
-                              : null,
-                          bytes: _state.bgType == 'preset'
-                              ? null
-                              : base64Decode(_state.bgCustom.split(',').last),
+                          asset: _state.bgPresetAsset,
+                          bytes: _state.bgCustomBytes,
                           scrim: DecoratedBox(
                             decoration: BoxDecoration(
                               gradient: LinearGradient(

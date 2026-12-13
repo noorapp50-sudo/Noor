@@ -132,7 +132,7 @@ int juzOfPage(int p) {
 
 String _ar(int n) => '$n'.split('').map((c) => String.fromCharCode(0x0660 + int.parse(c))).join();
 
-enum _Paper { cream, white, night }
+enum _Paper { white, night }
 
 class MushafReader extends StatefulWidget {
   final int initialPage;
@@ -187,19 +187,12 @@ class _MushafReaderState extends State<MushafReader> {
   late PageController _pc;
   int _page = 1;
   bool _chrome = true;
-  _Paper _paper = _Paper.cream;
+  _Paper _paper = _Paper.white;
   /// "حجم الخط" is not a glyph scale: the printed page is a fixed 15-line
   /// grid, so the whole sheet zooms, frame and glyphs together, and the
   /// reader pans the enlarged sheet. See _ZoomBox.
   double _zoom = 1.0;
   /// One press of the zoom button, in order, back to the whole page at the end.
-  static const kZoomSteps = [1.0, 1.4, 1.8, 2.2, 2.6];
-  Future<void> _cycleZoom() async {
-    final i = kZoomSteps.indexWhere((z) => z > _zoom + 0.01);
-    final next = i < 0 ? 1.0 : kZoomSteps[i];
-    setState(() => _zoom = next);
-    (await SharedPreferences.getInstance()).setDouble('mushaf_zoom', next);
-  }
   (int, int)? _sel; // selected ayah
   /// Where each page's three cartouche patches sit, as fractions of the frame.
   /// Cut from that page's own scan, so the juz, the surah and the page number
@@ -273,7 +266,10 @@ class _MushafReaderState extends State<MushafReader> {
   Future<void> _loadPrefs() async {
     final p = await SharedPreferences.getInstance();
     setState(() {
-      _paper = _Paper.values[(p.getInt('mushaf_paper') ?? 0).clamp(0, 2)];
+      // كريمي is gone from the picker. An install that had it stored falls
+      // back to أبيض, and the number is read the way the old picker wrote it
+      // (0 كريمي, 1 أبيض, 2 ليلي) so nobody lands on the wrong sheet.
+      _paper = p.getInt('mushaf_paper') == 2 ? _Paper.night : _Paper.white;
       if (widget.demoZoom == null) {
         _zoom = (p.getDouble('mushaf_zoom') ?? 1.0).clamp(_kZoomMin, _kZoomMax);
       }
@@ -326,7 +322,6 @@ class _MushafReaderState extends State<MushafReader> {
         // He picked the warm sepia sheet and asked for it in all three themes,
         // so the printed page is the same tone everywhere and the theme shows
         // in the interface around it, not in the paper.
-        _Paper.cream => const Color(0xFFEFDCC0),
         _Paper.white => const Color(0xFFFFFFFF),
         _Paper.night =>  NoorColors.bg,
       };
@@ -617,7 +612,7 @@ class _MushafReaderState extends State<MushafReader> {
             const Text('لون الورق', style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             Row(children: [
-              for (final e in [(_Paper.cream, 'كريمي',  NoorColors.fg), (_Paper.white, 'أبيض', Colors.white), (_Paper.night, 'ليلي',  NoorColors.bg)])
+              for (final e in [(_Paper.white, 'أبيض', Colors.white), (_Paper.night, 'ليلي',  NoorColors.bg)])
                 Expanded(
                   child: GestureDetector(
                     onTap: () async {
@@ -640,23 +635,11 @@ class _MushafReaderState extends State<MushafReader> {
             ]),
             const SizedBox(height: 18),
             const Text('التكبير', style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
-            Slider(
-              value: _zoom,
-              min: _kZoomMin,
-              max: _kZoomMax,
-              activeColor:  NoorColors.accentSoft,
-              onChanged: (v) {
-                setState(() => _zoom = v);
-                set(() {});
-              },
-              onChangeEnd: (v) async => (await SharedPreferences.getInstance()).setDouble('mushaf_zoom', v),
-            ),
-            Text(
-              _zoom <= 1.001
-                  ? 'التكبير ١٠٠٪ — الصفحة كما في المصحف المطبوع'
-                  : 'التكبير ${_ar((_zoom * 100).round())}٪ — اسحب للتنقل',
-              style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: Colors.white60),
-            ),
+            const SizedBox(height: 6),
+            const Text(
+                'كبّر بإصبعين على الصفحة، واسحب بإصبع واحد للتنقل في كل الاتجاهات. عند ١٠٠٪ الصفحة كما في المصحف المطبوع.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: Colors.white60)),
             const SizedBox(height: 6),
             const Text('القارئ', style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
@@ -904,8 +887,6 @@ class _MushafReaderState extends State<MushafReader> {
           // The zoom button. Each press magnifies the whole sheet and the
           // enlarged page is scrolled by dragging it down; the last press puts
           // the whole page back.
-          _barBtn(_zoom > 1.001 ? Icons.zoom_out_map_rounded : Icons.zoom_in_rounded,
-              _zoom > 1.001 ? 'تكبير ${_ar((_zoom * 100).round())}٪' : 'تكبير', _cycleZoom),
           _circleBig(),
           // وضع القراءة: the page alone, every control gone. A tap anywhere
           // brings the bars back.
@@ -1113,7 +1094,6 @@ class _MushafPage extends StatelessWidget {
       // step the page stays visible and panning reaches all of it.
       padding: EdgeInsets.fromLTRB(0, padTop, 0, padBot),
       child: _ZoomBox(
-          zoom: zoom,
           // The sheet's own shape, so a magnified page is a page and not a
           // page floating in the middle of a doubled empty band.
           aspect: isFirstPages ? 4271 / 3151 : 4733 / 3110,
@@ -1646,8 +1626,7 @@ class _FramePainter extends CustomPainter {
 }
 
 class _ZoomBox extends StatefulWidget {
-  const _ZoomBox({required this.zoom, required this.aspect, required this.child});
-  final double zoom;
+  const _ZoomBox({required this.aspect, required this.child});
   /// Height of one page divided by its width, in the print's own proportions.
   final double aspect;
   final Widget child;
@@ -1655,76 +1634,49 @@ class _ZoomBox extends StatefulWidget {
   State<_ZoomBox> createState() => _ZoomBoxState();
 }
 
+/// Pinch to zoom, one finger to move, in every direction.
+///
+/// At 100% this is a pass-through: the page is laid out exactly as it was
+/// before there was any zoom, no pan and no drift, and a horizontal drag still
+/// belongs to the page turner. A pinch zooms around the point between the
+/// fingers, and once the page is enlarged a drag moves it. The reading position
+/// is kept because the surface only ever changes a transform, never the page.
 class _ZoomBoxState extends State<_ZoomBox> {
-  final _v = ScrollController();
-  final _h = ScrollController();
-  Size _size = Size.zero;
+  final TransformationController _tc = TransformationController();
+  double _scale = 1.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _tc.addListener(_onTransform);
+  }
+
+  void _onTransform() {
+    final s = _tc.value.getMaxScaleOnAxis().clamp(1.0, _kZoomMax);
+    if ((s - _scale).abs() > 0.005) setState(() => _scale = s);
+  }
 
   @override
   void dispose() {
-    _v.dispose();
-    _h.dispose();
+    _tc.removeListener(_onTransform);
+    _tc.dispose();
     super.dispose();
   }
 
   @override
-  void didUpdateWidget(_ZoomBox old) {
-    super.didUpdateWidget(old);
-    if (old.zoom != widget.zoom) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _recentre());
-    }
-  }
-
-  /// Where the reader is looking after a step of the zoom: the top of the
-  /// sheet and the start of its lines. In this script that start is the right
-  /// edge, which is scroll offset zero, so a magnified page opens the way the
-  /// eye expects to read it and is dragged left for the end of a line and
-  /// down for the rest of the page.
-  void _recentre() {
-    if (!mounted) return;
-    if (_h.hasClients && _h.position.pixels != 0) _h.jumpTo(0);
-    if (_v.hasClients && _v.position.pixels > _v.position.maxScrollExtent) {
-      _v.jumpTo(_v.position.maxScrollExtent);
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final z = widget.zoom.clamp(1.0, _kZoomMax);
-    if (z <= 1.001) return widget.child;
-    // The enlarged sheet is a two-way canvas the reader drags: down for the
-    // rest of the page, across for its margins. Two scroll views rather than a
-    // gesture arena, so a drag always moves the page and never turns it.
-    return LayoutBuilder(builder: (ctx, c) {
-      final w = c.maxWidth.isFinite ? c.maxWidth : 0.0;
-      // The canvas is the sheet, not the space between the bars: a magnified
-      // page has no empty band above it, and scrolling starts at its first
-      // line. (At 100% the page keeps option A's bands.)
-      final h = w * widget.aspect;
-      if (Size(w, h) != _size) {
-        _size = Size(w, h);
-        WidgetsBinding.instance.addPostFrameCallback((_) => _recentre());
-      }
-      return SingleChildScrollView(
-        key: const ValueKey('mushaf_zoom_v'),
-        controller: _v,
-        physics: const ClampingScrollPhysics(),
-        child: SingleChildScrollView(
-          key: const ValueKey('mushaf_zoom_h'),
-          controller: _h,
-          scrollDirection: Axis.horizontal,
-          physics: const ClampingScrollPhysics(),
-          child: SizedBox(
-            width: w * z,
-            height: h * z,
-            child: Transform.scale(
-              scale: z,
-              alignment: Alignment.topLeft,
-              child: SizedBox(width: w, height: h, child: widget.child),
-            ),
-          ),
-        ),
-      );
-    });
+    final zoomed = _scale > 1.001;
+    return InteractiveViewer(
+      transformationController: _tc,
+      minScale: 1.0,
+      maxScale: _kZoomMax,
+      // At 100% a drag is the page turner's, not a pan.
+      panEnabled: zoomed,
+      scaleEnabled: true,
+      constrained: true,
+      clipBehavior: Clip.hardEdge,
+      child: widget.child,
+    );
   }
 }
+
