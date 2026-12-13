@@ -11,7 +11,7 @@ on:
         default: '3.5'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-arm64:
@@ -22,6 +22,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h / | tail -1
 
       - name: Setup Java 21
         uses: actions/setup-java@v4
@@ -129,16 +134,17 @@ jobs:
             print("libraries missing an ABI:", bad)
           PY
 
-      - name: Publish APK (catbox)
+      - name: Stage the APKs as draft release assets
         if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -o pipefail
+          TAG="apk-${{ github.event.inputs.version }}"
+          gh release create "$TAG" --draft --title "$TAG" --notes "CI build of $GITHUB_SHA" || true
           for f in flutter_app/build/app/outputs/flutter-apk/app-*-release.apk; do
             echo "== $f $(stat -c%s "$f") bytes"
-            curl -sS --max-time 600 -F "reqtype=fileupload" -F "fileToUpload=@$f" https://catbox.moe/user/api.php || echo "catbox failed for $f"
-            echo
+            gh release upload "$TAG" "$f" --clobber
           done
-
       - name: Upload APK
         if: always()
         continue-on-error: true
