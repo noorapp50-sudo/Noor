@@ -1,6 +1,6 @@
 # Noor Flutter rebuild — progress log
 
-Branch: `flutter-rebuild` · app dir: `flutter_app/` · original: `artifacts/noor/` (React + Capacitor)
+Branch: `fixsrc` · app dir: `flutter_app/` · original: `artifacts/noor/` (React + Capacitor)
 
 ## Done
 - [x] Project scaffold (com.noor.noor), fonts (Tajawal/Amiri/Scheherazade New), exact theme colors light+dark from index.css HSL values, RTL, islamic-pattern background
