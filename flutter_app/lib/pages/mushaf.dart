@@ -447,9 +447,15 @@ class _MushafReaderState extends State<MushafReader> {
 
   static const _tafsirBooks = <(String, String, String)>[
     ('muyassar', 'الميسر', 'التفسير الميسر'),
-    ('saadi', 'السعدي', 'تفسير السعدي'),
     ('jalalayn', 'الجلالين', 'تفسير الجلالين'),
   ];
+
+  /// A stored tafsir id that is no longer in the list falls back to الميسر, and
+  /// the corrected id is written back so an upgraded install stops carrying a
+  /// dead name. Without this the sheet's firstWhere would throw on a stored
+  /// 'saadi', which is exactly what an install that had السعدي selected holds.
+  static String _resolveTafsir(String? stored) =>
+      _tafsirBooks.any((e) => e.$1 == stored) ? stored! : 'muyassar';
   static final Map<String, Map<String, dynamic>> _tafsirCache = {};
 
   Future<String?> _tafsirText(String book, int s, int a) async {
@@ -464,7 +470,9 @@ class _MushafReaderState extends State<MushafReader> {
   /// The tafsir that already ships with the app, opened on the selected ayah.
   Future<void> _showTafsir(int s, int a) async {
     final prefs = await SharedPreferences.getInstance();
-    var book = prefs.getString('tafsir_book') ?? 'muyassar';
+    final stored = prefs.getString('tafsir_book');
+    var book = _resolveTafsir(stored);
+    if (stored != book) await prefs.setString('tafsir_book', book);
     var text = await _tafsirText(book, s, a);
     if (!mounted) return;
     await showDialog(

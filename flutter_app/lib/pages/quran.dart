@@ -1194,9 +1194,14 @@ class _SurahReaderState extends State<SurahReader> {
 
   static const _tafsirBooks = <(String, String, String)>[
     ('muyassar', 'الميسر', 'التفسير الميسر'),
-    ('saadi', 'السعدي', 'تفسير السعدي'),
     ('jalalayn', 'الجلالين', 'تفسير الجلالين'),
   ];
+
+  /// A stored id that is no longer offered falls back to الميسر, and the fixed
+  /// id is written back so an upgraded install does not keep a dead name that
+  /// would make the sheet's firstWhere throw.
+  static String _resolveTafsir(String? stored) =>
+      _tafsirBooks.any((e) => e.$1 == stored) ? stored! : 'muyassar';
   final Map<String, Map<String, dynamic>> _tafsirCache = {};
 
   Future<String?> _tafsirText(String book, int ayah) async {
@@ -1211,7 +1216,9 @@ class _SurahReaderState extends State<SurahReader> {
 
   Future<void> _showTafsir(int ayah) async {
     final prefs = await SharedPreferences.getInstance();
-    var book = prefs.getString('tafsir_book') ?? 'muyassar';
+    final stored = prefs.getString('tafsir_book');
+    var book = _resolveTafsir(stored);
+    if (stored != book) await prefs.setString('tafsir_book', book);
     var text = await _tafsirText(book, ayah);
     if (!mounted) return;
     showDialog(
