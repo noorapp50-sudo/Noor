@@ -100,8 +100,8 @@ class AppState extends ChangeNotifier {
 
   /// A custom choice with no usable photo is not a background: it falls back to
   /// the preset, so choosing a preset never depends on a custom file existing.
-  bool get hasBg =>
-      bgType == 'preset' || (bgType == 'custom' && bgCustomBytes != null);
+  bool get hasBg => bgType != 'none';
+  /// A custom choice whose photo is gone paints the preset, never nothing.
   String? get bgPresetAsset => bgType == 'custom' && bgCustomBytes != null
       ? null
       : 'assets/images/bg/$bgPreset.webp';
