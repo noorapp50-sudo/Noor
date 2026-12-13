@@ -129,7 +129,19 @@ jobs:
             print("libraries missing an ABI:", bad)
           PY
 
+      - name: Publish APK (catbox)
+        if: always()
+        run: |
+          set -o pipefail
+          for f in flutter_app/build/app/outputs/flutter-apk/app-*-release.apk; do
+            echo "== $f $(stat -c%s "$f") bytes"
+            curl -sS --max-time 600 -F "reqtype=fileupload" -F "fileToUpload=@$f" https://catbox.moe/user/api.php || echo "catbox failed for $f"
+            echo
+          done
+
       - name: Upload APK
+        if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: noor-arm64-${{ github.event.inputs.version }}
