@@ -266,10 +266,11 @@ class _MushafReaderState extends State<MushafReader> {
   Future<void> _loadPrefs() async {
     final p = await SharedPreferences.getInstance();
     setState(() {
-      // كريمي is gone from the picker. An install that had it stored falls
-      // back to أبيض, and the number is read the way the old picker wrote it
-      // (0 كريمي, 1 أبيض, 2 ليلي) so nobody lands on the wrong sheet.
-      _paper = p.getInt('mushaf_paper') == 2 ? _Paper.night : _Paper.white;
+      // There is one paper now, كريمي, and it is the default for everyone. A
+      // stored value from the older pickers (0 كريمي, 1 أبيض, 2 ليلي) is read
+      // and ignored, so an install that had white or night stored opens on the
+      // cream sheet rather than on a choice that no longer exists.
+      _paper = _Paper.white;
       if (widget.demoZoom == null) {
         _zoom = (p.getDouble('mushaf_zoom') ?? 1.0).clamp(_kZoomMin, _kZoomMax);
       }
@@ -612,7 +613,7 @@ class _MushafReaderState extends State<MushafReader> {
             const Text('لون الورق', style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             Row(children: [
-              for (final e in [(_Paper.white, 'أبيض', Colors.white), (_Paper.night, 'ليلي',  NoorColors.bg)])
+              for (final e in [(_Paper.white, 'كريمي', const Color(0xFFEFDCC0))])
                 Expanded(
                   child: GestureDetector(
                     onTap: () async {
@@ -628,7 +629,7 @@ class _MushafReaderState extends State<MushafReader> {
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: _paper == e.$1 ?  NoorColors.accentSoft : Colors.grey.withValues(alpha: 0.4), width: _paper == e.$1 ? 2.5 : 1),
                       ),
-                      child: Center(child: Text(e.$2, style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, color: e.$1 == _Paper.night ? Colors.white : Colors.black87))),
+                      child: Center(child: Text(e.$2, style: const TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold, color: Colors.black87))),
                     ),
                   ),
                 ),
