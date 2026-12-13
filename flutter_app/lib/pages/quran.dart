@@ -1225,11 +1225,13 @@ class _SurahReaderState extends State<SurahReader> {
       context: context,
       builder: (ctx) => StatefulBuilder(builder: (ctx, setD) {
         final title = _tafsirBooks.firstWhere((e) => e.$1 == book).$3;
+        // The dialog themes itself from its own context: looking the theme up
+        // through the page's context fails once that page is deactivated.
         return AlertDialog(
-          backgroundColor: context.isDark ? NoorColors.bgDark : NoorColors.bgLight,
+          backgroundColor: ctx.isDark ? NoorColors.bgDark : NoorColors.bgLight,
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: context.noorBorder)),
+              side: BorderSide(color: ctx.noorBorder)),
           title: Column(mainAxisSize: MainAxisSize.min, children: [
             Text('$title — الآية $ayah',
                 textAlign: TextAlign.center,

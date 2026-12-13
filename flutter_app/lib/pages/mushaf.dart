@@ -479,8 +479,12 @@ class _MushafReaderState extends State<MushafReader> {
       context: context,
       builder: (ctx) => StatefulBuilder(builder: (ctx, setD) {
         final title = _tafsirBooks.firstWhere((e) => e.$1 == book).$3;
+        // Theme lookups inside the dialog go through the dialog's own context,
+        // never the reader's: if the reader is ever replaced while the sheet is
+        // up, the reader's context is deactivated and a lookup through it tears
+        // the dialog down with an ancestor error.
         return AlertDialog(
-          backgroundColor: context.noorCard,
+          backgroundColor: ctx.noorCard,
           title: Text('${kSurahs[s - 1].name} • الآية ${_ar(a)}',
               style:  TextStyle(fontFamily: 'NoorTitle', fontSize: 20, color: kGold, fontWeight: FontWeight.bold)),
           content: SizedBox(
@@ -503,7 +507,7 @@ class _MushafReaderState extends State<MushafReader> {
                 Text(title, style:  TextStyle(fontFamily: 'Tajawal', fontSize: 12, color: NoorColors.accentSoft)),
                 const SizedBox(height: 6),
                 Text(text ?? 'لا يوجد تفسير متاح لهذه الآية في هذا الكتاب',
-                    style:  TextStyle(fontFamily: 'AmiriQuran', fontSize: 19, height: 1.9, color: context.noorFg)),
+                    style:  TextStyle(fontFamily: 'AmiriQuran', fontSize: 19, height: 1.9, color: ctx.noorFg)),
               ]),
             ),
           ),
@@ -611,7 +615,7 @@ class _MushafReaderState extends State<MushafReader> {
           margin: const EdgeInsets.all(12),
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: context.noorCard,
+            color: ctx.noorCard,
             borderRadius: BorderRadius.circular(28),
             border: Border.all(color:  NoorColors.accentSoft.withValues(alpha: 0.2)),
           ),
