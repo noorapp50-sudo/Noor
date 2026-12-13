@@ -172,7 +172,21 @@ git bundle verify noor-full.bundle
 git clone noor-full.bundle Noor-restored
 ```
 
-ولو احتجت ترجّعه على GitHub: من داخل النسخة المسترجعة `git push --mirror https://github.com/noorapp50-sudo/Noor.git` (force push، بيرجّع التاريخ القديم بالكامل).
+**لو احتجت ترجّعه على GitHub** (خطة رجوع، مش خطوة عادية — والـpush بيمسح التاريخ الحالي ويستبدله):
+
+1. استرجع الـbundle محلياً بالأوامر اللي فوق، واتأكد إن الكلون سليم:
+   `git log --all --oneline | head` و`git fsck --no-progress`.
+2. راجع الفرق بين الـrefs قبل أي push: قارن `git for-each-ref --format='%(refname) %(objectname)'` في النسخة المسترجعة مع `git ls-remote https://github.com/noorapp50-sudo/Noor.git`. أي فرع أو تاج موجود على الريموت ومش في الباك أب لازم ياخد قرار قبله.
+3. الاسترجاع نفسه بـ**push صريح لكل فرع/تاج** بعد موافقة، مش بـmirror:
+
+```bash
+git push --force https://github.com/noorapp50-sudo/Noor.git refs/heads/main:refs/heads/main
+git push --force https://github.com/noorapp50-sudo/Noor.git refs/heads/fixsrc:refs/heads/fixsrc
+git push --force https://github.com/noorapp50-sudo/Noor.git refs/tags/v3.2:refs/tags/v3.2
+# … وكل تاج بالاسم، واحد واحد
+```
+
+**ممنوع `git push --mirror` في الاسترجاع:** بيبعت كل الـrefs المحلية وبيحذف من الريموت أي ref مش موجود في النسخة المحلية، فممكن يمسح فروع أو تاجات اتعملت بعد تاريخ الباك أب.
 
 ---
 
@@ -198,3 +212,5 @@ git clone noor-full.bundle Noor-restored
 وبعد كده اتعمل `git filter-repo` على التاريخ كله: حجم المستودع المحلي 1.5 GB → 255 MB، وإجمالي بايتات الملفات في التاريخ 0.99 GB → 0.39 GB. أكبر ملف باقي في التاريخ 8.7 MB (`hadith-sahih-bukhari.json` المستخدم فعلاً).
 
 فرع `flutter-rebuild` (كان نسخة مكررة من `fixsrc`) اتمسح من الريموت في نفس اليوم.
+
+**ملاحظة على رقم المساحة:** الرقم اللي GitHub بيعرضه للمستودع (API size) ممكن يفضل كبير مؤقتاً بعد الـrewrite، لأن الأوبجكتس القديمة بتفضل على السيرفر لحد ما GitHub يعملها garbage collection على جدوله هو. الكلون الجديد بياخد التاريخ النضيف بس، فالحجم اللي بيوصل للمستخدم فعلياً هو الحجم النضيف.
